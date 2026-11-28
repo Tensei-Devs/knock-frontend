@@ -1,6 +1,6 @@
 # Spec 050 — App Check en la app, en modo de observación
 
-> **Estado:** Borrador · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-backend, spec 065 (la puerta de entrada observa y no rechaza; su interruptor es `AppCheck__Modo` con `off` u `observe`)
 > **Fuentes (consultadas el 2026-11-28):** [App Check en Flutter](https://firebase.google.com/docs/app-check/flutter/default-providers) · [`firebase_app_check`](https://pub.dev/packages/firebase_app_check) · specs 002, 009, 012, 026, 028, 048 y 049 · backend 065
@@ -76,6 +76,6 @@ CA-01 a CA-08 con pruebas en verde, CA-09 anotado, CI en verde, revisión de una
 - **Estimación sin medir:** 3 a 5 horas de app y pruebas, más 1 a 2 horas de configuración y recorrido.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

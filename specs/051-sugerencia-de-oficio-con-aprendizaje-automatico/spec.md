@@ -1,6 +1,6 @@
 # Spec 051 — Sugerencia de oficio a partir de la foto de la solicitud, con análisis de imágenes de Azure
 
-> **Estado:** Borrador · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-backend, spec 067 (allí están el texto del profesor, la comparación de servicios de Azure y la decisión principal; los nombres compartidos están en su §5.1)
 > **Fuentes:** specs 015 (formulario de la solicitud, R-03, R-07 y R-10), 013 y 020 (fotos privadas), 002, 009, 014, 021 y 042 · backend 062 y 067
@@ -111,6 +111,6 @@ CA-01 a CA-13 con pruebas en verde, CI en verde, revisión de una persona, backe
 - **Estimación sin medir:** 4 a 6 horas de app y pruebas, sin contar CI, revisión ni despliegue.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

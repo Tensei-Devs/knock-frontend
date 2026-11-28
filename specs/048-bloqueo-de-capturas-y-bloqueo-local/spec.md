@@ -1,6 +1,6 @@
 # Spec 048 — Bloqueo de capturas en pantallas sensibles y bloqueo local opcional
 
-> **Estado:** Borrador · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** — (no cambia el servidor)
 > **Fuentes:** specs 009, 012, 014, 016 (R-18, D-05 y D-13), 018 (D-06), 026 (R-03) y 028 (R-07 y CA-09) · [`local_auth`](https://pub.dev/packages/local_auth) y [`local_auth_android`](https://pub.dev/packages/local_auth_android) (consultados el 2026-11-28)
@@ -121,6 +121,6 @@ CA-01 a CA-15 con pruebas en verde, CI en verde, recorrido en teléfono con la c
 - **Estimación sin medir:** parte A, 2 a 3 horas; parte B, 4 a 6 horas. Sin contar CI ni revisión.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

@@ -201,5 +201,5 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas publicadas) — nombre: Julián Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 (pantalla de apelación) — nombre: Julián Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-11-28 (bloqueo desde el chat) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-28 (bloqueo desde el chat) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

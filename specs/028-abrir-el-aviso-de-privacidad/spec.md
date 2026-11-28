@@ -113,5 +113,5 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-28 (permiso de huella) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

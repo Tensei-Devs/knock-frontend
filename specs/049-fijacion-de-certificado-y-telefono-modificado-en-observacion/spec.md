@@ -1,6 +1,6 @@
 # Spec 049 — Fijación de certificado y señales de teléfono o app modificados, solo en observación
 
-> **Estado:** Borrador · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** — (no cambia el servidor)
 > **Fuentes (consultadas el 2026-11-28):** [autoridades certificadoras de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/azure-certificate-authority-details) · [cambios del TLS administrado de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/managed-tls-changes) · [`SecurityContext` de Dart](https://api.dart.dev/dart-io/SecurityContext/SecurityContext.html) · specs 009, 026, 028, 047, 048 y 050
@@ -112,6 +112,6 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, recor
 - **Estimación sin medir:** parte A, 3 a 4 horas; parte B, 3 a 4 horas; recorrido y anotación, 1 hora. Exigir la fijación no está estimado como parte de esta spec.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

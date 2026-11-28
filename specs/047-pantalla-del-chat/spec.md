@@ -129,5 +129,5 @@ CA-01 a CA-17 con pruebas en verde, CI en verde, revisión de una persona, `Memo
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-28 (bloquear desde el chat) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-28 (bloquear desde el chat) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
