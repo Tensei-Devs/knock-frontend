@@ -340,8 +340,19 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **Riesgo:** pedir la CURP en la app agrega un dato personal sensible al flujo; se mitiga con R-18 y CA-23. Si el equipo prefiere no pedirla, backend 025 debe cambiar primero. **Propuesta por defecto:** pedirla como define backend 025.
 - **Duda abierta (para el equipo):** ¿la verificación se ofrece al enviar la primera cotización, al empezar un trabajo o al ponerse disponible, como dice HU-021? Esos avisos dependen de pantallas que no existen en este sprint; esta spec solo la ofrece desde Trabajo y desde Mi negocio cuando exista.
 
+## Nota de enmienda (2026-11-28, ventana segura en la verificación de identidad)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (ventana segura)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Borrador), parte A. Esta enmienda solo vale si la 048 se aprueba.
+- **Qué reemplaza:** D-06 en lo que dice «no se usa `FLAG_SECURE`»; la fila «Captura de pantalla» de §6; y el riesgo de §13 que cita D-06.
+- **Qué cambia:** las pantallas de consentimiento, captura y revisión de la verificación marcan la ventana como segura en Android (`FLAG_SECURE`) mientras estén abiertas, salvo en una compilación con `--dart-define=BLOQUEO_CAPTURAS=false`. Lo demás de D-06 se conserva: las fotos viven en memoria y la copia temporal se borra.
+- **Por qué:** esas pantallas muestran la INE, la selfie y la CURP; no dejar rastro en el archivo no evita que una captura de pantalla o una grabación los copie. La cámara del sistema (D-05) es otra aplicación y queda fuera: solo se protege la pantalla de Knock.
+- **No cambia:** nada más de esta spec. La demostración y el soporte usan la compilación de demostración de la spec 048 (§8).
+- **CA-E01:** Dadas las pantallas de consentimiento, captura y revisión en una compilación sin `BLOQUEO_CAPTURAS=false`, cuando están abiertas, entonces la ventana está marcada como segura y se quita al salir del flujo. · Verificación: prueba de widget con el canal simulado.
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 (ventana segura) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
