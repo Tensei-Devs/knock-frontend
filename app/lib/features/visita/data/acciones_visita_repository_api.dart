@@ -4,6 +4,7 @@ import 'package:app/features/visita/domain/acciones_visita.dart';
 import 'package:http/http.dart' as http;
 
 /// REAL: `POST /api/v1/visitas/{id}/cancelar`, `/reprogramar`,
+/// `/reprogramar/respuesta`,
 /// `/cliente-ausente`, `/terminar` y `/no-terminado` (backend 050), y
 /// `/tecnico-ausente` (backend 064). Con sesión, por el transporte de la spec 026.
 /// El motivo y el texto de la persona no se registran (CA-37).
@@ -52,6 +53,22 @@ class AccionesVisitaRepositoryApi implements AccionesVisitaRepository {
       fechaHora: fechaHoraObligatoria(m['fechaHora']),
       propuestaPor: textoObligatorio(m['propuestaPor']),
       venceEn: fechaHoraObligatoria(m['venceEn']),
+    );
+  }
+
+  @override
+  Future<RespuestaDeReprogramacion> responderReprogramacion(
+    String visitaId, {
+    required bool acepta,
+  }) async {
+    final m = await _enviar(visitaId, 'reprogramar/respuesta', {
+      'acepta': acepta,
+    });
+    _verificarVisita(m, visitaId);
+    return RespuestaDeReprogramacion(
+      aceptada: booleanoObligatorio(m['aceptada']),
+      fechaHora: fechaHoraObligatoria(m['fechaHora']),
+      reprogramaciones: enteroObligatorio(m['reprogramaciones']),
     );
   }
 
