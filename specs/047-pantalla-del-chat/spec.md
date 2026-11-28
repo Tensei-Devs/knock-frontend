@@ -117,7 +117,17 @@ CA-01 a CA-17 con pruebas en verde, CI en verde, revisión de una persona, `Memo
 - El `tecnicoId` no viene en la conversación: «Ver su perfil» no aparece al entrar desde la lista.
 - Sin probar contra el backend desplegado; confirmar que dev tiene el hub de la spec 030 y la moderación encendida (sin ella, enviar responde `503`).
 
+## Nota de enmienda (2026-11-28, bloquear desde el chat)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (bloquear desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 052 (Borrador) y backend 066 (Borrador). Solo vale si ambas se aprueban.
+- **Qué reemplaza:** CA-15 y el primer riesgo de §13 («Bloquear y reportar antes de elegir no es posible»), en lo que toca al bloqueo. Reportar antes de elegir sigue sin ser posible.
+- **Nuevo CA-15:** el menú del chat solo ofrece lo que se puede cumplir: «Ver su perfil» si la app conoce el `tecnicoId`; «Reportar» solo al cliente cuando hay `visitaId`; y «Bloquear», que con `BLOQUEO_EN_CHAT` apagado es como antes (solo al cliente con `visitaId`, flujo de la spec 033) y con `BLOQUEO_EN_CHAT` encendido se ofrece a los dos roles, con o sin `visitaId`, por la ruta por conversación de la spec 052. Si no hay ninguna opción, el menú no aparece.
+- **No cambia:** el resto de esta spec; el chat no muestra el identificador de la otra persona.
+- **CA-E01:** Dado el menú del chat por rol y por interruptor, cuando se abre, entonces ofrece exactamente las opciones del nuevo CA-15. · Verificación: prueba de widget (la spec 052, CA-01 y CA-02).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-28 (bloquear desde el chat) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

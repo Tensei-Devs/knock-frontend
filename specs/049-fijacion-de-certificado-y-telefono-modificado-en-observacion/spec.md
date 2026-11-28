@@ -3,7 +3,7 @@
 > **Estado:** Borrador · **Repositorio:** knock-frontend · **Rector:** `constitution.md`
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** — (no cambia el servidor)
-> **Fuentes (consultadas el 2026-11-28):** [autoridades certificadoras de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/azure-certificate-authority-details) · [cambios del TLS administrado de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/managed-tls-changes) · [`SecurityContext` de Dart](https://api.dart.dev/dart-io/SecurityContext/SecurityContext.html) · specs 009 y 047
+> **Fuentes (consultadas el 2026-11-28):** [autoridades certificadoras de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/azure-certificate-authority-details) · [cambios del TLS administrado de Azure](https://learn.microsoft.com/en-us/azure/security/fundamentals/managed-tls-changes) · [`SecurityContext` de Dart](https://api.dart.dev/dart-io/SecurityContext/SecurityContext.html) · specs 009, 026, 028, 047, 048 y 050
 > **Skills:** `flutter-clean-architecture`, `testing-strategy-frontend`, `security-core`
 
 ## 1. Objetivo
@@ -17,7 +17,7 @@ Aprender, **sin cortar la conexión ni bloquear a nadie**, dos cosas: si una fut
 **Historia:** Como equipo de Knock, queremos medir antes de exigir, para no dejar sin servicio a personas legítimas.
 
 **Parte A — certificado**
-- **CA-01:** Dado el interruptor `KNOCK_OBSERVAR_TLS` sin definir, entonces no hay comprobación, conexiones extra ni datos guardados. · Verificación: prueba unitaria.
+- **CA-01:** Dado el interruptor `OBSERVAR_TLS` sin definir, entonces no hay comprobación, conexiones extra ni datos guardados. · Verificación: prueba unitaria.
 - **CA-02:** Dado el interruptor encendido y una dirección `https` de la API, cuando arranca la app, entonces como máximo una vez cada 24 horas abre **una conexión aparte** al puerto de la API que solo confía en las raíces del juego, la cierra sin enviar datos y guarda `coincide`, `no_coincide` o `sin_dato`. · Verificación: prueba unitaria con un conector falso.
 - **CA-03:** Dado un servidor de prueba cuya cadena no llega a ninguna raíz del juego, pero que el teléfono acepta, entonces el resultado es `no_coincide`; dado un fallo de red, de DNS, de tiempo (5 segundos) o un certificado que tampoco la comprobación normal acepta, es `sin_dato`. · Verificación: pruebas unitarias.
 - **CA-04:** Dado cualquier resultado o excepción de la comprobación, entonces las peticiones, el canal en vivo y las imágenes se comportan igual que sin ella, y el arranque no la espera. · Verificación: prueba de seguridad del cliente.
@@ -25,13 +25,14 @@ Aprender, **sin cortar la conexión ni bloquear a nadie**, dos cosas: si una fut
 - **CA-06:** Dado el juego de raíces, cuando se prueba, entonces cada certificado coincide con la huella registrada con su fuente, hay raíces de al menos dos autoridades distintas, ninguna es hoja ni intermedia y ninguna está vencida. · Verificación: prueba unitaria.
 
 **Parte B — teléfono o app modificados**
-- **CA-07:** Dado el interruptor `KNOCK_OBSERVAR_DISPOSITIVO` sin definir, entonces no se recoge nada. · Verificación: prueba unitaria.
+- **CA-07:** Dado el interruptor `OBSERVAR_DISPOSITIVO` sin definir, entonces no se recoge nada. · Verificación: prueba unitaria.
 - **CA-08:** Dado el interruptor encendido en Android, entonces calcula las señales `claves_de_prueba`, `binario_su`, `app_depurable`, `firma_distinta` e `instalador`; cada una vale `si`, `no` o `sin_dato` (`instalador` informa una categoría: tienda, otro o sin dato). · Verificación: pruebas unitarias con el canal simulado y recorrido en teléfono.
 - **CA-09:** Dada cualquier combinación de señales o un fallo del canal, entonces ninguna función cambia, no se cierra la sesión y no se muestra un bloqueo ni una advertencia. · Verificación: prueba de widget.
 
 **Comunes**
-- **CA-10:** Dados los datos guardados y los registros, cuando se inspeccionan, entonces solo contienen resultados, fecha y versión de la app; ningún identificador del teléfono, certificado completo, lista de apps, ruta de archivos, dirección IP ni token. Nada se envía fuera del teléfono. · Verificación: prueba de seguridad del cliente.
-- **CA-11:** Dada una compilación de diagnóstico (`KNOCK_DIAGNOSTICO=true`), entonces una pantalla muestra los últimos resultados para anotarlos; sin ella no existe la ruta. · Verificación: prueba de widget y de rutas.
+- **CA-10:** Dados los datos guardados y los registros, cuando se inspeccionan, entonces solo contienen resultados, fecha y versión de la app; ningún identificador del teléfono, certificado completo, lista de apps, ruta de archivos, dirección IP ni token. Nada se envía fuera del teléfono ni se agrega a ninguna petición: no hay encabezado, parámetro ni campo nuevo (las señales no llegan al servidor, ni a la puerta de entrada de App Check de la spec 050). · Verificación: prueba de seguridad del cliente.
+- **CA-11:** Dada una compilación de diagnóstico (`DIAGNOSTICO_SEGURIDAD=true`), entonces una pantalla muestra los últimos resultados de esta spec y, si existe, el de la spec 050 (token de App Check obtenido o no) para anotarlos; sin ella no existe la ruta. La pantalla no marca la ventana como segura, para poder fotografiarla con datos de prueba, y no se publica. · Verificación: prueba de widget y de rutas.
+- **CA-12:** Dada cualquier combinación de los interruptores de esta spec, de `BLOQUEO_CAPTURAS` (048) y de `APP_CHECK` (050), entonces la conexión de la comprobación de certificado no lleva `X-Firebase-AppCheck`, el bloqueo local no se activa ni la ventana cambia por sus resultados y las peticiones de la app son las mismas. · Verificación: prueba de seguridad del cliente.
 
 ## 3. Alcance / No-alcance
 **Dentro:** Android; la dirección de la API de Knock; observación local en teléfonos de prueba.
@@ -46,7 +47,7 @@ Aprender, **sin cortar la conexión ni bloquear a nadie**, dos cosas: si una fut
 No aplica. La comprobación no llama a ninguna ruta: solo establece y cierra la conexión TLS.
 
 ## 5. Modelo de datos local
-`knock.observacion` en preferencias: último resultado de cada parte, fecha y versión de la app. No es sensible y no se usa para decidir nada.
+`knock.observacion` en preferencias: último resultado de cada parte, fecha y versión de la app. No es sensible y no se usa para decidir nada. Esta spec es dueña de esa clave; la spec 050 solo agrega a ella un campo (`app_check`: `token_obtenido`, `sin_token` o `error`) cuando `APP_CHECK` y `DIAGNOSTICO_SEGURIDAD` están encendidos. Se borra al cerrar sesión.
 
 ## 6. Seguridad, privacidad y amenazas
 | Amenaza | Control | Caso |
@@ -68,7 +69,8 @@ Unitarias, seguridad del cliente, arquitectura y recorrido en teléfono. Las pru
 - **Certificado:** en `core/red/`, una comprobación con `SecureSocket` y un `SecurityContext` sin raíces del sistema, cargado con el juego de la app. Sin dependencia nueva. Se parte de que las conexiones de Dart no aplican la configuración de seguridad de red de Android, así que fijar solo ahí no bastaría; T-01 lo confirma.
 - **Juego candidato**, tomado de la lista oficial de Azure y por confirmar en T-01: DigiCert Global Root G2 y G3, DigiCert TLS RSA 4096 y ECC P384 Root G5, Microsoft RSA y ECC Root Certificate Authority 2017, y Microsoft TLS RSA y ECC Root G2. **No** se fijan hojas ni intermedias. DigiCert Global Root CA no entra: la fuente indica que los certificados administrados migran fuera de ella.
 - T-01 anota la cadena que el entorno entrega ese día y comprueba que el juego la cubre. Esa observación puntual no garantiza cadenas futuras.
-- **Señales:** un método en el canal nativo de `MainActivity`, sin dependencia nueva. La firma esperada llega por `--dart-define`; con la firma de aplicaciones de Google Play es la del certificado de Play, no la de la llave de subida. Sin ese valor, `firma_distinta` es `sin_dato`.
+- **Señales:** un método en el canal nativo de `MainActivity`, sin dependencia nueva. La firma esperada llega por `--dart-define=FIRMA_ESPERADA=<huella SHA-256 pública>` (una huella de certificado no es un secreto, pero tampoco se escribe en el repositorio); con la firma de aplicaciones de Google Play es la del certificado de Play, no la de la llave de subida. Sin ese valor, `firma_distinta` es `sin_dato`.
+- **Canal propio `knock/integridad`** con un archivo Kotlin nuevo registrado en `MainActivity`, para no mezclarse con `knock/pantalla` (spec 048). Todas las señales se leen con `PackageManager` y `ApplicationInfo`, sin permisos nuevos: **esta spec no cambia el manifiesto ni los archivos de Gradle**; T-01 lo confirma.
 
 ### Condiciones mínimas para proponer exigir la fijación (no se implementan aquí)
 1. Resultados `coincide` durante el periodo acordado, en varias redes y con al menos una renovación del certificado observada o una revisión fechada de los anuncios de Azure.
@@ -78,16 +80,30 @@ Unitarias, seguridad del cliente, arquitectura y recorrido en teléfono. Las pru
 5. Prueba negativa en teléfono y revisión de la lista oficial antes de cada publicación, con una persona responsable.
 
 ## 10. Dependencias con otras specs
-009 (solo HTTPS y certificados válidos, que no cambia) y 047 (canal en vivo).
+- 009 (solo HTTPS y certificados válidos, que no cambia: la comprobación nunca acepta uno inválido) y 047 (canal en vivo, que queda fuera).
+- 026: el transporte, la renovación de la sesión y el cierre de sesión no cambian; la comprobación de certificado no pasa por ellos.
+- **048:** es dueña de `MainActivity` como `FlutterFragmentActivity`, del permiso `USE_BIOMETRIC` y del canal `knock/pantalla`; esta spec usa otro canal y no toca el manifiesto. Las señales de la parte B **no** activan el bloqueo local ni la ventana segura.
+- **050:** el token de App Check lo mide el servidor; las señales de esta spec son locales y no se mandan. La señal `instalador` ayuda a explicar un token ausente en observación (una app fuera de Google Play puede no conseguirlo), sin enviarse.
+- **012 y 028:** no se piden permisos ni se cambia el aviso de privacidad, porque nada sale del teléfono. Si algún día se enviaran resultados, hace falta otra spec, el aviso actualizado (spec 004, landing) y una enmienda de la 028.
+
+| Interruptor al compilar | Valor por omisión | Dueño | Efecto |
+|---|---|---|---|
+| `OBSERVAR_TLS` | apagado | esta spec, parte A | una conexión aparte, como máximo cada 24 horas |
+| `OBSERVAR_DISPOSITIVO` | apagado | esta spec, parte B | cinco señales locales en Android |
+| `FIRMA_ESPERADA` | sin valor | esta spec, parte B | huella contra la que se compara la firma |
+| `DIAGNOSTICO_SEGURIDAD` | apagado | esta spec | pantalla local de resultados; nunca en la publicada |
+
+Registros del servidor: esta spec no agrega ninguno. Los campos `resultado` y la plantilla de ruta de la métrica `knock.appcheck.requests` son de la spec 065 del backend.
 
 ## 11. Definición de terminado
-CA-01 a CA-11 con pruebas en verde, CI en verde, revisión de una persona, recorrido en un teléfono con microG y, si hay, en uno con servicios de Google, resultados anotados con fecha y `Memoria.md` al día. Esto **no** cuenta como fijación de certificado activa ni como detección que proteja.
+CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, recorrido en un teléfono con microG y, si hay, en uno con servicios de Google, resultados anotados con fecha y `Memoria.md` al día. Esto **no** cuenta como fijación de certificado activa ni como detección que proteja.
 
 ## 12. Decisiones pendientes de quien aprueba
 - **D-01:** ¿Se acepta que el entregable sea solo observación? *Propuesta: sí.* Si el profesor exige fijación activa, hace falta otra spec y aceptar por escrito el riesgo de conexión.
 - **D-02:** ¿Se hacen las dos partes? *Propuesta: sí, en dos PR; primero la A.*
 - **D-03:** ¿Se muestra alguna advertencia a la persona por señales positivas? *Propuesta: no mientras no se conozcan los falsos positivos.*
 - **D-04:** ¿La compilación publicada lleva encendidos los interruptores? Sin envío al servidor, en un teléfono ajeno el equipo no vería nada. *Propuesta: apagados al publicar; encendidos solo en compilaciones de prueba.*
+- **D-05:** ¿Quién puede compilar con `DIAGNOSTICO_SEGURIDAD`? *Propuesta: solo compilaciones de prueba del equipo, que no se publican en ninguna tienda.*
 
 ## 13. Decisiones tomadas sin consulta, riesgos y dudas
 - **Conexión aparte** en vez de observar la conexión real: así un error de la comprobación no toca el servicio. Límite: puede no pasar por el mismo servidor que la petición real.

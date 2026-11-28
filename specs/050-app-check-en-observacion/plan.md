@@ -9,7 +9,7 @@
 4. Recorrido en el teléfono con microG, gates y `Memoria.md`.
 
 ## Reversión
-Compilar sin `KNOCK_APP_CHECK` deja las peticiones como antes.
+Compilar sin `APP_CHECK` deja las peticiones como antes.
 
 ## Archivos que se crearían o cambiarían
 `app/lib/core/`, `app/pubspec.yaml` y su bloqueo, `app/test/` y `Memoria.md`. `security/exceptions.yaml` y el flujo de CI son archivos protegidos.

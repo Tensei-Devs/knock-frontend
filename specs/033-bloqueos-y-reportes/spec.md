@@ -179,9 +179,27 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **CA-A01:** Dado un `403 account_suspended` en la entrada, cuando se muestra el error, entonces aparece «Apelar la suspensión» y abre la pantalla sin sesión. · Verificación: prueba de widget.
 - **CA-A02:** Dados los estados `pendiente`, `aceptada` y `rechazada`, y los casos `404` al consultar y al enviar, cuando llegan, entonces se muestra el texto de esta tabla que corresponde. · Verificación: prueba de widget por caso.
 
+## Nota de enmienda (2026-11-28, bloqueo desde el chat por conversación)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (bloqueo desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 052 (Borrador) y backend 066 (Borrador). Solo vale si ambas se aprueban.
+- **Por qué:** esta spec hace el bloqueo con `POST /api/v1/usuarios/{id}/bloqueo`, que necesita el identificador de la otra persona; la conversación no lo entrega (backend 030, R-06). Así, su D-03 («Bloquear» desde el perfil o el chat con «Deshacer» inmediato) no se podía cumplir en el chat antes de elegir cotización.
+- **Qué agrega:** tres rutas, que la spec 052 consume (nombres de backend 066, §5.1):
+
+| Método y ruta | Respuesta | Errores |
+|---|---|---|
+| `POST /api/v1/me/bloqueos/conversaciones/{conversacionId}` | `201 { bloqueoId }` | `401`, `404 conversation_not_found`, `409 already_blocked`, `422`, `429`, `503 messaging_unavailable` |
+| `GET /api/v1/me/bloqueos/conversaciones` | `200 { items: [{ bloqueoId, etiqueta, bloqueadoEn }], nextCursor? }` | `400`, `401`, `422`, `429` |
+| `DELETE /api/v1/me/bloqueos/{bloqueoId}` | `204` | `401`, `404 block_not_found`, `422`, `429` |
+
+- **Qué precisa:** en el chat el bloqueo usa estas rutas (con `BLOQUEO_EN_CHAT` encendido) y no las de `usuarios/{id}`; desde el perfil o una visita se mantienen las de `usuarios/{id}`. `GET /api/v1/me/bloqueos` (BLO-03) deja de traer los bloqueos hechos por conversación y cada elemento suma `bloqueoId`, por la enmienda de backend 043 del 2026-11-28; por eso «Personas bloqueadas» muestra una segunda sección, «Bloqueadas desde un chat», con la `etiqueta` tal cual llega, y «Desbloquear» en ella usa `DELETE /api/v1/me/bloqueos/{bloqueoId}`. BLO-02 sigue igual para la primera sección.
+- **No cambia:** BLO-01, BLO-02, BLO-03 (salvo lo dicho), reportes y apelaciones, ni los textos de esta spec.
+- **CA-E01:** Dada la pantalla «Personas bloqueadas» con un bloqueo hecho por conversación, cuando carga, entonces la sección de chat muestra la `etiqueta` recibida y «Desbloquear» usa el `bloqueoId` de la fila sin mostrarlo. · Verificación: prueba de widget (la spec 052, CA-09).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas publicadas) — nombre: Julián Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 (pantalla de apelación) — nombre: Julián Hernández fecha: 2026-11-27
+- [ ] Enmienda 2026-11-28 (bloqueo desde el chat) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

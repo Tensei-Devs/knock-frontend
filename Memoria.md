@@ -1,10 +1,11 @@
 # Memoria — knock-frontend
 
-## 2026-11-28 — Borradores de specs 048 a 051: protección del cliente y aprendizaje automático (KNOCK-266)
-- **Cambio:** se agregan en estado Borrador las specs 048 (capturas y bloqueo local), 049 (certificado y teléfono modificado, solo observación), 050 (App Check en observación) y 051 (sugerencia de oficio). Solo documentos; sin código ni dependencias.
-- **Por qué:** dejar escritas las decisiones, los riesgos y el esfuerzo sin medir para que una persona decida y firme antes de programar. La 050 acompaña a la spec 065 del backend y la 051 a la 067.
-- **Decisiones propuestas:** todo lo que pueda dejar a una persona sin servicio empieza observando y con el interruptor apagado. La 048 cambiaría la decisión D-05 de la spec 016 y necesitaría su enmienda.
-- **A evitar:** presentar la observación como un control activo; fijar certificados hoja o intermedios; activar «Aplicar» de App Check en la consola de Firebase; llamar aprendizaje automático al orden por reglas.
+## 2026-11-28 — Borradores de specs 048 a 052: protección del cliente, chat y Azure (KNOCK-266)
+- **Cambio:** specs en estado Borrador, sin código ni dependencias: 048 (capturas y bloqueo local), 049 (certificado y señales de teléfono, solo observación), 050 (App Check en observación), 051 (sugerencia de oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure) y 052 (bloquear desde el chat por conversación, nueva). Acompañan a las specs 065 a 067 del backend.
+- **Enmiendas propuestas sin firma** en specs aprobadas: 016 y 018 (ventana segura en lugar de «sin `FLAG_SECURE`»), 028 (lista de permisos del manifiesto con `USE_BIOMETRIC`), 033 y 047 (bloqueo desde el chat). Valen solo cuando una persona firma su línea.
+- **Nombres acordados:** interruptores al compilar `BLOQUEO_CAPTURAS` (encendido por omisión), `OBSERVAR_TLS`, `OBSERVAR_DISPOSITIVO`, `DIAGNOSTICO_SEGURIDAD`, `APP_CHECK`, `SUGERENCIA_OFICIO` y `BLOQUEO_EN_CHAT` (apagados); encabezado `X-Firebase-AppCheck`; servidor `AppCheck__Modo` (`off` u `observe`).
+- **Dueños de cambios nativos:** 048 es dueña de `FlutterFragmentActivity`, `USE_BIOMETRIC` y el canal `knock/pantalla`; 049 usa el canal `knock/integridad` sin tocar manifiesto ni Gradle; 050 y 051 no tocan el manifiesto.
+- **A evitar:** presentar la observación como un control activo; llamar aprendizaje automático al respaldo por palabras o a «Recomendadas»; mostrar el `puntaje` como acierto; activar «Aplicar» de App Check en Firebase; capturar con la compilación publicada pantallas marcadas como seguras (usar la de demostración).
 
 ## 2026-11-27 — Pantalla del chat (KNOCK-72, spec 047)
 - **Cambio:** se abre una conversación desde la lista, desde «Preguntar» en la comparación y desde «Chatear» en «Solicitudes nuevas»; muestra el historial por páginas, recibe en vivo por el canal que ya existía, envía, marca leído y muestra el motivo de cierre. Las rutas de conversaciones quedan fuera de la caché. Sin dependencias nuevas.
