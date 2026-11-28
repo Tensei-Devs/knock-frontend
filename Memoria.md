@@ -984,3 +984,9 @@
 - **Acción nueva en CI:** `SonarSource/sonarqube-scan-action` v8.5.1, fijada a SHA. Sin dependencias nuevas en la app ni en el panel.
 - **Pendiente:** no habrá análisis hasta que el workflow y el cambio de `ci-pr` lleguen a `main` con la promoción; sin ejecutar todavía contra SonarQube Cloud; falta ver `panel/coverage/panel/lcov.info` en una corrida real. Los scripts de `scripts/` y `app/tool/`, y el código nativo de `app/android/`, quedan fuera del alcance.
 - **A evitar:** volver a encender el «Automatic Analysis» (choca con el análisis por CI) o agregar el análisis a `gate` o a un disparo por PR.
+
+## 2026-11-28 — KNOCK-119 · Responder una reprogramación (spec 040, VIS-05)
+- **Qué entra:** `AccionesVisitaRepository.responderReprogramacion` → `POST /api/v1/visitas/{id}/reprogramar/respuesta` con `{ acepta }`; lee `{ visitaId, aceptada, fechaHora, reprogramaciones }` de `contract/api-89d9be3` (ADR-007) y valida que `visitaId` sea el pedido. 404 (ajena o inexistente), 409 `no_pending_proposal`, 400/422 y 429 son `Failure` y no se reintentan.
+- **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
+- **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
+- **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
