@@ -1,5 +1,12 @@
 # Memoria — knock-frontend
 
+## 2026-11-28 — Borradores de specs 048 a 052: protección del cliente, chat y Azure (KNOCK-266)
+- **Cambio:** specs en estado Borrador, sin código ni dependencias: 048 (capturas y bloqueo local), 049 (certificado y señales de teléfono, solo observación), 050 (App Check en observación), 051 (sugerencia de oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure) y 052 (bloquear desde el chat por conversación, nueva). Acompañan a las specs 065 a 067 del backend.
+- **Enmiendas propuestas sin firma** en specs aprobadas: 016 y 018 (ventana segura en lugar de «sin `FLAG_SECURE`»), 028 (lista de permisos del manifiesto con `USE_BIOMETRIC`), 033 y 047 (bloqueo desde el chat). Valen solo cuando una persona firma su línea.
+- **Nombres acordados:** interruptores al compilar `BLOQUEO_CAPTURAS` (encendido por omisión), `OBSERVAR_TLS`, `OBSERVAR_DISPOSITIVO`, `DIAGNOSTICO_SEGURIDAD`, `APP_CHECK`, `SUGERENCIA_OFICIO` y `BLOQUEO_EN_CHAT` (apagados); encabezado `X-Firebase-AppCheck`; servidor `AppCheck__Modo` (`off` u `observe`).
+- **Dueños de cambios nativos:** 048 es dueña de `FlutterFragmentActivity`, `USE_BIOMETRIC` y el canal `knock/pantalla`; 049 usa el canal `knock/integridad` sin tocar manifiesto ni Gradle; 050 y 051 no tocan el manifiesto.
+- **A evitar:** presentar la observación como un control activo; llamar aprendizaje automático al respaldo por palabras o a «Recomendadas»; mostrar el `puntaje` como acierto; activar «Aplicar» de App Check en Firebase; capturar con la compilación publicada pantallas marcadas como seguras (usar la de demostración).
+
 ## 2026-11-27 — Referencia de mercado al cotizar (KNOCK-109, spec 038, enmienda de la referencia)
 - **Avance:** el formulario de cotizar (`cotizar_real.dart`) muestra una tarjeta con `GET /api/v1/cotizaciones/referencia-mercado?oficio={clave}&tipoTrabajo={tipo}`: con `mercado` el rango y la mediana, con `categoria` además «Referencia general del oficio.» y con `sin_datos` el aviso. «Usar este rango» solo aparece con `p25 < p75`; cambia el formulario a rango con esos montos y no envía nada. Textos `cotizarReferencia*` en es/en.
 - **Decisión:** la solicitud ahora guarda `oficioClave` (de `oficio.clave`) para la consulta. La referencia se vuelve a pedir al cambiar el tipo de precio y se descarta al salir (`autoDispose`, sin reintento automático). Una falla solo muestra el mensaje del catálogo: nunca impide cotizar (CA-F02).
