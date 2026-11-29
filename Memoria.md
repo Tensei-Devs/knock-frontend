@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-11-28 — Bloquear desde el chat, por conversación (spec 052, KNOCK-266)
+- **Avance:** con `BLOQUEO_EN_CHAT` encendido (apagado por omisión), el menú del chat ofrece «Bloquear» al cliente y al técnico, con o sin visita, y sustituye al flujo por visita (CA-12). Confirma, manda un solo `POST /api/v1/me/bloqueos/conversaciones/{id}` sin cuerpo, relee la conversación una vez y ofrece «Deshacer» 10 s (`DELETE /api/v1/me/bloqueos/{bloqueoId}`). «Personas bloqueadas» suma la sección «Bloqueadas desde un chat» (`GET /me/bloqueos/conversaciones`, 20 por página), con la etiqueta tal cual llega.
+- **Decisión:** 404 y 422 del bloqueo dan el mismo `NoEncontradoFailure` y en el chat se leen como «Esta conversación ya no está disponible.», sin tipo nuevo en el `Failure` sellado. El chat usa el repositorio directamente y luego invalida la lista, para no pedirla desde la conversación. `/me/bloqueos` queda fuera de la caché de respuestas (también la lista de la 033). El `SnackBar` de «Deshacer» lleva `persist: false`: con acción, Flutter lo deja fijo.
+- **A evitar:** mandar identificadores de persona, completar la etiqueta o mostrar el `bloqueoId`; cerrar u ocultar la conversación por cuenta de la app.
+- **Pendiente:** el recorrido con dos cuentas contra backend 066 desplegado (las rutas aún no existen) y encender el interruptor (D-01).
+
 ## 2026-11-28 — Borradores de specs 048 a 052: protección del cliente, chat y Azure (KNOCK-266)
 - **Cambio:** specs en estado Borrador, sin código ni dependencias: 048 (capturas y bloqueo local), 049 (certificado y señales de teléfono, solo observación), 050 (App Check en observación), 051 (sugerencia de oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure) y 052 (bloquear desde el chat por conversación, nueva). Acompañan a las specs 065 a 067 del backend.
 - **Enmiendas propuestas sin firma** en specs aprobadas: 016 y 018 (ventana segura en lugar de «sin `FLAG_SECURE`»), 028 (lista de permisos del manifiesto con `USE_BIOMETRIC`), 033 y 047 (bloqueo desde el chat). Valen solo cuando una persona firma su línea.

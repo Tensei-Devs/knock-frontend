@@ -1540,5 +1540,11 @@
   "cotizarReferenciaRango": "Other technicians charge ${p25} to ${p75}. Most common: ${mediana}.",
   "cotizarReferenciaCategoria": "General reference for this trade.",
   "cotizarReferenciaSinDatos": "There isn’t enough data for a reference yet.",
-  "cotizarReferenciaUsarRango": "Use this range"
+  "cotizarReferenciaUsarRango": "Use this range",
+  "bloqueoChatConfirmarTexto": "You won’t be able to message each other. They aren’t told you blocked them. You can undo this.",
+  "bloqueoChatDeshecho": "You unblocked this person. It may take up to a minute before you can message each other again.",
+  "bloqueoChatNoDisponible": "This chat is no longer available.",
+  "bloqueoChatErrorServicio": "We couldn’t block right now; nothing was changed. Try again shortly.",
+  "bloqueoChatSeccion": "Blocked from a chat",
+  "bloqueoChatVacio": "You haven’t blocked anyone from a chat."
 }

@@ -2960,5 +2960,11 @@
   },
   "cotizarReferenciaCategoria": "Referencia general del oficio.",
   "cotizarReferenciaSinDatos": "Todavía no hay suficientes datos para darte una referencia.",
-  "cotizarReferenciaUsarRango": "Usar este rango"
+  "cotizarReferenciaUsarRango": "Usar este rango",
+  "bloqueoChatConfirmarTexto": "No podrán escribirse. No se le avisa que la bloqueaste. Puedes deshacerlo.",
+  "bloqueoChatDeshecho": "Desbloqueaste a esta persona. Puede tardar hasta un minuto en poder escribirse de nuevo.",
+  "bloqueoChatNoDisponible": "Esta conversación ya no está disponible.",
+  "bloqueoChatErrorServicio": "No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un momento.",
+  "bloqueoChatSeccion": "Bloqueadas desde un chat",
+  "bloqueoChatVacio": "No has bloqueado a nadie desde un chat."
 }

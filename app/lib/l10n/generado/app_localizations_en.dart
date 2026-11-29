@@ -3153,4 +3153,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cotizarReferenciaUsarRango => 'Use this range';
+
+  @override
+  String get bloqueoChatConfirmarTexto =>
+      'You won’t be able to message each other. They aren’t told you blocked them. You can undo this.';
+
+  @override
+  String get bloqueoChatDeshecho =>
+      'You unblocked this person. It may take up to a minute before you can message each other again.';
+
+  @override
+  String get bloqueoChatNoDisponible => 'This chat is no longer available.';
+
+  @override
+  String get bloqueoChatErrorServicio =>
+      'We couldn’t block right now; nothing was changed. Try again shortly.';
+
+  @override
+  String get bloqueoChatSeccion => 'Blocked from a chat';
+
+  @override
+  String get bloqueoChatVacio => 'You haven’t blocked anyone from a chat.';
 }
