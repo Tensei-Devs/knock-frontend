@@ -1027,3 +1027,9 @@
 - **Pruebas:** `scripts/ci/test_branch_rules.py` (5 casos nuevos de rutas y rangos) y `test_detect_changes.py`.
 - **Pendiente:** confirmar en SonarQube Cloud que S8707, S8705 y S5443 se cierran (el análisis solo corre desde `main`); el backend tiene los mismos scripts y debe usar la misma implementación.
 - **A evitar:** pasar a estos scripts rutas fuera del repositorio sin ampliar las raíces a propósito.
+## 2026-11-29 — KNOCK-297 · Alcance del análisis de SonarQube Cloud (plan para llegar a A)
+- **Qué cambió:** `sonar-project.properties`: `scripts`, `app/tool`, `.github`, `panel/Dockerfile` y `app/android/app` entran como código analizado (antes solo `app/lib`, `panel/src` y `landing`: lo de fuera dejaba de revisarse); las pruebas de Python (`scripts/**/test_*.py`, `app/tool/test_*.py`) pasan a `sonar.tests`; `scripts/**`, `app/tool/**` y lo generado (`*.g.dart`, `*.freezed.dart`) salen del cálculo de cobertura pero siguen analizándose para issues. `app/test` y `app/integration_test` ya estaban en `sonar.tests`.
+- **Decisión:** `app/lib/features/maqueta` NO se excluye de la cobertura: es parte de la app (se activa con `MODO_MAQUETA`) y José no ha decidido excluirla.
+- **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
+- **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
+- **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
