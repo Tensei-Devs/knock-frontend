@@ -122,7 +122,16 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, enmie
 - **Sin probar** contra el servidor desplegado: las rutas no existen aún.
 - **Estimación sin medir:** 5 a 7 horas de app y pruebas, sin contar CI ni revisión.
 
+## Nota de enmienda (2026-11-29, decisiones pendientes)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la spec está Aprobada y §12 sigue sin registro de respuesta.
+- **E-01:** D-01 (cuándo encender `BLOQUEO_EN_CHAT` en la publicada) queda **pendiente**: sigue apagado por omisión. · Responsable: José Julián Hernández Hernández (quien aprueba).
+- **E-02:** D-02 se acepta según su propuesta: aviso de 10 segundos con «Deshacer», como ya está implementado (Memoria, 2026-11-28); la lista de bloqueados siempre permite desbloquear.
+- **Estado verificado el 2026-11-29:** implementada en la app detrás del interruptor; falta el recorrido con dos cuentas contra el backend 066 desplegado.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 (decisiones pendientes) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

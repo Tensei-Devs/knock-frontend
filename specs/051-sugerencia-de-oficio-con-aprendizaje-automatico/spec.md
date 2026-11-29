@@ -110,7 +110,16 @@ CA-01 a CA-13 con pruebas en verde, CI en verde, revisión de una persona, backe
 - **Sin probar:** nada contra el servidor desplegado; el recurso de Azure no existe todavía.
 - **Estimación sin medir:** 4 a 6 horas de app y pruebas, sin contar CI, revisión ni despliegue.
 
+## Nota de enmienda (2026-11-29, decisiones pendientes)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la spec está Aprobada y §12 sigue sin registro de respuesta; la app ya tiene la función detrás del interruptor.
+- **E-01:** D-01 depende de D-01 a D-03 de la spec 067 del backend, que allí siguen redactadas como propuestas: **pendiente**. D-02 (publicar con `SUGERENCIA_OFICIO` encendido) y D-03 (paso previo «No sé cuál», que exigiría enmendar la spec 015): **pendientes**. · Responsable: José Julián Hernández Hernández (quien aprueba).
+- **E-02:** Mientras tanto `SUGERENCIA_OFICIO` sigue apagado por omisión (CA-01) y no hay paso «No sé cuál».
+- **Nota de hecho:** D-01 dice «sin ellas no se escribe código», y el código de la app ya existe con el interruptor apagado (Memoria, 2026-11-28). Quien aprueba lo acepta al firmar o lo pide retirar.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 (decisiones pendientes) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

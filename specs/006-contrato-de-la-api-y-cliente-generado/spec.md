@@ -51,7 +51,17 @@ Consume `contracts/openapi.v1.json` (versión vendorizada del OpenAPI del backen
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-29, excepción del cliente generado)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (excepción del cliente generado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** §2 fija «nadie escribe llamadas HTTP a mano», y `docs/decisiones/ADR-007-excepcion-temporal-cliente-generado.md` (Aprobada, **vence el 2026-12-15**) permite repositorios escritos a mano. La spec no lo decía.
+- **E-01:** Hasta el 2026-12-15, la regla de §2 admite la excepción de ADR-007, **solo** con sus condiciones, sus enmiendas firmadas y su alcance. Esta nota no amplía el alcance ni la fecha: cualquier cambio de la excepción se hace en el ADR.
+- **E-02:** Al vencer, la regla de §2 vuelve a aplicar completa: antes de esa fecha se vendoriza el contrato, se regenera el cliente y se sustituyen los repositorios escritos a mano.
+- **No cambia:** CA-01 y CA-02 (el cliente generado no se edita a mano) ni la verificación del CI.
+- **Pendiente:** planear la regeneración antes del 2026-12-15, o renovar el ADR. · Responsable: José Julián Hernández Hernández (quien aprueba).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 (excepción del cliente generado) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
