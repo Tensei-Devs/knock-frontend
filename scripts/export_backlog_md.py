@@ -23,6 +23,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
+from branch_rules import ruta_segura  # noqa: E402  (misma validación de rutas que usa el CI)
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "backlog"
 ID = re.compile(r"^(HU-\d{3}|TT-[A-Z]+-\d{2})(?:[_ ]|$)")
@@ -169,8 +172,9 @@ NOTICE = ("> Documento **generado** desde la ficha del backlog (`{src}`) con `sc
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--docx-dir", required=True, type=Path)
-    parser.add_argument("--jira-csv", required=True, type=Path)
+    # Las fichas viven en «Documentacion», hermana de los repositorios: se acepta lo que cuelgue de la carpeta que contiene este.
+    parser.add_argument("--docx-dir", required=True, type=lambda v: ruta_segura(v, ROOT.parent))
+    parser.add_argument("--jira-csv", required=True, type=lambda v: ruta_segura(v, ROOT.parent))
     parser.add_argument("--check", action="store_true", help="no escribe; falla si docs/backlog no coincide")
     args = parser.parse_args()
 
