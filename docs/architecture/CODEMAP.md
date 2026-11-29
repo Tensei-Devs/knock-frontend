@@ -1,19 +1,19 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-29T01:09:04Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-29T19:23:03Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
 
 | Módulo | Capas | Archivos | Tipos | Métodos públicos |
 |---|---|---|---|---|
-| `actividad` | -, data, domain, presentation | 48 | 130 | 163 |
+| `actividad` | -, data, domain, presentation | 50 | 135 | 164 |
 | `app` | - | 3 | 2 | 5 |
 | `asistente` | -, data, domain, presentation | 5 | 13 | 13 |
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 9 |
-| `config` | core | 5 | 0 | 1 |
+| `config` | core | 7 | 0 | 1 |
 | `cuenta` | -, data, domain, presentation | 27 | 43 | 55 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
@@ -22,9 +22,9 @@
 | `explorar` | -, data, domain, presentation | 7 | 11 | 7 |
 | `home` | -, components, pages | 3 | 2 | 0 |
 | `inicio` | -, data, domain, presentation | 26 | 51 | 36 |
-| `l10n` | - | 3 | 4 | 217 |
+| `l10n` | - | 3 | 4 | 219 |
 | `layout` | core | 1 | 1 | 0 |
-| `maqueta` | - | 67 | 325 | 605 |
+| `maqueta` | - | 69 | 332 | 617 |
 | `mensajes` | -, data, domain, presentation | 15 | 31 | 45 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | core | 7 | 17 | 20 |
@@ -36,7 +36,7 @@
 | `preferencias` | core | 6 | 12 | 25 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
 | `red` | core | 9 | 6 | 22 |
-| `reportes` | -, data, domain, presentation | 6 | 13 | 21 |
+| `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 46 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -45,7 +45,7 @@
 | `tema` | core | 6 | 11 | 5 |
 | `trabajo` | -, data, domain, presentation | 10 | 29 | 27 |
 | `verificacion` | -, data, domain, presentation | 5 | 5 | 2 |
-| `visita` | -, data, domain, presentation | 15 | 24 | 25 |
+| `visita` | -, data, domain, presentation | 15 | 25 | 26 |
 | `widgets` | core | 5 | 6 | 6 |
 
 ## Tipos con el mismo nombre en varios lugares
@@ -92,6 +92,8 @@
   - `cancelar()`:24, `subirFoto()`:78, `crear()`:81, `obtener()`:122, `listar()`:129, `cotizaciones()`:136, `elegir()`:166, `obtenerVisita()`:215, `pedirAviso()`:244, `cotizacion()`:262, `etiquetarComoElServidor()`:356, `ordenarComoElServidor()`:393, `porCalificacion()`:397, `porTope()`:399
 - `app/lib/features/actividad/data/subida_de_fotos_api.dart` — class `SubidaDeFotosApi`, class `_Enlace`
   - `subir()`:44
+- `app/lib/features/actividad/data/sugerencia_oficio_api.dart` — class `SugerenciaOficioApi`
+  - `sugerir()`:18
 - `app/lib/features/actividad/data/visita_contrato_mapper.dart` — class `VisitaContratoMapper`
   - `visita()`:14, `aviso()`:51
 - `app/lib/features/actividad/data/visita_local_repository.dart` — class `VisitaLocalRepositorySeguro`
@@ -115,6 +117,7 @@
 - `app/lib/features/actividad/domain/solicitud.dart` — enum `EstadoSolicitud`, class `Solicitud`, class `PrellenadoSolicitud`, class `NuevaSolicitud`
   - `desdeTexto()`:21
 - `app/lib/features/actividad/domain/solicitud_repository.dart` — class `SolicitudRepository`, class `BorradorSolicitudRepository`, class `FuenteDeFotos`
+- `app/lib/features/actividad/domain/sugerencia_oficio.dart` — enum `FuenteDeSugerencia`, class `OficioSugerido`, class `SugerenciaDeOficio`, class `SugerenciaOficioRepository`
 - `app/lib/features/actividad/domain/validacion_solicitud.dart` — enum `ErrorDeLargo`, enum `ErrorDeFotos`
   - `largoVisible()`:30, `validarDescripcion()`:40, `validarDireccion()`:44, `validarCantidadDeFotos()`:48, `puedeAgregarFoto()`:55, `soloFecha()`:58, `diasPermitidos()`:65, `esDiaPermitido()`:74, `diaDelContrato()`:78, `dos()`:79
 - `app/lib/features/actividad/domain/vencimiento.dart` — class `ZonaMexico`, class `PresentacionVencimiento`, class `VencimientoAbsoluto`, class `VencimientoRelativo`, class `MenosDeUnaHora`, class `VencimientoCerrando`, class `Vencimiento`
@@ -262,9 +265,11 @@
 - `app/lib/core/config/asistente_ia.dart` — —
 - `app/lib/core/config/aviso_de_privacidad.dart` — —
   - `direccionDelAvisoDePrivacidad()`:17
+- `app/lib/core/config/bloqueo_en_chat.dart` — —
 - `app/lib/core/config/exportacion_de_datos.dart` — —
 - `app/lib/core/config/modo_maqueta.dart` — —
 - `app/lib/core/config/subida_de_fotos.dart` — —
+- `app/lib/core/config/sugerencia_oficio.dart` — —
 
 ### cuenta
 
@@ -503,7 +508,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:5453, `isSupported()`:5458, `shouldReload()`:5462, `lookupAppLocalizations()`:5465
+  - `of()`:70, `load()`:5561, `isSupported()`:5566, `shouldReload()`:5570, `lookupAppLocalizations()`:5573
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:540, `entradaCodigoEnviadoA()`:603, `entradaReenviarEn()`:617, `previaExpertosCerca()`:699, `previaPinSemantica()`:710, `previaTarjetaSemantica()`:715 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -531,6 +536,8 @@
   - `build()`:79, `build()`:127, `build()`:158, `build()`:226
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `CotizacionesEnviadasReal`
   - `precioDeCotizacion()`:14, `build()`:29, `textosDeLista()`:55, `textoDeError()`:63, `filas()`:71, `hayMas()`:77, `reintentar()`:80, `cargarMas()`:84, `build()`:162, `textosDeLista()`:202, `textoDeError()`:210, `filas()`:218, `hayMas()`:223, `reintentar()`:226, `cargarMas()`:230
+- `app/lib/features/maqueta/bloqueo_de_chat_real.dart` — class `_Confirmacion`, class `_ConfirmacionState`, class `BloqueadosDesdeChatReales`, class `_FilaDeChat`, class `_FilaDeChatState`
+  - `textoDeErrorDeChat()`:19, `bloquearDesdeChat()`:36, `build()`:125, `textosDeLista()`:154, `filas()`:166, `hayMas()`:172, `reintentar()`:175, `cargarMas()`:179, `build()`:217
 - `app/lib/features/maqueta/bloqueos_reales.dart` — class `PersonasBloqueadasReales`, class `_FilaBloqueada`, class `DesbloquearReal`, class `_DesbloquearRealState`, class `BloquearReal`, class `_ConfirmarBloqueo`, class `_ConfirmarBloqueoState`
   - `textosDeLista()`:30, `filas()`:42, `hayMas()`:47, `reintentar()`:50, `cargarMas()`:54, `build()`:64, `build()`:121, `build()`:148, `build()`:261
 - `app/lib/features/maqueta/boton_conversacion.dart` — class `BotonConversacion`, class `_BotonConversacionState`
@@ -548,7 +555,7 @@
 - `app/lib/features/maqueta/confianza_real.dart` — class `ConfianzaReal`, class `_Tarjeta`, class `GuardarTecnicoReal`, class `_GuardarTecnicoState`
   - `idDeTecnicoReal()`:15, `build()`:33, `stack()`:36, `build()`:73, `build()`:140
 - `app/lib/features/maqueta/conversacion_real.dart` — class `ConversacionReal`, class `_ConversacionRealState`, class `_Burbuja`
-  - `initState()`:41, `didChangeAppLifecycleState()`:67, `dispose()`:101, `build()`:110, `LayoutBuilder()`:161, `NotificationListener()`:222, `PopupMenuButton()`:326, `build()`:355
+  - `initState()`:43, `didChangeAppLifecycleState()`:69, `dispose()`:103, `build()`:112, `LayoutBuilder()`:163, `NotificationListener()`:224, `abrir()`:306, `PopupMenuButton()`:353, `build()`:379
 - `app/lib/features/maqueta/conversaciones_reales.dart` — class `ConversacionesReales`, class `_ConversacionesRealesState`
   - `initState()`:24, `dispose()`:69, `build()`:76
 - `app/lib/features/maqueta/cotizar_real.dart` — class `CotizarReal`, class `_Detalle`, class `_Envio`, class `_EnvioState`, class `_ReferenciaDeMercado`
@@ -609,9 +616,9 @@
 - `app/lib/features/maqueta/pantallas_buscar.dart` — class `BuscarScreen`, class `_BuscarScreenState`, class `PerfilScreen`, class `_PerfilScreenState`, class `OpinionesScreen`, class `_OpinionesScreenState`, class `AsistenteScreen`, class `_AsistenteScreenState`
   - `provCard()`:26, `CardK()`:28, `initState()`:90, `dispose()`:96, `build()`:160, `reviewW()`:397, `build()`:504, `PerfilTecnicoReal()`:509, `build()`:979, `initState()`:1163, `dispose()`:1182, `build()`:1281, `composerK()`:1519, `quickK()`:1525, `burbujaK()`:1527
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
-  - `hoja()`:44, `build()`:67, `MaqBuilder()`:79, `build()`:390, `editarDatos()`:396, `FieldK()`:461, `cambiarNumero()`:523, `e()`:540, `phone()`:541, `build()`:882, `build()`:944, `Pg()`:967, `CardK()`:987, `build()`:1032, `build()`:1163, `build()`:1228, `build()`:1409, `build()`:1480, `build()`:1538, `MaqBuilder()`:1540, `build()`:1672, `dispose()`:1794, `build()`:1800, `build()`:1859, `EliminadaReal()`:1861 …
+  - `hoja()`:46, `build()`:69, `MaqBuilder()`:81, `build()`:392, `editarDatos()`:398, `FieldK()`:463, `cambiarNumero()`:525, `e()`:542, `phone()`:543, `build()`:884, `build()`:946, `Pg()`:969, `CardK()`:989, `build()`:1034, `build()`:1165, `build()`:1230, `build()`:1411, `build()`:1482, `build()`:1540, `MaqBuilder()`:1542, `build()`:1674, `dispose()`:1796, `build()`:1802, `build()`:1861, `EliminadaReal()`:1863 …
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
-  - `initState()`:83, `dispose()`:91, `build()`:148, `FieldK()`:428, `build()`:508, `step()`:514, `stateK0()`:631, `widenBlock()`:657, `initState()`:716, `dispose()`:741, `showModalBottomSheet()`:751, `build()`:1462, `CardK()`:1496, `BtnK()`:1615
+  - `initState()`:91, `dispose()`:99, `build()`:156, `FieldK()`:453, `build()`:533, `step()`:539, `stateK0()`:656, `widenBlock()`:682, `initState()`:741, `dispose()`:766, `showModalBottomSheet()`:776, `build()`:1487, `CardK()`:1521, `BtnK()`:1640
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
   - `registrarRutasTecnico()`:47, `dispose()`:160, `clean()`:239, `advErrors()`:241, `initState()`:290, `dispose()`:297, `build()`:533, `openVerif()`:908, `privacyCard()`:929, `BtnK()`:1110, `build()`:1135, `initState()`:1267, `dispose()`:1273, `build()`:1279, `build()`:1422, `build()`:1511, `visitCard()`:1605, `BtnK()`:1673, `reqCard()`:1830, `workFab()`:1881, `Positioned()`:1888, `build()`:1950, `verifRow()`:1962, `build()`:2265, `build()`:2365 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
@@ -638,6 +645,8 @@
   - `build()`:16, `GroupK()`:20, `BtnK()`:82, `haceTiempo()`:117
 - `app/lib/features/maqueta/solicitudes_reales.dart` — —
   - `claveDeOficio()`:19, `estadoDeJob()`:33, `preferenciaDeSolicitud()`:47, `jobDeSolicitud()`:57, `cuandoDeCotizacion()`:87, `provDeTecnico()`:93, `quoteDeCotizacion()`:120, `textoDeErrorReal()`:140, `provDeVisita()`:165, `aplicarVisitaAlJob()`:193, `coloniaIdDeLaPersona()`:211, `crearSolicitudReal()`:233
+- `app/lib/features/maqueta/sugerir_oficio_real.dart` — class `SugerirOficioReal`, class `_SugerirOficioRealState`
+  - `build()`:107, `stack()`:117
 - `app/lib/features/maqueta/tecnico_estado.dart` — class `Cliente`, class `Cot`, class `Borrador`, class `Bitacora`, class `Req`, class `Visita`, class `Opinion`, class `Trabajo`, class `AvisoT`, class `Yo`, class `TecEstado`
   - `cliente()`:18, `copy()`:89, `seed()`:261, `dl()`:262, `seedDemo()`:340, `req()`:419, `reqOfClient()`:420, `visita()`:421, `dayLabel()`:432, `verifLabel()`:441, `register()`:453, `defaultSvcs()`:493, `syncMe()`:509, `verifSkip()`:587, `verifSend()`:596, `startTicker()`:619, `dispose()`:661, `ensureThread()`:664, `workerMsgs()`:668, `t()`:680, `workerSay()`:707, `reject()`:732, `dayIndexFor()`:807, `norm()`:808, `summary0()`:823 …
 - `app/lib/features/maqueta/terminar_servicio_real.dart` — class `TerminarServicioReal`, class `_TerminarState`
@@ -909,17 +918,19 @@
 **data**
 
 - `app/lib/features/reportes/data/reportes_repository_api.dart` — class `ReportesRepositoryApi`
-  - `destinoDeVisita()`:18, `crear()`:36, `listar()`:74, `apelar()`:80, `bloquear()`:97, `desbloquear()`:113, `bloqueados()`:117
+  - `destinoDeVisita()`:22, `crear()`:40, `listar()`:78, `apelar()`:84, `bloquear()`:101, `desbloquear()`:117, `bloqueados()`:121, `bloquearConversacion()`:129, `desbloquearPorId()`:149, `bloqueadosDesdeChat()`:160
 
 **domain**
 
-- `app/lib/features/reportes/domain/reporte.dart` — enum `MotivoDeReporte`, class `DestinoDeReporte`, class `NuevoReporte`, class `ReporteCreado`, class `ResumenDeReporte`, class `PaginaReportes`, class `PersonaBloqueada`, class `PaginaBloqueados`, class `ReportesRepository`, class `BloqueosRepository`
+- `app/lib/features/reportes/domain/reporte.dart` — enum `MotivoDeReporte`, class `DestinoDeReporte`, class `NuevoReporte`, class `ReporteCreado`, class `ResumenDeReporte`, class `PaginaReportes`, class `PersonaBloqueada`, class `PaginaBloqueados`, class `ReportesRepository`, class `BloqueosRepository`, class `BloqueoDeChat`, class `PaginaBloqueosDeChat`, class `BloqueosDeChatRepository`
   - `desdeTexto()`:20
 
 **presentation**
 
 - `app/lib/features/reportes/presentation/bloqueos_controller.dart` — class `BloqueosController`
   - `build()`:13, `reintentar()`:19, `cursorDe()`:22, `pedirPagina()`:25, `unirPaginas()`:30, `bloquear()`:40, `desbloquear()`:51
+- `app/lib/features/reportes/presentation/bloqueos_de_chat_controller.dart` — class `BloqueosDeChatController`
+  - `build()`:15, `reintentar()`:21, `cursorDe()`:24, `pedirPagina()`:27, `unirPaginas()`:32, `desbloquear()`:41
 - `app/lib/features/reportes/presentation/mis_reportes_controller.dart` — class `MisReportesController`
   - `build()`:13, `reintentar()`:19, `cursorDe()`:22, `pedirPagina()`:25, `unirPaginas()`:30, `apelar()`:37
 
@@ -1146,7 +1157,7 @@
 **data**
 
 - `app/lib/features/visita/data/acciones_visita_repository_api.dart` — class `AccionesVisitaRepositoryApi`
-  - `cancelar()`:35, `reprogramar()`:44, `reportarNoTerminado()`:59, `clienteAusente()`:65, `tecnicoAusente()`:69, `terminar()`:80
+  - `cancelar()`:36, `reprogramar()`:45, `responderReprogramacion()`:60, `reportarNoTerminado()`:76, `clienteAusente()`:82, `tecnicoAusente()`:86, `terminar()`:97
 - `app/lib/features/visita/data/agenda_repository_api.dart` — class `AgendaRepositoryApi`
   - `listar()`:12
 - `app/lib/features/visita/data/permiso_fotos_repository_api.dart` — class `PermisoFotosRepositoryApi`
@@ -1158,7 +1169,7 @@
 
 **domain**
 
-- `app/lib/features/visita/domain/acciones_visita.dart` — class `VisitaCancelada`, class `PropuestaDeFecha`, class `ReglasDeVisita`, class `AccionesVisitaRepository`
+- `app/lib/features/visita/domain/acciones_visita.dart` — class `VisitaCancelada`, class `PropuestaDeFecha`, class `RespuestaDeReprogramacion`, class `ReglasDeVisita`, class `AccionesVisitaRepository`
 - `app/lib/features/visita/domain/agenda.dart` — class `VisitaAgenda`, class `PaginaAgenda`, class `AgendaRepository`
 - `app/lib/features/visita/domain/permiso_fotos.dart` — class `PermisoDeFotos`, class `PermisoFotosRepository`
 - `app/lib/features/visita/domain/precio_de_visita.dart` — class `CotizacionFinal`, class `AjusteDePrecio`, class `PrecioDeVisita`, class `PrecioDeVisitaRepository`

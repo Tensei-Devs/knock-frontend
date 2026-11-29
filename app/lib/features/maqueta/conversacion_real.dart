@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/sesion/sesion.dart';
+import 'package:app/core/config/bloqueo_en_chat.dart';
+import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/perfil_publico_real.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
@@ -289,7 +291,10 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
     );
   }
 
-  /// Solo lo que se puede cumplir; sin opciones no hay menú (CA-15).
+  /// Solo lo que se puede cumplir; sin opciones no hay menú (spec 047,
+  /// CA-15). Con `BLOQUEO_EN_CHAT` encendido, «Bloquear» va por conversación
+  /// para los dos roles y sustituye al flujo por visita (spec 052, CA-02 y
+  /// CA-12).
   Widget? _menu(
     BuildContext context,
     AppLocalizations t,
@@ -297,38 +302,57 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
   ) {
     final tecnicoId = widget.tecnicoId;
     final visitaId = detalle.visitaId;
-    final opciones = <(String, WidgetBuilder)>[
+    final enChat = ref.watch(bloqueoEnChatActivoProvider);
+    void abrir(WidgetBuilder pantalla) => unawaited(
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: pantalla)),
+    );
+    final opciones = <(String, VoidCallback)>[
       if (detalle.esCliente && tecnicoId != null)
         (
           t.conversacionVerPerfil,
-          (_) => Pg(
-            backLabel: t.conversacionAtras,
-            title: detalle.contraparte.nombre,
-            body: PerfilPublicoReal(tecnicoId: tecnicoId, conSesion: true),
+          () => abrir(
+            (_) => Pg(
+              backLabel: t.conversacionAtras,
+              title: detalle.contraparte.nombre,
+              body: PerfilPublicoReal(tecnicoId: tecnicoId, conSesion: true),
+            ),
           ),
         ),
-      if (detalle.esCliente && visitaId != null) ...[
+      if (detalle.esCliente && visitaId != null)
         (
           t.conversacionReportar,
-          (_) => ReportarReal(visitaId: visitaId, trabajo: detalle.servicio),
-        ),
-        (
-          t.conversacionBloquear,
-          (_) => Pg(
-            backLabel: t.conversacionAtras,
-            title: t.bloqueosPantallaBloquear,
-            body: BloquearReal(visitaId: visitaId, trabajo: detalle.servicio),
+          () => abrir(
+            (_) => ReportarReal(visitaId: visitaId, trabajo: detalle.servicio),
           ),
         ),
-      ],
+      if (enChat)
+        (
+          t.conversacionBloquear,
+          () => unawaited(
+            bloquearDesdeChat(
+              context,
+              ref,
+              conversacionId: widget.conversacionId,
+              alBloquear: () => unawaited(_controller.releer()),
+            ),
+          ),
+        )
+      else if (detalle.esCliente && visitaId != null)
+        (
+          t.conversacionBloquear,
+          () => abrir(
+            (_) => Pg(
+              backLabel: t.conversacionAtras,
+              title: t.bloqueosPantallaBloquear,
+              body: BloquearReal(visitaId: visitaId, trabajo: detalle.servicio),
+            ),
+          ),
+        ),
     ];
     if (opciones.isEmpty) return null;
     return PopupMenuButton<int>(
       tooltip: t.conversacionMenu,
-      onSelected: (i) => unawaited(
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: opciones[i].$2)),
-      ),
+      onSelected: (i) => opciones[i].$2(),
       itemBuilder: (_) => [
         for (final (i, opcion) in opciones.indexed)
           PopupMenuItem(value: i, child: Text(opcion.$1)),

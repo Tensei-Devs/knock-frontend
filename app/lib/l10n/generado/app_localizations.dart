@@ -5443,6 +5443,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Usar este rango'**
   String get cotizarReferenciaUsarRango;
+
+  /// No description provided for @bloqueoChatConfirmarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'No podrán escribirse. No se le avisa que la bloqueaste. Puedes deshacerlo.'**
+  String get bloqueoChatConfirmarTexto;
+
+  /// No description provided for @bloqueoChatDeshecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueaste a esta persona. Puede tardar hasta un minuto en poder escribirse de nuevo.'**
+  String get bloqueoChatDeshecho;
+
+  /// No description provided for @bloqueoChatNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta conversación ya no está disponible.'**
+  String get bloqueoChatNoDisponible;
+
+  /// No description provided for @bloqueoChatErrorServicio.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un momento.'**
+  String get bloqueoChatErrorServicio;
+
+  /// No description provided for @bloqueoChatSeccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueadas desde un chat'**
+  String get bloqueoChatSeccion;
+
+  /// No description provided for @bloqueoChatVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'No has bloqueado a nadie desde un chat.'**
+  String get bloqueoChatVacio;
+
+  /// No description provided for @sugerenciaOficioBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerir oficio con mi foto'**
+  String get sugerenciaOficioBoton;
+
+  /// No description provided for @sugerenciaOficioAvisoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Enviar tu foto a un servicio de Azure?'**
+  String get sugerenciaOficioAvisoTitulo;
+
+  /// No description provided for @sugerenciaOficioAvisoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.'**
+  String get sugerenciaOficioAvisoTexto;
+
+  /// No description provided for @sugerenciaOficioEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar la foto'**
+  String get sugerenciaOficioEnviar;
+
+  /// No description provided for @sugerenciaOficioNoEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'No enviar'**
+  String get sugerenciaOficioNoEnviar;
+
+  /// No description provided for @sugerenciaOficioRotuloAzure.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.'**
+  String get sugerenciaOficioRotuloAzure;
+
+  /// No description provided for @sugerenciaOficioRotuloReglas.
+  ///
+  /// In es, this message translates to:
+  /// **'Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.'**
+  String get sugerenciaOficioRotuloReglas;
+
+  /// No description provided for @sugerenciaOficioSinSugerencia.
+  ///
+  /// In es, this message translates to:
+  /// **'No estamos seguros. Elige el oficio que mejor describa tu problema.'**
+  String get sugerenciaOficioSinSugerencia;
+
+  /// No description provided for @sugerenciaOficioFotoNoUsable.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos usar esa foto. Prueba con otra o elige el oficio.'**
+  String get sugerenciaOficioFotoNoUsable;
+
+  /// No description provided for @sugerenciaOficioNoSePudo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos pedir la sugerencia. Revisa tu descripción y tu foto.'**
+  String get sugerenciaOficioNoSePudo;
+
+  /// No description provided for @sugerenciaOficioEspera.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchas consultas. Espera {segundos} segundos.'**
+  String sugerenciaOficioEspera(int segundos);
+
+  /// No description provided for @sugerenciaOficioNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'La sugerencia no está disponible. Puedes elegir el oficio.'**
+  String get sugerenciaOficioNoDisponible;
 }
 
 class _AppLocalizationsDelegate

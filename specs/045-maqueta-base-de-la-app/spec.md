@@ -86,7 +86,7 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - **E-02** Lo que no tiene backend se queda simulado y rotulado como ejemplo (spec 027, R-02) hasta que exista. La tabla `docs/demo-maqueta/ESTADO.md` pasa a ser la tabla pantalla → spec → estado (simulada / conectada).
 - **E-03** No se crean pantallas paralelas «reales» para lo que la maqueta ya cubre. Las pantallas de `features/actividad`, `features/cuenta` y similares que dupliquen una de la maqueta se retiran cuando esta quede conectada; sus controladores, repositorios y mapeadores se conservan.
 - **E-04** R-01 y CA-04 siguen igual: fuera de `features/maqueta/` solo se importa la fachada. La maqueta sí puede importar el dominio y los repositorios de las demás funciones.
-- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (spec 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
+- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (backend 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
 - **E-06** Orden de conexión: oficios y colonias, zona por código postal y lista de espera, mis sesiones; luego lectura de solicitudes; luego comparar cotizaciones, elegir, visita con código, «Ya llegué» y aviso de confianza.
 
 **Casos nuevos**
@@ -126,7 +126,17 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-17
 - [x] Sin conflicto con la constitución
 
+## Nota de enmienda (2026-11-29, rótulo de ejemplo)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (rótulo de ejemplo)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** E-02 y E-05 (enmienda 1) dicen que lo simulado queda «rotulado como ejemplo»; E-08 (enmienda 2, posterior) dice «sin rótulo» y no declara que sustituya a las otras dos. Además E-02 cita «spec 027, R-02», que trata de rutas públicas.
+- **E-10:** E-08 sustituye a E-02 y a E-05 en lo que dicen del rótulo: lo que no tiene backend se queda simulado **sin rótulo** hasta que exista. El resto de E-02 (la tabla `docs/demo-maqueta/ESTADO.md`) y de E-05 (el envío simulado detrás de un interruptor) no cambia.
+- **E-11:** La cita de E-02 «spec 027, R-02» no corresponde. El rótulo «Datos de ejemplo» es de spec 027, R-12 y R-17, aplica solo a la previa sin sesión y no a la maqueta.
+- **E-12:** El texto base de R-02 y de CA-03 sobre la bandera apagada y el rótulo queda como historia: mandan E-07 (encendida por defecto) y E-08.
+- **No cambia:** el riesgo aceptado en la enmienda 2 ni ningún comportamiento de la app.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-16
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

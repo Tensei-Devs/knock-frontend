@@ -151,13 +151,13 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, persona ajena a la visita e id mal formado)
 
-- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
 - En reprogramar, responder la reprogramación, cancelar, «no terminado» y permiso de fotos, una persona ajena a la visita recibe **404**, igual que una visita inexistente (backend 050, CA-08, 14, 20, 37 y 43). La app lo muestra como «no disponible». El 403 queda para las rutas que exigen perfil de técnico.
 - Un id de visita mal formado o un `permiso` que no es booleano responden **400**.
 
 ## Nota de enmienda (2026-11-26, el técnico no se presentó)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** se redacta el 2026-11-26, **después** de que la ruta existe en el backend (contrato `docs/openapi.*.json` de `origin/develop` de knock-backend). En `sprint-05` no se encontró código de la app que la llame.
 - Fuente: backend 064 y su enmienda firmada del 2026-11-24.
 
@@ -173,7 +173,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, permiso de fotos y su texto)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (permiso de fotos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (permiso de fotos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** D-03 remite a «el texto de consentimiento de la spec 012», que no existe en esa spec. Esta enmienda reemplaza esa referencia.
 - **Fuentes del texto:** `docs/descripcion-del-proyecto.md` («Las fotos del trabajo pasan al perfil del técnico y a Explorar solo con permiso del cliente») y backend 050, R-30 (por omisión, no; solo con permiso y moderación; el permiso se puede revocar). **La redacción exacta de la tabla es PROPUESTA** de quien redactó esta enmienda.
 - **Dónde:** en la visita o cita del cliente, solo cuando su `estado` es `terminada`. El técnico no la ve.
@@ -195,7 +195,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 - **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (responder reprogramación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la app no puede mostrar qué fecha se propone ni quién la propone: `GET /api/v1/visitas/{id}` solo trae `reprogramacionPendiente`.
-- **Depende de una enmienda del backend (spec 050, «propuesta visible»), hoy sin firma y sin implementar:** agregar `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` a la vista de la visita. Los nombres se confirman al firmarla.
+- **Depende de una enmienda del backend (spec 050, «propuesta visible»), firmada el 2026-11-27 e incluida en el contrato del backend (`propuestaReprogramacion`):** agregar `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` a la vista de la visita. Los nombres se confirman al firmarla.
 - Mientras el campo no venga, la app **no** ofrece aceptar ni rechazar: conserva el aviso actual. Nadie responde a ciegas.
 - Con el campo: si `propuestaPor` es distinto del `rol`, muestra «Proponen mover la cita al {fecha} a las {hora}» (zona de la ciudad) con «Aceptar» y «Rechazar»; si es igual, muestra la fecha propuesta y «Esperando respuesta».
 - **Contrato:** `POST /api/v1/visitas/{id}/reprogramar/respuesta` con `{ acepta }`; `200` `{ visitaId, aceptada, fechaHora, reprogramaciones }`; `400`, `401`, `404`, `409 no_pending_proposal`, `422`, `429`.
@@ -212,7 +212,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, botón y confirmación de técnico ausente)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (técnico ausente)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (técnico ausente)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Resuelve** la decisión pendiente de la nota «el técnico no se presentó».
 - El botón se muestra al cliente en toda visita `confirmada`; la ventana la decide el servidor (`409 outside_arrival_window`). La app no la calcula.
 - Antes de enviar hay una hoja de confirmación.

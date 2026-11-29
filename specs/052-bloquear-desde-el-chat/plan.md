@@ -1,6 +1,6 @@
 # Plan 052 — Bloquear desde el chat
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-28.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-28.
 
 ## Enfoque
 1. Esperar a que backend 066 esté aprobado y a que sus decisiones D-01 a D-03 estén resueltas; firmar las enmiendas de las specs 047 y 033.
