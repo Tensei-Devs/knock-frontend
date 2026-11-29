@@ -24,6 +24,20 @@ final class PropuestaDeFecha {
   final DateTime venceEn;
 }
 
+/// `POST /visitas/{id}/reprogramar/respuesta` (VIS-05): la cita vigente tras
+/// aceptar o rechazar la propuesta de la otra parte.
+final class RespuestaDeReprogramacion {
+  const RespuestaDeReprogramacion({
+    required this.aceptada,
+    required this.fechaHora,
+    required this.reprogramaciones,
+  });
+
+  final bool aceptada;
+  final DateTime fechaHora;
+  final int reprogramaciones;
+}
+
 /// Límites de la entrada (backend 050, R-25 y R-29).
 abstract final class ReglasDeVisita {
   static const reporteMinimo = 8;
@@ -37,6 +51,13 @@ abstract interface class AccionesVisitaRepository {
   Future<VisitaCancelada> cancelar(String visitaId, String motivo);
 
   Future<PropuestaDeFecha> reprogramar(String visitaId, DateTime fechaHora);
+
+  /// La contraparte acepta ([acepta] `true`) o rechaza la propuesta (VIS-05).
+  /// Sin propuesta vigente responde 409 `no_pending_proposal`.
+  Future<RespuestaDeReprogramacion> responderReprogramacion(
+    String visitaId, {
+    required bool acepta,
+  });
 
   /// El técnico registra que el cliente no estaba (VIS-07). Devuelve el estado.
   Future<String> clienteAusente(String visitaId);
