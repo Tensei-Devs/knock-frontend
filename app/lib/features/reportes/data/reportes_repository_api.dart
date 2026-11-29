@@ -8,7 +8,11 @@ import 'package:http/http.dart' as http;
 /// `/usuarios/{id}/bloqueo` y `/me/bloqueos` (backend 043). Va por el
 /// transporte con sesión (spec 026): un 401 cierra la sesión. No registra
 /// textos ni identificadores y una escritura no se reintenta sola.
-class ReportesRepositoryApi implements ReportesRepository, BloqueosRepository {
+class ReportesRepositoryApi
+    implements
+        ReportesRepository,
+        BloqueosRepository,
+        BloqueosDeChatRepository {
   const ReportesRepositoryApi({required this.transporte, required this.url});
 
   final http.Client transporte;
@@ -119,18 +123,77 @@ class ReportesRepositoryApi implements ReportesRepository, BloqueosRepository {
     return PaginaBloqueados(items, siguiente);
   }
 
+  /// `POST /me/bloqueos/conversaciones/{id}` sin cuerpo (spec 052, CA-04). Un
+  /// 404 y un 422 responden igual, sin decir si la conversación existe.
+  @override
+  Future<String> bloquearConversacion(String conversacionId) async {
+    final r = await enviarJson(
+      transporte,
+      url,
+      'POST',
+      'me/bloqueos/conversaciones/${Uri.encodeComponent(conversacionId)}',
+      aceptar: const {404, 409, 422},
+    );
+    return switch (r.estado) {
+      404 || 422 => throw const NoEncontradoFailure(),
+      409 =>
+        throw _codigo(r) == 'already_blocked'
+            ? const YaBloqueadoFailure()
+            : const ConflictoFailure(),
+      _ => textoObligatorio(objetoDelContrato(r.json)['bloqueoId']),
+    };
+  }
+
+  /// `DELETE /me/bloqueos/{bloqueoId}` (spec 052, CA-06).
+  @override
+  Future<void> desbloquearPorId(String bloqueoId) async {
+    await enviarJsonONoEncontrado(
+      transporte,
+      url,
+      'DELETE',
+      'me/bloqueos/${Uri.encodeComponent(bloqueoId)}',
+    );
+  }
+
+  /// `GET /me/bloqueos/conversaciones`, 20 por página (spec 052, CA-09).
+  @override
+  Future<PaginaBloqueosDeChat> bloqueadosDesdeChat({String? cursor}) async {
+    final (items, siguiente) = await _pagina(
+      'me/bloqueos/conversaciones',
+      cursor,
+      _deChat,
+      limite: 20,
+    );
+    return PaginaBloqueosDeChat(items, siguiente);
+  }
+
+  /// La etiqueta va tal cual llega: la app no la completa (CA-09).
+  static BloqueoDeChat _deChat(Object? json) {
+    final (id, etiqueta, bloqueadoEn) = _filaDeBloqueo(
+      json,
+      'bloqueoId',
+      'etiqueta',
+    );
+    return BloqueoDeChat(
+      bloqueoId: id,
+      etiqueta: etiqueta,
+      bloqueadoEn: bloqueadoEn,
+    );
+  }
+
   /// Los elementos leídos con [leer] y el cursor de la página siguiente.
   Future<(List<T>, String?)> _pagina<T>(
     String ruta,
     String? cursor,
-    T Function(Object?) leer,
-  ) async {
+    T Function(Object?) leer, {
+    int? limite,
+  }) async {
     final r = await enviarJson(
       transporte,
       url,
       'GET',
       ruta,
-      consulta: {'cursor': ?cursor},
+      consulta: {'cursor': ?cursor, if (limite != null) 'limite': '$limite'},
     );
     final m = objetoDelContrato(r.json);
     return (
@@ -160,12 +223,30 @@ class ReportesRepositoryApi implements ReportesRepository, BloqueosRepository {
   }
 
   static PersonaBloqueada _persona(Object? json) {
-    final m = objetoDelContrato(json);
-    final bloqueadoEn = fechaHoraObligatoria(m['bloqueadoEn']);
+    final (id, nombre, bloqueadoEn) = _filaDeBloqueo(
+      json,
+      'usuarioId',
+      'nombre',
+    );
     return PersonaBloqueada(
-      usuarioId: textoObligatorio(m['usuarioId']),
-      nombre: textoObligatorio(m['nombre']),
+      usuarioId: id,
+      nombre: nombre,
       bloqueadoEn: bloqueadoEn,
+    );
+  }
+
+  /// Una fila de una lista de bloqueos: un identificador, un texto y la fecha
+  /// `bloqueadoEn`, los tres obligatorios.
+  static (String, String, DateTime) _filaDeBloqueo(
+    Object? json,
+    String campoId,
+    String campoTexto,
+  ) {
+    final m = objetoDelContrato(json);
+    return (
+      textoObligatorio(m[campoId]),
+      textoObligatorio(m[campoTexto]),
+      fechaHoraObligatoria(m['bloqueadoEn']),
     );
   }
 }

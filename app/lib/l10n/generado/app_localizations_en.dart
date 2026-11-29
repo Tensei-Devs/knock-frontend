@@ -3135,4 +3135,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String suspensionResueltaEl(String fecha) {
     return 'Resolved on $fecha';
   }
+
+  @override
+  String get cotizarReferenciaTitulo => 'Market reference';
+
+  @override
+  String cotizarReferenciaRango(int p25, int p75, int mediana) {
+    return 'Other technicians charge \$$p25 to \$$p75. Most common: \$$mediana.';
+  }
+
+  @override
+  String get cotizarReferenciaCategoria => 'General reference for this trade.';
+
+  @override
+  String get cotizarReferenciaSinDatos =>
+      'There isn’t enough data for a reference yet.';
+
+  @override
+  String get cotizarReferenciaUsarRango => 'Use this range';
+
+  @override
+  String get bloqueoChatConfirmarTexto =>
+      'You won’t be able to message each other. They aren’t told you blocked them. You can undo this.';
+
+  @override
+  String get bloqueoChatDeshecho =>
+      'You unblocked this person. It may take up to a minute before you can message each other again.';
+
+  @override
+  String get bloqueoChatNoDisponible => 'This chat is no longer available.';
+
+  @override
+  String get bloqueoChatErrorServicio =>
+      'We couldn’t block right now; nothing was changed. Try again shortly.';
+
+  @override
+  String get bloqueoChatSeccion => 'Blocked from a chat';
+
+  @override
+  String get bloqueoChatVacio => 'You haven’t blocked anyone from a chat.';
+
+  @override
+  String get sugerenciaOficioBoton => 'Suggest a trade from my photo';
+
+  @override
+  String get sugerenciaOficioAvisoTitulo =>
+      'Send your photo to an Azure service?';
+
+  @override
+  String get sugerenciaOficioAvisoTexto =>
+      'To suggest a trade, Knock will send this photo to a Microsoft Azure image analysis service that processes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
+
+  @override
+  String get sugerenciaOficioEnviar => 'Send the photo';
+
+  @override
+  String get sugerenciaOficioNoEnviar => 'Don’t send';
+
+  @override
+  String get sugerenciaOficioRotuloAzure =>
+      'Automatic suggestion from your photo, by an Azure artificial intelligence service. It can be wrong; you choose.';
+
+  @override
+  String get sugerenciaOficioRotuloReglas =>
+      'Matches the words in your description. It is not an analysis of your photo. You choose.';
+
+  @override
+  String get sugerenciaOficioSinSugerencia =>
+      'We’re not sure. Choose the trade that best describes your problem.';
+
+  @override
+  String get sugerenciaOficioFotoNoUsable =>
+      'We couldn’t use that photo. Try another or choose the trade.';
+
+  @override
+  String get sugerenciaOficioNoSePudo =>
+      'We couldn’t request the suggestion. Check your description and photo.';
+
+  @override
+  String sugerenciaOficioEspera(int segundos) {
+    return 'Too many requests. Wait $segundos seconds.';
+  }
+
+  @override
+  String get sugerenciaOficioNoDisponible =>
+      'The suggestion isn’t available. You can choose the trade.';
 }

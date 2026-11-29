@@ -65,8 +65,12 @@ class ConversacionFalsa implements LecturaDeConversacion, EnvioDeMensajes {
     return 'c1';
   }
 
+  /// Cuántas veces se leyó el detalle (spec 052, CA-05: se relee una vez).
+  int lecturasDeDetalle = 0;
+
   @override
   Future<DetalleDeConversacion> detalle(String id) async {
+    lecturasDeDetalle++;
     final fallo = errorDeLectura;
     if (fallo != null) throw fallo;
     return actual;

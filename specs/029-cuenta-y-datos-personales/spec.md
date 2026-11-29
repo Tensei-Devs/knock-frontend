@@ -149,7 +149,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, exportación de datos)
 
-- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
 - La app consulta `GET /api/v1/me/exportaciones/ultima` para saber el estado de la última exportación y, si está lista, obtener su enlace. Los códigos de respuesta son los del contrato.
 - El aviso `exportacion_lista` es de texto fijo y **no lleva enlace**: al abrirlo, la app consulta esa ruta (backend 039, R-22).
 - Sin exportación o con error del almacenamiento, la app muestra su estado vacío o de «no disponible» con reintento.

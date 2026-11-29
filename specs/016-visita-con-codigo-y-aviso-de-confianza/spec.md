@@ -132,7 +132,7 @@ Reglas del contrato que la app da por ciertas:
 | **Repudio:** «el técnico nunca llegó» | El servidor registra la hora real de llegada y el código usado; la app muestra la hora que devuelve el servidor | CA-10 |
 | **Datos sensibles en el teléfono:** el código queda en el almacenamiento después de terminar, cancelar o cerrar sesión | Una sola clave de visita abierta con índice, `borrarDatosDeVisita()` llamado desde el cierre de sesión y prueba de que no queda nada en el almacén seguro, en `shared_preferences` ni en archivos legibles | CA-16, CA-19 |
 | **Fuerza bruta:** adivinar el código por su espacio pequeño | 4 dígitos son 10 000 combinaciones; el bloqueo es por visita y por técnico en el servidor a los 3 intentos y no se reinicia al reinstalar; la app no reintenta sola | CA-11, CA-12 |
-| **Captura de pantalla:** el código visible en una captura o en la vista de tareas recientes | Se documenta como riesgo aceptado (D-05): no se usa `FLAG_SECURE` para no romper capturas de soporte; en Android 13+ se desactiva la captura en la vista de tareas (R-18), el código se puede ocultar y caduca al terminar la visita | (revisión manual en el PR; R-18) |
+| **Captura de pantalla:** el código visible en una captura o en la vista de tareas recientes | Se documenta como riesgo aceptado (D-05): no se usa `FLAG_SECURE` para no romper capturas de soporte; en Android 13+ se desactiva la captura en la vista de tareas (R-18), el código se puede ocultar y caduca al terminar la visita | (revisión manual en el PR; R-18) *(reemplazado en la ventana segura: ver la nota de enmienda del 2026-11-28)* |
 | **Dependencias:** hoja de compartir o apertura de mapas vulnerable o con licencia no permitida | Se evalúa licencia, mantenimiento y avisos (OSV) antes de agregarlas y se registra en `Memoria.md` (D-06) | (comando) `flutter pub outdated` + revisión en el PR |
 
 ## 7. Pantallas, textos y accesibilidad
@@ -293,7 +293,7 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 | D-02 | La capa Mobile de KNOCK-85 (pantalla «Ya llegué») se cubre en esta spec | Es la única spec de frontend del Sprint 4 y la historia tiene capa Mobile; dejarla fuera deja criterios sin spec | Dejarla para una spec nueva del Sprint 5 |
 | D-03 | La visita del cliente cuelga de Actividad (`/actividad/visita/:id`) y la del técnico de Trabajo (`/trabajo/visita/:id`) | Respeta la barra inferior y el `redirect` por rol de la spec 001 | Una sola ruta `/visita/:id` que tendría que decidir el rol dentro de la pantalla |
 | D-04 | El código se guarda cifrado en el almacenamiento seguro y se borra al terminar o cancelar la visita y al cerrar sesión | HU-036 CA2 pide verlo sin conexión y la spec 009 ya tiene `AlmacenSeguro` | Guardarlo en `shared_preferences`, que no está cifrado |
-| D-05 | No se usa `FLAG_SECURE`; la captura de pantalla del código se acepta como riesgo | Romper capturas y la vista de tareas complica el soporte y la demo; el código caduca con la visita | `FLAG_SECURE` en la pantalla de visita |
+| D-05 | No se usa `FLAG_SECURE`; la captura de pantalla del código se acepta como riesgo | Romper capturas y la vista de tareas complica el soporte y la demo; el código caduca con la visita | `FLAG_SECURE` en la pantalla de visita *(reemplazado en la ventana segura: ver la nota de enmienda del 2026-11-28)* |
 | D-06 | Se propone `url_launcher` como dependencia nueva para «Cómo llegar»; se evalúa y registra en `Memoria.md` antes de agregarla | El mapa es del sistema y no se escribe a mano | Construir intenciones nativas a mano |
 | D-07 | HU-037 (KNOCK-84) se mueve completa a la spec 022; esta spec solo pone el botón | Las specs 016 y 022 cubrían lo mismo y contaban dos veces los puntos | Mantener la hoja en las dos specs |
 | D-08 | Los mensajes de llegada se eligen por `code` del ProblemDetails (tabla de §7) | El 409 de llegada tiene cinco causas con acciones distintas | Un mensaje por código HTTP |
@@ -301,7 +301,7 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 | D-10 | El contador de intentos se toma del servidor y nunca se calcula en el teléfono | El servidor es la autoridad y el reporte de gravedad alta depende de sus intentos | Llevar la cuenta en la app, que se reinicia al reinstalar |
 | D-11 | La app no envía `Idempotency-Key` en `/llegada` (retirada por ahora, decisión del 2026-11-10) | Backend 022 la quitó; una visita ya `en_curso` responde 409 `code_used` y no consume otro intento | Enviarla de todos modos, que el servidor no lee |
 | D-12 | La copia local usa una sola clave de visita abierta con índice y un método `borrarDatosDeVisita()` desde el cierre de sesión | `AlmacenSeguro` no borra por prefijo y el cierre de sesión solo borra los tokens; sin esto el código sobrevive a la cuenta | Una clave por visita sin índice, que no se puede enumerar al cerrar sesión |
-| D-13 | En Android 13+ se desactiva la captura en la vista de tareas, sin `FLAG_SECURE` | Evita que el código quede en la miniatura del sistema sin romper las capturas manuales de soporte | `FLAG_SECURE`, que además impide capturas de soporte |
+| D-13 | En Android 13+ se desactiva la captura en la vista de tareas, sin `FLAG_SECURE` | Evita que el código quede en la miniatura del sistema sin romper las capturas manuales de soporte | `FLAG_SECURE`, que además impide capturas de soporte *(reemplazado en la ventana segura: ver la nota de enmienda del 2026-11-28)* |
 
 ## 13. Riesgos y dudas abiertas
 
@@ -309,7 +309,7 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **Resuelto en la revisión (actualizar las fichas):** backend 022 fijó `/api/v1/visitas`; la ficha de HU-036 y la de HU-038 dicen `/api/v1/citas/{id}` y `/api/v1/citas/{id}/llegada`; el insumo y esta spec usan `/visitas`. Una persona debe fijar la ruta definitiva y actualizar la ficha o el insumo (D-01).
 - **Riesgo:** `intentosRestantes` solo llega en el 422 `wrong_code` (backend 022 R-08), no en la vista del técnico; antes del primer intento la pantalla dice «Tienes 3 intentos» como texto fijo de la regla, no como contador.
 - **Conflicto con backend 022 (llevado a la spec 022):** backend prepara el texto del aviso **sin** código (`incluyeCodigo: false`) y HU-037 CA1 pide incluirlo; se resuelve en la spec 022.
-- **Riesgo:** sin `FLAG_SECURE`, una captura de pantalla con el código puede circular; el código de un solo uso y el bloqueo a los 3 intentos acotan el daño (D-05).
+- **Riesgo:** sin `FLAG_SECURE`, una captura de pantalla con el código puede circular; el código de un solo uso y el bloqueo a los 3 intentos acotan el daño (D-05). *(reemplazado en la ventana segura: ver la nota de enmienda del 2026-11-28)*
 - **Duda abierta (para José):** ¿la capa Mobile de KNOCK-85 se queda en esta spec o se separa? Esta spec la incluye (D-02).
 - **Resuelto en la revisión:** el aviso y su `POST /visitas/{id}/aviso` pasan a la spec 022.
 - **Duda abierta (para el equipo):** ¿la visita se comparte también por correo o solo por la hoja del sistema? Esta spec usa solo la hoja del sistema.
@@ -319,8 +319,20 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **Duda abierta (backend 022):** el formato de `telefono` y `whatsapp` (número o enlace) se confirma al vendorizar; la app solo los abre con el sistema y no los guarda.
 - **Riesgo aceptado:** el código de 4 dígitos tiene 10 000 combinaciones; el bloqueo a los 3 intentos es del servidor, por visita y por técnico, y no se reinicia al reinstalar (D-10).
 
+## Nota de enmienda (2026-11-28, ventana segura en la pantalla de la visita)
+
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (ventana segura)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Aprobada), parte A; la lista completa de pantallas y el mecanismo viven allí.
+- **Qué reemplaza:** D-05 y D-13 en lo que dicen «sin `FLAG_SECURE`»; de R-18, la frase «las capturas manuales siguen permitidas»; la fila «Captura de pantalla» de §6; y el riesgo de §13 que cita D-05.
+- **Qué cambia:** la pantalla de la visita del cliente (con el código) y la del técnico (captura del código) marcan la ventana como segura en Android (`FLAG_SECURE`) mientras estén abiertas, salvo en una compilación con `--dart-define=BLOQUEO_CAPTURAS=false`. R-18 se conserva (miniatura de recientes en Android 13 o superior) y se complementa: `FLAG_SECURE` cubre además las versiones anteriores y las grabaciones. «Ocultar código» se mantiene.
+- **Por qué:** el código de 4 dígitos es un secreto de un solo uso que prueba que el técnico está en la puerta; una captura que circule antes de que termine la visita lo expone. La razón de D-05 era no romper las capturas de soporte y la demostración; se atiende con una compilación de demostración que nunca se publica (spec 048, §8). Se acepta que el soporte ya no pueda pedir capturas de estas pantallas en la versión publicada.
+- **Cambia en §11:** las capturas del PR con una visita de datos de prueba se toman con la compilación de demostración; sigue prohibido subir una captura con el código de una visita real.
+- **No cambia:** nada más de esta spec.
+- **CA-E01:** Dada la pantalla de la visita (cliente o técnico) en una compilación sin `BLOQUEO_CAPTURAS=false`, cuando está abierta, entonces la ventana está marcada como segura y al salir se quita junto con la protección de recientes. · Verificación: prueba unitaria con los canales simulados (la prueba de la spec 048, CA-06).
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 (ventana segura) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

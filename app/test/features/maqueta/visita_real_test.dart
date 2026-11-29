@@ -82,6 +82,19 @@ class _AccionesFalsas implements AccionesVisitaRepository {
   }
 
   @override
+  Future<RespuestaDeReprogramacion> responderReprogramacion(
+    String visitaId, {
+    required bool acepta,
+  }) async {
+    _anotar('responder $acepta');
+    return RespuestaDeReprogramacion(
+      aceptada: acepta,
+      fechaHora: DateTime.utc(2026, 11, 20, 18),
+      reprogramaciones: 1,
+    );
+  }
+
+  @override
   Future<String> clienteAusente(String visitaId) => throw UnimplementedError();
 
   @override
@@ -426,6 +439,21 @@ void main() {
       expect(visitas.visitasPedidas, 2);
       expect(find.textContaining('esperando respuesta'), findsOneWidget);
       expect(find.text('Reprogramar la cita'), findsNothing);
+    });
+
+    testWidgets('CA_040_R01 con un cambio pendiente y sin propuesta visible '
+        'se ve el aviso y nadie responde a ciegas', (tester) async {
+      final acciones = _AccionesFalsas();
+      await _abrir(
+        tester,
+        _VisitasFalsas([_visita(pendiente: true)]),
+        acciones: acciones,
+      );
+      expect(find.textContaining('esperando respuesta'), findsOneWidget);
+      expect(find.text('Aceptar'), findsNothing);
+      expect(find.text('Rechazar'), findsNothing);
+      expect(find.text('Reprogramar la cita'), findsNothing);
+      expect(acciones.llamadas, isEmpty);
     });
 
     testWidgets('CA_040_07 un 409 al reprogramar lo explica', (tester) async {

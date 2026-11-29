@@ -185,9 +185,9 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, lectura del perfil propio del técnico)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (perfil propio)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (perfil propio)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la app no puede precargar «Mi perfil público» ni conocer su identificador de técnico después del registro.
-- **Depende de una enmienda del backend (spec 046, «lectura del perfil propio», R-54 a R-58), hoy sin firma y sin implementar.** Nada de esta nota se programa antes de que la ruta exista; los nombres se confirman al firmarla.
+- **Depende de una enmienda del backend (spec 046, «lectura del perfil propio», R-54 a R-58), firmada el 2026-11-27 e incluida en el contrato del backend (`GET` y `PUT /api/v1/tecnicos/me`).** Nada de esta nota se programa antes de que la ruta exista; los nombres se confirman al firmarla.
 - **Contrato esperado:** `GET /api/v1/tecnicos/me` → `200` con `id, nombre, oficios, otroOficio, atencion, radioKm, coloniaId, nombreNegocio, descripcion, anios, estado, verificacion, disponibleHoy, creadoEn, fotoUrl, direccionTaller`; `401`, `404` (sin perfil de técnico), `429`.
 - La edición se abre precargada con esa respuesta y `PUT /api/v1/tecnicos/me` envía solo lo que cambió. Si la lectura falla, no se ofrece editar: así no se pisan datos que la app no ve.
 - Nada de la respuesta se guarda en disco ni en caché; `direccionTaller` tampoco aparece en registros.

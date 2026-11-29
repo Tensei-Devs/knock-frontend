@@ -1,6 +1,6 @@
 # Tareas 017 — Elegir zona por ubicación o código postal (pantalla)
 
-> **Estado:** pendientes; las specs 015 y 016 están aprobadas y las demás en borrador. Las tareas de cada spec se activan cuando esa spec esté Aprobada.
+> **Estado:** en curso (estado al 2026-11-29): hechas T-01 y T-02; parciales T-03, T-05 y T-06; pendientes T-04, T-07 y T-08. Todas las specs están Aprobadas.
 > **Responsable sugerido por omisión:** Erick Trejo Reséndiz (contrato con Ángel Alexis Blas Castillo). «Paralelo» indica con qué tareas puede avanzar a la vez; «Bloquea» qué tareas esperan a esta.
 
 | Tarea | Qué se hace | Cubre | Depende de | Bloquea | Paralelo con | Responsable sugerido | Estado |
