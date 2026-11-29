@@ -106,29 +106,5 @@ class PullRequestTests(unittest.TestCase):
         self.assertTrue(branch_rules.check_pr("feature/KNOCK-219-repo-structure", "Estructura del repositorio", BODY))
 
 
-class SafeArgumentTests(unittest.TestCase):
-    """Argumentos de línea de comandos (KNOCK-297): ninguna ruta sale del repositorio ni un rango se lee como opción."""
-
-    def test_a_path_inside_the_repository_is_accepted(self) -> None:
-        self.assertEqual((branch_rules.ROOT / "README.md").resolve(), branch_rules.ruta_segura(str(branch_rules.ROOT / "README.md")))
-
-    def test_a_path_that_climbs_out_of_the_repository_is_rejected(self) -> None:
-        with self.assertRaises(SystemExit):
-            branch_rules.ruta_segura(str(branch_rules.ROOT / ".." / ".." / "etc" / "passwd"))
-
-    def test_a_path_is_accepted_under_any_extra_root(self) -> None:
-        raiz = branch_rules.ROOT.parent
-        self.assertEqual(raiz.resolve(), branch_rules.ruta_segura(str(raiz), raiz))
-
-    def test_valid_ranges_and_references_are_accepted(self) -> None:
-        for valor in ("origin/sprint-05..HEAD", "a1b2c3d4e5f6", "HEAD~3", "origin/main...HEAD", "feature/KNOCK-1-x"):
-            self.assertEqual(valor, branch_rules.rango_seguro(valor), valor)
-
-    def test_a_range_that_looks_like_an_option_or_has_shell_characters_is_rejected(self) -> None:
-        for valor in ("--output=/tmp/x", "-p", "main;rm -rf", "a b", "$(id)", "", "..main"):
-            with self.assertRaises(SystemExit, msg=valor):
-                branch_rules.rango_seguro(valor)
-
-
 if __name__ == "__main__":
     unittest.main()

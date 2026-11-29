@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
+- **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
+- **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
+- **A evitar:** fusionar esta rama sin las líneas firmadas; programar con base en ellas antes de la firma.
+
 ## 2026-11-29 — Correcciones editoriales de las specs de la app tras la auditoría (KNOCK-266)
 - **Qué cambió:** las 26 notas de enmienda que decían «sin firma» o «propuesta» ahora dicen «FIRMADA (fecha)» según su línea de Aprobación (sin cambiar su contenido); 048 y 052 (encabezado y §10) y la nota de `Memoria.md` sobre 016, 018, 028, 033 y 047 ya no dicen «sin firma»; «Borrador» obsoleto reemplazado por «Aprobada» en 016, 018, 019, 020, 024, 025, 028, 033, 047 y en los `plan.md`; 036 y 040 dejan de decir que sus enmiendas de backend están sin firma; las tablas de `task.md` de 001, 002, 008, 009, 010, 012, 018, 019, 020, 029, 032 a 035, 037 a 042 y 046 reflejan las pruebas con identificador de criterio que existen en `origin/sprint-05`; 016 T-01, T-03, T-05 y T-07, 022 T-01 y T-04 dejan de estar «bloqueadas»; 045 deja de citar `rotulo_no_tapa_test.dart` (retirada por E-08) y de decir «apagada por defecto»; «spec 013» ambigua pasa a «backend 013»; 012 anota que su estado real es el doble; las filas base de 015, 016 y 018 reemplazadas por una enmienda firmada quedan marcadas y 021 y 030 ya no dicen «sin fusionar».
 - **Por qué:** la auditoría de las specs de la app (2026-11-29) encontró que el texto de estado no coincidía con las líneas de firma ni con el código; es corrección editorial, no cambia ningún requisito ni criterio aprobado (los cambios normativos van en una enmienda aparte, sin firmar).
@@ -1043,3 +1048,12 @@
 - **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
 - **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
 - **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
+## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
+- **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
+- **Por qué:** reglas S2612 y S7631.
+- **Pendiente:** `publish-android` solo corre desde `main`: la condición nueva no se ha ejecutado. Si Sonar sigue marcando S7631, marcar como Accepted.
+- **A evitar:** volver a dar escritura a todos en una carpeta montada en un contenedor, o quitar `branches: [main]` y `event == 'push'` del disparador de publicación.
+## 2026-11-29 — KNOCK-297 · La misma validación de argumentos que knock-backend
+- **Qué cambió:** `ruta_segura()` y `rango_seguro()` pasan a `scripts/ci/rutas_seguras.py` (copia literal del de knock-backend, con sus pruebas); `branch_rules.py` y `detect_changes.py` la importan. `export_backlog_md.py` y `knock_guard.py` quedan como en el backend (archivo `.csv` y carpeta reales; estado en la carpeta de git o en `~/.cache/knock-guard`, con 0700).
+- **Por qué:** los dos repositorios duplican estos scripts; con dos implementaciones distintas la deuda vuelve a divergir. Sustituye lo descrito en la entrada anterior de la fase 1.
+- **A evitar:** cambiar `rutas_seguras.py` en un solo repositorio.
