@@ -103,8 +103,8 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 
 ## Nota de enmienda (2026-11-28, lista de permisos del manifiesto)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (permiso de huella)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
-- **Origen:** spec 048 (Borrador), parte B (bloqueo local con `local_auth`). Solo vale si la 048 se aprueba con esa parte.
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (permiso de huella)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Aprobada), parte B (bloqueo local con `local_auth`).
 - **Qué cambia:** R-07 y CA-09 dicen que esta spec no pide permisos nuevos; eso sigue siendo cierto para el cambio de esta spec. La prueba `CA_028_09` fija además la lista **completa** de permisos del manifiesto (`ACCESS_COARSE_LOCATION` e `INTERNET`). Con la spec 048 la lista pasa a incluir `android.permission.USE_BIOMETRIC`, un permiso normal que se concede al instalar y no genera diálogo.
 - **Efecto:** la prueba se actualiza en la tarea de la spec 048 que agrega el permiso (sin ese cambio fallaría). No se agrega ningún otro permiso.
 - **No cambia:** la consulta de `https`, el comportamiento del aviso ni el texto del aviso de privacidad.

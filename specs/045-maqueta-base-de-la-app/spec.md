@@ -86,7 +86,7 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - **E-02** Lo que no tiene backend se queda simulado y rotulado como ejemplo (spec 027, R-02) hasta que exista. La tabla `docs/demo-maqueta/ESTADO.md` pasa a ser la tabla pantalla → spec → estado (simulada / conectada).
 - **E-03** No se crean pantallas paralelas «reales» para lo que la maqueta ya cubre. Las pantallas de `features/actividad`, `features/cuenta` y similares que dupliquen una de la maqueta se retiran cuando esta quede conectada; sus controladores, repositorios y mapeadores se conservan.
 - **E-04** R-01 y CA-04 siguen igual: fuera de `features/maqueta/` solo se importa la fachada. La maqueta sí puede importar el dominio y los repositorios de las demás funciones.
-- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (spec 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
+- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (backend 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
 - **E-06** Orden de conexión: oficios y colonias, zona por código postal y lista de espera, mis sesiones; luego lectura de solicitudes; luego comparar cotizaciones, elegir, visita con código, «Ya llegué» y aviso de confianza.
 
 **Casos nuevos**

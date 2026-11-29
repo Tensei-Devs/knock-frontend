@@ -19,9 +19,9 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 027 «Buscar un experto por texto» | Bloqueante para `data` | Búsqueda | Borrador, Sprint 5 |
-| Frontend 017 | Zona guardada (`coloniaId`) | Buscar cerca | Borrador, ola B |
-| Frontend 015 | Formulario con `oficioClave` | Destino del resultado | Borrador, ola A |
+| Backend 027 «Buscar un experto por texto» | Bloqueante para `data` | Búsqueda | Aprobada, Sprint 5 |
+| Frontend 017 | Zona guardada (`coloniaId`) | Buscar cerca | Aprobada, ola B |
+| Frontend 015 | Formulario con `oficioClave` | Destino del resultado | Aprobada, ola A |
 
 ## 4. Riesgos y efectos secundarios
 - Una consulta por tecla agotaría el límite de 30 por minuto: la pausa y la cancelación son obligatorias (CA-07).

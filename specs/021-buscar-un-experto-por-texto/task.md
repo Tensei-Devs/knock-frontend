@@ -1,6 +1,6 @@
 # Tareas 021 — Buscar un experto por texto (app)
 
-> **Estado:** implementadas en la rama `feature/KNOCK-66-text-search`; falta el CI del PR y el humo en teléfono contra dev.
+> **Estado (al 2026-11-29):** implementadas y fusionadas en `sprint-05` con el PR #123 (rama `feature/KNOCK-66-text-search`). El humo en teléfono contra dev no se verificó en esta revisión.
 > **Responsable sugerido por omisión:** Erick Trejo Reséndiz. «Paralelo» indica con qué tareas puede avanzar a la vez; «Bloquea» qué tareas esperan a esta.
 
 | Tarea | Qué se hace | Cubre | Depende de | Bloquea | Paralelo con | Responsable sugerido | Estado |

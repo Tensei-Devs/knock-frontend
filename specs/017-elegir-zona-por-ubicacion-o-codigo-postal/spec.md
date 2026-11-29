@@ -286,7 +286,7 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 
 ## Nota de enmienda (2026-11-26, consulta de existencia de colonia)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** se redacta el 2026-11-26, **después** de que la ruta existe en el backend (contrato `docs/openapi.*.json` de `origin/develop` de knock-backend). En `sprint-05` no se encontró código de la app que la llame.
 - **Contrato (backend, `docs/endpoints.md`, KNOCK-212):** `GET /api/v1/colonias/existe?nombre=` con sesión; `nombre` de hasta 80 caracteres. Responde `200` `{ existe }`; `401`, `422` (`errors.nombre`), `429`. Sin caché (`Cache-Control: no-store`). No distingue mayúsculas ni acentos.
 - Según `docs/endpoints.md`, la consulta el servicio de Identidad al leer o guardar el perfil, reenviando la sesión; el gateway la publica con las rutas de `colonias`.

@@ -1,6 +1,6 @@
 # Plan 049 — Certificado y dispositivo en observación
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-28.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-28.
 
 ## Enfoque
 1. Confirmar el supuesto sobre Dart y Android, anotar la cadena del día y armar el juego de raíces con fuente y huellas.

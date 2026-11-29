@@ -133,7 +133,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, apelación de una cuenta suspendida)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** se redacta el 2026-11-26, **después** de que la ruta existe en el backend (contrato `docs/openapi.*.json` de `origin/develop` de knock-backend). En `sprint-05` no se encontró código de la app que la llame.
 - Fuente: backend 060. Es distinta de `POST /api/v1/reportes/{id}/apelacion`, que exige sesión y no cambia.
 - Las dos rutas **no usan la sesión de Knock**: llevan `Authorization: Bearer <idToken de Firebase>` de un inicio de sesión por SMS de hace 10 minutos como máximo. No emiten sesión. Una cuenta suspendida recibe `403 account_suspended` en `POST /api/v1/auth/firebase`.
@@ -151,7 +151,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, pantalla de apelación de una cuenta suspendida)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (pantalla de apelación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (pantalla de apelación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Resuelve** las dos decisiones pendientes de la nota «apelación de una cuenta suspendida».
 - **Entrada:** cuando `POST /api/v1/auth/firebase` responde `403 account_suspended`, la pantalla del código muestra «Apelar la suspensión». No hay otra entrada.
 - **Pasos:** celular, código por SMS, consulta, y después estado o formulario. El `idToken` vive solo en memoria mientras la pantalla está abierta; la sesión de Firebase se cierra al obtenerlo y no se crea sesión de Knock.
@@ -181,8 +181,8 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-28, bloqueo desde el chat por conversación)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (bloqueo desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
-- **Origen:** spec 052 (Borrador) y backend 066 (Borrador). Solo vale si ambas se aprueban.
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (bloqueo desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 052 y backend 066 (ambas Aprobadas).
 - **Por qué:** esta spec hace el bloqueo con `POST /api/v1/usuarios/{id}/bloqueo`, que necesita el identificador de la otra persona; la conversación no lo entrega (backend 030, R-06). Así, su D-03 («Bloquear» desde el perfil o el chat con «Deshacer» inmediato) no se podía cumplir en el chat antes de elegir cotización.
 - **Qué agrega:** tres rutas, que la spec 052 consume (nombres de backend 066, §5.1):
 

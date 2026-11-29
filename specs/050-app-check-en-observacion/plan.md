@@ -1,6 +1,6 @@
 # Plan 050 — App Check en la app
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-28.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-28.
 
 ## Enfoque
 1. Revisar la dependencia y la excepción de licencias, si hace falta.
