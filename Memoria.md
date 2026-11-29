@@ -1035,6 +1035,11 @@
 - **Qué cambió:** `test/features/maqueta/entrada_maqueta_test.dart`: 14 pruebas de celular, código, reenvío, nombre, zona por código postal y por ubicación, lista de espera, foto y errores, con repositorios sustituidos (`CA_045_05`, `CA_045_10`, `CA_045_12`). `entrada_maqueta.dart` pasa de 17 % a 85 % de líneas ejecutadas con este archivo solo.
 - **Observación:** con `maq.ubicacionSimulada` puesta antes de abrir la entrada, `InicioMaqueta` (detrás de la hoja) pide redibujarse durante la construcción; además `resetAll` no borra ese campo. No se cambió código de la app.
 - **A evitar:** dejar `ubicacionSimulada` puesta entre pruebas.
+## 2026-11-29 — KNOCK-297 · Sin expresiones regulares lentas en el generador del cliente (plan de Sonar, fiabilidad)
+- **Qué cambió:** `app/tool/generar_cliente_api.py` quita los comentarios `// ignore:` y `// ignore_for_file:` con `str.find` en lugar de dos expresiones regulares con `\s*` sin ancla y `.*` (regla S8786: tiempo cuadrático con una línea larga de espacios). El resultado es el mismo; el cliente generado no cambia.
+- **Pruebas:** `app/tool/test_generar_cliente_api.py` suma directivas pegadas, comentarios que no son directiva y una línea de 200 000 espacios.
+- **Pendiente:** el plan habla de 10 hallazgos S8786 en este archivo, pero solo tenía 2 expresiones; si Sonar sigue marcando otros en `scripts/`, hay que verlos en SonarQube Cloud tras el próximo análisis desde `main` (no hay acceso desde aquí).
+- **A evitar:** volver a escribir estas expresiones con `\s*` al inicio sin ancla.
 ## 2026-11-29 — KNOCK-297 · Argumentos seguros en los scripts de CI (plan de Sonar, fase 1)
 - **Qué cambió:** `scripts/ci/branch_rules.py` gana `ruta_segura()` (la ruta resuelta debe quedar dentro del repositorio o de las raíces permitidas) y `rango_seguro()` (el rango o referencia de git no puede empezar con `-` ni llevar caracteres de shell); `git log` y `git diff` llevan `--`. Se aplican a `branch_rules.py` (`--file`, `--body-file`, `--range`), `detect_changes.py` (`--base`) y `export_backlog_md.py` (`--docx-dir`, `--jira-csv`, que aceptan lo que cuelgue de la carpeta que contiene los repositorios). `knock_guard.py` ya no cae a `/tmp/knock-guard`: usa la carpeta de git del worktree y, sin git, `tempfile.mkdtemp()`.
 - **Decisión:** el patrón del plan (`[\w./-]+`) deja pasar `--output=x`; aquí el primer carácter debe ser alfanumérico o `_`. Para `msg --file` se aceptan la raíz y la carpeta de git (`--absolute-git-dir`), porque en un worktree `COMMIT_EDITMSG` vive fuera de la raíz. Los scripts son archivos protegidos: cambio con autorización de José.
@@ -1047,6 +1052,10 @@
 - **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
 - **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
 - **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
+## 2026-11-29 — KNOCK-297 · Regex y retorno constante en los scripts compartidos (plan de Sonar, fiabilidad)
+- **Qué cambió:** mismas correcciones que el PR 451 de knock-backend en `check_coverage.py`, `ci/check_exceptions.py`, `ci/pin_actions.py`, `codemap.py` (S8786) y `ci/ai_review.py` (S3516: `main()` ya no devuelve siempre 0). La lista de issues se leyó de la API pública de SonarCloud (análisis de `main`).
+- **Verificado:** `codemap --check` (mapa sin cambios), `check_exceptions`, `pin_actions --check` y `test_ai_review.py`.
+- **A evitar:** divergir de knock-backend en estos archivos.
 ## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
 - **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
 - **Por qué:** reglas S2612 y S7631.
