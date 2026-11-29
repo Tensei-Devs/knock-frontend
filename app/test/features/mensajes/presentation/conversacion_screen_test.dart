@@ -1,16 +1,24 @@
-// Spec 047: la pantalla de la conversación. Solo datos ficticios.
+// Spec 047: la pantalla de la conversación, y spec 052: bloquear desde el
+// chat. Solo datos ficticios.
+import 'dart:async';
+
+import 'package:app/core/config/bloqueo_en_chat.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/features/maqueta/boton_conversacion.dart';
 import 'package:app/features/maqueta/conversacion_real.dart';
 import 'package:app/features/maqueta/conversaciones_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/mensajes/mensajes.dart';
+import 'package:app/features/reportes/data/reportes_repository_api.dart';
+import 'package:app/features/reportes/reportes.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 
+import '../../../soporte/api_falsa.dart';
 import '../../../soporte/conversacion_falsa.dart';
 import '../../../soporte/mensajes_falsos.dart';
 import '../../../soporte/pantalla_maqueta.dart';
@@ -30,6 +38,7 @@ Future<void> _montar(
   Locale idioma = const Locale('es'),
   Widget? inicio,
   GloboController Function()? globo,
+  ApiFalsa? bloqueos,
 }) async {
   final router = GoRouter(
     routes: [
@@ -56,6 +65,15 @@ Future<void> _montar(
         ),
         canalMensajesProvider.overrideWithValue(CanalDePrueba()),
         if (globo != null) globoProvider.overrideWith(globo),
+        if (bloqueos != null) ...[
+          bloqueoEnChatActivoProvider.overrideWithValue(true),
+          bloqueosDeChatRepositoryProvider.overrideWithValue(
+            ReportesRepositoryApi(
+              transporte: bloqueos.cliente,
+              url: urlApiPrueba,
+            ),
+          ),
+        ],
       ],
       child: MaterialApp.router(
         locale: idioma,
@@ -365,5 +383,207 @@ void main() {
     await tester.pump();
     expect(find.text('La conversación está cerrada.'), findsOneWidget);
     expect(find.textContaining('abierta /'), findsNothing);
+  });
+
+  group('spec 052, bloquear desde el chat', () {
+    final creado = jsonOk({'bloqueoId': 'b-1'}, estado: 201);
+
+    Future<void> abrirBloquear(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Más opciones'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bloquear'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirmar(WidgetTester tester) async {
+      await tester.tap(find.text('Sí, bloquear'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('CA_052_01 apagado, el menú es el de la 047 y no se llama '
+        'a nada', (tester) async {
+      api.actual = detalleFalso(rol: 'tecnico', visitaId: 'v1');
+      await _montar(tester, api, tecnicoId: 't1');
+      expect(find.byTooltip('Más opciones'), findsNothing);
+    });
+
+    for (final (rol, visita) in [
+      ('cliente', null),
+      ('cliente', 'v1'),
+      ('tecnico', null),
+      ('tecnico', 'v1'),
+    ]) {
+      final conVisita = visita == null ? 'sin' : 'con';
+      testWidgets('CA_052_02 encendido, $rol $conVisita visita ve '
+          '«Bloquear»', (tester) async {
+        api.actual = detalleFalso(rol: rol, visitaId: visita);
+        await _montar(tester, api, bloqueos: ApiFalsa((_) => creado));
+        await tester.tap(find.byTooltip('Más opciones'));
+        await tester.pumpAndSettle();
+        expect(find.text('Bloquear'), findsOneWidget);
+        expect(
+          find.text('Reportar'),
+          rol == 'cliente' && visita != null ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('CA_052_02 en una conversación cerrada también se puede '
+        'bloquear', (tester) async {
+      api.actual = detalleFalso(estado: 'cerrada', motivoCierre: 'dismissed');
+      await _montar(tester, api, bloqueos: ApiFalsa((_) => creado));
+      await tester.tap(find.byTooltip('Más opciones'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bloquear'), findsOneWidget);
+    });
+
+    testWidgets('CA_052_03 la confirmación dice qué pasa y Cancelar no llama '
+        'a nada', (tester) async {
+      final red = ApiFalsa((_) => creado);
+      await _montar(tester, api, bloqueos: red);
+      await abrirBloquear(tester);
+      expect(find.text('¿Bloquear a esta persona?'), findsOneWidget);
+      expect(
+        find.text(
+          'No podrán escribirse. No se le avisa que la bloqueaste. '
+          'Puedes deshacerlo.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(red.peticiones, isEmpty);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('CA_052_04 CA_052_12 una sola petición por conversación, '
+        'también con visita, y el botón espera la respuesta', (tester) async {
+      final respuesta = Completer<http.Response>();
+      final red = ApiFalsa((_) => respuesta.future);
+      api.actual = detalleFalso(visitaId: 'v1');
+      await _montar(tester, api, bloqueos: red);
+      await abrirBloquear(tester);
+      await tester.tap(find.text('Sí, bloquear'));
+      await tester.pump();
+
+      expect(find.text('Bloqueando…'), findsOneWidget);
+      final boton = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(boton.onPressed, isNull);
+      await tester.tap(find.text('Bloqueando…'), warnIfMissed: false);
+      await tester.pump();
+
+      respuesta.complete(creado);
+      await tester.pumpAndSettle();
+      expect(red.llamadas, ['POST me/bloqueos/conversaciones/c1']);
+      expect(red.peticiones.single.cuerpo, isEmpty);
+    });
+
+    testWidgets('CA_052_05 con 201 avisa, relee la conversación una vez y '
+        '«Deshacer» dura 10 segundos', (tester) async {
+      await _montar(tester, api, bloqueos: ApiFalsa((_) => creado));
+      final lecturas = api.lecturasDeDetalle;
+      await abrirBloquear(tester);
+      await confirmar(tester);
+
+      expect(find.text('Bloqueaste a esta persona.'), findsOneWidget);
+      expect(find.text('Deshacer'), findsOneWidget);
+      expect(api.lecturasDeDetalle, lecturas + 1);
+
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.text('Deshacer'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Deshacer'), findsNothing);
+    });
+
+    testWidgets('CA_052_06 «Deshacer» manda un DELETE por bloqueoId', (
+      tester,
+    ) async {
+      final red = ApiFalsa(
+        (p) => p.metodo == 'POST' ? creado : http.Response('', 204),
+      );
+      await _montar(tester, api, bloqueos: red);
+      await abrirBloquear(tester);
+      await confirmar(tester);
+      await tester.tap(find.text('Deshacer'));
+      await tester.pumpAndSettle();
+
+      expect(red.llamadas.last, 'DELETE me/bloqueos/b-1');
+      expect(red.llamadas.where((l) => l.startsWith('DELETE')), hasLength(1));
+      expect(
+        find.text(
+          'Desbloqueaste a esta persona. Puede tardar hasta un minuto en '
+          'poder escribirse de nuevo.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final (estado, code, texto) in [
+      (
+        404,
+        'conversation_not_found',
+        'Esta conversación ya no está disponible.',
+      ),
+      (422, null, 'Esta conversación ya no está disponible.'),
+      (409, 'already_blocked', 'Ya habías bloqueado a esta persona.'),
+      (
+        503,
+        'messaging_unavailable',
+        'No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un '
+            'momento.',
+      ),
+    ]) {
+      testWidgets('CA_052_07 con $estado muestra su texto, sin «Deshacer» ni '
+          'reintento', (tester) async {
+        final red = ApiFalsa(
+          (_) => code == null
+              ? http.Response('', estado)
+              : jsonOk({'code': code}, estado: estado),
+        );
+        await _montar(tester, api, bloqueos: red);
+        await abrirBloquear(tester);
+        await confirmar(tester);
+
+        expect(find.text(texto), findsOneWidget);
+        expect(find.text('Deshacer'), findsNothing);
+        expect(red.peticiones, hasLength(1));
+      });
+    }
+
+    testWidgets('CA_052_07 deshacer un bloqueo que ya no existe lo dice', (
+      tester,
+    ) async {
+      final red = ApiFalsa(
+        (p) => p.metodo == 'POST'
+            ? creado
+            : jsonOk({'code': 'block_not_found'}, estado: 404),
+      );
+      await _montar(tester, api, bloqueos: red);
+      await abrirBloquear(tester);
+      await confirmar(tester);
+      await tester.tap(find.text('Deshacer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Esa persona ya no estaba bloqueada.'), findsOneWidget);
+    });
+
+    testWidgets('CA_052_11 en inglés los textos salen del ARB', (tester) async {
+      await _montar(
+        tester,
+        api,
+        idioma: const Locale('en'),
+        bloqueos: ApiFalsa((_) => creado),
+      );
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block'));
+      await tester.pumpAndSettle();
+      expect(find.text('Block this person?'), findsOneWidget);
+      await tester.tap(find.text('Yes, block'));
+      await tester.pumpAndSettle();
+      expect(find.text('You blocked this person.'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
   });
 }

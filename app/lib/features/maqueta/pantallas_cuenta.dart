@@ -5,6 +5,8 @@ import 'package:app/features/actividad/actividad.dart'
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/numero_real.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
+import 'package:app/core/config/bloqueo_en_chat.dart';
+import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/confianza_real.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
@@ -2000,6 +2002,14 @@ class _AyudaState extends State<AyudaScreen> {
           builder: (context, ref, _) =>
               ref.watch(solicitudesRealesActivasProvider)
               ? const PersonasBloqueadasReales()
+              : const SizedBox.shrink(),
+        ),
+        // «Bloqueadas desde un chat» con `BLOQUEO_EN_CHAT` (spec 052, CA-09).
+        Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(solicitudesRealesActivasProvider) &&
+                  ref.watch(bloqueoEnChatActivoProvider)
+              ? const BloqueadosDesdeChatReales()
               : const SizedBox.shrink(),
         ),
         sMut('¿No encontraste tu respuesta?', a: TextAlign.center),

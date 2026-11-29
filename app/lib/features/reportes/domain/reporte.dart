@@ -140,3 +140,38 @@ abstract interface class BloqueosRepository {
 
   Future<PaginaBloqueados> bloqueados({String? cursor});
 }
+
+/// Un bloqueo hecho desde un chat (spec 052, backend 066): un identificador
+/// opaco, la etiqueta que el chat ya mostraba y la fecha. La app nunca conoce
+/// a la otra persona y no completa la etiqueta.
+final class BloqueoDeChat {
+  const BloqueoDeChat({
+    required this.bloqueoId,
+    required this.etiqueta,
+    required this.bloqueadoEn,
+  });
+
+  final String bloqueoId;
+  final String etiqueta;
+  final DateTime bloqueadoEn;
+}
+
+final class PaginaBloqueosDeChat {
+  const PaginaBloqueosDeChat(this.items, this.siguiente);
+
+  final List<BloqueoDeChat> items;
+  final String? siguiente;
+}
+
+/// Las rutas por conversación de la spec 052. Falla con un `Failure`.
+abstract interface class BloqueosDeChatRepository {
+  /// Devuelve el `bloqueoId`. `NoEncontradoFailure` si la conversación ya no
+  /// está disponible (404 o 422, sin distinguirlos) y `YaBloqueadoFailure` si
+  /// ya estaba bloqueada.
+  Future<String> bloquearConversacion(String conversacionId);
+
+  /// `NoEncontradoFailure` si ya no había bloqueo.
+  Future<void> desbloquearPorId(String bloqueoId);
+
+  Future<PaginaBloqueosDeChat> bloqueadosDesdeChat({String? cursor});
+}
