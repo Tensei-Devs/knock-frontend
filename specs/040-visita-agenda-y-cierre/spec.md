@@ -193,7 +193,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, responder una reprogramación)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (responder reprogramación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (responder reprogramación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la app no puede mostrar qué fecha se propone ni quién la propone: `GET /api/v1/visitas/{id}` solo trae `reprogramacionPendiente`.
 - **Depende de una enmienda del backend (spec 050, «propuesta visible»), hoy sin firma y sin implementar:** agregar `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` a la vista de la visita. Los nombres se confirman al firmarla.
 - Mientras el campo no venga, la app **no** ofrece aceptar ni rechazar: conserva el aviso actual. Nadie responde a ciegas.

@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Enmienda propuesta de ADR-007: propuesta de reprogramación (KNOCK-119)
+- **Qué cambió:** ADR-007 agrega una enmienda, sin firma, que permite leer a mano solo `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` en `GET /api/v1/visitas/{id}`, contra el backend en el commit `7087f375`. El vencimiento (2026-12-15) no cambia y no se agregan operaciones. En la spec 040 se corrige la frase de estado de la enmienda del 2026-11-27, que ya estaba firmada.
+- **Por qué:** sin el campo la app no muestra la fecha propuesta; el contrato generado (#175) aún no puede fusionarse.
+- **A evitar:** usar el campo antes de la firma de la enmienda; leer otros campos que no estén en `contract/api-89d9be3`; dejarlo escrito a mano cuando el cliente generado ya lo traiga.
+
 ## 2026-11-27 — Editar mi perfil de técnico con datos reales (KNOCK-57, spec 036, enmienda del perfil propio)
 - **Avance:** «Tu perfil público» (`/m/tecnico/perfil`) abre con `GET /api/v1/tecnicos/me` y guarda con `PUT /api/v1/tecnicos/me` solo los campos cambiados (CA-G01): nombre, negocio, años, descripción, radio (a domicilio) o dirección del taller (en taller). Si la lectura falla o da 404 no hay formulario (CA-G02). Debajo quedan los servicios y horarios reales. Sin sesión o sin API sigue la maqueta.
 - **Decisión:** el cálculo de cambios (`cambiosDelPerfil`) y la validación (`erroresDeEdicion`) viven en el dominio con los límites del backend 046 (nombre de 2 a 80, negocio hasta 60, años de 0 a 60, descripción hasta 300, dirección de 8 a 200). Vaciar el negocio o la descripción envía `""`, que el servidor usa para quitarlos (lo que no llega queda igual). Los saltos de línea se envían como espacios, porque el servidor rechaza los caracteres de control (422). Nada del perfil se guarda en disco ni en caché (`FutureProvider.autoDispose`); la dirección no se registra.
