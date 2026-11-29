@@ -1,4 +1,5 @@
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/red/contrato_json.dart' show fechaHoraObligatoria;
 import 'package:app/features/actividad/data/contrato_json.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
 import 'package:app/features/actividad/domain/visita.dart';
@@ -42,6 +43,7 @@ abstract final class VisitaContratoMapper {
       motivoCodigo: motivo is String ? MotivoCodigo.desdeTexto(motivo) : null,
       puedeAvisar: m['puedeAvisar'] == true,
       reprogramacionPendiente: m['reprogramacionPendiente'] == true,
+      propuestaReprogramacion: _propuesta(m['propuestaReprogramacion']),
       precio: _entero(m['precio']),
       tope: _entero(m['tope']),
     );
@@ -54,6 +56,20 @@ abstract final class VisitaContratoMapper {
       texto: textoDelContrato(m['texto']),
       incluyeCodigo: booleanoDelContrato(m['incluyeCodigo']),
       incluyeDireccion: booleanoDelContrato(m['incluyeDireccion']),
+    );
+  }
+
+  /// `propuestaReprogramacion` (ADR-007, enmienda 2026-11-29): opcional y
+  /// anulable; cuando viene, sus tres campos son obligatorios.
+  static PropuestaDeReprogramacion? _propuesta(Object? valor) {
+    if (valor == null) return null;
+    final m = mapaDelContrato(valor);
+    final parte = ParteDeVisita.desdeTexto(textoDelContrato(m['propuestaPor']));
+    if (parte == null) throw const DatosInvalidosFailure();
+    return PropuestaDeReprogramacion(
+      fechaHora: fechaHoraObligatoria(m['fechaHora']),
+      propuestaPor: parte,
+      venceEn: fechaHoraObligatoria(m['venceEn']),
     );
   }
 

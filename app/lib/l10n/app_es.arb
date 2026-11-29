@@ -2094,6 +2094,42 @@
   "visitaReprogramar": "Reprogramar la cita",
   "visitaCancelar": "Cancelar el servicio",
   "visitaCambioPendiente": "Hay un cambio de fecha esperando respuesta. Mientras tanto, la cita actual sigue en pie.",
+  "visitaPropuestaRecibida": "Proponen mover la cita al {fecha} a las {hora}.",
+  "@visitaPropuestaRecibida": {
+    "description": "La otra parte propone otra fecha (spec 040, enmienda 2026-11-27).",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "visitaPropuestaEnviada": "Propusiste mover la cita al {fecha} a las {hora}. Esperando respuesta.",
+  "@visitaPropuestaEnviada": {
+    "description": "La fecha que propuso la persona, en espera de respuesta.",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "visitaPropuestaAceptar": "Aceptar",
+  "@visitaPropuestaAceptar": {
+    "description": "Acepta la fecha propuesta."
+  },
+  "visitaPropuestaRechazar": "Rechazar",
+  "@visitaPropuestaRechazar": {
+    "description": "Rechaza la fecha propuesta."
+  },
+  "visitaPropuestaCerrada": "Esa propuesta ya no está vigente.",
+  "@visitaPropuestaCerrada": {
+    "description": "409 no_pending_proposal al responder."
+  },
   "visitaCancelarTitulo": "¿Cancelar el servicio?",
   "visitaCancelarConfirmar": "Sí, cancelar",
   "visitaCancelarAviso": "Con más de 24 h de anticipación es sin costo. Con menos, queda como cancelación tardía y avisamos de inmediato.",
