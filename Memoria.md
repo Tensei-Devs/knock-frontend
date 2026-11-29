@@ -1043,3 +1043,7 @@
 - **Por qué:** reglas S2612 y S7631.
 - **Pendiente:** `publish-android` solo corre desde `main`: la condición nueva no se ha ejecutado. Si Sonar sigue marcando S7631, marcar como Accepted.
 - **A evitar:** volver a dar escritura a todos en una carpeta montada en un contenedor, o quitar `branches: [main]` y `event == 'push'` del disparador de publicación.
+## 2026-11-29 — KNOCK-297 · La misma validación de argumentos que knock-backend
+- **Qué cambió:** `ruta_segura()` y `rango_seguro()` pasan a `scripts/ci/rutas_seguras.py` (copia literal del de knock-backend, con sus pruebas); `branch_rules.py` y `detect_changes.py` la importan. `export_backlog_md.py` y `knock_guard.py` quedan como en el backend (archivo `.csv` y carpeta reales; estado en la carpeta de git o en `~/.cache/knock-guard`, con 0700).
+- **Por qué:** los dos repositorios duplican estos scripts; con dos implementaciones distintas la deuda vuelve a divergir. Sustituye lo descrito en la entrada anterior de la fase 1.
+- **A evitar:** cambiar `rutas_seguras.py` en un solo repositorio.
