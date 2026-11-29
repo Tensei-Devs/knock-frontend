@@ -31,25 +31,25 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("KNOCK_ROOT") or Path(__file__).resolve().parents[2])
 
 
-def state_dir() -> Path:
-    """Carpeta de estado del guardián. Nunca una ruta predecible dentro de un directorio público escribible."""
-    if (ROOT / ".git").is_dir():
-        return ROOT / ".git" / "knock-guard"
-    # En un worktree `.git` es un archivo: la carpeta de git del worktree es privada de quien lo creó.
-    out = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, capture_output=True, text=True, check=False)
-    if out.returncode == 0 and out.stdout.strip():
-        return Path(out.stdout.strip()) / "knock-guard"
-    # Sin git: carpeta nueva, de nombre impredecible y permisos 0700 (el estado dura lo que dure este proceso).
-    return Path(tempfile.mkdtemp(prefix="knock-guard-"))
+def _state_dir() -> Path:
+    """Estado del guardián: dentro del directorio de git (también en un worktree, donde `.git` es un archivo) o, sin git, en una carpeta
+    privada del usuario. Nunca en un directorio compartido y escribible por cualquiera (SonarCloud S5443)."""
+    git = ROOT / ".git"
+    if git.is_file():
+        match = re.match(r"gitdir:\s*(.+)", git.read_text(encoding="utf-8").strip())
+        if match:
+            return (ROOT / match.group(1).strip()).resolve() / "knock-guard"
+    if git.is_dir():
+        return git / "knock-guard"
+    return Path.home() / ".cache" / "knock-guard"
 
 
-STATE = state_dir()
+STATE = _state_dir()
 CONFIG_PATH = ROOT / ".agents" / "knock.json"
 CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.exists() else {}
 
@@ -244,7 +244,7 @@ def check_new_file(rel: str, content: str) -> str | None:
     hits = [h for h in result.stdout.splitlines() if "≈" in h]
     if not hits:
         return None
-    STATE.mkdir(parents=True, exist_ok=True)
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     ack = STATE / ("ack-" + hashlib.sha1((rel + ",".join(sorted(names))).encode()).hexdigest()[:16])
     if ack.exists():
         return None
@@ -353,7 +353,7 @@ MAX_STOP_BLOCKS = 3
 
 
 def stop_counter(session: str) -> Path:
-    STATE.mkdir(parents=True, exist_ok=True)
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     return STATE / f"stop-{re.sub(r'[^A-Za-z0-9_-]', '', session or 'default')[:40]}"
 
 
