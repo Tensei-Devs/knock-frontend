@@ -101,7 +101,17 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - La página de la landing debe seguir disponible; si cambia de dirección hay que publicar una versión nueva o compilar con la variable.
 - Algunos teléfonos sin navegador instalado no podrán abrirla; por eso existe el mensaje de R-03.
 
+## Nota de enmienda (2026-11-28, lista de permisos del manifiesto)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (permiso de huella)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Borrador), parte B (bloqueo local con `local_auth`). Solo vale si la 048 se aprueba con esa parte.
+- **Qué cambia:** R-07 y CA-09 dicen que esta spec no pide permisos nuevos; eso sigue siendo cierto para el cambio de esta spec. La prueba `CA_028_09` fija además la lista **completa** de permisos del manifiesto (`ACCESS_COARSE_LOCATION` e `INTERNET`). Con la spec 048 la lista pasa a incluir `android.permission.USE_BIOMETRIC`, un permiso normal que se concede al instalar y no genera diálogo.
+- **Efecto:** la prueba se actualiza en la tarea de la spec 048 que agrega el permiso (sin ese cambio fallaría). No se agrega ningún otro permiso.
+- **No cambia:** la consulta de `https`, el comportamiento del aviso ni el texto del aviso de privacidad.
+- **CA-E01:** Dado el manifiesto con el bloqueo local de la spec 048, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos son exactamente `ACCESS_COARSE_LOCATION`, `INTERNET` y `USE_BIOMETRIC`. · Verificación: prueba de archivo (`CA_028_09` actualizada).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

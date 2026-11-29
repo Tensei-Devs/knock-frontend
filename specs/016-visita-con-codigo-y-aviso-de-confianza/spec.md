@@ -319,8 +319,20 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **Duda abierta (backend 022):** el formato de `telefono` y `whatsapp` (número o enlace) se confirma al vendorizar; la app solo los abre con el sistema y no los guarda.
 - **Riesgo aceptado:** el código de 4 dígitos tiene 10 000 combinaciones; el bloqueo a los 3 intentos es del servidor, por visita y por técnico, y no se reinicia al reinstalar (D-10).
 
+## Nota de enmienda (2026-11-28, ventana segura en la pantalla de la visita)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (ventana segura)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Borrador), parte A. Esta enmienda solo vale si la 048 se aprueba; la lista completa de pantallas y el mecanismo viven allí.
+- **Qué reemplaza:** D-05 y D-13 en lo que dicen «sin `FLAG_SECURE`»; de R-18, la frase «las capturas manuales siguen permitidas»; la fila «Captura de pantalla» de §6; y el riesgo de §13 que cita D-05.
+- **Qué cambia:** la pantalla de la visita del cliente (con el código) y la del técnico (captura del código) marcan la ventana como segura en Android (`FLAG_SECURE`) mientras estén abiertas, salvo en una compilación con `--dart-define=BLOQUEO_CAPTURAS=false`. R-18 se conserva (miniatura de recientes en Android 13 o superior) y se complementa: `FLAG_SECURE` cubre además las versiones anteriores y las grabaciones. «Ocultar código» se mantiene.
+- **Por qué:** el código de 4 dígitos es un secreto de un solo uso que prueba que el técnico está en la puerta; una captura que circule antes de que termine la visita lo expone. La razón de D-05 era no romper las capturas de soporte y la demostración; se atiende con una compilación de demostración que nunca se publica (spec 048, §8). Se acepta que el soporte ya no pueda pedir capturas de estas pantallas en la versión publicada.
+- **Cambia en §11:** las capturas del PR con una visita de datos de prueba se toman con la compilación de demostración; sigue prohibido subir una captura con el código de una visita real.
+- **No cambia:** nada más de esta spec.
+- **CA-E01:** Dada la pantalla de la visita (cliente o técnico) en una compilación sin `BLOQUEO_CAPTURAS=false`, cuando está abierta, entonces la ventana está marcada como segura y al salir se quita junto con la protección de recientes. · Verificación: prueba unitaria con los canales simulados (la prueba de la spec 048, CA-06).
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 (ventana segura) — nombre: Julián Hernández fecha: 2026-11-28
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
