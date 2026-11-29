@@ -1021,3 +1021,7 @@
 - **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
 - **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
 - **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
+## 2026-11-29 — KNOCK-297 · Pruebas de la entrada de la maqueta (spec 045, plan de cobertura)
+- **Qué cambió:** `test/features/maqueta/entrada_maqueta_test.dart`: 14 pruebas de celular, código, reenvío, nombre, zona por código postal y por ubicación, lista de espera, foto y errores, con repositorios sustituidos (`CA_045_05`, `CA_045_10`, `CA_045_12`). `entrada_maqueta.dart` pasa de 17 % a 85 % de líneas ejecutadas con este archivo solo.
+- **Observación:** con `maq.ubicacionSimulada` puesta antes de abrir la entrada, `InicioMaqueta` (detrás de la hoja) pide redibujarse durante la construcción; además `resetAll` no borra ese campo. No se cambió código de la app.
+- **A evitar:** dejar `ubicacionSimulada` puesta entre pruebas.

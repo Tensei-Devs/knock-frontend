@@ -1,0 +1,444 @@
+// Spec 045 (KNOCK-297, plan de cobertura de Sonar): la entrada del cliente de la
+// maqueta. El SMS, la sesión, el perfil y la zona usan sus repositorios (CA-05
+// y CA-10); cuando fallan se ve el error del servidor sin datos de ejemplo
+// (CA-12). Todo corre con repositorios sustituidos, sin red ni Firebase.
+import 'package:app/core/errores/failure.dart';
+import 'package:app/core/router/app_router.dart';
+import 'package:app/features/cuenta/cuenta_providers.dart';
+import 'package:app/features/cuenta/domain/perfil.dart';
+import 'package:app/features/cuenta/domain/perfil_repository.dart';
+import 'package:app/features/inicio/domain/colonia.dart';
+import 'package:app/features/inicio/domain/colonias_repository.dart';
+import 'package:app/features/inicio/domain/zona.dart';
+import 'package:app/features/inicio/domain/zonas_repository.dart';
+import 'package:app/features/inicio/inicio_providers.dart';
+import 'package:app/features/maqueta/estado.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../soporte/entrada_falsa.dart';
+import '../../soporte/montar_app.dart';
+import '../../soporte/pantalla_maqueta.dart';
+import '../../soporte/preparar_maqueta.dart';
+
+const _centro = Colonia(
+  id: 'col-1',
+  nombre: 'Centro',
+  cp: '42800',
+  municipio: 'Tula de Allende',
+);
+const _otra = Colonia(
+  id: 'col-2',
+  nombre: 'San Marcos',
+  cp: '42800',
+  municipio: 'Tula de Allende',
+);
+
+class _ZonasFalsas implements ZonasRepository {
+  ResultadoZona respuesta = const ResultadoZona(
+    enCobertura: true,
+    ciudadPiloto: true,
+    colonias: [_centro, _otra],
+  );
+  Failure? error;
+  final codigosPedidos = <String>[];
+
+  @override
+  Future<ResultadoZona> porCodigoPostal(String cp) async {
+    codigosPedidos.add(cp);
+    final e = error;
+    if (e != null) throw e;
+    return respuesta;
+  }
+}
+
+class _ListaEsperaFalsa implements ListaEsperaRepository {
+  bool yaRegistrado = false;
+  final codigos = <String>[];
+
+  @override
+  Future<RegistroListaEspera> registrar({
+    required String cp,
+    String? municipio,
+  }) async {
+    codigos.add(cp);
+    return RegistroListaEspera(cp: cp, yaRegistrado: yaRegistrado);
+  }
+}
+
+class _ColoniasFalsas implements ColoniasRepository {
+  ResultadoColonia respuesta = const ResultadoColonia(
+    enCobertura: true,
+    colonia: _centro,
+  );
+  final puntos = <({double latitud, double longitud})>[];
+
+  @override
+  Future<ResultadoColonia> enPunto({
+    required double latitud,
+    required double longitud,
+  }) async {
+    puntos.add((latitud: latitud, longitud: longitud));
+    return respuesta;
+  }
+}
+
+class _PerfilFalso implements PerfilRepository {
+  Object? errorAlGuardar;
+  final nombresGuardados = <String>[];
+
+  @override
+  Future<Perfil> obtener() async => Perfil.nuevo;
+
+  @override
+  Future<Perfil> guardarNombre(String nombre) async {
+    final e = errorAlGuardar;
+    if (e != null) throw e;
+    nombresGuardados.add(nombre);
+    return Perfil(nombre: nombre, perfilCompleto: true);
+  }
+
+  @override
+  Future<void> cerrarSesion() async {}
+}
+
+/// Avisos (toasts) que la maqueta emite durante la prueba.
+final _avisos = <String>[];
+
+class _Entorno {
+  _Entorno() {
+    _avisos.clear();
+    final sub = maq.avisos.stream.listen((a) => _avisos.add(a.msg));
+    addTearDown(sub.cancel);
+  }
+
+  final servicio = ServicioEntradaFalso();
+  final zonas = _ZonasFalsas();
+  final listaEspera = _ListaEsperaFalsa();
+  final colonias = _ColoniasFalsas();
+  final perfil = _PerfilFalso();
+}
+
+/// Abre la entrada de la maqueta sin sesión, como la ve quien no ha entrado.
+Future<void> _abrirEntrada(WidgetTester tester, _Entorno e) async {
+  fijarPantalla(tester, tamano: tamanoMovil);
+  await montarApp(
+    tester,
+    esTecnico: false,
+    sesionIniciada: false,
+    maqueta: true,
+    servicioEntrada: e.servicio,
+    extra: [
+      zonasRepositoryProvider.overrideWithValue(e.zonas),
+      listaEsperaRepositoryProvider.overrideWithValue(e.listaEspera),
+      coloniasRepositoryProvider.overrideWithValue(e.colonias),
+      perfilRepositoryProvider.overrideWithValue(e.perfil),
+    ],
+  );
+}
+
+/// Abre la entrada en el paso del nombre (la ruta de revisión de la maqueta).
+Future<void> _abrirEnElNombre(WidgetTester tester, _Entorno e) async {
+  fijarPantalla(tester, tamano: tamanoMovil);
+  final c = await montarApp(
+    tester,
+    esTecnico: false,
+    maqueta: true,
+    servicioEntrada: e.servicio,
+    extra: [
+      zonasRepositoryProvider.overrideWithValue(e.zonas),
+      listaEsperaRepositoryProvider.overrideWithValue(e.listaEspera),
+      coloniasRepositoryProvider.overrideWithValue(e.colonias),
+      perfilRepositoryProvider.overrideWithValue(e.perfil),
+    ],
+  );
+  c.read(appRouterProvider).go('/m/entrada-prueba');
+  await asentarMaqueta(tester);
+}
+
+Future<void> _tocar(WidgetTester tester, String texto) async {
+  // La hoja de la entrada se pinta encima del inicio: su botón es el último.
+  await tester.ensureVisible(find.text(texto).last);
+  await tester.pump();
+  await tester.tap(find.text(texto).last);
+  await asentarMaqueta(tester);
+}
+
+Future<void> _escribir(WidgetTester tester, String valor) async {
+  await tester.enterText(find.byType(TextField).first, valor);
+  await tester.pump();
+}
+
+void main() {
+  // `resetAll` no borra la ubicación simulada: se quita al terminar cada prueba.
+  prepararPruebasDeMaqueta(alTerminar: () => maq.ubicacionSimulada = null);
+
+  group('CA_045_05 celular y código con el servicio de entrada', () {
+    testWidgets(
+      'CA_045_05 el SMS solo se pide con los 10 números del celular',
+      (tester) async {
+        final e = _Entorno();
+        await _abrirEntrada(tester, e);
+        expect(find.text('Entra con tu celular'), findsOneWidget);
+
+        await _escribir(tester, '77123');
+        await tester.tap(find.text('Enviarme el código'), warnIfMissed: false);
+        await tester.pump();
+        expect(e.servicio.celularesEnviados, isEmpty);
+
+        await _escribir(tester, '7712345678');
+        await _tocar(tester, 'Enviarme el código');
+        expect(e.servicio.celularesEnviados, ['7712345678']);
+        expect(find.text('Escribe el código'), findsOneWidget);
+        expect(find.textContaining('771 234 5678'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CA_045_05 un código de menos de 6 números no se manda', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEntrada(tester, e);
+      await _escribir(tester, '7712345678');
+      await _tocar(tester, 'Enviarme el código');
+
+      await _escribir(tester, '123');
+      await tester.tap(find.text('Entrar').last, warnIfMissed: false);
+      await tester.pump();
+      expect(e.servicio.codigosVerificados, isEmpty);
+
+      await _escribir(tester, '123456');
+      await _tocar(tester, 'Entrar');
+      expect(e.servicio.codigosVerificados, ['123456']);
+    });
+
+    testWidgets('CA_045_05 «Cambiar número» vuelve al paso del celular', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEntrada(tester, e);
+      await _escribir(tester, '7712345678');
+      await _tocar(tester, 'Enviarme el código');
+      await _tocar(tester, 'Cambiar número');
+      expect(find.text('Entra con tu celular'), findsOneWidget);
+      expect(find.text('Escribe el código'), findsNothing);
+    });
+
+    testWidgets('CA_045_05 pasados los 42 s se puede reenviar el código', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEntrada(tester, e);
+      await _escribir(tester, '7712345678');
+      await _tocar(tester, 'Enviarme el código');
+      expect(find.textContaining('Reenviar en 0:'), findsOneWidget);
+      expect(find.text('Reenviar código'), findsNothing);
+
+      await tester.pump(const Duration(seconds: 43));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Reenviar código'), findsOneWidget);
+
+      await _tocar(tester, 'Reenviar código');
+      expect(e.servicio.reenvios, 1);
+      expect(find.textContaining('Reenviar en 0:'), findsOneWidget);
+      expect(_avisos.last, 'Te mandamos un código nuevo');
+    });
+
+    testWidgets('CA_045_12 si no hay conexión al pedir el SMS se ve el error', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      e.servicio.errorAlEnviar = const ServicioNoDisponibleFailure();
+      await _abrirEntrada(tester, e);
+      await _escribir(tester, '7712345678');
+      await _tocar(tester, 'Enviarme el código');
+      expect(
+        find.text(
+          'No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Escribe el código'), findsNothing);
+    });
+  });
+
+  group('CA_045_10 nombre y zona con sus repositorios', () {
+    testWidgets('CA_045_10 un nombre con números no deja continuar', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEnElNombre(tester, e);
+      expect(find.text('¿Cómo te llamas?'), findsOneWidget);
+      await _escribir(tester, 'Ana 3');
+      await _tocar(tester, 'Continuar');
+      expect(find.text('Escribe tu nombre (solo letras)'), findsOneWidget);
+      expect(find.text('¿Dónde buscas expertos?'), findsNothing);
+    });
+
+    testWidgets(
+      'CA_045_10 el código postal consulta la zona y guarda el nombre',
+      (tester) async {
+        final e = _Entorno();
+        await _abrirEnElNombre(tester, e);
+        await _escribir(tester, 'Mariana  López');
+        await _tocar(tester, 'Continuar');
+        expect(find.text('¿Dónde buscas expertos?'), findsOneWidget);
+
+        await _tocar(tester, 'O escribir mi código postal');
+        await _escribir(tester, '42800');
+        await _tocar(tester, 'Continuar con mi código postal');
+        expect(e.zonas.codigosPedidos, ['42800']);
+        expect(find.text('Te ubicamos en'), findsOneWidget);
+        expect(find.textContaining('Centro, Tula de Allende'), findsOneWidget);
+
+        // Cambia a la otra colonia del mismo código postal.
+        await _tocar(tester, 'San Marcos');
+        expect(
+          find.textContaining('San Marcos, Tula de Allende'),
+          findsOneWidget,
+        );
+        await _tocar(tester, 'Continuar');
+        expect(maq.user.col, 'San Marcos');
+        expect(maq.user.cp, '42800');
+        expect(find.textContaining('Tu foto'), findsOneWidget);
+
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(e.perfil.nombresGuardados, ['Mariana López']);
+        expect(maq.user.name, 'Mariana López');
+        expect(maq.user.first, 'Mariana');
+        expect(find.text('¡Listo, ya entraste!'), findsOneWidget);
+        expect(find.textContaining('Hola, Mariana'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CA_045_10 «Usar otra opción» deja escoger la zona de nuevo', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEnElNombre(tester, e);
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'O escribir mi código postal');
+      await _escribir(tester, '42800');
+      await _tocar(tester, 'Continuar con mi código postal');
+      await _tocar(tester, 'Usar otra opción');
+      expect(find.text('Te ubicamos en'), findsNothing);
+      expect(find.text('Usar mi ubicación'), findsOneWidget);
+    });
+
+    testWidgets(
+      'CA_045_10 por ubicación solo se usa la colonia que dice el servidor',
+      (tester) async {
+        final e = _Entorno();
+        await _abrirEnElNombre(tester, e);
+        maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mi ubicación');
+        expect(e.colonias.puntos, [(latitud: 20.05, longitud: -99.34)]);
+        expect(find.textContaining('Centro, Tula de Allende'), findsOneWidget);
+        expect(find.textContaining('20.05'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'CA_045_10 fuera de cobertura la lista de espera lleva el código postal',
+      (tester) async {
+        final e = _Entorno();
+        e.zonas.respuesta = const ResultadoZona(
+          enCobertura: false,
+          ciudadPiloto: false,
+        );
+        await _abrirEnElNombre(tester, e);
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'O escribir mi código postal');
+        await _escribir(tester, '99999');
+        await _tocar(tester, 'Continuar con mi código postal');
+        expect(find.text('Avisarme cuando lleguen'), findsOneWidget);
+
+        await _tocar(tester, 'Avisarme cuando lleguen');
+        expect(e.listaEspera.codigos, ['99999']);
+        expect(_avisos.last, 'Listo, te avisaremos cuando lleguemos');
+        expect(find.text('Ya estás en la lista de espera'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CA_045_10 si ya estaba en la lista de espera lo dice', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      e.listaEspera.yaRegistrado = true;
+      e.zonas.respuesta = const ResultadoZona(
+        enCobertura: false,
+        ciudadPiloto: false,
+      );
+      await _abrirEnElNombre(tester, e);
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'O escribir mi código postal');
+      await _escribir(tester, '99999');
+      await _tocar(tester, 'Continuar con mi código postal');
+      await _tocar(tester, 'Avisarme cuando lleguen');
+      expect(_avisos.last, 'Ya estabas en la lista de espera');
+    });
+  });
+
+  group('CA_045_12 errores del servidor en nombre y zona', () {
+    testWidgets('CA_045_12 sin conexión la zona se queda y dice qué pasó', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      e.zonas.error = const ServicioNoDisponibleFailure();
+      await _abrirEnElNombre(tester, e);
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'O escribir mi código postal');
+      await _escribir(tester, '42800');
+      await _tocar(tester, 'Continuar con mi código postal');
+      expect(
+        find.text(
+          'No pudimos consultar tu zona. Revisa tu conexión e inténtalo de nuevo.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Te ubicamos en'), findsNothing);
+    });
+
+    testWidgets(
+      'CA_045_12 con la sesión vencida la zona pide entrar de nuevo',
+      (tester) async {
+        final e = _Entorno();
+        e.zonas.error = const NoAutorizadoFailure();
+        await _abrirEnElNombre(tester, e);
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'O escribir mi código postal');
+        await _escribir(tester, '42800');
+        await _tocar(tester, 'Continuar con mi código postal');
+        expect(find.text('Tu sesión venció. Entra de nuevo.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'CA_045_12 si no se puede guardar el nombre se ve el error y no avanza',
+      (tester) async {
+        final e = _Entorno();
+        e.perfil.errorAlGuardar = StateError('falló');
+        await _abrirEnElNombre(tester, e);
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Ahora no');
+        expect(find.textContaining('Tu foto'), findsOneWidget);
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(
+          find.text('No pudimos guardar tu nombre. Inténtalo de nuevo.'),
+          findsOneWidget,
+        );
+        expect(find.text('¡Listo, ya entraste!'), findsNothing);
+        expect(e.perfil.nombresGuardados, isEmpty);
+      },
+    );
+  });
+}
