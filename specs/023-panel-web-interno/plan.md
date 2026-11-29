@@ -19,7 +19,7 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 033 «Panel interno con permisos y doble factor» | Bloqueante para el servicio de sesión | Acceso al panel | Borrador, Sprint 5 |
+| Backend 033 «Panel interno con permisos y doble factor» | Bloqueante para el servicio de sesión | Acceso al panel | Aprobada, Sprint 5 |
 | Frontend 003 (aprobada) | Estructura del panel | Reglas de capas y lint | Lista |
 | Firebase Phone Auth en web | Externo | Paso del celular | Riesgo de cuota y reCAPTCHA (KNOCK-146) |
 | Cuenta de semilla con TOTP (backend 033, `--secreto-de-prueba`) | Para E2E | Prueba de punta a punta | Por crear |

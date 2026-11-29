@@ -21,8 +21,8 @@
 |---|---|---|---|
 | Backend 022 «Visita segura con código» | Bloqueante para `data` | Ver la visita y confirmar la llegada | Borrador |
 | Backend 021 (elección) | Origen de la visita | Que exista una visita que abrir | Borrador |
-| Frontend 015 | Llega a la visita con `visitaId` | Recorrido completo | Borrador, ola A |
-| Frontend 022 | Hoja del aviso | Que el botón «Avisar» abra algo | Borrador, ola B; si no está, el botón se oculta |
+| Frontend 015 | Llega a la visita con `visitaId` | Recorrido completo | Aprobada, ola A |
+| Frontend 022 | Hoja del aviso | Que el botón «Avisar» abra algo | Aprobada, ola B; si no está, el botón se oculta |
 | Frontend 009 y 012 (aprobadas) | Almacén seguro y avisos | Copia local y apertura desde el aviso | Listas |
 
 ## 4. Riesgos y efectos secundarios
