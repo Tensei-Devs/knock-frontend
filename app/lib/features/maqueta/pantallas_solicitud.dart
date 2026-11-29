@@ -875,6 +875,9 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                                 ref.invalidate(
                                   solicitudRealDetalleProvider(id),
                                 );
+                                ref.invalidate(
+                                  solicitudesRealesControllerProvider,
+                                );
                               }
                               if (resultado is CancelacionConCita) {
                                 ref.invalidate(cotizacionesRealesProvider);

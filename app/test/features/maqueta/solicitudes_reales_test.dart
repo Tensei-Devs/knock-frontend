@@ -444,6 +444,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ver mi visita'), findsNothing);
       final lecturasPrevias = repo.detallesPedidos.length;
+      final listadosPrevios = repo.listados;
       await tester.tap(find.text('Sí, cancelar'));
       repo
         ..estadoDetalle = EstadoSolicitud.citaConfirmada
@@ -458,6 +459,7 @@ void main() {
       repo.respuestaCancelacion!.complete(const CancelacionConCita());
       await tester.pumpAndSettle();
       expect(repo.detallesPedidos.length, greaterThan(lecturasPrevias));
+      expect(repo.listados, greaterThan(listadosPrevios));
       expect(
         find.textContaining('Ya elegiste una cotización:'),
         findsOneWidget,
