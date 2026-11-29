@@ -112,7 +112,7 @@ CA-01 a CA-13 con pruebas en verde, CI en verde, revisión de una persona, backe
 
 ## Nota de enmienda (2026-11-29, decisiones pendientes)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la spec está Aprobada y §12 sigue sin registro de respuesta; la app ya tiene la función detrás del interruptor.
 - **E-01:** D-01 depende de D-01 a D-03 de la spec 067 del backend, que allí siguen redactadas como propuestas: **pendiente**. D-02 (publicar con `SUGERENCIA_OFICIO` encendido) y D-03 (paso previo «No sé cuál», que exigiría enmendar la spec 015): **pendientes**. · Responsable: José Julián Hernández Hernández (quien aprueba).
 - **E-02:** Mientras tanto `SUGERENCIA_OFICIO` sigue apagado por omisión (CA-01) y no hay paso «No sé cuál».

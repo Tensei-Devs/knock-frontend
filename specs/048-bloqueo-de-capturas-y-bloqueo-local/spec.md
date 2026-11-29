@@ -122,7 +122,7 @@ CA-01 a CA-15 con pruebas en verde, CI en verde, recorrido en teléfono con la c
 
 ## Nota de enmienda (2026-11-29, permiso de avisos y decisiones)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (permiso de avisos y decisiones)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (permiso de avisos y decisiones)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **CA-E01** (sustituye a CA-15): Dado el manifiesto de Android, cuando se revisa, entonces el único permiso que agrega **esta spec** es `USE_BIOMETRIC`; `POST_NOTIFICATIONS` (specs 012 y 024) puede estar presente; no aparece ninguno de cámara, contactos ni almacenamiento. · Verificación: prueba de archivo.
 - **Estado de las decisiones de §12:**
   - **D-01:** decidida con las enmiendas firmadas de las specs 016 y 018 (2026-11-28, ventana segura), con la lista de pantallas de §7: el chat no entra y «Mi casa y mi auto» no está en la lista.

@@ -124,7 +124,7 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, enmie
 
 ## Nota de enmienda (2026-11-29, decisiones pendientes)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la spec está Aprobada y §12 sigue sin registro de respuesta.
 - **E-01:** D-01 (cuándo encender `BLOQUEO_EN_CHAT` en la publicada) queda **pendiente**: sigue apagado por omisión. · Responsable: José Julián Hernández Hernández (quien aprueba).
 - **E-02:** D-02 se acepta según su propuesta: aviso de 10 segundos con «Deshacer», como ya está implementado (Memoria, 2026-11-28); la lista de bloqueados siempre permite desbloquear.

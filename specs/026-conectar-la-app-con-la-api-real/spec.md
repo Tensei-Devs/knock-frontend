@@ -217,7 +217,7 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 
 ## Nota de enmienda (2026-11-29, contrato vendorizado)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (contrato vendorizado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (contrato vendorizado)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** §4 («Cliente») y D-01 dicen que `contracts/openapi.v1.json` y `knock_api` solo traen `POST /auth/firebase`. Era cierto al redactarla; hoy ya no.
 - **Estado verificado el 2026-11-29 en `sprint-05`:** `contracts/openapi.v1.json` trae `GET` y `PUT /me`, `GET /me/sesiones`, `POST /auth/refresh`, `POST /auth/logout` y `GET /colonias/en-punto`; `app/packages/knock_api` ya tiene clientes generados para `me`, `me/sesiones` y `refresh`.
 - **E-01** (sustituye la justificación de D-01 y el párrafo «Cliente» de §4): las llamadas escritas a mano que siguen en `core/red/` y `features/*/data/` ya no se justifican por falta de contrato; quedan cubiertas solo por la excepción temporal de ADR-007 (vence el 2026-12-15) y sus condiciones.

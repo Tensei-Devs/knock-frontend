@@ -77,7 +77,7 @@ CA-01 a CA-08 con pruebas en verde, CA-09 anotado, CI en verde, revisión de una
 
 ## Nota de enmienda (2026-11-29, decisiones pendientes)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la spec está Aprobada y §12 sigue sin registro de respuesta.
 - **E-01:** D-01 (dependencia y configuración en Firebase y Google Play; posible ampliación de la excepción de licencias, archivo protegido) y D-02 (interruptor en la compilación publicada) quedan **pendientes**. · Responsable: José Julián Hernández Hernández (quien aprueba).
 - **E-02:** Mientras tanto `APP_CHECK` sigue apagado por omisión (CA-01) y no se enciende en la publicada sin CA-09 y sin el aviso de privacidad actualizado.

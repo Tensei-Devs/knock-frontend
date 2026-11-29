@@ -128,7 +128,7 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 
 ## Nota de enmienda (2026-11-29, rótulo de ejemplo)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (rótulo de ejemplo)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (rótulo de ejemplo)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** E-02 y E-05 (enmienda 1) dicen que lo simulado queda «rotulado como ejemplo»; E-08 (enmienda 2, posterior) dice «sin rótulo» y no declara que sustituya a las otras dos. Además E-02 cita «spec 027, R-02», que trata de rutas públicas.
 - **E-10:** E-08 sustituye a E-02 y a E-05 en lo que dicen del rótulo: lo que no tiene backend se queda simulado **sin rótulo** hasta que exista. El resto de E-02 (la tabla `docs/demo-maqueta/ESTADO.md`) y de E-05 (el envío simulado detrás de un interruptor) no cambia.
 - **E-11:** La cita de E-02 «spec 027, R-02» no corresponde. El rótulo «Datos de ejemplo» es de spec 027, R-12 y R-17, aplica solo a la previa sin sesión y no a la maqueta.
