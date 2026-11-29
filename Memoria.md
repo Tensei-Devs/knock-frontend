@@ -1,5 +1,8 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — KNOCK-266 · Spec 049, evidencia TLS de la parte A
+- Se verificaron ocho raíces candidatas de Microsoft y DigiCert. El gateway de staging validó con Microsoft TLS RSA Root G2. La evidencia de T-01 registra la cadena, las huellas y la decisión pendiente de CA-03 sobre la doble validación con una sola conexión. Queda la verificación en dispositivo.
+
 ## 2026-11-29 — Trazabilidad caso ↔ prueba sin falsos OK (KNOCK-266)
 - **Qué cambió:** `sdd_lint.py --trace` exige `CA_NNN_NN` con límite de dígito, reconoce `CA-E01`, `CA-08a`, las filas TC y las tablas CA, y falla con cero casos, sin pruebas o con casos sin prueba. El mantenedor autorizó modificar el script. El CI no cambia.
 - **Por qué:** daba OK por subcadenas, por casos sin número de spec o con cero casos.
