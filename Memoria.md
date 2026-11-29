@@ -1,5 +1,9 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
+- **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
+- **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.
+- **A evitar:** editar `app/packages/knock_api` a mano; el cambio trae rupturas respecto al contrato anterior y necesita la etiqueta `contrato-incompatible`, que pone el Tech Lead.
 ## 2026-11-29 — Trazabilidad caso ↔ prueba sin falsos OK (KNOCK-266)
 - **Qué cambió:** `sdd_lint.py --trace` exige `CA_NNN_NN` con límite de dígito, reconoce `CA-E01`, `CA-08a`, las filas TC y las tablas CA, y falla con cero casos, sin pruebas o con casos sin prueba. El mantenedor autorizó modificar el script. El CI no cambia.
 - **Por qué:** daba OK por subcadenas, por casos sin número de spec o con cero casos.
