@@ -1042,3 +1042,12 @@
 - **Qué cambió:** mismas correcciones que el PR 451 de knock-backend en `check_coverage.py`, `ci/check_exceptions.py`, `ci/pin_actions.py`, `codemap.py` (S8786) y `ci/ai_review.py` (S3516: `main()` ya no devuelve siempre 0). La lista de issues se leyó de la API pública de SonarCloud (análisis de `main`).
 - **Verificado:** `codemap --check` (mapa sin cambios), `check_exceptions`, `pin_actions --check` y `test_ai_review.py`.
 - **A evitar:** divergir de knock-backend en estos archivos.
+## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
+- **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
+- **Por qué:** reglas S2612 y S7631.
+- **Pendiente:** `publish-android` solo corre desde `main`: la condición nueva no se ha ejecutado. Si Sonar sigue marcando S7631, marcar como Accepted.
+- **A evitar:** volver a dar escritura a todos en una carpeta montada en un contenedor, o quitar `branches: [main]` y `event == 'push'` del disparador de publicación.
+## 2026-11-29 — KNOCK-297 · La misma validación de argumentos que knock-backend
+- **Qué cambió:** `ruta_segura()` y `rango_seguro()` pasan a `scripts/ci/rutas_seguras.py` (copia literal del de knock-backend, con sus pruebas); `branch_rules.py` y `detect_changes.py` la importan. `export_backlog_md.py` y `knock_guard.py` quedan como en el backend (archivo `.csv` y carpeta reales; estado en la carpeta de git o en `~/.cache/knock-guard`, con 0700).
+- **Por qué:** los dos repositorios duplican estos scripts; con dos implementaciones distintas la deuda vuelve a divergir. Sustituye lo descrito en la entrada anterior de la fase 1.
+- **A evitar:** cambiar `rutas_seguras.py` en un solo repositorio.
