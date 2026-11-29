@@ -67,6 +67,11 @@ android {
 
     buildTypes {
         release {
+            // Ofuscación y recorte del código nativo (Kotlin/Java) con R8, declarados a propósito (Sonar kotlin:S7204).
+            // El plugin de Flutter ya los activa por omisión; así quedan escritos y con reglas propias.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (rutaLlave != null) {
                 signingConfigs.getByName("subida")
             } else {
