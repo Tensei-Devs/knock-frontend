@@ -1021,3 +1021,8 @@
 - **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
 - **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
 - **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
+## 2026-11-29 — KNOCK-297 · Sin expresiones regulares lentas en el generador del cliente (plan de Sonar, fiabilidad)
+- **Qué cambió:** `app/tool/generar_cliente_api.py` quita los comentarios `// ignore:` y `// ignore_for_file:` con `str.find` en lugar de dos expresiones regulares con `\s*` sin ancla y `.*` (regla S8786: tiempo cuadrático con una línea larga de espacios). El resultado es el mismo; el cliente generado no cambia.
+- **Pruebas:** `app/tool/test_generar_cliente_api.py` suma directivas pegadas, comentarios que no son directiva y una línea de 200 000 espacios.
+- **Pendiente:** el plan habla de 10 hallazgos S8786 en este archivo, pero solo tenía 2 expresiones; si Sonar sigue marcando otros en `scripts/`, hay que verlos en SonarQube Cloud tras el próximo análisis desde `main` (no hay acceso desde aquí).
+- **A evitar:** volver a escribir estas expresiones con `\s*` al inicio sin ancla.

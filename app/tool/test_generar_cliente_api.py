@@ -36,6 +36,20 @@ class QuitarIgnores(unittest.TestCase):
         codigo = "// ignore_for_file: x\n  // ignore: y\na = 1; // ignore: z\nb = 2; // comentario\n"
         self.assertEqual(g.quitar_ignores(codigo), "a = 1;\nb = 2; // comentario\n")
 
+    def test_la_directiva_puede_ir_pegada_o_con_espacios(self):
+        self.assertEqual(g.quitar_ignores("a = 1;//ignore:x\nb = 2;   //   ignore_for_file:   y"), "a = 1;\nb = 2;")
+
+    def test_un_comentario_que_no_es_directiva_se_conserva(self):
+        codigo = "// ignoremos esto\nurl = 'http://x'; // nota ignore: no\n"
+        self.assertEqual(g.quitar_ignores(codigo), codigo)
+
+    def test_una_linea_enorme_de_espacios_no_se_vuelve_cuadratica(self):
+        import time
+        linea = " " * 200_000 + "x"
+        inicio = time.perf_counter()
+        self.assertEqual(g.quitar_ignores(linea), linea)
+        self.assertLess(time.perf_counter() - inicio, 1.0)
+
 
 class Manifiesto(unittest.TestCase):
     def test_ca_006_02_el_orden_no_depende_del_sistema(self):
