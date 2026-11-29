@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-27 — Editar mi perfil de técnico con datos reales (KNOCK-57, spec 036, enmienda del perfil propio)
+- **Avance:** «Tu perfil público» (`/m/tecnico/perfil`) abre con `GET /api/v1/tecnicos/me` y guarda con `PUT /api/v1/tecnicos/me` solo los campos cambiados (CA-G01): nombre, negocio, años, descripción, radio (a domicilio) o dirección del taller (en taller). Si la lectura falla o da 404 no hay formulario (CA-G02). Debajo quedan los servicios y horarios reales. Sin sesión o sin API sigue la maqueta.
+- **Decisión:** el cálculo de cambios (`cambiosDelPerfil`) y la validación (`erroresDeEdicion`) viven en el dominio con los límites del backend 046 (nombre de 2 a 80, negocio hasta 60, años de 0 a 60, descripción hasta 300, dirección de 8 a 200). Vaciar el negocio o la descripción envía `""`, que el servidor usa para quitarlos (lo que no llega queda igual). Los saltos de línea se envían como espacios, porque el servidor rechaza los caracteres de control (422). Nada del perfil se guarda en disco ni en caché (`FutureProvider.autoDispose`); la dirección no se registra.
+- **A evitar:** enviar el perfil completo en el `PUT` (pisa datos que la app no ve) o mostrar el formulario con una lectura fallida.
+- **Pendiente:** textos en el ARB (hoy en español, como `horarios_reales.dart`), editar oficios y foto, prueba de 48 dp y prueba contra el backend desplegado.
 ## 2026-11-28 — Borradores de specs 048 a 052: protección del cliente, chat y Azure (KNOCK-266)
 - **Cambio:** specs en estado Borrador, sin código ni dependencias: 048 (capturas y bloqueo local), 049 (certificado y señales de teléfono, solo observación), 050 (App Check en observación), 051 (sugerencia de oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure) y 052 (bloquear desde el chat por conversación, nueva). Acompañan a las specs 065 a 067 del backend.
 - **Enmiendas propuestas sin firma** en specs aprobadas: 016 y 018 (ventana segura en lugar de «sin `FLAG_SECURE`»), 028 (lista de permisos del manifiesto con `USE_BIOMETRIC`), 033 y 047 (bloqueo desde el chat). Valen solo cuando una persona firma su línea.
