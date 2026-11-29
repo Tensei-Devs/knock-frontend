@@ -1133,3 +1133,8 @@
 - **Decisión:** el envío queda apagado (`--dart-define=ENVIO_DE_VERIFICACION=true`) y además exige una implementación de `SubidaDeVerificacion`, que no existe: spec 018 §13 no deja implementar la subida mientras backend 025 no devuelva los encabezados del `PUT`. Con cualquiera de las dos faltas la pantalla de estado lo dice y no pide la CURP ni abre la cámara. El código vive en `features/verificacion/` (la función ya existía ahí), no en `features/trabajo/` (D-01).
 - **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
 - **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
+
+## 2026-11-29 — Aviso de privacidad: sugerencia de oficio con foto (KNOCK-266, spec 067)
+- **Avance:** `landing/privacidad/` describe el análisis opcional de la foto con Azure AI Vision y lo suma en proveedores.
+- **Pendiente:** subir a la versión 1.1. El número y la fecha no cambian todavía porque el backend registra los consentimientos con `Consentimientos:AvisoPrivacidad` y `Consentimientos:Opcionales` en 1.0, la verificación compara `Verificacion:AvisoVersion` (backend) con `versionDelAvisoBiometrico` (app), y `test_legal_y_enlaces.py` y `landing/README.md` fijan 1.0.
+- **A evitar:** publicar el texto nuevo bajo la versión 1.0; cambiar `Verificacion:AvisoVersion` sin cambiar la app (la creación respondería 422).
