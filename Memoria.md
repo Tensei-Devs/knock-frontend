@@ -51,6 +51,9 @@
 ## KNOCK-70 — Espera al cancelar
 - La hoja de cancelación deshabilita la confirmación durante el `Retry-After`. La espera desbloquea el botón, sin reenviar la petición. El transporte existente controla el intervalo si la persona vuelve a abrir la hoja.
 - La hoja anuncia los segundos de espera del 429 y ofrece «Reintentar» ante validación rechazada o un fallo del servicio. Las pruebas de widget cubren el aviso y el botón. Queda ejecutarlas con Flutter.
+## KNOCK-71 — Permiso para volver a pedir
+- El repositorio real conserva el permiso del detalle de la solicitud, con falso por omisión. Solo un booleano verdadero del servidor habilita el permiso.
+- Pendientes de la spec 025: conectar el permiso al formulario, conservar el prellenado con las reglas del borrador y verificar el recorrido con fotos privadas en un entorno de pruebas.
 
 ## 2026-11-26 — Lista y globo REST de conversaciones (KNOCK-73, spec 020)
 - **Avance parcial:** con sesión y API, las pantallas de mensajes de cliente y técnico usan la lista real paginada. El globo existente en Actividad y Explorar consulta el contador del servidor, con tope visual `9+` y etiqueta semántica; al volver de la lista vuelve a consultar. El controlador borra datos ante 401 o cambio de sesión.
