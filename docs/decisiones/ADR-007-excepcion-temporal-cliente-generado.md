@@ -38,4 +38,4 @@ La constitución (§11) pide la aprobación de al menos dos integrantes.
 
 - [x] Aprobado por: Julián Hernández · Fecha: 2026-11-26
 - [x] Aprobado por: Angel Alexis Blas Castillo· Fecha: 2026-11-26
-- [ ] Enmienda 2026-11-29 (propuesta de reprogramación) — aprobado por: ________ · Fecha: ________
+- [x] Enmienda 2026-11-29 (propuesta de reprogramación) — aprobado por: Julián Hernández · Fecha: 2026-11-29
