@@ -1127,3 +1127,9 @@
 - **Qué cambió:** `cuenta_pantallas_test.dart` (avisos, ayuda, sin conexión), `tecnico_estado_test.dart` (cotizar, visitas, ajustes, cierre y verificación) y `cliente_estado_test.dart` (chat, elegir, precio, cancelar, calificar, filtros y eliminación). Solo pruebas.
 - **Observación:** `maq.resetAll()` no cancela los temporizadores de la simulación; una prueba que los arranque debe dejarlos correr.
 - **A evitar:** dejar temporizadores pendientes al terminar una prueba de la maqueta.
+
+## 2026-11-29 — Enviar la verificación de identidad y reintentar (KNOCK-79, KNOCK-80, spec 018)
+- **Avance:** la app llama a `POST /me/verificacion`, `.../fotos/{tipo}/confirmar` y `.../enviar` (a mano, ADR-007), con consentimiento, CURP solo en memoria, cámara del sistema, revisión de calidad en el teléfono, copia sin metadatos, mensajes de §7 y reintento o subida a completa según `puedeReintentar`.
+- **Decisión:** el envío queda apagado (`--dart-define=ENVIO_DE_VERIFICACION=true`) y además exige una implementación de `SubidaDeVerificacion`, que no existe: spec 018 §13 no deja implementar la subida mientras backend 025 no devuelva los encabezados del `PUT`. Con cualquiera de las dos faltas la pantalla de estado lo dice y no pide la CURP ni abre la cámara. El código vive en `features/verificacion/` (la función ya existía ahí), no en `features/trabajo/` (D-01).
+- **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
+- **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
