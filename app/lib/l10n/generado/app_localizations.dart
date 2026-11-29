@@ -3914,6 +3914,36 @@ abstract class AppLocalizations {
   /// **'Hay un cambio de fecha esperando respuesta. Mientras tanto, la cita actual sigue en pie.'**
   String get visitaCambioPendiente;
 
+  /// La otra parte propone otra fecha (spec 040, enmienda 2026-11-27).
+  ///
+  /// In es, this message translates to:
+  /// **'Proponen mover la cita al {fecha} a las {hora}.'**
+  String visitaPropuestaRecibida(String fecha, String hora);
+
+  /// La fecha que propuso la persona, en espera de respuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Propusiste mover la cita al {fecha} a las {hora}. Esperando respuesta.'**
+  String visitaPropuestaEnviada(String fecha, String hora);
+
+  /// Acepta la fecha propuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get visitaPropuestaAceptar;
+
+  /// Rechaza la fecha propuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazar'**
+  String get visitaPropuestaRechazar;
+
+  /// 409 no_pending_proposal al responder.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa propuesta ya no está vigente.'**
+  String get visitaPropuestaCerrada;
+
   /// No description provided for @visitaCancelarTitulo.
   ///
   /// In es, this message translates to:

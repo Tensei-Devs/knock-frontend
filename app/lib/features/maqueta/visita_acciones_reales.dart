@@ -11,10 +11,12 @@ import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 /// «Reprogramar» y «Cancelar» de una visita o cita real (spec 040). Solo se
 /// ofrecen en los estados que el servidor acepta; con una propuesta de fecha
-/// pendiente no se puede proponer otra.
+/// pendiente no se puede proponer otra: se muestra la propuesta y, si es de la
+/// otra parte, se puede aceptar o rechazar.
 class AccionesVisitaReal extends ConsumerWidget {
   const AccionesVisitaReal({super.key, required this.visitaId});
 
@@ -40,7 +42,9 @@ class AccionesVisitaReal extends ConsumerWidget {
           sm: true,
           icon: 'flag',
         ),
-      if (v.reprogramacionPendiente)
+      if (v.propuestaReprogramacion case final propuesta?)
+        PropuestaDeFechaReal(visitaId: visitaId, propuesta: propuesta)
+      else if (v.reprogramacionPendiente)
         NoteK('amber', 'clock', textos.visitaCambioPendiente)
       else if (confirmada)
         BtnK(
@@ -56,6 +60,84 @@ class AccionesVisitaReal extends ConsumerWidget {
         kind: Bk.ghost,
         sm: true,
         icon: 'x',
+      ),
+    ], gap: 12);
+  }
+}
+
+/// La otra fecha propuesta (spec 040, enmienda «responder una
+/// reprogramación»). Esta vista es la del cliente: si la propuso el técnico,
+/// ofrece «Aceptar» y «Rechazar» (una sola petición); si la propuso el cliente,
+/// solo muestra que espera respuesta. Tras responder se vuelve a leer la
+/// visita; un 409 (`no_pending_proposal`) avisa que la propuesta ya cerró.
+class PropuestaDeFechaReal extends ConsumerStatefulWidget {
+  const PropuestaDeFechaReal({
+    super.key,
+    required this.visitaId,
+    required this.propuesta,
+  });
+
+  final String visitaId;
+  final act.PropuestaDeReprogramacion propuesta;
+
+  @override
+  ConsumerState<PropuestaDeFechaReal> createState() =>
+      _PropuestaDeFechaRealState();
+}
+
+class _PropuestaDeFechaRealState extends ConsumerState<PropuestaDeFechaReal>
+    with EnvioDeVisita {
+  Future<void> _responder({required bool acepta}) async {
+    final textos = AppLocalizations.of(context);
+    final contenedor = ProviderScope.containerOf(context, listen: false);
+    var cerrada = false;
+    final bien = await enviarUnaVez(textos.visitaPropuestaCerrada, () async {
+      try {
+        await ref
+            .read(accionesVisitaRepositoryProvider)
+            .responderReprogramacion(widget.visitaId, acepta: acepta);
+      } on ConflictoFailure {
+        cerrada = true;
+      }
+    });
+    if (!bien) return;
+    if (cerrada) maq.toast(textos.visitaPropuestaCerrada);
+    contenedor.invalidate(act.visitaRealProvider(widget.visitaId));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    final idioma = Localizations.localeOf(context).toLanguageTag();
+    final civil = act.ZonaMexico.horaCivil(widget.propuesta.fechaHora);
+    final fecha = DateFormat(
+      'EEEE d MMMM',
+      idioma,
+    ).format(DateTime(civil.year, civil.month, civil.day));
+    final hora =
+        '${civil.hour.toString().padLeft(2, '0')}:'
+        '${civil.minute.toString().padLeft(2, '0')}';
+    if (widget.propuesta.propuestaPor == act.ParteDeVisita.cliente) {
+      return NoteK(
+        'amber',
+        'clock',
+        textos.visitaPropuestaEnviada(fecha, hora),
+      );
+    }
+    return stack([
+      NoteK('amber', 'cal', textos.visitaPropuestaRecibida(fecha, hora)),
+      if (errorDeEnvio case final error?) NoteK('red', 'help', error),
+      BtnK(
+        enviando ? textos.visitaEnviando : textos.visitaPropuestaAceptar,
+        enviando ? null : () => _responder(acepta: true),
+        icon: 'check',
+        sm: true,
+      ),
+      BtnK(
+        textos.visitaPropuestaRechazar,
+        enviando ? null : () => _responder(acepta: false),
+        kind: Bk.sec,
+        sm: true,
       ),
     ], gap: 12);
   }

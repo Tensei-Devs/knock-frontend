@@ -150,11 +150,13 @@ Visita _visita({
   MotivoCodigo? motivo,
   EstadoVisita estado = EstadoVisita.confirmada,
   bool pendiente = false,
+  PropuestaDeReprogramacion? propuesta,
   String direccion = 'Calle 5 #10, Col. Centro',
 }) => Visita(
   id: _visitaId,
   estado: estado,
-  reprogramacionPendiente: pendiente,
+  reprogramacionPendiente: pendiente || propuesta != null,
+  propuestaReprogramacion: propuesta,
   esTaller: taller,
   dia: DateTime(2026, 11, 20),
   hora: '16:00 a 18:00',
@@ -454,6 +456,94 @@ void main() {
       expect(find.text('Rechazar'), findsNothing);
       expect(find.text('Reprogramar la cita'), findsNothing);
       expect(acciones.llamadas, isEmpty);
+    });
+
+    // 22:30 UTC es 16:30 en Ciudad de México (spec 040: zona de la ciudad).
+    PropuestaDeReprogramacion propuestaDe(ParteDeVisita parte) =>
+        PropuestaDeReprogramacion(
+          fechaHora: DateTime.utc(2026, 11, 21, 22, 30),
+          propuestaPor: parte,
+          venceEn: DateTime.utc(2026, 11, 20, 22),
+        );
+
+    testWidgets('CA_040_R02 la propuesta del cliente solo espera respuesta', (
+      tester,
+    ) async {
+      final acciones = _AccionesFalsas();
+      await _abrir(
+        tester,
+        _VisitasFalsas([
+          _visita(propuesta: propuestaDe(ParteDeVisita.cliente)),
+        ]),
+        acciones: acciones,
+      );
+      expect(find.textContaining('Propusiste mover la cita'), findsOneWidget);
+      expect(find.textContaining('a las 16:30'), findsOneWidget);
+      expect(find.text('Aceptar'), findsNothing);
+      expect(find.text('Rechazar'), findsNothing);
+      expect(find.text('Reprogramar la cita'), findsNothing);
+      expect(acciones.llamadas, isEmpty);
+    });
+
+    for (final (boton, acepta) in [('Aceptar', true), ('Rechazar', false)]) {
+      testWidgets('CA_040_R02 con la propuesta del técnico, «$boton» envía una '
+          'sola respuesta y vuelve a leer la visita', (tester) async {
+        final acciones = _AccionesFalsas();
+        final visitas = _VisitasFalsas([
+          _visita(propuesta: propuestaDe(ParteDeVisita.tecnico)),
+          _visita(),
+        ]);
+        await _abrir(tester, visitas, acciones: acciones);
+        expect(find.textContaining('Proponen mover la cita'), findsOneWidget);
+        expect(find.textContaining('a las 16:30'), findsOneWidget);
+        final pedidasAntes = visitas.visitasPedidas;
+
+        await tester.ensureVisible(find.text(boton));
+        await tester.tap(find.text(boton));
+        await tester.tap(find.text(boton), warnIfMissed: false);
+        await asentarMaqueta(tester);
+
+        expect(acciones.llamadas, ['responder $acepta']);
+        expect(visitas.visitasPedidas, greaterThan(pedidasAntes));
+        expect(find.textContaining('Proponen mover la cita'), findsNothing);
+      });
+    }
+
+    testWidgets('CA_040_R02 un 409 no_pending_proposal avisa que la propuesta '
+        'cerró y vuelve a leer la visita', (tester) async {
+      final acciones = _AccionesFalsas()..falla = const ConflictoFailure();
+      final visitas = _VisitasFalsas([
+        _visita(propuesta: propuestaDe(ParteDeVisita.tecnico)),
+        _visita(),
+      ]);
+      await _abrir(tester, visitas, acciones: acciones);
+      final pedidasAntes = visitas.visitasPedidas;
+
+      await _tocar(tester, 'Aceptar');
+
+      expect(acciones.llamadas, ['responder true']);
+      expect(find.text('Esa propuesta ya no está vigente.'), findsOneWidget);
+      expect(visitas.visitasPedidas, greaterThan(pedidasAntes));
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('CA_040_R02 otro error deja la propuesta y lo explica sin '
+        'reintentar', (tester) async {
+      final acciones = _AccionesFalsas()
+        ..falla = const ServicioNoDisponibleFailure();
+      await _abrir(
+        tester,
+        _VisitasFalsas([
+          _visita(propuesta: propuestaDe(ParteDeVisita.tecnico)),
+        ]),
+        acciones: acciones,
+      );
+
+      await _tocar(tester, 'Rechazar');
+
+      expect(acciones.llamadas, ['responder false']);
+      expect(find.textContaining('Proponen mover la cita'), findsOneWidget);
+      expect(find.text('Aceptar'), findsOneWidget);
     });
 
     testWidgets('CA_040_07 un 409 al reprogramar lo explica', (tester) async {

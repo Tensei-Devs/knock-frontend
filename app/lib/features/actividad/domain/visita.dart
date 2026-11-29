@@ -69,6 +69,33 @@ final class TecnicoDeVisita {
   final String? fotoUrl;
 }
 
+/// Quién propuso la otra fecha (spec 050, R-37).
+enum ParteDeVisita {
+  cliente,
+  tecnico;
+
+  /// `propuestaPor` del contrato; otro valor es un dato inválido.
+  static ParteDeVisita? desdeTexto(String texto) => switch (texto) {
+    'cliente' => cliente,
+    'tecnico' => tecnico,
+    _ => null,
+  };
+}
+
+/// `propuestaReprogramacion` de `GET /visitas/{id}` (ADR-007, enmienda
+/// 2026-11-29): la otra fecha que espera respuesta, en UTC.
+final class PropuestaDeReprogramacion {
+  const PropuestaDeReprogramacion({
+    required this.fechaHora,
+    required this.propuestaPor,
+    required this.venceEn,
+  });
+
+  final DateTime fechaHora;
+  final ParteDeVisita propuestaPor;
+  final DateTime venceEn;
+}
+
 /// La visita del cliente. Solo el cliente recibe [codigo] (CA-03, R-02).
 final class Visita {
   const Visita({
@@ -81,6 +108,7 @@ final class Visita {
     required this.direccion,
     required this.puedeAvisar,
     this.reprogramacionPendiente = false,
+    this.propuestaReprogramacion,
     this.codigo,
     this.motivoCodigo,
     this.precio,
@@ -106,6 +134,10 @@ final class Visita {
 
   /// Hay una propuesta de otra fecha sin responder (spec 040, VIS-04).
   final bool reprogramacionPendiente;
+
+  /// La fecha propuesta y quién la propone; `null` si el servidor no la manda
+  /// (spec 040, CA-R01: sin ella nadie responde a ciegas).
+  final PropuestaDeReprogramacion? propuestaReprogramacion;
   final int? precio;
   final int? tope;
 }
