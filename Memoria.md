@@ -1038,3 +1038,8 @@
 - **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
 - **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
 - **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
+## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
+- **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
+- **Por qué:** reglas S2612 y S7631.
+- **Pendiente:** `publish-android` solo corre desde `main`: la condición nueva no se ha ejecutado. Si Sonar sigue marcando S7631, marcar como Accepted.
+- **A evitar:** volver a dar escritura a todos en una carpeta montada en un contenedor, o quitar `branches: [main]` y `event == 'push'` del disparador de publicación.

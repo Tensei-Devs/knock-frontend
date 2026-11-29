@@ -50,6 +50,7 @@ class PublishGuardTests(unittest.TestCase):
         cond = jobs(PUBLISH)["build"]
         self.assertIn("github.event.workflow_run.conclusion == 'success'", cond)
         self.assertIn("github.event.workflow_run.event == 'push'", cond)
+        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", cond)  # nunca un fork (KNOCK-297)
         self.assertIn("github.ref == 'refs/heads/main'", cond)
 
     def test_it_builds_the_commit_that_passed_the_ci_R_05(self) -> None:
