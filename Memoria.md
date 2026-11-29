@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Excepciones autorizadas y permiso de avisos de las notificaciones push (spec 012, KNOCK-60)
+- **Decisión:** José Julián Hernández Hernández autorizó la ampliación de EXC-002 (`firebase_messaging` 17.1.0, `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0, BSD-3) y EXC-006 (`deprecated_member_use` solo en `getToken` y `deleteToken`; responsable: Guillermo Rangel, vence 2027-01-25). `POST_NOTIFICATIONS` se declara en el manifiesto de la app y `CA_028_09` fija los tres permisos (spec 028, CA-E02); la prueba `CA_009_03` de la spec 009, que también fija la lista, se actualiza igual.
+- **Por qué:** el backend envía a `message.token`, y la spec 028 pide fijar cada permiso en la tarea que lo agrega.
+- **A evitar:** suprimir otros avisos del analizador con EXC-006; asumir que el manifiesto fusionado tiene solo los permisos del manifiesto de la app (el de `firebase_messaging` suma `WAKE_LOCK` y `ACCESS_NETWORK_STATE`).
+
 ## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
 - **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
 - **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
@@ -978,6 +983,19 @@
 ## 2026-11-26 — Lecturas de la cotización final y los ajustes (KNOCK-266, spec 039)
 - **Qué cambió:** al revisar la enmienda, un 404 de la cotización final y una lista vacía de ajustes ahora se dicen en pantalla en vez de ocultar la sección.
 - **Pendiente:** teléfono y backend desplegado.
+## 2026-11-26 — Registro real del dispositivo para notificaciones (spec 012, T-01, KNOCK-60)
+- **Qué cambió:** `RegistroDispositivosApi` (`POST /dispositivos` 201/200 y `DELETE /dispositivos/{id}`) reemplaza al simulado cuando hay `KNOCK_API_URL` (el simulado queda solo fuera de `release` sin URL). `registrar` devuelve el id del servidor y `desregistrar` lo usa; el id se guarda en el almacén seguro para dar de baja el dispositivo aunque la app se reinicie. Se registra al terminar la entrada (si ya hay permiso) y al aceptar el permiso; se da de baja al cerrar sesión, antes de revocar, sin romper el cierre si falla. Con 503 la sección Avisos dice que no están disponibles por ahora y no se reintenta.
+- **Por qué:** el contrato borra por id, no por token; con 503 (push apagado en el servidor) un reintento solo repetiría el error. El 503 es una excepción propia porque `Failure` es sellada y el texto vive en el ARB.
+- **Pendiente:** resuelto en la entrada siguiente (FCM tras el interruptor `NOTIFICACIONES_PUSH`). Sin eso en un teléfono real no se registra nada.
+- **A evitar:** no imprimir ni guardar en errores el identificador (es una credencial); no reintentar escrituras de registro en bucle.
+
+## 2026-11-26 — Notificaciones push con FCM tras un interruptor apagado (spec 012, KNOCK-60)
+- **Qué cambió:** `firebase_messaging` entrega el identificador, el permiso y los toques (`features/notificaciones/data/servicio_notificaciones_fcm.dart`); el registro escrito a mano se movió a `features/notificaciones/data` (ADR-007) y `main.dart` los conecta con `overridesDeNotificaciones`. El permiso con su explicación previa pasó a `core/notificaciones/permiso_notificaciones.dart` (lo usan Configuración y, con el interruptor encendido, «Qué avisos recibir» de la maqueta). Todo queda tras `NOTIFICACIONES_PUSH`, **apagado por omisión**: apagado, la app se comporta como antes (sin permiso, sin identificador, sin registro).
+- **Evaluación de `firebase_messaging` 17.1.0** (consultado el 2026-11-26): BSD-3-Clause (`LICENSE` del paquete), publicador verificado `firebase.google.com`, Flutter Favorite, mantenimiento activo (publicado 2026-11-16); acepta el `firebase_core` 5.1.0 ya fijado, así que no sube ninguna otra versión. Transitivas nuevas: `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0 (BSD-3). OSV (ecosistema Pub): sin avisos para las tres. Su manifiesto de Android declara `POST_NOTIFICATIONS`, `WAKE_LOCK` y `ACCESS_NETWORK_STATE` (se fusionan al compilar; el manifiesto de la app no cambia). No se agregó un paquete de permisos: FCM ya pide el de notificaciones; para abrir Ajustes se usa `geolocator`, que ya estaba.
+- **Por qué:** el envío desde la nube aún no está encendido; con el interruptor se puede probar sin afectar a nadie.
+- **Pendiente:** encender `NOTIFICACIONES_PUSH` cuando la nube envíe; iOS necesita `GoogleService-Info.plist` y APNs (no probado); la renovación del identificador de FCM (`onTokenRefresh`) no se vuelve a registrar sola: se registra de nuevo al iniciar sesión o al conceder el permiso. El CI (dependency-review, EXC-002) exime por nombre los paquetes de pub; los tres nuevos no están en la lista y no se tocó el CI: hay que agregarlos ahí si el paso los marca. No probado en teléfono.
+- **Pendiente de autorización:** `getToken` y `deleteToken` están obsoletos en `firebase_messaging` 17 (proponen el FID de `register()`), pero el backend envía con FCM HTTP v1 `message.token` y necesita el token de registro. La excepción de análisis y la exención de licencias de los tres paquetes **no están registradas**: hasta que las autorice el Tech Lead, el CI de este cambio falla.
+- **A evitar:** pedir el permiso sin la explicación previa; imprimir el identificador de FCM; encender el interruptor sin `google-services.json`.
 ## 2026-11-26 — Globo en todas las pestañas y contador en vivo (KNOCK-73, spec 020)
 - **Qué cambió:** con sesión y API el globo está en las cinco pestañas y se oculta con el teclado o fuera de ellas; el contador llega por `/hubs/chat` (evento `noLeidos`); canal caído = «Sin conexión», contador congelado, reintentos a 2, 10 y 30 s y «Reintentar». La lista vuelve a pedirse cuando cambia el contador.
 - **Corrige la nota anterior:** `origin/develop` del backend (89d9be32) sí tiene `UnirseAConversacion`, el grupo de la persona y `noLeidos`. La consulta previa era de una versión vieja.
@@ -1017,6 +1035,10 @@
 - **Qué no entra:** la actualización del contrato y del cliente generado (el control de cambios incompatibles la detiene) y el dominio de Trabajo que dependía de ella: no tiene pantalla que lo use y `sprint-05` ya lee la bandeja y la disponibilidad.
 - La pantalla del chat (spec 047) quedó aprobada el 2026-11-27 y sigue sin implementar; el campo de envío no está montado.
 
+## 2026-11-27 — Correcciones al integrar las notificaciones push (KNOCK-60)
+- El id del dispositivo en el servidor se guarda en `knock.dispositivo.servidor`; antes compartía la clave del identificador de la instalación (spec 009) y uno pisaba al otro.
+- Spec 012, CA-B01: el id se borra aunque la baja falle, y también cuando la sesión termina por otra vía.
+- **A evitar:** reutilizar una clave del almacén seguro para dos datos.
 ## 2026-11-27 — KNOCK-67 · Descartar desde la bandeja de Trabajo
 - La bandeja real reutiliza el repositorio de cotizaciones y la regla de transporte del PR #102. Pide confirmación antes de enviar; 204, 404 y `request_not_dismissable` retiran la tarjeta. La bandeja se lee sin caché. Otros errores conservan la tarjeta. La acción se oculta si el técnico ya cotizó.
 - El POST usa el contrato publicado por backend 028 bajo ADR-007. Quedan pendientes la migración al cliente generado, las secciones restantes del resumen (spec 019) y el recorrido E2E con un técnico de semilla.
