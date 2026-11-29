@@ -202,3 +202,50 @@ final class CotizacionNoPermitidaFailure extends Failure {
 final class AsistenteNoDisponibleFailure extends Failure {
   const AsistenteNoDisponibleFailure();
 }
+
+/// Por qué el servidor (o el almacenamiento) no dejó seguir con la
+/// verificación de identidad (spec 018, §4).
+enum MotivoDeVerificacion {
+  /// `verification_under_review`.
+  enRevision,
+
+  /// `curp_duplicate`.
+  curpDuplicada,
+
+  /// `curp_invalid`.
+  curpInvalida,
+
+  /// `already_verified`.
+  yaVerificada,
+
+  /// `already_fully_verified`.
+  yaCompleta,
+
+  /// `deletion_scheduled`.
+  eliminacionProgramada,
+
+  /// `capture_expired`, o el enlace de subida vencido o rechazado.
+  capturaVencida,
+
+  /// `content_invalid`.
+  fotoNoValida,
+
+  /// `photos_missing`.
+  faltanFotos,
+
+  /// `photo_not_uploaded`.
+  fotoNoSubida,
+
+  /// `photo_already_confirmed`.
+  fotoYaConfirmada,
+
+  /// Cualquier 5xx, incluido `verification_storage_unavailable`.
+  servidor,
+}
+
+/// La verificación de identidad no pudo seguir (spec 018).
+final class VerificacionRechazadaFailure extends Failure {
+  const VerificacionRechazadaFailure(this.motivo);
+
+  final MotivoDeVerificacion motivo;
+}

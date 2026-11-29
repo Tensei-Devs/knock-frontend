@@ -3252,4 +3252,171 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sugerenciaOficioNoDisponible =>
       'La sugerencia no está disponible. Puedes elegir el oficio.';
+
+  @override
+  String get consentimientoTitulo => 'Antes de tomar las fotos';
+
+  @override
+  String get consentimientoDetalle =>
+      'Para verificarte pedimos tu CURP y fotos de tu INE y de tu cara. La verificación es opcional.';
+
+  @override
+  String get consentimientoAviso =>
+      'Tu CURP y tus fotos se usan para verificar tu identidad. Las fotos se guardan cifradas y, si nadie las revisa en 7 días, se borran. El detalle está en el aviso de privacidad.';
+
+  @override
+  String get consentimientoVerAviso => 'Ver el aviso de privacidad';
+
+  @override
+  String get consentimientoCasilla =>
+      'Acepto que Knock use mis datos biométricos (fotos de mi INE y de mi cara) para verificar mi identidad.';
+
+  @override
+  String get consentimientoFalta =>
+      'Para tomar las fotos necesitamos tu permiso. Marca la casilla para continuar.';
+
+  @override
+  String get consentimientoContinuar => 'Continuar';
+
+  @override
+  String get consentimientoCurp => 'Tu CURP';
+
+  @override
+  String get verificacionCurpInvalida => 'Revisa tu CURP: son 18 caracteres';
+
+  @override
+  String get verificacionEmpezar => 'Verificar mi identidad';
+
+  @override
+  String get verificacionIntentarDeNuevo => 'Intentar de nuevo';
+
+  @override
+  String get verificacionSubirNivel => 'Subir a completa';
+
+  @override
+  String get fotoIneFrente => 'INE frente';
+
+  @override
+  String get fotoIneReverso => 'INE reverso';
+
+  @override
+  String get fotoSelfie => 'Selfie';
+
+  @override
+  String get fotoInstruccionIne =>
+      'Pon tu INE en una superficie lisa, con el teléfono en horizontal y buena luz.';
+
+  @override
+  String get fotoInstruccionSelfie =>
+      'Mira de frente a la cámara, con buena luz y la cara completa.';
+
+  @override
+  String get fotoTomar => 'Tomar foto';
+
+  @override
+  String get fotoRepetir => 'Repetir';
+
+  @override
+  String fotoRepetirDe(String foto) {
+    return 'Repetir $foto';
+  }
+
+  @override
+  String fotoLista(String foto) {
+    return '$foto, lista';
+  }
+
+  @override
+  String get fotoVertical =>
+      'La foto quedó en vertical. Pon el teléfono en horizontal y tómala de nuevo.';
+
+  @override
+  String get fotoMuyPequena => 'La foto es muy pequeña. Tómala de nuevo.';
+
+  @override
+  String get fotoMuyOscura =>
+      'La foto está muy oscura. Busca más luz y tómala de nuevo.';
+
+  @override
+  String get fotoReflejo =>
+      'La foto tiene un reflejo o demasiada luz. Cambia el ángulo y tómala de nuevo.';
+
+  @override
+  String get fotoBorrosa =>
+      'La foto salió borrosa. Sostén firme el teléfono y tómala de nuevo.';
+
+  @override
+  String get fotoIlegible => 'No pudimos usar esa foto. Tómala de nuevo.';
+
+  @override
+  String get fotoSinCamara => 'No pudimos abrir la cámara de este teléfono.';
+
+  @override
+  String get verificacionRevisar => 'Revisa tus fotos';
+
+  @override
+  String get verificacionEnviar => 'Enviar';
+
+  @override
+  String verificacionSubiendo(int numero, int total) {
+    return 'Subiendo foto $numero de $total…';
+  }
+
+  @override
+  String get verificacionEnlaceVencido =>
+      'Tu captura venció. Vuelve a tomar las fotos.';
+
+  @override
+  String get verificacionEnRevisionAviso => 'Tus fotos ya están en revisión.';
+
+  @override
+  String get verificacionVolver => 'Volver a mi verificación';
+
+  @override
+  String get verificacionErrorEnRevision =>
+      'Ya tienes una verificación en revisión';
+
+  @override
+  String get verificacionErrorSoporte =>
+      'No pudimos continuar con esta CURP. Escríbenos a soporte para revisarlo.';
+
+  @override
+  String get verificacionErrorYaVerificada => 'Ya tienes esta verificación';
+
+  @override
+  String get verificacionErrorYaCompleta =>
+      'Ya tienes la verificación completa';
+
+  @override
+  String get verificacionErrorContenido =>
+      'Esa foto no se pudo usar. Tómala de nuevo.';
+
+  @override
+  String get verificacionErrorFaltaFoto =>
+      'Falta una foto. Tómala para enviar.';
+
+  @override
+  String get verificacionErrorEliminacion =>
+      'Tu cuenta está por eliminarse; no puedes verificarla ahora.';
+
+  @override
+  String get verificacionErrorAviso =>
+      'Necesitamos que aceptes el aviso vigente';
+
+  @override
+  String get verificacionErrorServidor =>
+      'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
+  String get verificacionErrorSinConexion =>
+      'Sin conexión. Intenta de nuevo cuando tengas señal.';
+
+  @override
+  String get verificacionErrorNoEncontrada =>
+      'No encontramos esa captura. Vuelve a tomar las fotos.';
+
+  @override
+  String verificacionEspera(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
 }
