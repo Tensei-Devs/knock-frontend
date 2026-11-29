@@ -2252,6 +2252,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'A new date is waiting for a reply. Meanwhile, the current appointment stands.';
 
   @override
+  String visitaPropuestaRecibida(String fecha, String hora) {
+    return 'They propose moving the appointment to $fecha at $hora.';
+  }
+
+  @override
+  String visitaPropuestaEnviada(String fecha, String hora) {
+    return 'You proposed moving the appointment to $fecha at $hora. Waiting for a reply.';
+  }
+
+  @override
+  String get visitaPropuestaAceptar => 'Accept';
+
+  @override
+  String get visitaPropuestaRechazar => 'Decline';
+
+  @override
+  String get visitaPropuestaCerrada => 'That proposal is no longer open.';
+
+  @override
   String get visitaCancelarTitulo => 'Cancel the service?';
 
   @override
