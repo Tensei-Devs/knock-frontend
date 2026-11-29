@@ -110,8 +110,16 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - **No cambia:** la consulta de `https`, el comportamiento del aviso ni el texto del aviso de privacidad.
 - **CA-E01:** Dado el manifiesto con el bloqueo local de la spec 048, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos son exactamente `ACCESS_COARSE_LOCATION`, `INTERNET` y `USE_BIOMETRIC`. · Verificación: prueba de archivo (`CA_028_09` actualizada).
 
+## Nota de enmienda (2026-11-29, permiso de avisos)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (permiso de avisos)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** CA-E01 (enmienda del 2026-11-28) fija **exactamente** tres permisos, pero la spec 012 (R-06) y la 024 requieren `android.permission.POST_NOTIFICATIONS` cuando llegue el adaptador real de avisos. Al implementarlo, `CA_028_09` fallaría.
+- **CA-E02** (sustituye la lista de CA-E01): Dado `app/android/app/src/main/AndroidManifest.xml`, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos declarados son únicamente de esta lista: `ACCESS_COARSE_LOCATION`, `INTERNET`, `USE_BIOMETRIC` (lo agrega la spec 048, parte B) y `POST_NOTIFICATIONS` (lo agrega el adaptador real de la spec 012). · Verificación: prueba de archivo (`CA_028_09`), que se actualiza en la misma tarea que agregue cada permiso y fija en cada momento los ya agregados.
+- **No cambia:** R-07, el comportamiento del aviso de privacidad ni la consulta de `https`. Cualquier otro permiso sigue necesitando su propia enmienda.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Enmienda 2026-11-29 (permiso de avisos) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

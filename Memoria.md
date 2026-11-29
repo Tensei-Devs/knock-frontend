@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
+- **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
+- **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
+- **A evitar:** fusionar esta rama sin las líneas firmadas; programar con base en ellas antes de la firma.
+
 ## 2026-11-29 — Correcciones editoriales de las specs de la app tras la auditoría (KNOCK-266)
 - **Qué cambió:** las 26 notas de enmienda que decían «sin firma» o «propuesta» ahora dicen «FIRMADA (fecha)» según su línea de Aprobación (sin cambiar su contenido); 048 y 052 (encabezado y §10) y la nota de `Memoria.md` sobre 016, 018, 028, 033 y 047 ya no dicen «sin firma»; «Borrador» obsoleto reemplazado por «Aprobada» en 016, 018, 019, 020, 024, 025, 028, 033, 047 y en los `plan.md`; 036 y 040 dejan de decir que sus enmiendas de backend están sin firma; las tablas de `task.md` de 001, 002, 008, 009, 010, 012, 018, 019, 020, 029, 032 a 035, 037 a 042 y 046 reflejan las pruebas con identificador de criterio que existen en `origin/sprint-05`; 016 T-01, T-03, T-05 y T-07, 022 T-01 y T-04 dejan de estar «bloqueadas»; 045 deja de citar `rotulo_no_tapa_test.dart` (retirada por E-08) y de decir «apagada por defecto»; «spec 013» ambigua pasa a «backend 013»; 012 anota que su estado real es el doble; las filas base de 015, 016 y 018 reemplazadas por una enmienda firmada quedan marcadas y 021 y 030 ya no dicen «sin fusionar».
 - **Por qué:** la auditoría de las specs de la app (2026-11-29) encontró que el texto de estado no coincidía con las líneas de firma ni con el código; es corrección editorial, no cambia ningún requisito ni criterio aprobado (los cambios normativos van en una enmienda aparte, sin firmar).
