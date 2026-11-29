@@ -14,7 +14,6 @@ import 'package:app/features/inicio/domain/zonas_repository.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/entrada_falsa.dart';
@@ -94,7 +93,7 @@ class _PerfilFalso implements PerfilRepository {
   @override
   Future<Perfil> guardarNombre(String nombre) async {
     final e = errorAlGuardar;
-    if (e != null) throw e;
+    if (e != null) Error.throwWithStackTrace(e, StackTrace.current);
     nombresGuardados.add(nombre);
     return Perfil(nombre: nombre, perfilCompleto: true);
   }
