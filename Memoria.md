@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
+- **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
+- **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.
+- **A evitar:** editar `app/packages/knock_api` a mano; el cambio trae rupturas respecto al contrato anterior y necesita la etiqueta `contrato-incompatible`, que pone el Tech Lead.
+
 ## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
 - **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
 - **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
