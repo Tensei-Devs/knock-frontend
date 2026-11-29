@@ -121,7 +121,7 @@ Reglas de lectura:
 | `GET /api/v1/conversaciones` | 030 (R-17): `cursor?`, `limit?` (1–20); `{ items[], totalNoLeidos, nextCursor }` | `400`, `401`, `429` |
 | `GET /api/v1/conversaciones/{id}` | 030 (R-05), cuando exista la pantalla de chat | `404` → «Esta conversación ya no está disponible»; `401`, `429` |
 | `GET /api/v1/tecnicos/me/solicitudes` | 028 (R-13): `cursor?`, `limit?` (1–20) | `401`, `403 not_a_technician`, `429` |
-| `GET /api/v1/tecnicos/me/trabajo` | Propuesta de la spec 019; spec de backend 036 (Borrador) | Los de la spec 019 |
+| `GET /api/v1/tecnicos/me/trabajo` | Propuesta de la spec 019; spec de backend 036 (Aprobada) | Los de la spec 019 |
 
 Reglas del contrato que la app da por ciertas:
 - **Autorización por recurso:** el servidor responde 404 para lo ajeno o inexistente; la carga nunca prueba que el recurso sea de quien la recibe.
@@ -283,13 +283,13 @@ Esta spec no crea pantallas: crea la notificación del sistema, el aviso dentro 
 | Spec | Qué aporta | Efecto si falta |
 |---|---|---|
 | 012 Notificaciones push y permisos (aprobada) | Identificador, permiso, carga `tipo`/`destino`, revisión de textos, preferencias, modo chat en vivo | **Bloqueante**: sin el adaptador real de Firebase no llega nada al teléfono (hoy `ServicioNotificacionesNoDisponible`) |
-| Backend (HU-050, KNOCK-60): envío y registro de dispositivos, spec 037 (Borrador) | Envía la carga v1 con los eventos de §4.2; deduplica; registra el identificador | **Bloqueante** para el E2E; las pruebas de la app usan dobles |
+| Backend (HU-050, KNOCK-60): envío y registro de dispositivos, spec 037 (Aprobada) | Envía la carga v1 con los eventos de §4.2; deduplica; registra el identificador | **Bloqueante** para el E2E; las pruebas de la app usan dobles |
 | Backend 020 | `CotizacionEnviada`, `GET /solicitudes/{id}` | Sin `cotizacion_nueva` |
 | Backend 021 | `CotizacionAceptada`, `VisitaConfirmada`, `GET /solicitudes/{id}/cotizaciones` | Sin `cotizacion_aceptada` |
 | Backend 022 | `GET /visitas/{id}` | El técnico no puede abrir la visita |
-| Backend 028 (Borrador) | `SolicitudEnviadaATecnico`, `SolicitudSinTecnicos`, `GET /tecnicos/me/solicitudes` | Sin `solicitud_nueva` ni `solicitud_sin_tecnicos` |
-| Backend 029 (Borrador) | `SolicitudCancelada`, `SolicitudVencida`, `puedeVolverAPedir` | Sin `request_cancelled`, `request_expired` ni `cotizacion_vencida` |
-| Backend 030 (Borrador) y 026 | `MensajeNuevo`, conversaciones y contador de no leídos | Sin `mensaje_nuevo` |
+| Backend 028 (Aprobada) | `SolicitudEnviadaATecnico`, `SolicitudSinTecnicos`, `GET /tecnicos/me/solicitudes` | Sin `solicitud_nueva` ni `solicitud_sin_tecnicos` |
+| Backend 029 (Aprobada) | `SolicitudCancelada`, `SolicitudVencida`, `puedeVolverAPedir` | Sin `request_cancelled`, `request_expired` ni `cotizacion_vencida` |
+| Backend 030 (Aprobada) y 026 | `MensajeNuevo`, conversaciones y contador de no leídos | Sin `mensaje_nuevo` |
 | 015, 016, 019, 020, 025 | Pantallas destino y sus estados | El toque abre la pestaña natural del tipo (regla de la spec 012) |
 | 014 Alinear la UI (reservada) | Componente de aviso y contraste | Se crea un aviso propio y se migra después |
 | 002, 008, 009, 010 | Errores, accesibilidad, espera por 429, política de caché | Manejo incompleto |
@@ -324,9 +324,9 @@ Esta spec no crea pantallas: crea la notificación del sistema, el aviso dentro 
 ## 13. Riesgos y dudas abiertas
 - **Nota (2026-11-12, spec 037):** los avisos «técnico llegó» (`VisitaEnCurso`) y «cambió tu verificación» (`VerificacionDecidida`) se difieren: la 037 de backend despacha en la v1 solo los ocho eventos de §4.2. Duda abierta: decidir en una spec posterior si se agregan como eventos nuevos (por ejemplo `visita_en_curso` y `verificacion_decidida`). Esta spec no cambia su contrato.
 
-- **Resuelto en la revisión cruzada (decisión automática, revisar):** la spec de backend del envío de notificaciones y del registro de dispositivos es la 037 (Borrador; define `POST /api/v1/dispositivos`, que la spec 016 de backend cita como `DIS-02` sin definirlo). Debe adoptar la carga v1 de §4.1, enviar mensajes solo de datos con prioridad alta, deduplicar por evento y persona, limitar ráfagas (por ejemplo, un `mensaje_nuevo` por conversación cada pocos minutos) y no enviar `mensaje_nuevo` a quien está conectado al canal en vivo.
+- **Resuelto en la revisión cruzada (decisión automática, revisar):** la spec de backend del envío de notificaciones y del registro de dispositivos es la 037 (Aprobada; define `POST /api/v1/dispositivos`, que la spec 016 de backend cita como `DIS-02` sin definirlo). Debe adoptar la carga v1 de §4.1, enviar mensajes solo de datos con prioridad alta, deduplicar por evento y persona, limitar ráfagas (por ejemplo, un `mensaje_nuevo` por conversación cada pocos minutos) y no enviar `mensaje_nuevo` a quien está conectado al canal en vivo.
 - **Validado:** los eventos de backend 028 (`SolicitudEnviadaATecnico`, `SolicitudSinTecnicos`) y 029 (`SolicitudCancelada`, `SolicitudVencida`) coinciden con §4.2. También backend 030 (`MensajeNuevo { conversacionId, destinatarioUsuarioId }`, sin texto; `conversacionId` es `ObjectId`). **Pendiente de validar en backend 030:** qué significa «no está conectado» (conectado al hub o unido a esa conversación); la app de todos modos no muestra el aviso si la conversación está abierta (R-07).
-- **Resuelto (backend 028 §15):** `GET /api/v1/tecnicos/me/trabajo` (spec 019) tiene spec de backend 036 (Borrador); los avisos de técnico abren `/trabajo` igual.
+- **Resuelto (backend 028 §15):** `GET /api/v1/tecnicos/me/trabajo` (spec 019) tiene spec de backend 036 (Aprobada); los avisos de técnico abren `/trabajo` igual.
 - **Riesgo:** con mensajes solo de datos, Android puede retrasar la entrega si el servidor no usa prioridad alta o si el fabricante restringe la app en segundo plano.
 - **Riesgo:** la dependencia de notificaciones locales (D-02) agrega permisos o receptores al manifiesto; se revisa con la prueba de manifiesto de la spec 009.
 - **Riesgo:** esta spec depende de la implementación de la spec 012 (permisos y registro de dispositivo), que aún no está hecha: el `pubspec.yaml` no trae `firebase_messaging` ni `flutter_local_notifications`. La 012 se implementa antes que esta.

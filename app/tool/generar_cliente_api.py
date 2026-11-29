@@ -30,7 +30,6 @@ import copy
 import hashlib
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -67,16 +66,29 @@ OPCIONES = [
 # scripts/ci/check_exceptions.py trata como supresiones sin EXC-NNN. El paquete
 # no se analiza (app/analysis_options.yaml lo excluye), así que se quitan al
 # generar: es un paso automático y reproducible, nunca una edición a mano.
-_IGNORE_LINEA = re.compile(r"^\s*//\s*ignore(?:_for_file)?:.*$")
-_IGNORE_FINAL = re.compile(r"\s*//\s*ignore(?:_for_file)?:.*$")
+# Sin expresiones regulares: las que mezclaban `\s*` sin ancla con `.*` tardaban un tiempo cuadrático (Sonar S8786) con
+# una línea de espacios muy larga. Aquí cada línea se recorre una sola vez.
+_DIRECTIVAS = ("ignore:", "ignore_for_file:")
+
+
+def _sin_directiva(linea: str) -> str | None:
+    """La línea sin el comentario `// ignore…:` (y los espacios que lo precedían), o None si no tiene ninguno."""
+    inicio = linea.find("//")
+    while inicio != -1:
+        if linea[inicio + 2:].lstrip().startswith(_DIRECTIVAS):
+            return linea[:inicio].rstrip()
+        inicio = linea.find("//", inicio + 2)
+    return None
 
 
 def quitar_ignores(codigo: str) -> str:
     lineas = []
     for linea in codigo.split("\n"):
-        if _IGNORE_LINEA.match(linea):
-            continue
-        lineas.append(_IGNORE_FINAL.sub("", linea))
+        recortada = _sin_directiva(linea)
+        if recortada is None:
+            lineas.append(linea)
+        elif recortada:  # con código delante se conserva; una línea que solo era la directiva se descarta
+            lineas.append(recortada)
     return "\n".join(lineas)
 
 

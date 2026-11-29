@@ -1,6 +1,6 @@
 # Tareas 030 — Direcciones del cliente (pantallas)
 
-> **Estado:** implementadas en la rama `feature/KNOCK-266-client-addresses-screens`; falta el CI del PR y el humo en teléfono (sin fusionar).
+> **Estado (al 2026-11-29):** implementadas y fusionadas en `sprint-05` (rama `feature/KNOCK-266-client-addresses-screens`). El humo en teléfono contra dev no se verificó en esta revisión.
 > **Responsable sugerido por omisión:** Erick Trejo Reséndiz.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Estado |

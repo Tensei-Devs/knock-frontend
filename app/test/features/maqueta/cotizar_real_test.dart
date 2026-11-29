@@ -1,12 +1,9 @@
 // Spec 046 (CA-02, CA-04 a CA-09), 019 (entrada) y 038 (CA-10, CA-14).
 import 'dart:async';
 
-import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
 import 'package:app/features/maqueta/cotizar_real.dart';
-import 'package:app/features/trabajo/data/cotizar_repository_api.dart';
 import 'package:app/features/trabajo/trabajo.dart';
-import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +12,7 @@ import 'package:http/http.dart' as http;
 import '../../soporte/api_falsa.dart';
 import '../../soporte/cotizar_json.dart';
 import '../../soporte/fecha_esperada.dart';
-import '../../soporte/montar_app.dart';
+import '../../soporte/montar_cotizar.dart';
 import '../../soporte/preparar_maqueta.dart';
 
 /// API falsa: el detalle y la lista responden bien; el envío, según [envio].
@@ -29,6 +26,9 @@ ApiFalsa _api({
   }
   if (p.ruta == 'tecnicos/me/cotizaciones') {
     return jsonOk({'items': propias, 'nextCursor': null});
+  }
+  if (p.ruta == 'cotizaciones/referencia-mercado') {
+    return jsonOk({'origen': 'sin_datos'});
   }
   if (p.ruta == 'tecnicos/me/solicitudes') {
     return jsonOk({
@@ -45,32 +45,7 @@ Future<void> _montar(
   Widget hijo, {
   Locale idioma = const Locale('es'),
   double escala = 1,
-}) async {
-  tester.view.physicalSize = const Size(800, 3000);
-  tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = escala;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearAllTestValues);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        conSesion(),
-        tokensInicialesProvider.overrideWithValue(tokensA),
-        relojCotizarProvider.overrideWithValue(() => DateTime(2026, 11, 26)),
-        cotizarRepositoryProvider.overrideWithValue(
-          CotizarRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
-        ),
-      ],
-      child: MaterialApp(
-        locale: idioma,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SingleChildScrollView(child: hijo)),
-      ),
-    ),
-  );
-  await asentarMaqueta(tester);
-}
+}) => montarCotizar(tester, api, hijo, idioma: idioma, escala: escala);
 
 const _pantalla = CotizarReal(solicitudId: 's1');
 
@@ -93,6 +68,66 @@ int _envios(ApiFalsa api) =>
 
 void main() {
   prepararPruebasDeMaqueta();
+
+  testWidgets('CA_019_04 cerrar la confirmación no descarta', (tester) async {
+    final api = _api();
+    await _montar(tester, api, const SolicitudesNuevasReal());
+
+    await tester.tap(find.text('Descartar'));
+    await asentarMaqueta(tester);
+    await tester.tap(find.text('Conservar solicitud'));
+    await asentarMaqueta(tester);
+
+    expect(_envios(api), 0);
+    expect(find.text('Descartar'), findsOneWidget);
+  });
+
+  for (final estado in [204, 404, 409, 503]) {
+    testWidgets('CA_019_03 el descarte responde $estado', (tester) async {
+      var descartada = false;
+      final api = ApiFalsa((p) {
+        if (p.metodo == 'POST') {
+          expect(p.ruta, 'solicitudes/s1/descartar');
+          expect(p.cuerpo, isEmpty);
+          descartada = estado == 204;
+          return switch (estado) {
+            204 => http.Response('', 204),
+            409 => jsonOk({'code': 'request_not_dismissable'}, estado: estado),
+            _ => jsonOk({}, estado: estado),
+          };
+        }
+        return jsonOk({
+          'items': [if (!descartada) recibidaJson()],
+          'nextCursor': null,
+        });
+      });
+      await _montar(tester, api, const SolicitudesNuevasReal());
+
+      await tester.tap(find.text('Descartar'));
+      await asentarMaqueta(tester);
+      await tester.tap(find.text('Sí, descartar'));
+      await asentarMaqueta(tester);
+
+      expect(_envios(api), 1);
+      expect(
+        find.text('Descartar'),
+        estado == 503 ? findsOneWidget : findsNothing,
+      );
+      if (estado == 204) {
+        ProviderScope.containerOf(
+          tester.element(find.byType(SolicitudesNuevasReal)),
+        ).read(solicitudesRecibidasProvider.notifier).reintentar();
+        await asentarMaqueta(tester);
+        expect(find.text('Descartar'), findsNothing);
+      }
+      if (estado == 409) {
+        expect(
+          find.text('Esta solicitud ya no se puede descartar.'),
+          findsOneWidget,
+        );
+      }
+    });
+  }
 
   testWidgets('CA_046_02 un 404 no distingue la causa', (tester) async {
     await _montar(tester, _api(estadoDetalle: 404), _pantalla);

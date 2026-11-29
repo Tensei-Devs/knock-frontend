@@ -14,6 +14,7 @@ import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantallas_cuenta.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/core/config/subida_de_fotos.dart';
+import 'package:app/core/config/sugerencia_oficio.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart'
@@ -30,6 +31,7 @@ import 'package:app/features/actividad/actividad.dart'
         MotivoCancelacion,
         Cancelada,
         CancelacionConCita,
+        CancelacionError,
         CancelacionYaVencida,
         CancelacionNoDisponible,
         CancelacionInvalida,
@@ -46,7 +48,9 @@ import 'package:app/features/actividad/actividad.dart'
         eleccionRealProvider,
         solicitudRealDetalleProvider,
         solicitudesRealesActivasProvider;
+import 'package:app/features/maqueta/boton_conversacion.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
+import 'package:app/features/maqueta/sugerir_oficio_real.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -74,6 +78,12 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
 
   /// `archivoId` de cada foto ya subida, para no repetirla al reintentar.
   final _subidas = <String, String>{};
+
+  /// Sube [ruta] una sola vez: la sugerencia (spec 051) y el envío usan el
+  /// mismo `archivoId` (CA-04).
+  Future<String> _subirUnaVez(String ruta) async => _subidas[ruta] ??= await ref
+      .read(solicitudesRealesRepositoryProvider)
+      .subirFoto(ruta);
 
   late final TextEditingController _desc;
   late final TextEditingController _addr;
@@ -271,6 +281,23 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
             'La foto le muestra al técnico qué herramientas y piezas necesita llevar, y te da un precio más exacto.',
           ),
         ], gap: 8),
+        // Spec 051: solo con sesión, API, subida de fotos, el interruptor y al
+        // menos una foto. Nada se envía mientras la persona escribe o elige.
+        if (r.photos.isNotEmpty &&
+            ref.watch(solicitudesRealesActivasProvider) &&
+            ref.watch(subidaDeFotosActivaProvider) &&
+            ref.watch(sugerenciaOficioActivaProvider))
+          SugerirOficioReal(
+            fotoPrincipal: r.photos.first,
+            descripcion: r.desc,
+            subir: _subirUnaVez,
+            oficioElegido: r.cat,
+            elegible: cats.containsKey,
+            alElegir: (clave) {
+              r.cat = clave;
+              maq.refresh();
+            },
+          ),
         CardK(
           onTap: () {
             unawaited(
@@ -746,7 +773,10 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
     final textos = AppLocalizations.of(context);
     MotivoCancelacion? motivo;
     var enviando = false;
+    var reintentar = false;
+    var tieneCita = false;
     String? error;
+    Timer? esperaDeCancelacion;
     await showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
@@ -797,13 +827,26 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                         ),
                     ],
                   ),
-                  if (error != null) Text(error!),
+                  if (error != null)
+                    Semantics(liveRegion: true, child: Text(error!)),
+                  if (tieneCita)
+                    Consumer(
+                      builder: (context, ref, _) =>
+                          _accionVisitaTrasConflicto(ctx, ref, id),
+                    ),
                   TextButton(
                     onPressed: enviando ? null : () => Navigator.pop(ctx),
-                    child: Text(textos.solicitudCancelarMantener),
+                    child: Text(
+                      tieneCita
+                          ? textos.cotizacionListo
+                          : textos.solicitudCancelarMantener,
+                    ),
                   ),
                   FilledButton(
-                    onPressed: enviando
+                    onPressed:
+                        enviando ||
+                            tieneCita ||
+                            (esperaDeCancelacion?.isActive ?? false)
                         ? null
                         : () async {
                             actualizar(() {
@@ -832,9 +875,29 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                                 ref.invalidate(
                                   solicitudRealDetalleProvider(id),
                                 );
+                                ref.invalidate(
+                                  solicitudesRealesControllerProvider,
+                                );
+                              }
+                              if (resultado is CancelacionConCita) {
+                                ref.invalidate(cotizacionesRealesProvider);
+                              }
+                              if (resultado case CancelacionLimite(
+                                :final espera,
+                              )) {
+                                esperaDeCancelacion = Timer(espera, () {
+                                  if (ctx.mounted) {
+                                    actualizar(() => error = null);
+                                  }
+                                });
                               }
                               actualizar(() {
                                 enviando = false;
+                                tieneCita = resultado is CancelacionConCita;
+                                reintentar =
+                                    resultado is CancelacionInvalida ||
+                                    resultado is CancelacionSinConexion ||
+                                    resultado is CancelacionError;
                                 error = switch (resultado) {
                                   CancelacionConCita() =>
                                     textos.solicitudErrorConCita,
@@ -847,9 +910,8 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                                     const DatosRechazadosFailure(),
                                   ),
                                   CancelacionLimite(:final espera) =>
-                                    mensajeDeError(
-                                      textos,
-                                      DemasiadosIntentosFailure(espera: espera),
+                                    textos.solicitudEspera(
+                                      (espera.inMilliseconds + 999) ~/ 1000,
                                     ),
                                   CancelacionSinConexion() => textoDeErrorReal(
                                     const ServicioNoDisponibleFailure(),
@@ -863,13 +925,18 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                               if (!ctx.mounted) return;
                               actualizar(() {
                                 enviando = false;
+                                reintentar = true;
                                 error = textoDeErrorReal(e);
                               });
                             }
                           },
                     child: enviando
                         ? const CircularProgressIndicator()
-                        : Text(textos.solicitudCancelarConfirmar),
+                        : Text(
+                            reintentar
+                                ? textos.inicioReintentar
+                                : textos.solicitudCancelarConfirmar,
+                          ),
                   ),
                 ],
               ),
@@ -877,6 +944,46 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
           ),
         ),
       ),
+    ).whenComplete(() => esperaDeCancelacion?.cancel());
+  }
+
+  Widget _accionVisitaTrasConflicto(
+    BuildContext hoja,
+    WidgetRef ref,
+    String id,
+  ) {
+    if (!ref.watch(solicitudesRealesActivasProvider)) {
+      return const SizedBox.shrink();
+    }
+    final textos = AppLocalizations.of(hoja);
+    final consulta = cotizacionesRealesProvider((
+      solicitudId: id,
+      orden: _ordenes[_o],
+    ));
+    final comparacion = ref.watch(consulta);
+    if (comparacion.isLoading) {
+      return const LinearProgressIndicator();
+    }
+    final resultado = comparacion.asData?.value;
+    final visitaId = resultado?.visitaId;
+    if (resultado?.motivo != MotivoSinEleccion.yaElegida ||
+        visitaId == null ||
+        visitaId.isEmpty) {
+      return TextButton(
+        onPressed: () => ref.invalidate(consulta),
+        child: Text(textos.inicioReintentar),
+      );
+    }
+    return FilledButton(
+      onPressed: () {
+        final solicitud = maq.job(id);
+        if (!mounted || solicitud == null || !solicitud.real) return;
+        solicitud.visitaId = visitaId;
+        final taller = cats[solicitud.cat]?.taller ?? false;
+        Navigator.pop(hoja);
+        unawaited(context.push<void>(taller ? RM.cita(id) : RM.visita(id)));
+      },
+      child: Text(textos.cotizacionVerMiVisita),
     );
   }
 
@@ -1601,9 +1708,16 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
         Row(
           spacing: 10,
           children: [
-            // La conversación real aún no existe: solo se pregunta a los
-            // expertos de ejemplo.
-            if (!q.real)
+            if (q.real)
+              BotonConversacion(
+                etiqueta: AppLocalizations.of(context).conversacionPreguntar,
+                solicitudId: j.id,
+                // El experto sintético de una cotización real es `api:<id>`.
+                tecnicoId: q.pid.substring('api:'.length),
+                sm: true,
+                auto: true,
+              )
+            else
               BtnK(
                 'Preguntar',
                 () {

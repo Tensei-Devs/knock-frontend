@@ -1419,10 +1419,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no tienes conversaciones. El chat se abre al recibir cotizaciones.';
 
   @override
-  String get conversacionesAbrirPendiente =>
-      'Abrir conversaciones aún no está disponible.';
-
-  @override
   String conversacionesNoLeidos(int total) {
     String _temp0 = intl.Intl.pluralLogic(
       total,
@@ -1477,6 +1473,95 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatEnvioCerrada => 'La conversación está cerrada.';
+
+  @override
+  String get conversacionAtras => 'Atrás';
+
+  @override
+  String get conversacionTitulo => 'Conversación';
+
+  @override
+  String get conversacionCargando => 'Cargando conversación…';
+
+  @override
+  String get conversacionSinMensajes => 'Escribe el primer mensaje.';
+
+  @override
+  String get conversacionSinEnVivo => 'Sin conexión en vivo';
+
+  @override
+  String get conversacionActualizar => 'Actualizar';
+
+  @override
+  String get conversacionVerAnteriores => 'Ver mensajes anteriores';
+
+  @override
+  String get conversacionTu => 'Tú';
+
+  @override
+  String get conversacionCerradaCancelada =>
+      'La solicitud se canceló; la conversación está cerrada.';
+
+  @override
+  String get conversacionCerradaVencida =>
+      'La solicitud venció; la conversación está cerrada.';
+
+  @override
+  String get conversacionCerradaOtraElegida =>
+      'Se eligió otra cotización; la conversación está cerrada.';
+
+  @override
+  String get conversacionCerradaDescartada =>
+      'La solicitud se descartó; la conversación está cerrada.';
+
+  @override
+  String get conversacionPreguntar => 'Preguntar';
+
+  @override
+  String get conversacionChatear => 'Chatear';
+
+  @override
+  String get conversacionAbrirError =>
+      'No pudimos abrir el chat. Intenta de nuevo en un momento.';
+
+  @override
+  String get conversacionMenu => 'Más opciones';
+
+  @override
+  String get conversacionVerPerfil => 'Ver su perfil';
+
+  @override
+  String get conversacionReportar => 'Reportar';
+
+  @override
+  String get conversacionBloquear => 'Bloquear';
+
+  @override
+  String get conversacionRapidaFoto => '¿Me manda una foto?';
+
+  @override
+  String get conversacionRapidaColonia => '¿Cuál es su colonia?';
+
+  @override
+  String get conversacionRapidaDia => '¿Qué día le acomoda?';
+
+  @override
+  String get conversacionRapidaMateriales => 'Llevo los materiales';
+
+  @override
+  String get conversacionRapidaCuando => '¿Cuándo puede venir?';
+
+  @override
+  String get conversacionRapidaIncluye => '¿Incluye materiales?';
+
+  @override
+  String get conversacionRapidaTarda => '¿Cuánto tarda?';
+
+  @override
+  String get conversacionRapidaEnCamino => '¿Ya viene en camino?';
+
+  @override
+  String get conversacionRapidaGracias => 'Gracias';
 
   @override
   String get chatContactoOculto =>
@@ -2752,6 +2837,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cotizarTitulo => 'Cotizar';
 
   @override
+  String get trabajoDescartar => 'Descartar';
+
+  @override
+  String get trabajoDescartarTitulo => '¿Descartar esta solicitud?';
+
+  @override
+  String get trabajoDescartarExplicacion => 'Ya no la verás en tu lista.';
+
+  @override
+  String get trabajoConservarSolicitud => 'Conservar solicitud';
+
+  @override
+  String get trabajoConfirmarDescarte => 'Sí, descartar';
+
+  @override
+  String get trabajoNoDescartable => 'Esta solicitud ya no se puede descartar.';
+
+  @override
   String get cotizarNuevas => 'Solicitudes nuevas';
 
   @override
@@ -3044,4 +3147,90 @@ class AppLocalizationsEs extends AppLocalizations {
   String suspensionResueltaEl(String fecha) {
     return 'Resuelta el $fecha';
   }
+
+  @override
+  String get cotizarReferenciaTitulo => 'Referencia de mercado';
+
+  @override
+  String cotizarReferenciaRango(int p25, int p75, int mediana) {
+    return 'Otros técnicos cobran de \$$p25 a \$$p75. Lo más común: \$$mediana.';
+  }
+
+  @override
+  String get cotizarReferenciaCategoria => 'Referencia general del oficio.';
+
+  @override
+  String get cotizarReferenciaSinDatos =>
+      'Todavía no hay suficientes datos para darte una referencia.';
+
+  @override
+  String get cotizarReferenciaUsarRango => 'Usar este rango';
+
+  @override
+  String get bloqueoChatConfirmarTexto =>
+      'No podrán escribirse. No se le avisa que la bloqueaste. Puedes deshacerlo.';
+
+  @override
+  String get bloqueoChatDeshecho =>
+      'Desbloqueaste a esta persona. Puede tardar hasta un minuto en poder escribirse de nuevo.';
+
+  @override
+  String get bloqueoChatNoDisponible =>
+      'Esta conversación ya no está disponible.';
+
+  @override
+  String get bloqueoChatErrorServicio =>
+      'No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un momento.';
+
+  @override
+  String get bloqueoChatSeccion => 'Bloqueadas desde un chat';
+
+  @override
+  String get bloqueoChatVacio => 'No has bloqueado a nadie desde un chat.';
+
+  @override
+  String get sugerenciaOficioBoton => 'Sugerir oficio con mi foto';
+
+  @override
+  String get sugerenciaOficioAvisoTitulo =>
+      '¿Enviar tu foto a un servicio de Azure?';
+
+  @override
+  String get sugerenciaOficioAvisoTexto =>
+      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
+
+  @override
+  String get sugerenciaOficioEnviar => 'Enviar la foto';
+
+  @override
+  String get sugerenciaOficioNoEnviar => 'No enviar';
+
+  @override
+  String get sugerenciaOficioRotuloAzure =>
+      'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.';
+
+  @override
+  String get sugerenciaOficioRotuloReglas =>
+      'Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.';
+
+  @override
+  String get sugerenciaOficioSinSugerencia =>
+      'No estamos seguros. Elige el oficio que mejor describa tu problema.';
+
+  @override
+  String get sugerenciaOficioFotoNoUsable =>
+      'No pudimos usar esa foto. Prueba con otra o elige el oficio.';
+
+  @override
+  String get sugerenciaOficioNoSePudo =>
+      'No pudimos pedir la sugerencia. Revisa tu descripción y tu foto.';
+
+  @override
+  String sugerenciaOficioEspera(int segundos) {
+    return 'Hiciste muchas consultas. Espera $segundos segundos.';
+  }
+
+  @override
+  String get sugerenciaOficioNoDisponible =>
+      'La sugerencia no está disponible. Puedes elegir el oficio.';
 }

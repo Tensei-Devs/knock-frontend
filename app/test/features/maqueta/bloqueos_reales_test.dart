@@ -1,4 +1,6 @@
-// Spec 033 (KNOCK-266): pantallas de bloqueos con la API. Solo datos ficticios.
+// Spec 033 (KNOCK-266): pantallas de bloqueos con la API, y spec 052: la
+// sección de bloqueos desde un chat. Solo datos ficticios.
+import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
 import 'package:app/features/reportes/data/reportes_repository_api.dart';
@@ -35,6 +37,7 @@ Future<void> _montar(
         conSesion(),
         reportesRepositoryProvider.overrideWithValue(_repo(api)),
         bloqueosRepositoryProvider.overrideWithValue(_repo(api)),
+        bloqueosDeChatRepositoryProvider.overrideWithValue(_repo(api)),
       ],
       child: MaterialApp(
         locale: locale,
@@ -284,5 +287,114 @@ void main() {
     await expectAccesible(tester);
     expect(tester.takeException(), isNull);
     semantica.dispose();
+  });
+
+  group('spec 052, bloqueadas desde un chat', () {
+    Map<String, Object?> fila(String id, String etiqueta) => {
+      'bloqueoId': id,
+      'etiqueta': etiqueta,
+      'bloqueadoEn': '2026-11-28T10:00:00Z',
+    };
+
+    /// La lista de chat responde [paginas] por cursor; desbloquear, [borrar].
+    ApiFalsa deChat(
+      Map<String?, List<Map<String, Object?>>> paginas, {
+      http.Response Function()? borrar,
+    }) => ApiFalsa((p) {
+      if (p.metodo == 'DELETE') return borrar?.call() ?? http.Response('', 204);
+      final cursor = p.url.queryParameters['cursor'];
+      final items = paginas[cursor] ?? const [];
+      final siguiente = paginas.containsKey('k2') && cursor == null
+          ? 'k2'
+          : null;
+      return jsonOk({'items': items, 'nextCursor': siguiente});
+    });
+
+    testWidgets('CA_052_09 muestra la etiqueta tal cual y la fecha, sin el '
+        'bloqueoId, y «Desbloquear» usa el de la fila', (tester) async {
+      final api = deChat({
+        null: [fila('b-secreto', 'Marcos R. · Plomería')],
+      });
+      await _montar(tester, api, const BloqueadosDesdeChatReales());
+
+      expect(find.text('Bloqueadas desde un chat'), findsOneWidget);
+      expect(find.text('Marcos R. · Plomería'), findsOneWidget);
+      expect(find.textContaining('Bloqueada el'), findsOneWidget);
+      expect(find.textContaining('b-secreto'), findsNothing);
+      expect(api.peticiones.single.url.queryParameters['limite'], '20');
+
+      await _tocar(tester, 'Desbloquear');
+      expect(api.llamadas, contains('DELETE me/bloqueos/b-secreto'));
+    });
+
+    testWidgets('CA_052_09 «Ver más» pide la página siguiente sin repetir', (
+      tester,
+    ) async {
+      final api = deChat({
+        null: [fila('b-1', 'Ana · Mecánica')],
+        'k2': [
+          fila('b-1', 'Ana · Mecánica'),
+          fila('b-2', 'Luis · Electricidad'),
+        ],
+      });
+      await _montar(tester, api, const BloqueadosDesdeChatReales());
+      await _tocar(tester, 'Ver más');
+
+      expect(find.text('Ana · Mecánica'), findsOneWidget);
+      expect(find.text('Luis · Electricidad'), findsOneWidget);
+      expect(api.peticiones.last.url.queryParameters['cursor'], 'k2');
+    });
+
+    testWidgets('CA_052_09 vacío, y error con Reintentar', (tester) async {
+      var falla = true;
+      final api = ApiFalsa(
+        (_) => falla
+            ? http.Response('', 422)
+            : jsonOk({'items': <Object?>[], 'nextCursor': null}),
+      );
+      await _montar(tester, api, const BloqueadosDesdeChatReales());
+      expect(find.text('No pudimos cargar tus bloqueos.'), findsOneWidget);
+
+      falla = false;
+      await _tocar(tester, 'Reintentar');
+      expect(
+        find.text('No has bloqueado a nadie desde un chat.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('CA_052_07 desbloquear uno que ya no estaba lo dice', (
+      tester,
+    ) async {
+      final api = deChat({
+        null: [fila('b-1', 'Ana · Mecánica')],
+      }, borrar: () => jsonOk({'code': 'block_not_found'}, estado: 404));
+      await _montar(tester, api, const BloqueadosDesdeChatReales());
+      await _tocar(tester, 'Desbloquear');
+
+      expect(find.text('Esa persona ya no estaba bloqueada.'), findsOneWidget);
+    });
+
+    testWidgets('CA_052_11 en inglés, accesible y al 200 % sin desbordes', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      final api = deChat({
+        null: [fila('b-1', 'Ana · Mecánica')],
+      });
+      await _montar(
+        tester,
+        api,
+        const BloqueadosDesdeChatReales(),
+        locale: const Locale('en'),
+        escalaDeTexto: 2.0,
+      );
+
+      expect(find.text('Blocked from a chat'), findsOneWidget);
+      expect(find.text('Ana · Mecánica'), findsOneWidget);
+      await expectAccesible(tester);
+      expect(tester.takeException(), isNull);
+      semantica.dispose();
+    });
   });
 }

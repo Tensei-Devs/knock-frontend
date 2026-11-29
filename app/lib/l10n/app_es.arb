@@ -1631,7 +1631,6 @@
   },
   "conversacionesCargando": "Cargando conversaciones…",
   "conversacionesVacias": "Aún no tienes conversaciones. El chat se abre al recibir cotizaciones.",
-  "conversacionesAbrirPendiente": "Abrir conversaciones aún no está disponible.",
   "conversacionesNoLeidos": "{total, plural, =1{1 mensaje sin leer} other{{total} mensajes sin leer}}",
   "@conversacionesNoLeidos": {
     "placeholders": {
@@ -1654,6 +1653,34 @@
   "chatEnvioErrorNoDisponible": "No pudimos enviar el mensaje. Intenta de nuevo en un momento.",
   "chatEnvioConversacionNoDisponible": "Esta conversación ya no está disponible.",
   "chatEnvioCerrada": "La conversación está cerrada.",
+  "conversacionAtras": "Atrás",
+  "conversacionTitulo": "Conversación",
+  "conversacionCargando": "Cargando conversación…",
+  "conversacionSinMensajes": "Escribe el primer mensaje.",
+  "conversacionSinEnVivo": "Sin conexión en vivo",
+  "conversacionActualizar": "Actualizar",
+  "conversacionVerAnteriores": "Ver mensajes anteriores",
+  "conversacionTu": "Tú",
+  "conversacionCerradaCancelada": "La solicitud se canceló; la conversación está cerrada.",
+  "conversacionCerradaVencida": "La solicitud venció; la conversación está cerrada.",
+  "conversacionCerradaOtraElegida": "Se eligió otra cotización; la conversación está cerrada.",
+  "conversacionCerradaDescartada": "La solicitud se descartó; la conversación está cerrada.",
+  "conversacionPreguntar": "Preguntar",
+  "conversacionChatear": "Chatear",
+  "conversacionAbrirError": "No pudimos abrir el chat. Intenta de nuevo en un momento.",
+  "conversacionMenu": "Más opciones",
+  "conversacionVerPerfil": "Ver su perfil",
+  "conversacionReportar": "Reportar",
+  "conversacionBloquear": "Bloquear",
+  "conversacionRapidaFoto": "¿Me manda una foto?",
+  "conversacionRapidaColonia": "¿Cuál es su colonia?",
+  "conversacionRapidaDia": "¿Qué día le acomoda?",
+  "conversacionRapidaMateriales": "Llevo los materiales",
+  "conversacionRapidaCuando": "¿Cuándo puede venir?",
+  "conversacionRapidaIncluye": "¿Incluye materiales?",
+  "conversacionRapidaTarda": "¿Cuánto tarda?",
+  "conversacionRapidaEnCamino": "¿Ya viene en camino?",
+  "conversacionRapidaGracias": "Gracias",
   "chatContactoOculto": "El número se comparte al elegir una cotización; te sugerimos no compartirlo antes.",
   "reputacionNivel": "Nivel: {nivel}",
   "reputacionNuevo": "Nuevo",
@@ -2608,6 +2635,12 @@
   "@cotizarTitulo": {
     "description": "Texto de la app: cotizarTitulo"
   },
+  "trabajoDescartar": "Descartar",
+  "trabajoDescartarTitulo": "¿Descartar esta solicitud?",
+  "trabajoDescartarExplicacion": "Ya no la verás en tu lista.",
+  "trabajoConservarSolicitud": "Conservar solicitud",
+  "trabajoConfirmarDescarte": "Sí, descartar",
+  "trabajoNoDescartable": "Esta solicitud ya no se puede descartar.",
   "cotizarNuevas": "Solicitudes nuevas",
   "@cotizarNuevas": {
     "description": "Texto de la app: cotizarNuevas"
@@ -2913,5 +2946,48 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cotizarReferenciaTitulo": "Referencia de mercado",
+  "cotizarReferenciaRango": "Otros técnicos cobran de ${p25} a ${p75}. Lo más común: ${mediana}.",
+  "@cotizarReferenciaRango": {
+    "placeholders": {
+      "p25": {
+        "type": "int"
+      },
+      "p75": {
+        "type": "int"
+      },
+      "mediana": {
+        "type": "int"
+      }
+    }
+  },
+  "cotizarReferenciaCategoria": "Referencia general del oficio.",
+  "cotizarReferenciaSinDatos": "Todavía no hay suficientes datos para darte una referencia.",
+  "cotizarReferenciaUsarRango": "Usar este rango",
+  "bloqueoChatConfirmarTexto": "No podrán escribirse. No se le avisa que la bloqueaste. Puedes deshacerlo.",
+  "bloqueoChatDeshecho": "Desbloqueaste a esta persona. Puede tardar hasta un minuto en poder escribirse de nuevo.",
+  "bloqueoChatNoDisponible": "Esta conversación ya no está disponible.",
+  "bloqueoChatErrorServicio": "No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un momento.",
+  "bloqueoChatSeccion": "Bloqueadas desde un chat",
+  "bloqueoChatVacio": "No has bloqueado a nadie desde un chat.",
+  "sugerenciaOficioBoton": "Sugerir oficio con mi foto",
+  "sugerenciaOficioAvisoTitulo": "¿Enviar tu foto a un servicio de Azure?",
+  "sugerenciaOficioAvisoTexto": "Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.",
+  "sugerenciaOficioEnviar": "Enviar la foto",
+  "sugerenciaOficioNoEnviar": "No enviar",
+  "sugerenciaOficioRotuloAzure": "Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.",
+  "sugerenciaOficioRotuloReglas": "Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.",
+  "sugerenciaOficioSinSugerencia": "No estamos seguros. Elige el oficio que mejor describa tu problema.",
+  "sugerenciaOficioFotoNoUsable": "No pudimos usar esa foto. Prueba con otra o elige el oficio.",
+  "sugerenciaOficioNoSePudo": "No pudimos pedir la sugerencia. Revisa tu descripción y tu foto.",
+  "sugerenciaOficioEspera": "Hiciste muchas consultas. Espera {segundos} segundos.",
+  "@sugerenciaOficioEspera": {
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "sugerenciaOficioNoDisponible": "La sugerencia no está disponible. Puedes elegir el oficio."
 }

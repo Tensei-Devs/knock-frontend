@@ -19,12 +19,12 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 020 «Solicitudes y cotizaciones» | Bloqueante para `data` | Crear y ver la solicitud | Borrador; sin contrato publicado |
+| Backend 020 «Solicitudes y cotizaciones» | Bloqueante para `data` | Crear y ver la solicitud | Aprobada; sin contrato publicado |
 | Backend 021 «Comparar y elegir cotización» | Bloqueante para `data` | Comparar y elegir | Borrador |
-| Backend 032 «CDN de imágenes» | Bloqueante para las fotos | Subir fotos (HU-024 exige al menos una) | Borrador, propuesta para el Sprint 5: hay que adelantar sus dos endpoints |
+| Backend 032 «CDN de imágenes» | Bloqueante para las fotos | Subir fotos (HU-024 exige al menos una) | Aprobada, propuesta para el Sprint 5: hay que adelantar sus dos endpoints |
 | Frontend 006 (cliente generado) | Aprobada | Única puerta a la API | Lista |
-| Frontend 017 (zona) | Necesaria para enviar | `coloniaId` de la solicitud | Borrador, ola B |
-| Frontend 016 (visita) | Destino después de elegir | «Ver mi visita» | Borrador, ola B |
+| Frontend 017 (zona) | Necesaria para enviar | `coloniaId` de la solicitud | Aprobada, ola B |
+| Frontend 016 (visita) | Destino después de elegir | «Ver mi visita» | Aprobada, ola B |
 | KNOCK-246 (semillas de demo) | Para el recorrido real | Cotizaciones sin app del técnico | Por hacer |
 
 ## 4. Riesgos y efectos secundarios
