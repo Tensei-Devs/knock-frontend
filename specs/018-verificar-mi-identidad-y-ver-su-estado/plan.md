@@ -19,9 +19,9 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 025 «Verificación de identidad con consentimiento» | Bloqueante para `data` | Todo el flujo | Borrador, ola C |
-| Frontend 015 | Dependencias de imágenes evaluadas | Cámara y re-codificación | Borrador, ola A |
-| Frontend 016 | `url_launcher` | Abrir el aviso de privacidad | Borrador, ola B |
+| Backend 025 «Verificación de identidad con consentimiento» | Bloqueante para `data` | Todo el flujo | Aprobada, ola C |
+| Frontend 015 | Dependencias de imágenes evaluadas | Cámara y re-codificación | Aprobada, ola A |
+| Frontend 016 | `url_launcher` | Abrir el aviso de privacidad | Aprobada, ola B |
 | Landing (spec 004, aprobada) | URL fija del aviso de privacidad | Vista previa del aviso | Lista |
 
 ## 4. Riesgos y efectos secundarios

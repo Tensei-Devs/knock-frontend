@@ -4,7 +4,7 @@
 > **Claves de trabajo:** KNOCK-266 (relacionada con KNOCK-96) · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-backend, spec 066 «Bloquear a la otra parte desde una conversación» (rutas por `conversacionId`; la app no conoce el identificador de la otra persona y recibe un `bloqueoId` opaco y una `etiqueta`)
 > **Fuentes:** specs 033 (bloqueos y reportes, D-03), 047 (chat; CA-15 y §13), 009, 026 · backend 030 (R-06), 043 y 066 (§5.1, nombres compartidos)
-> **Enmiendas que acompañan a esta spec (propuestas, sin firma):** 047 (CA-15 y el riesgo de §13) y 033 (rutas nuevas y lista de bloqueados). Sin ellas firmadas, esta spec contradice el menú del chat aprobado.
+> **Enmiendas que acompañan a esta spec (firmadas el 2026-11-28):** 047 (CA-15 y el riesgo de §13) y 033 (rutas nuevas y lista de bloqueados). Con ellas firmadas, esta spec no contradice el menú del chat aprobado.
 > **Skills:** `flutter-clean-architecture`, `api-client-contract`, `testing-strategy-frontend`, `security-core`
 > **Contrato:** `contracts/openapi.v1.json` todavía **no** incluye las rutas; las fija backend 066 y se vendorizan antes de implementar (spec 006), o se escriben a mano bajo las condiciones del ADR-007 (vigente hasta 2026-12-15).
 
@@ -96,8 +96,8 @@ Se amplía `app/lib/features/reportes/` (el repositorio y el controlador de bloq
 
 ## 10. Dependencias con otras specs
 - Backend 066 (rutas y nombres), 043 (bloqueo y lista, con su enmienda del 2026-11-28), 030 y 056; frontend 002, 006, 009, 026, 033 y 047.
-- **Enmienda de la 047** (propuesta, sin firma): reemplaza CA-15 («Bloquear» solo al cliente con `visitaId`) y el riesgo «Bloquear y reportar antes de elegir no es posible» de §13 en lo que toca al bloqueo. Línea de firma: «Enmienda 2026-11-28 (bloquear desde el chat)».
-- **Enmienda de la 033** (propuesta, sin firma): agrega las tres rutas, aclara que su D-03 («Bloquear» con «Deshacer» inmediato) también aplica en el chat sin conocer a la otra persona, y fija que «Personas bloqueadas» tiene la sección de chat. Línea de firma: «Enmienda 2026-11-28 (bloqueo desde el chat)».
+- **Enmienda de la 047** (firmada el 2026-11-28): reemplaza CA-15 («Bloquear» solo al cliente con `visitaId`) y el riesgo «Bloquear y reportar antes de elegir no es posible» de §13 en lo que toca al bloqueo. Línea de firma: «Enmienda 2026-11-28 (bloquear desde el chat)».
+- **Enmienda de la 033** (firmada el 2026-11-28): agrega las tres rutas, aclara que su D-03 («Bloquear» con «Deshacer» inmediato) también aplica en el chat sin conocer a la otra persona, y fija que «Personas bloqueadas» tiene la sección de chat. Línea de firma: «Enmienda 2026-11-28 (bloqueo desde el chat)».
 - Sin tocar 016, 018, 028 ni 048 a 051. El aviso de privacidad no cambia: el bloqueo ya existe.
 
 | Interruptor al compilar | Valor por omisión | Dueño | Efecto |

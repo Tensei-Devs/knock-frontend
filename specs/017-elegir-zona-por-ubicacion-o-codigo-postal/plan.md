@@ -23,7 +23,7 @@
 | Backend 017 «Perfil de la persona» (aprobada) | Contrato existente | Guardar colonia y código postal | Aprobada |
 | KNOCK-141 `GET /colonias/en-punto` | Ya desplegado | Zona por ubicación | Desplegado; forma por validar al vendorizar |
 | Frontend 012 (aprobada) | Permisos | Explicación previa del permiso de ubicación | Lista |
-| Frontend 015 | Consume la zona | `coloniaId` en la solicitud | Borrador, ola A |
+| Frontend 015 | Consume la zona | `coloniaId` en la solicitud | Aprobada, ola A |
 
 ## 4. Riesgos y efectos secundarios
 - `PUT /api/v1/me` borra los campos opcionales omitidos: un error al reenviar `fotoUrl` borraría la foto de perfil (CA-07 lo prueba).

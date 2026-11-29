@@ -1,6 +1,6 @@
 # Tareas 047 — Pantalla del chat
 
-> **Estado:** programadas el 2026-11-27; faltan el CI, la revisión de una persona y el recorrido real contra dev.
+> **Estado:** hechas T-01 a T-07 (verificadas el 2026-11-27). El estado del CI, la revisión de una persona y el recorrido real contra dev no se verificaron en esta revisión (2026-11-29).
 > **Responsable sugerido por omisión:** por asignar.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Estado |

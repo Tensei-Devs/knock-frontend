@@ -1,6 +1,6 @@
 # Tareas 023 — Panel web interno: entrada con permisos y doble factor
 
-> **Estado:** pendientes; las specs 015 y 016 están aprobadas y las demás en borrador. Las tareas de cada spec se activan cuando esa spec esté Aprobada.
+> **Estado:** pendientes (estado al 2026-11-29); todas las specs están Aprobadas y no hay pruebas con identificador de esta spec.
 > **Responsable sugerido por omisión:** Ángel Alexis Blas Castillo (la capa Panel web puede repartirse). «Paralelo» indica con qué tareas puede avanzar a la vez; «Bloquea» qué tareas esperan a esta.
 
 | Tarea | Qué se hace | Cubre | Depende de | Bloquea | Paralelo con | Responsable sugerido | Estado |

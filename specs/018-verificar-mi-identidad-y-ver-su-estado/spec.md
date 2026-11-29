@@ -342,8 +342,8 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 
 ## Nota de enmienda (2026-11-28, ventana segura en la verificación de identidad)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (ventana segura)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
-- **Origen:** spec 048 (Borrador), parte A. Esta enmienda solo vale si la 048 se aprueba.
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (ventana segura)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Aprobada), parte A.
 - **Qué reemplaza:** D-06 en lo que dice «no se usa `FLAG_SECURE`»; la fila «Captura de pantalla» de §6; y el riesgo de §13 que cita D-06.
 - **Qué cambia:** las pantallas de consentimiento, captura y revisión de la verificación marcan la ventana como segura en Android (`FLAG_SECURE`) mientras estén abiertas, salvo en una compilación con `--dart-define=BLOQUEO_CAPTURAS=false`. Lo demás de D-06 se conserva: las fotos viven en memoria y la copia temporal se borra.
 - **Por qué:** esas pantallas muestran la INE, la selfie y la CURP; no dejar rastro en el archivo no evita que una captura de pantalla o una grabación los copie. La cámara del sistema (D-05) es otra aplicación y queda fuera: solo se protege la pantalla de Knock.
