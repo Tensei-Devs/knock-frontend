@@ -1,5 +1,9 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Enmienda propuesta de ADR-007: propuesta de reprogramación (KNOCK-119)
+- **Qué cambió:** ADR-007 agrega una enmienda, sin firma, que permite leer a mano solo `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` en `GET /api/v1/visitas/{id}`, contra el backend en el commit `7087f375`. El vencimiento (2026-12-15) no cambia y no se agregan operaciones. En la spec 040 se corrige la frase de estado de la enmienda del 2026-11-27, que ya estaba firmada.
+- **Por qué:** sin el campo la app no muestra la fecha propuesta; el contrato generado (#175) aún no puede fusionarse.
+- **A evitar:** usar el campo antes de la firma de la enmienda; leer otros campos que no estén en `contract/api-89d9be3`; dejarlo escrito a mano cuando el cliente generado ya lo traiga.
 ## 2026-11-29 — Excepciones autorizadas y permiso de avisos de las notificaciones push (spec 012, KNOCK-60)
 - **Decisión:** José Julián Hernández Hernández autorizó la ampliación de EXC-002 (`firebase_messaging` 17.1.0, `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0, BSD-3) y EXC-006 (`deprecated_member_use` solo en `getToken` y `deleteToken`; responsable: Guillermo Rangel, vence 2027-01-25). `POST_NOTIFICATIONS` se declara en el manifiesto de la app y `CA_028_09` fija los tres permisos (spec 028, CA-E02); la prueba `CA_009_03` de la spec 009, que también fija la lista, se actualiza igual.
 - **Por qué:** el backend envía a `message.token`, y la spec 028 pide fijar cada permiso en la tarea que lo agrega.
