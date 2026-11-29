@@ -138,5 +138,5 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-16
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

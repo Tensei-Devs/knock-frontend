@@ -227,5 +227,5 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-10
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-29 (contrato vendorizado) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (contrato vendorizado) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

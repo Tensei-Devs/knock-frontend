@@ -63,5 +63,5 @@ Consume `contracts/openapi.v1.json` (versión vendorizada del OpenAPI del backen
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-29 (excepción del cliente generado) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (excepción del cliente generado) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
