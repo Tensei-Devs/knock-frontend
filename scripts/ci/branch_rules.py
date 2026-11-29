@@ -35,6 +35,31 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Un rango de revisiones o una referencia de git: empieza por letra, número o «_» (nunca por «-», para que no se lea como
+# opción) y admite «a..b» y «a...b». Es lo único que llega a `git log` / `git diff`.
+RANGO = re.compile(r"\A\w[\w./~^-]*(?:\.{2,3}\w[\w./~^-]*)?\Z")
+
+
+def ruta_segura(valor: str, *raices: Path) -> Path:
+    """Resuelve `valor` y exige que quede dentro de alguna de las raíces (por omisión, la raíz del repositorio)."""
+    permitidas = [r.resolve() for r in (raices or (ROOT,))]
+    ruta = Path(valor).resolve()  # relativa al directorio actual, como cualquier argumento de línea de comandos
+    if not any(ruta.is_relative_to(r) for r in permitidas):
+        raise SystemExit(f"ruta fuera del repositorio: {valor}")
+    return ruta
+
+
+def rango_seguro(valor: str) -> str:
+    """Devuelve `valor` si es un rango o referencia de git válido; si no, termina con error."""
+    if not RANGO.match(valor):
+        raise SystemExit(f"rango inválido: {valor}")
+    return valor
+
+
+def raices_del_mensaje() -> tuple[Path, ...]:
+    """Raíz del repositorio y su carpeta de git (en un worktree `.git` es un archivo y COMMIT_EDITMSG vive fuera de ROOT)."""
+    salida = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, capture_output=True, text=True, check=False)
+    return (ROOT, Path(salida.stdout.strip())) if salida.returncode == 0 and salida.stdout.strip() else (ROOT,)
 CONFIG = json.loads((ROOT / ".agents" / "knock.json").read_text(encoding="utf-8")) if (ROOT / ".agents" / "knock.json").exists() else {}
 SCOPES = CONFIG.get("scopes", ["identity", "catalog", "requests", "messaging", "reputation", "trust", "notifications", "assistant", "app", "panel", "landing", "ci", "infra", "docs", "deploy", "scripts"])
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -119,7 +144,7 @@ def check_full_message(message: str, branch: str | None = None) -> list[str]:
 
 
 def check_commits(rev_range: str, branch: str | None = None) -> list[str]:
-    out = subprocess.run(["git", "log", "--format=%B%x1e", rev_range], cwd=ROOT, capture_output=True, text=True, check=False).stdout
+    out = subprocess.run(["git", "log", "--format=%B%x1e", rango_seguro(rev_range), "--"], cwd=ROOT, capture_output=True, text=True, check=False).stdout
     return [e for message in out.split("\x1e") if message.strip() for e in check_full_message(message, branch)]
 
 
@@ -162,9 +187,9 @@ def main() -> int:
     elif args.cmd == "commits":
         errors = check_commits(args.range, args.head)
     elif args.cmd == "msg":
-        errors = check_full_message(Path(args.file).read_text(encoding="utf-8"), args.branch)
+        errors = check_full_message(ruta_segura(args.file, *raices_del_mensaje()).read_text(encoding="utf-8"), args.branch)
     else:
-        errors = check_pr(args.head, args.title, Path(args.body_file).read_text(encoding="utf-8"))
+        errors = check_pr(args.head, args.title, ruta_segura(args.body_file).read_text(encoding="utf-8"))
     for e in errors:
         print(f"::error::{e}" if __import__("os").environ.get("GITHUB_ACTIONS") else f"✗ {e}")
     if not errors:
