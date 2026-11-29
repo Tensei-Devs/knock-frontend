@@ -10,11 +10,13 @@ import 'package:app/features/actividad/data/fuente_de_fotos_sistema.dart';
 import 'package:app/features/actividad/data/solicitud_repository_api.dart';
 import 'package:app/features/actividad/data/solicitud_repository_de_prueba.dart';
 import 'package:app/features/actividad/data/subida_de_fotos_api.dart';
+import 'package:app/features/actividad/data/sugerencia_oficio_api.dart';
 import 'package:app/features/actividad/data/visita_local_repository.dart';
 import 'package:app/features/actividad/data/visita_repository_api.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/solicitud_repository.dart';
+import 'package:app/features/actividad/domain/sugerencia_oficio.dart';
 import 'package:app/features/actividad/domain/visita.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -186,6 +188,15 @@ final visitaDisponibleProvider = Provider<bool>((ref) => true);
 /// «Pedir también a otros» (spec 038).
 final ampliarSolicitudApiProvider = Provider<AmpliarSolicitudApi>(
   (ref) => AmpliarSolicitudApi(
+    transporte: ref.watch(transporteApiProvider),
+    url: ref.watch(urlApiProvider),
+  ),
+);
+
+/// Sugerencia de oficio con la foto (spec 051). La maqueta solo la usa con
+/// sesión, API y `SUGERENCIA_OFICIO` encendido.
+final sugerenciaOficioRepositoryProvider = Provider<SugerenciaOficioRepository>(
+  (ref) => SugerenciaOficioApi(
     transporte: ref.watch(transporteApiProvider),
     url: ref.watch(urlApiProvider),
   ),

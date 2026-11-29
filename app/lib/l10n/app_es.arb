@@ -2960,5 +2960,24 @@
   },
   "cotizarReferenciaCategoria": "Referencia general del oficio.",
   "cotizarReferenciaSinDatos": "Todavía no hay suficientes datos para darte una referencia.",
-  "cotizarReferenciaUsarRango": "Usar este rango"
+  "cotizarReferenciaUsarRango": "Usar este rango",
+  "sugerenciaOficioBoton": "Sugerir oficio con mi foto",
+  "sugerenciaOficioAvisoTitulo": "¿Enviar tu foto a un servicio de Azure?",
+  "sugerenciaOficioAvisoTexto": "Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.",
+  "sugerenciaOficioEnviar": "Enviar la foto",
+  "sugerenciaOficioNoEnviar": "No enviar",
+  "sugerenciaOficioRotuloAzure": "Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.",
+  "sugerenciaOficioRotuloReglas": "Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.",
+  "sugerenciaOficioSinSugerencia": "No estamos seguros. Elige el oficio que mejor describa tu problema.",
+  "sugerenciaOficioFotoNoUsable": "No pudimos usar esa foto. Prueba con otra o elige el oficio.",
+  "sugerenciaOficioNoSePudo": "No pudimos pedir la sugerencia. Revisa tu descripción y tu foto.",
+  "sugerenciaOficioEspera": "Hiciste muchas consultas. Espera {segundos} segundos.",
+  "@sugerenciaOficioEspera": {
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "sugerenciaOficioNoDisponible": "La sugerencia no está disponible. Puedes elegir el oficio."
 }

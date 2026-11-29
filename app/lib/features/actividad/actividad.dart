@@ -11,7 +11,8 @@ export 'package:app/features/actividad/actividad_providers.dart'
         ampliarSolicitudApiProvider,
         coloniaGuardadaProvider,
         solicitudesRealesRepositoryProvider,
-        subidaDeFotoDeTrabajoProvider;
+        subidaDeFotoDeTrabajoProvider,
+        sugerenciaOficioRepositoryProvider;
 export 'package:app/features/actividad/domain/franja.dart' show Franja;
 export 'package:app/features/actividad/domain/solicitud.dart'
     show EstadoSolicitud, NuevaSolicitud, Solicitud;
@@ -47,3 +48,4 @@ export 'package:app/features/actividad/domain/visita.dart'
     show EstadoVisita, MotivoCodigo, TecnicoDeVisita, Visita;
 export 'package:app/features/actividad/presentation/visitas_reales_controller.dart'
     show avisoRealProvider, visitaRealProvider;
+export 'package:app/features/actividad/domain/sugerencia_oficio.dart';

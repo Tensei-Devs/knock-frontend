@@ -14,6 +14,7 @@ import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantallas_cuenta.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/core/config/subida_de_fotos.dart';
+import 'package:app/core/config/sugerencia_oficio.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart'
@@ -48,6 +49,7 @@ import 'package:app/features/actividad/actividad.dart'
         solicitudesRealesActivasProvider;
 import 'package:app/features/maqueta/boton_conversacion.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
+import 'package:app/features/maqueta/sugerir_oficio_real.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -75,6 +77,12 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
 
   /// `archivoId` de cada foto ya subida, para no repetirla al reintentar.
   final _subidas = <String, String>{};
+
+  /// Sube [ruta] una sola vez: la sugerencia (spec 051) y el envío usan el
+  /// mismo `archivoId` (CA-04).
+  Future<String> _subirUnaVez(String ruta) async => _subidas[ruta] ??= await ref
+      .read(solicitudesRealesRepositoryProvider)
+      .subirFoto(ruta);
 
   late final TextEditingController _desc;
   late final TextEditingController _addr;
@@ -272,6 +280,23 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
             'La foto le muestra al técnico qué herramientas y piezas necesita llevar, y te da un precio más exacto.',
           ),
         ], gap: 8),
+        // Spec 051: solo con sesión, API, subida de fotos, el interruptor y al
+        // menos una foto. Nada se envía mientras la persona escribe o elige.
+        if (r.photos.isNotEmpty &&
+            ref.watch(solicitudesRealesActivasProvider) &&
+            ref.watch(subidaDeFotosActivaProvider) &&
+            ref.watch(sugerenciaOficioActivaProvider))
+          SugerirOficioReal(
+            fotoPrincipal: r.photos.first,
+            descripcion: r.desc,
+            subir: _subirUnaVez,
+            oficioElegido: r.cat,
+            elegible: cats.containsKey,
+            alElegir: (clave) {
+              r.cat = clave;
+              maq.refresh();
+            },
+          ),
         CardK(
           onTap: () {
             unawaited(
