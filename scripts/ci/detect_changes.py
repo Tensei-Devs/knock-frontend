@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from branch_rules import rango_seguro  # noqa: E402  (misma validación que el CI usa en branch_rules)
+from rutas_seguras import rango_seguro  # noqa: E402  (la misma validación que knock-backend)
 
 ROOT = Path(__file__).resolve().parents[2]
 # Proyecto → (archivo que prueba que existe, carpetas que lo disparan).
