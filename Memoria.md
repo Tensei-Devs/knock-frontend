@@ -1084,3 +1084,7 @@
 ## 2026-11-29 — KNOCK-297 · Pruebas de «reducir movimiento» en las animaciones de la maqueta (spec 045, CA-07)
 - **Qué cambió:** `test/features/maqueta/anim_k_test.dart`: 9 pruebas `CA_045_07` de pulsación, aparición escalonada, esqueleto de primera carga, pulso de insignias y esqueleto de reputación, con y sin el ajuste del sistema. `anim_k.dart` pasa de 51 % a 87 % de líneas con este archivo solo.
 - **A evitar:** probar animaciones sin `ignorarEntornoDePruebas = true` (bajo `flutter test` se dan por apagadas).
+## 2026-11-29 — KNOCK-297 · Pruebas de cuenta, cliente y técnico de la maqueta (spec 045, CA-01 y CA-02)
+- **Qué cambió:** `cuenta_pantallas_test.dart` (avisos, ayuda, sin conexión), `tecnico_estado_test.dart` (cotizar, visitas, ajustes, cierre y verificación) y `cliente_estado_test.dart` (chat, elegir, precio, cancelar, calificar, filtros y eliminación). Solo pruebas.
+- **Observación:** `maq.resetAll()` no cancela los temporizadores de la simulación; una prueba que los arranque debe dejarlos correr.
+- **A evitar:** dejar temporizadores pendientes al terminar una prueba de la maqueta.
