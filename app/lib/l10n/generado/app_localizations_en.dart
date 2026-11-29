@@ -3174,4 +3174,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bloqueoChatVacio => 'You haven’t blocked anyone from a chat.';
+
+  @override
+  String get sugerenciaOficioBoton => 'Suggest a trade from my photo';
+
+  @override
+  String get sugerenciaOficioAvisoTitulo =>
+      'Send your photo to an Azure service?';
+
+  @override
+  String get sugerenciaOficioAvisoTexto =>
+      'To suggest a trade, Knock will send this photo to a Microsoft Azure image analysis service that processes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
+
+  @override
+  String get sugerenciaOficioEnviar => 'Send the photo';
+
+  @override
+  String get sugerenciaOficioNoEnviar => 'Don’t send';
+
+  @override
+  String get sugerenciaOficioRotuloAzure =>
+      'Automatic suggestion from your photo, by an Azure artificial intelligence service. It can be wrong; you choose.';
+
+  @override
+  String get sugerenciaOficioRotuloReglas =>
+      'Matches the words in your description. It is not an analysis of your photo. You choose.';
+
+  @override
+  String get sugerenciaOficioSinSugerencia =>
+      'We’re not sure. Choose the trade that best describes your problem.';
+
+  @override
+  String get sugerenciaOficioFotoNoUsable =>
+      'We couldn’t use that photo. Try another or choose the trade.';
+
+  @override
+  String get sugerenciaOficioNoSePudo =>
+      'We couldn’t request the suggestion. Check your description and photo.';
+
+  @override
+  String sugerenciaOficioEspera(int segundos) {
+    return 'Too many requests. Wait $segundos seconds.';
+  }
+
+  @override
+  String get sugerenciaOficioNoDisponible =>
+      'The suggestion isn’t available. You can choose the trade.';
 }
