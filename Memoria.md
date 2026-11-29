@@ -1072,6 +1072,12 @@
 - **Pruebas:** `app/tool/test_generar_cliente_api.py` suma directivas pegadas, comentarios que no son directiva y una línea de 200 000 espacios.
 - **Pendiente:** el plan habla de 10 hallazgos S8786 en este archivo, pero solo tenía 2 expresiones; si Sonar sigue marcando otros en `scripts/`, hay que verlos en SonarQube Cloud tras el próximo análisis desde `main` (no hay acceso desde aquí).
 - **A evitar:** volver a escribir estas expresiones con `\s*` al inicio sin ancla.
+## 2026-11-29 — KNOCK-297 · Ofuscación declarada en el release de Android (sin fusionar, decide José)
+- **Qué cambió:** `build.gradle.kts` declara `isMinifyEnabled` e `isShrinkResources` en release y suma `app/android/app/proguard-rules.pro`.
+- **Por qué:** SonarCloud (kotlin:S7204) no ve que el plugin de Gradle de Flutter ya los activa; escritos, la configuración es explícita.
+- **Verificado:** `flutter build appbundle --release` local (firma de depuración) terminó y generó `app-release.aab` (69,1 MB) y `mapping.txt`.
+- **Pendiente:** instalar ese release en un teléfono y recorrer entrada, mapa, notificaciones, cámara y chat antes de fusionar; el CI no prueba el release.
+- **A evitar:** fusionar sin esa prueba o publicar sin guardar el `mapping.txt` de la versión.
 ## 2026-11-29 — KNOCK-297 · Argumentos seguros en los scripts de CI (plan de Sonar, fase 1)
 - **Qué cambió:** `scripts/ci/branch_rules.py` gana `ruta_segura()` (la ruta resuelta debe quedar dentro del repositorio o de las raíces permitidas) y `rango_seguro()` (el rango o referencia de git no puede empezar con `-` ni llevar caracteres de shell); `git log` y `git diff` llevan `--`. Se aplican a `branch_rules.py` (`--file`, `--body-file`, `--range`), `detect_changes.py` (`--base`) y `export_backlog_md.py` (`--docx-dir`, `--jira-csv`, que aceptan lo que cuelgue de la carpeta que contiene los repositorios). `knock_guard.py` ya no cae a `/tmp/knock-guard`: usa la carpeta de git del worktree y, sin git, `tempfile.mkdtemp()`.
 - **Decisión:** el patrón del plan (`[\w./-]+`) deja pasar `--output=x`; aquí el primer carácter debe ser alfanumérico o `_`. Para `msg --file` se aceptan la raíz y la carpeta de git (`--absolute-git-dir`), porque en un worktree `COMMIT_EDITMSG` vive fuera de la raíz. Los scripts son archivos protegidos: cambio con autorización de José.
@@ -1100,3 +1106,7 @@
 ## 2026-11-29 — KNOCK-297 · Pruebas de «reducir movimiento» en las animaciones de la maqueta (spec 045, CA-07)
 - **Qué cambió:** `test/features/maqueta/anim_k_test.dart`: 9 pruebas `CA_045_07` de pulsación, aparición escalonada, esqueleto de primera carga, pulso de insignias y esqueleto de reputación, con y sin el ajuste del sistema. `anim_k.dart` pasa de 51 % a 87 % de líneas con este archivo solo.
 - **A evitar:** probar animaciones sin `ignorarEntornoDePruebas = true` (bajo `flutter test` se dan por apagadas).
+## 2026-11-29 — KNOCK-297 · Pruebas de cuenta, cliente y técnico de la maqueta (spec 045, CA-01 y CA-02)
+- **Qué cambió:** `cuenta_pantallas_test.dart` (avisos, ayuda, sin conexión), `tecnico_estado_test.dart` (cotizar, visitas, ajustes, cierre y verificación) y `cliente_estado_test.dart` (chat, elegir, precio, cancelar, calificar, filtros y eliminación). Solo pruebas.
+- **Observación:** `maq.resetAll()` no cancela los temporizadores de la simulación; una prueba que los arranque debe dejarlos correr.
+- **A evitar:** dejar temporizadores pendientes al terminar una prueba de la maqueta.
