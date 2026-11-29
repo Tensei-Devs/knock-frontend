@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-28T06:23:41Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-29T01:08:47Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -40,7 +40,7 @@
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 46 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
-| `tecnico` | -, data, domain, presentation | 24 | 52 | 48 |
+| `tecnico` | -, data, domain, presentation | 24 | 52 | 51 |
 | `tecnicos_confianza` | -, data, domain, presentation | 6 | 6 | 11 |
 | `tema` | core | 6 | 11 | 5 |
 | `trabajo` | -, data, domain, presentation | 10 | 27 | 25 |
@@ -1027,7 +1027,7 @@
 - `app/lib/features/tecnico/domain/disponible_hoy.dart` — class `DisponibleHoyRepository`
 - `app/lib/features/tecnico/domain/horarios.dart` — enum `DiaSemana`, typedef `Franja`, class `HorarioDelDia`, class `Disponibilidad`, class `HorariosRepository`
 - `app/lib/features/tecnico/domain/mi_perfil.dart` — class `MiPerfilTecnico`, enum `CampoPerfil`, class `EdicionPerfil`, class `MiPerfilRepository`
-  - `erroresDeEdicion()`:76, `cambiosDelPerfil()`:104, `cambio()`:108
+  - `erroresDeEdicion()`:76, `cambiosDelPerfil()`:106, `igual()`:110, `cambio()`:114, `opcional()`:120, `textoDeUnaLinea()`:142
 - `app/lib/features/tecnico/domain/perfil_publico.dart` — class `DetallePerfil`, class `PerfilPublico`, class `ServicioPublico`, class `FotoDeTrabajo`, class `PaginaFotos`, class `PerfilPublicoRepository`
 - `app/lib/features/tecnico/domain/reputacion.dart` — class `Reputacion`, class `ReputacionRepository`
 - `app/lib/features/tecnico/domain/servicios.dart` — class `ServicioTecnico`, class `DatosDeServicio`, enum `RechazoDeServicio`, typedef `ServicioGuardado`, class `ServiciosRepository`

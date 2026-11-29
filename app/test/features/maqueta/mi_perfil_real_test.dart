@@ -109,6 +109,35 @@ void main() {
     expect(api.peticiones.where((p) => p.metodo == 'PUT'), isEmpty);
   });
 
+  testWidgets('CA_036_G01 borrar el negocio y la descripción manda texto '
+      'vacío para quitarlos', (tester) async {
+    final api = _api();
+    await _montar(tester, api);
+
+    await tester.enterText(_texto('Nombre de tu negocio'), '');
+    await tester.enterText(_texto('Sobre ti y tu trabajo'), '');
+    await _guardar(tester);
+
+    final put = api.peticiones.singleWhere((p) => p.metodo == 'PUT');
+    expect(put.json, {'nombreNegocio': '', 'descripcion': ''});
+  });
+
+  testWidgets('un salto de línea en la descripción no llega al servidor', (
+    tester,
+  ) async {
+    final api = _api();
+    await _montar(tester, api);
+
+    await tester.enterText(
+      _texto('Sobre ti y tu trabajo'),
+      'Reparo fugas.\nY calentadores.',
+    );
+    await _guardar(tester);
+
+    final put = api.peticiones.singleWhere((p) => p.metodo == 'PUT');
+    expect(put.json, {'descripcion': 'Reparo fugas. Y calentadores.'});
+  });
+
   testWidgets('CA_036_G02 un 404 en la lectura no muestra el formulario', (
     tester,
   ) async {

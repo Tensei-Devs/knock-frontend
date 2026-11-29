@@ -79,7 +79,7 @@ Map<CampoPerfil, String> erroresDeEdicion(EdicionPerfil e) {
   if (nombre.length < 2 || nombre.length > 80) {
     errores[CampoPerfil.nombre] = 'Escribe tu nombre completo';
   }
-  if (e.nombreNegocio.trim().length > 60) {
+  if (textoDeUnaLinea(e.nombreNegocio).length > 60) {
     errores[CampoPerfil.nombreNegocio] = 'Usa hasta 60 caracteres';
   }
   final anios = e.anios.trim();
@@ -87,7 +87,7 @@ Map<CampoPerfil, String> erroresDeEdicion(EdicionPerfil e) {
   if (anios.isNotEmpty && (n == null || n < 0 || n > 60)) {
     errores[CampoPerfil.anios] = 'Escribe un número de 0 a 60';
   }
-  if (e.descripcion.trim().length > 300) {
+  if (textoDeUnaLinea(e.descripcion).length > 300) {
     errores[CampoPerfil.descripcion] = 'Usa hasta 300 caracteres';
   }
   final direccion = e.direccionTaller.trim();
@@ -99,23 +99,35 @@ Map<CampoPerfil, String> erroresDeEdicion(EdicionPerfil e) {
 }
 
 /// El cuerpo del `PUT`: solo lo que cambió (CA-G01). El servidor deja igual
-/// lo que no llega, así que un campo opcional vaciado no se envía. La
-/// dirección solo va si atiende en taller y el radio solo si va a domicilio.
+/// lo que no llega y quita un opcional que llega vacío, así que vaciar el
+/// negocio o la descripción los borra. Los saltos de línea van como espacios,
+/// porque el servidor rechaza los caracteres de control. La dirección solo va
+/// si atiende en taller y el radio solo si va a domicilio.
 Map<String, Object?> cambiosDelPerfil(
   MiPerfilTecnico original,
   EdicionPerfil e,
 ) {
+  bool igual(String limpio, String? antes) =>
+      limpio == textoDeUnaLinea(antes ?? '');
+
+  /// Un obligatorio vacío no se envía: la validación ya lo marcó.
   String? cambio(String nuevo, String? antes) {
-    final limpio = nuevo.trim();
-    return limpio.isEmpty || limpio == (antes ?? '').trim() ? null : limpio;
+    final limpio = textoDeUnaLinea(nuevo);
+    return limpio.isEmpty || igual(limpio, antes) ? null : limpio;
+  }
+
+  /// Un opcional vacío se envía como `""` solo si antes tenía valor.
+  String? opcional(String nuevo, String? antes) {
+    final limpio = textoDeUnaLinea(nuevo);
+    return igual(limpio, antes) ? null : limpio;
   }
 
   final anios = int.tryParse(e.anios.trim());
   return {
     'nombre': ?cambio(e.nombre, original.nombre),
-    'nombreNegocio': ?cambio(e.nombreNegocio, original.nombreNegocio),
+    'nombreNegocio': ?opcional(e.nombreNegocio, original.nombreNegocio),
     if (anios != null && anios != original.anios) 'anios': anios,
-    'descripcion': ?cambio(e.descripcion, original.descripcion),
+    'descripcion': ?opcional(e.descripcion, original.descripcion),
     if (original.atiendeEnTaller)
       'direccionTaller': ?cambio(e.direccionTaller, original.direccionTaller),
     if (original.vaADomicilio &&
@@ -124,6 +136,11 @@ Map<String, Object?> cambiosDelPerfil(
       'radioKm': e.radioKm,
   };
 }
+
+/// Junta los saltos de línea y los espacios repetidos en un solo espacio y
+/// quita los de los extremos.
+String textoDeUnaLinea(String texto) =>
+    texto.replaceAll(RegExp(r'\s+'), ' ').trim();
 
 abstract interface class MiPerfilRepository {
   /// `GET /tecnicos/me`. Falla con `NoEncontradoFailure` si la cuenta no

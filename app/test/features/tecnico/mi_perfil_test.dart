@@ -105,6 +105,41 @@ void main() {
       });
     });
 
+    test('vaciar el negocio o la descripción los borra con texto vacío', () {
+      final e = igual()
+        ..nombreNegocio = '   '
+        ..descripcion = '';
+      expect(cambiosDelPerfil(original, e), {
+        'nombreNegocio': '',
+        'descripcion': '',
+      });
+    });
+
+    test('vaciar un opcional que ya estaba vacío no envía nada', () {
+      final sinNegocio = miPerfilDesdeJson(
+        miPerfilJson()..['nombreNegocio'] = null,
+      );
+      final e = EdicionPerfil.desde(sinNegocio)..nombreNegocio = '';
+      expect(cambiosDelPerfil(sinNegocio, e), isEmpty);
+    });
+
+    test('los saltos de línea se envían como espacios', () {
+      final e = igual()
+        ..descripcion = 'Reparo fugas.\nY calentadores.\r\n\nTambién tinacos.';
+      expect(cambiosDelPerfil(original, e), {
+        'descripcion': 'Reparo fugas. Y calentadores. También tinacos.',
+      });
+    });
+
+    test(
+      'un texto que solo cambia en saltos de línea no cuenta como cambio',
+      () {
+        final igualConSalto = igual()
+          ..descripcion = 'Reparo fugas y\ncalentadores.';
+        expect(cambiosDelPerfil(original, igualConSalto), isEmpty);
+      },
+    );
+
     test('a domicilio no envía dirección de taller', () {
       final e = igual()..direccionTaller = 'Calle Ficticia 12, Centro';
       expect(cambiosDelPerfil(original, e), isEmpty);
