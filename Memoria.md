@@ -1021,3 +1021,9 @@
 - **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
 - **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
 - **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
+## 2026-11-29 — KNOCK-297 · Ofuscación declarada en el release de Android (sin fusionar, decide José)
+- **Qué cambió:** `build.gradle.kts` declara `isMinifyEnabled` e `isShrinkResources` en release y suma `app/android/app/proguard-rules.pro`.
+- **Por qué:** SonarCloud (kotlin:S7204) no ve que el plugin de Gradle de Flutter ya los activa; escritos, la configuración es explícita.
+- **Verificado:** `flutter build appbundle --release` local (firma de depuración) terminó y generó `app-release.aab` (69,1 MB) y `mapping.txt`.
+- **Pendiente:** instalar ese release en un teléfono y recorrer entrada, mapa, notificaciones, cámara y chat antes de fusionar; el CI no prueba el release.
+- **A evitar:** fusionar sin esa prueba o publicar sin guardar el `mapping.txt` de la versión.
