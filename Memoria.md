@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Trazabilidad caso ↔ prueba sin falsos OK (KNOCK-266)
+- **Qué cambió:** `sdd_lint.py --trace` exige `CA_NNN_NN` con límite de dígito, reconoce `CA-E01`, `CA-08a`, las filas TC y las tablas CA, y falla con cero casos, sin pruebas o con casos sin prueba. El mantenedor autorizó modificar el script. El CI no cambia.
+- **Por qué:** daba OK por subcadenas, por casos sin número de spec o con cero casos.
+- **A evitar:** citar un caso sin el número de la spec y leer el OK de la traza como cobertura: solo reconoce nombres. Las specs que quedan en rojo no se corrigen en este cambio.
+
 ## 2026-11-29 — Enmienda propuesta de ADR-007: propuesta de reprogramación (KNOCK-119)
 - **Qué cambió:** ADR-007 agrega una enmienda, sin firma, que permite leer a mano solo `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` en `GET /api/v1/visitas/{id}`, contra el backend en el commit `7087f375`. El vencimiento (2026-12-15) no cambia y no se agregan operaciones. En la spec 040 se corrige la frase de estado de la enmienda del 2026-11-27, que ya estaba firmada.
 - **Por qué:** sin el campo la app no muestra la fecha propuesta; el contrato generado (#175) aún no puede fusionarse.
