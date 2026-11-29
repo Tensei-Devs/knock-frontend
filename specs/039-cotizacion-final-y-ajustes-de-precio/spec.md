@@ -123,7 +123,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, lectura de la cotización final y de los ajustes pendientes)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** se redacta el 2026-11-26, **después** de que la ruta existe en el backend (contrato `docs/openapi.*.json` de `origin/develop` de knock-backend). En `sprint-05` no se encontró código de la app que la llame.
 - Fuente: backend 063 y su enmienda firmada del 2026-11-24. Las leen el cliente dueño y el técnico de la visita.
 

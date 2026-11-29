@@ -4,7 +4,7 @@
 > **Claves de trabajo:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** — (no cambia el servidor)
 > **Fuentes:** specs 009, 012, 014, 016 (R-18, D-05 y D-13), 018 (D-06), 026 (R-03) y 028 (R-07 y CA-09) · [`local_auth`](https://pub.dev/packages/local_auth) y [`local_auth_android`](https://pub.dev/packages/local_auth_android) (consultados el 2026-11-28)
-> **Enmiendas que acompañan a esta spec (propuestas, sin firma):** 016 y 018 (reemplazan «sin `FLAG_SECURE`» en las pantallas de §7) y 028 (la lista de permisos de su CA-09). Sin ellas firmadas, esta spec no puede aprobarse sin dejar una contradicción.
+> **Enmiendas que acompañan a esta spec (firmadas el 2026-11-28):** 016 y 018 (reemplazan «sin `FLAG_SECURE`» en las pantallas de §7) y 028 (la lista de permisos de su CA-09). Con ellas firmadas, esta spec no deja contradicción con las pantallas de §7.
 > **Skills:** `flutter-clean-architecture`, `testing-strategy-frontend`, `security-core`
 
 ## 1. Objetivo
@@ -91,9 +91,9 @@ Unitarias, widget, seguridad del cliente, accesibilidad y recorrido manual en un
 
 ## 10. Dependencias con otras specs
 - 009 (almacén seguro y cierre de sesión; R-04 se interpreta así: `USE_BIOMETRIC` no se pide en ejecución), 012 (permisos; los avisos abren su destino tras desbloquear), 014 (diseño), 026 (cierre de sesión) y 049 (señales que no activan este bloqueo).
-- **Enmienda de la 016** (propuesta, sin firma): su D-05, D-13 (en lo que dicen «sin `FLAG_SECURE`»), R-18, la fila «Captura de pantalla» de §6 y el riesgo de §13 se reemplazan para la visita. Línea de firma: «Enmienda 2026-11-28 (ventana segura)».
-- **Enmienda de la 018** (propuesta, sin firma): su D-06, la fila «Captura de pantalla» de §6 y el riesgo de §13 se reemplazan para la verificación. Línea de firma: «Enmienda 2026-11-28 (ventana segura)».
-- **Enmienda de la 028** (propuesta, sin firma): la prueba de su CA-09 fija los permisos del manifiesto en dos; con la parte B pasa a tres. Línea de firma: «Enmienda 2026-11-28 (permiso de huella)». La spec 028 no cambia: solo abre el aviso.
+- **Enmienda de la 016** (firmada el 2026-11-28): su D-05, D-13 (en lo que dicen «sin `FLAG_SECURE`»), R-18, la fila «Captura de pantalla» de §6 y el riesgo de §13 se reemplazan para la visita. Línea de firma: «Enmienda 2026-11-28 (ventana segura)».
+- **Enmienda de la 018** (firmada el 2026-11-28): su D-06, la fila «Captura de pantalla» de §6 y el riesgo de §13 se reemplazan para la verificación. Línea de firma: «Enmienda 2026-11-28 (ventana segura)».
+- **Enmienda de la 028** (firmada el 2026-11-28): la prueba de su CA-09 fija los permisos del manifiesto en dos; con la parte B pasa a tres. Línea de firma: «Enmienda 2026-11-28 (permiso de huella)». La spec 028 no cambia: solo abre el aviso.
 - **Aviso de privacidad:** debe decir que la biometría la maneja el teléfono y no sale de él (spec 004, landing). Esta spec no cambia el texto del aviso ni la spec 028.
 - Permiso nuevo: según la spec 011 vale 10 puntos de la app.
 
@@ -120,7 +120,19 @@ CA-01 a CA-15 con pruebas en verde, CI en verde, recorrido en teléfono con la c
 - **Sin probar:** el comportamiento en el teléfono de pruebas con microG. `local_auth` se apoya en el desbloqueo de Android, pero hay que verlo ahí.
 - **Estimación sin medir:** parte A, 2 a 3 horas; parte B, 4 a 6 horas. Sin contar CI ni revisión.
 
+## Nota de enmienda (2026-11-29, permiso de avisos y decisiones)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (permiso de avisos y decisiones)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **CA-E01** (sustituye a CA-15): Dado el manifiesto de Android, cuando se revisa, entonces el único permiso que agrega **esta spec** es `USE_BIOMETRIC`; `POST_NOTIFICATIONS` (specs 012 y 024) puede estar presente; no aparece ninguno de cámara, contactos ni almacenamiento. · Verificación: prueba de archivo.
+- **Estado de las decisiones de §12:**
+  - **D-01:** decidida con las enmiendas firmadas de las specs 016 y 018 (2026-11-28, ventana segura), con la lista de pantallas de §7: el chat no entra y «Mi casa y mi auto» no está en la lista.
+  - **D-02** (tiempo en segundo plano; propuesta: 60 segundos): **pendiente**. · Responsable: José Julián Hernández Hernández (quien aprueba).
+  - **D-03:** la enmienda firmada de la 028 (permiso de huella) contempla la parte B. El orden «A primero y B en otro PR» sigue **pendiente**. · Responsable: José Julián Hernández Hernández (quien aprueba).
+  - **D-04** (demostración con la compilación de §8): **pendiente**. · Responsable: José Julián Hernández Hernández (quien aprueba).
+- **Estado verificado el 2026-11-29:** ninguna de las dos partes está implementada en `sprint-05` (sin `ventanaSegura` ni `local_auth` en `app/lib` y `pubspec.yaml`).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (permiso de avisos y decisiones) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

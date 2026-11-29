@@ -111,7 +111,16 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, recor
 - **Sin probar:** que la comprobación se comporte igual en todas las versiones de Android y en el teléfono con microG.
 - **Estimación sin medir:** parte A, 3 a 4 horas; parte B, 3 a 4 horas; recorrido y anotación, 1 hora. Exigir la fijación no está estimado como parte de esta spec.
 
+## Nota de enmienda (2026-11-29, decisiones pendientes)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones pendientes)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la spec está Aprobada y §12 sigue con cinco preguntas sin registro de respuesta. Ninguna enmienda firmada las resuelve.
+- **E-01:** D-01 (solo observación), D-02 (dos partes en dos PR, primero la A), D-03 (sin advertencias a la persona), D-04 (interruptores apagados al publicar) y D-05 (quién compila con `DIAGNOSTICO_SEGURIDAD`) quedan **pendientes**, con la propuesta de §12. · Responsable: José Julián Hernández Hernández (quien aprueba).
+- **E-02:** Mientras no se decidan, vale lo que ya fijan los criterios: `OBSERVAR_TLS` y `OBSERVAR_DISPOSITIVO` sin definir no hacen nada (CA-01 y CA-07).
+- **Estado verificado el 2026-11-29:** sin implementar en `sprint-05`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

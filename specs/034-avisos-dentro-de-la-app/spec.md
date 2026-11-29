@@ -119,7 +119,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, tipo sistema y avisos sin rol)
 
-- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
 - El tipo `sistema` no se puede apagar, igual que `seguridad`: las preferencias lo muestran activo y deshabilitado.
 - `comoRol` puede venir nulo (aviso común). La app muestra los avisos comunes tanto en la vista de cliente como en la de técnico.
 - Depende de que el backend 044 con esta regla esté fusionado y en el contrato.

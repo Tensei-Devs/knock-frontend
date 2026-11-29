@@ -113,7 +113,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, cuenta sin perfil de técnico)
 
-- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
 - En las rutas de crear, editar y quitar servicios, una cuenta sin perfil de técnico recibe **404 `not_a_technician`** (backend 047, CA-13). La app la lleva a crear su perfil de técnico, sin mostrar datos.
 
 ## Aprobación

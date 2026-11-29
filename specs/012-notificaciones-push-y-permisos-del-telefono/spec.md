@@ -60,11 +60,12 @@ Consume el endpoint de registro de dispositivos del backend y fija el formato de
 ## 9. Riesgos y dudas abiertas
 - **Nota (2026-11-12, spec 037):** el registro del dispositivo sigue contra `RegistroDispositivosSimulado` hasta que backend publique `POST /api/v1/dispositivos`. Backend 037 liga el registro al `sid` de la sesión, el último registro gana y se borra al cerrar sesión y al terminar la sesión por cualquier vía; esta spec ya desregistra al cerrar sesión (R-01) y no cambia su contrato.
 - Las notificaciones dependen de un servicio de terceros (Firebase Cloud Messaging).
+- **Estado real al 2026-11-29 (revisión editorial):** las pruebas `CA_012_01` a `CA_012_05` pasan contra `RegistroDispositivosSimulado` (`app/lib/core/notificaciones/registro_dispositivos.dart`), que guarda en memoria y no llama a la red. El adaptador real (`firebase_messaging`, `POST` y `DELETE /api/v1/dispositivos`, permiso `POST_NOTIFICATIONS`) **no está implementado**; los criterios `CA-E01`, `CA-B01` y `CA-B02` de las enmiendas no tienen prueba nombrada. Esta spec **no** debe leerse como implementada de punta a punta.
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
 ## Nota de enmienda (2026-11-26, baja del dispositivo)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** se redacta el 2026-11-26, **después** de que la ruta existe en el backend (contrato `docs/openapi.*.json` de `origin/develop` de knock-backend). La app registra hoy contra `RegistroDispositivosSimulado` (§9).
 - **Contrato (backend 037, R-01 y R-02):** al cerrar sesión la app llama a `DELETE /api/v1/dispositivos/{id}` con el `id` que devolvió `POST /api/v1/dispositivos` (`201` la primera vez, `200` al repetir).
 
@@ -79,7 +80,7 @@ Consume el endpoint de registro de dispositivos del backend y fija el formato de
 
 ## Nota de enmienda (2026-11-27, baja del dispositivo: fallas y dónde vive el identificador)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (baja del dispositivo)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (baja del dispositivo)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Resuelve** las dos decisiones pendientes de la nota «baja del dispositivo».
 - Si `DELETE /api/v1/dispositivos/{id}` falla (`401`, `429`, `503`, sin red o tiempo agotado), la sesión local se cierra de todos modos, sin reintento y sin mostrar error: el backend borra el dispositivo cuando termina la sesión (backend 037, R-02).
 - El `id` que devuelve `POST /api/v1/dispositivos` se guarda en el almacén seguro, junto a la sesión, y se borra al cerrarla. Nunca en `shared_preferences` ni en registros.

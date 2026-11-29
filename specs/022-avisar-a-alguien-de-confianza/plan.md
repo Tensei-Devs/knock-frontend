@@ -19,8 +19,8 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 022 (`POST /visitas/{id}/aviso`) | Bloqueante para el texto del servidor | Aviso con texto del servidor | Borrador; sin conexión hay texto local de respaldo |
-| Frontend 016 | Botón, `puedeAvisar` y copia local | Entrada a la hoja | Borrador, ola B |
+| Backend 022 (`POST /visitas/{id}/aviso`) | Bloqueante para el texto del servidor | Aviso con texto del servidor | Aprobada; sin conexión hay texto local de respaldo |
+| Frontend 016 | Botón, `puedeAvisar` y copia local | Entrada a la hoja | Aprobada, ola B |
 | Frontend 012 (aprobada) | Regla de no pedir permisos de contactos | R-03 | Lista |
 
 ## 4. Riesgos y efectos secundarios

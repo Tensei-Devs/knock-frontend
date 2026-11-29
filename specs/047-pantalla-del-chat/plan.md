@@ -1,6 +1,6 @@
 # Plan 047 — Pantalla del chat
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-27.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-27.
 
 ## Enfoque
 1. Dominio y repositorio de las cinco rutas, con pruebas primero (ADR-007 mientras el contrato no se vendorice).
