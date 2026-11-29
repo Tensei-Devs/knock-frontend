@@ -119,8 +119,8 @@ CA-01 a CA-17 con pruebas en verde, CI en verde, revisión de una persona, `Memo
 
 ## Nota de enmienda (2026-11-28, bloquear desde el chat)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28 (bloquear desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
-- **Origen:** spec 052 (Borrador) y backend 066 (Borrador). Solo vale si ambas se aprueban.
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (bloquear desde el chat)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 052 y backend 066 (ambas Aprobadas).
 - **Qué reemplaza:** CA-15 y el primer riesgo de §13 («Bloquear y reportar antes de elegir no es posible»), en lo que toca al bloqueo. Reportar antes de elegir sigue sin ser posible.
 - **Nuevo CA-15:** el menú del chat solo ofrece lo que se puede cumplir: «Ver su perfil» si la app conoce el `tecnicoId`; «Reportar» solo al cliente cuando hay `visitaId`; y «Bloquear», que con `BLOQUEO_EN_CHAT` apagado es como antes (solo al cliente con `visitaId`, flujo de la spec 033) y con `BLOQUEO_EN_CHAT` encendido se ofrece a los dos roles, con o sin `visitaId`, por la ruta por conversación de la spec 052. Si no hay ninguna opción, el menú no aparece.
 - **No cambia:** el resto de esta spec; el chat no muestra el identificador de la otra persona.

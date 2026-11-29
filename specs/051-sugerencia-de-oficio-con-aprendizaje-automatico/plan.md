@@ -1,6 +1,6 @@
 # Plan 051 — Sugerencia de oficio a partir de la foto
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-28.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-28.
 
 ## Enfoque
 1. Esperar a que la spec 067 del backend esté aprobada, con el servicio de Azure autorizado y el contrato publicado.

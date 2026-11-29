@@ -1,7 +1,7 @@
 # Spec 025 — Cancelar una solicitud y ver su vencimiento (app)
 
 > **Jira:** KNOCK-70 (HU-027 «Cancelar una solicitud») y KNOCK-71 (HU-028 «Vencer las solicitudes a las 48 h»), capa Mobile · **Épica:** EP-04 Solicitudes · **Módulo:** requests · **Responsable:** Erick Trejo Reséndiz (propuesto) · **Sprint:** S5 (propuesto; ambas claves tienen etiqueta `sprint-5`) · **Puntos:** 2 (la parte Mobile de las dos historias) · **Capas:** Mobile
-> **Repositorio:** knock-frontend · **Otra parte en:** knock-backend (spec 029 «Cancelar y vencer solicitudes», en Borrador; spec 020 «Solicitudes y cotizaciones» y 021 «Comparar y elegir cotización»)
+> **Repositorio:** knock-frontend · **Otra parte en:** knock-backend (spec 029 «Cancelar y vencer solicitudes», Aprobada; spec 020 «Solicitudes y cotizaciones» y 021 «Comparar y elegir cotización»)
 > **Fuentes:** backlog `HU-027.md` y `HU-028.md` · `docs/descripcion-del-proyecto.md` §3 (estados de la solicitud: «vence a las 48 horas, y el cliente puede cancelarla antes») · maqueta `js/knock.js` (`A.cancelJob`: hoja de confirmación «Sí, cancelar» / «No, mantener»)
 > **Skills:** `flutter-clean-architecture`, `api-client-contract`, `testing-strategy-frontend`, `security-core`, `reuse-before-create`
 > **Contrato:** `contracts/openapi.v1.json` todavía **no** incluye la cancelación ni `puedeVolverAPedir`; los fija backend 029 (§5) y se vendorizan antes de implementar (spec 006).
@@ -79,7 +79,7 @@ La app **consume**. La ruta de cancelación y el campo `puedeVolverAPedir` los f
 | `GET /api/v1/solicitudes` | Actividad (backend 020; spec 020); admite `estado=vencida` y `estado=cancelada` (029 R-13) | `cursor?`, `limit?` (la app pide 20), `estado?` | `200` `CursorPage<SolicitudResumen>` con `estado` y `venceEn` | `400`, `401`, `429` |
 | `POST /api/v1/solicitudes` | Volver a pedir: solicitud **nueva** (backend 020; formulario de la spec 015); el servidor no copia ni reabre la anterior (029 R-13) | El de la spec 015 | `201` | Los de la spec 015 |
 | `GET /api/v1/tecnicos/me/solicitudes` | Solicitudes nuevas del técnico (backend 028, R-13): una cancelada o vencida ya no aparece | `cursor?`, `limit?` (1–20) | `200` `CursorPage<SolicitudRecibida>` | `401`, `403 not_a_technician`, `429` |
-| `GET /api/v1/tecnicos/me/trabajo` | Cotizaciones enviadas del técnico (spec 019) — spec de backend 036 (Borrador) | — | Debe incluir el estado y `motivoRechazo` de cada cotización | Los de la spec 019 |
+| `GET /api/v1/tecnicos/me/trabajo` | Cotizaciones enviadas del técnico (spec 019) — spec de backend 036 (Aprobada) | — | Debe incluir el estado y `motivoRechazo` de cada cotización | Los de la spec 019 |
 
 Reglas del contrato que la app da por ciertas:
 - **Estados de la solicitud** (backend 020 y 029 R-01): `enviada`, `cotizando`, `cita_confirmada`, `terminada`, `calificada`, `cancelada`, `vencida`. Se cancela solo desde `enviada` o `cotizando`; `cancelada` y `vencida` son finales.
@@ -239,8 +239,8 @@ Errores comunes: se reutilizan `errorSinConexion`, `errorServicio`, `errorDemasi
 
 | Spec | Qué aporta | Efecto si falta |
 |---|---|---|
-| Backend 029 (Borrador) | Ruta de cancelación, `request_with_appointment`, vencimiento con tarea y barrido, `canceladaEn`, `puedeVolverAPedir`, cierre de cotizaciones y envíos | **Bloqueante** para CA-03 a CA-08, CA-11 y CA-15; el dominio y la presentación del vencimiento sí se pueden hacer |
-| Backend 028 (Borrador) | `GET /tecnicos/me/solicitudes` y envíos cerrados | Sin CA-15 en «Solicitudes nuevas» |
+| Backend 029 (Aprobada) | Ruta de cancelación, `request_with_appointment`, vencimiento con tarea y barrido, `canceladaEn`, `puedeVolverAPedir`, cierre de cotizaciones y envíos | **Bloqueante** para CA-03 a CA-08, CA-11 y CA-15; el dominio y la presentación del vencimiento sí se pueden hacer |
+| Backend 028 (Aprobada) | `GET /tecnicos/me/solicitudes` y envíos cerrados | Sin CA-15 en «Solicitudes nuevas» |
 | Backend 020 | `venceEn`, estados, detalle y listado | Sin vencimiento visible |
 | Backend 021 | `puedeElegir` y `motivo` | Sin franja en la comparación (CA-14) |
 | 015 Pedir y comparar cotizaciones | Detalle, comparación, formulario, borrador y entidad `Solicitud` | Se duplicarían pantallas y modelos |
@@ -276,9 +276,9 @@ Errores comunes: se reutilizan `errorSinConexion`, `errorServicio`, `errorDemasi
 ## 13. Riesgos y dudas abiertas
 - **`Idempotency-Key` retirada por ahora (decisión del 2026-11-10).** La cancelación no la envía y backend 029 la quitó; cancelar ya es idempotente por estado. Un doble toque se evita con el botón deshabilitado.
 
-- **Validado con backend 029 (Borrador):** ruta, cuerpo con motivo opcional, respuesta `200` con `{ id, estado, canceladaEn, motivo }`, `409 request_with_appointment` y `request_expired`, idempotencia por estado, límite de 10 por hora, `puedeVolverAPedir` y cotizaciones a `rechazada` con `motivoRechazo`.
+- **Validado con backend 029 (Aprobada):** ruta, cuerpo con motivo opcional, respuesta `200` con `{ id, estado, canceladaEn, motivo }`, `409 request_with_appointment` y `request_expired`, idempotencia por estado, límite de 10 por hora, `puedeVolverAPedir` y cotizaciones a `rechazada` con `motivoRechazo`.
 - **Pendiente de validar:** si el detalle de una solicitud cerrada devuelve `vencidaEn` (029 lo guarda pero no lo lista en la respuesta) y si las referencias de fotos del detalle se pueden reenviar en `POST /solicitudes` (029 no lo dice; la spec 015 habla de URL firmadas de 5 minutos, que no servirían).
-- **Dependencia:** `GET /api/v1/tecnicos/me/trabajo` (spec 019) lo fija la spec 036 (Borrador); sin ella, CA-15 solo se cumple en «Solicitudes nuevas».
+- **Dependencia:** `GET /api/v1/tecnicos/me/trabajo` (spec 019) lo fija la spec 036 (Aprobada); sin ella, CA-15 solo se cumple en «Solicitudes nuevas».
 - **Riesgo:** el texto «Pasaron 48 horas…» supone el plazo por omisión; si el servidor configura otro (`Solicitudes:HorasVencimiento`), el texto quedaría mal. Alternativa para quien apruebe: «Se cerró sin que eligieras una cotización.»
 - **Resuelto:** la spec 020 ya usa «Volver a pedir», igual que esta spec (D-06); no queda otro texto para la misma acción.
 - **Resuelto con backend 029:** la cotización de una solicitud cerrada queda `rechazada` con `motivoRechazo`; la etiqueta «Vencida» de la spec 019 (`trabajoEstadoVencida`) debe leerse de ese motivo y no de un estado.
@@ -287,7 +287,7 @@ Errores comunes: se reutilizan `errorSinConexion`, `errorServicio`, `errorDemasi
 
 ## Nota de enmienda (2026-11-27, valor del motivo «Otro»)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (motivo de cancelación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (motivo de cancelación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** §4 dice `otro`; el backend acepta `no_longer_needed`, `solved_elsewhere`, `takes_too_long` y `other` (`origin/develop`, backend 029).
 - **Cambio:** en §4 y en las pruebas, el cuarto valor de `motivo` es `other`. El texto en pantalla («Otro motivo») no cambia.
 - **CA-M01:** Dado «Otro motivo» elegido, cuando se confirma la cancelación, entonces el cuerpo es `{ "motivo": "other" }`. · Verificación: prueba unitaria del repositorio.
