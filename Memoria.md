@@ -4,6 +4,11 @@
 - **Qué cambió:** ADR-007 agrega una enmienda, sin firma, que permite leer a mano solo `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` en `GET /api/v1/visitas/{id}`, contra el backend en el commit `7087f375`. El vencimiento (2026-12-15) no cambia y no se agregan operaciones. En la spec 040 se corrige la frase de estado de la enmienda del 2026-11-27, que ya estaba firmada.
 - **Por qué:** sin el campo la app no muestra la fecha propuesta; el contrato generado (#175) aún no puede fusionarse.
 - **A evitar:** usar el campo antes de la firma de la enmienda; leer otros campos que no estén en `contract/api-89d9be3`; dejarlo escrito a mano cuando el cliente generado ya lo traiga.
+## 2026-11-29 — Excepciones autorizadas y permiso de avisos de las notificaciones push (spec 012, KNOCK-60)
+- **Decisión:** José Julián Hernández Hernández autorizó la ampliación de EXC-002 (`firebase_messaging` 17.1.0, `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0, BSD-3) y EXC-006 (`deprecated_member_use` solo en `getToken` y `deleteToken`; responsable: Guillermo Rangel, vence 2027-01-25). `POST_NOTIFICATIONS` se declara en el manifiesto de la app y `CA_028_09` fija los tres permisos (spec 028, CA-E02); la prueba `CA_009_03` de la spec 009, que también fija la lista, se actualiza igual.
+- **Por qué:** el backend envía a `message.token`, y la spec 028 pide fijar cada permiso en la tarea que lo agrega.
+- **A evitar:** suprimir otros avisos del analizador con EXC-006; asumir que el manifiesto fusionado tiene solo los permisos del manifiesto de la app (el de `firebase_messaging` suma `WAKE_LOCK` y `ACCESS_NETWORK_STATE`).
+
 ## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
 - **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
 - **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
@@ -48,6 +53,16 @@
 - **Corregido tras una revisión independiente del código:** se relee en cada unión al canal (también la primera); lo confirmado por otro envío no cuenta como llegada del que falló; antes de un envío nuevo se concilia lo que quedó sin respuesta; con la conversación tapada o la app en segundo plano no se marca leído; la detección de huecos ya no depende del orden de llegada; al cerrar sesión se borran también los textos propios.
 - **Cambio en una prueba previa:** la de la spec 045 exigía que las cotizaciones reales no ofrecieran «Preguntar»; la spec 047 lo agrega.
 - **Pendiente:** probar contra dev con dos cuentas (el envío depende de la moderación encendida) y la revisión de una persona. «Ver su perfil» no aparece al entrar desde la lista porque la conversación no trae el identificador del técnico; bloquear o reportar antes de elegir requiere cambios del backend.
+## KNOCK-70 — Visita existente tras intentar cancelar
+- Ante un conflicto por cita confirmada, se vuelven a pedir el detalle y la comparación. «Ver mi visita» usa el identificador devuelto por la comparación y abre el recorrido real de visita o taller. El botón de cancelación queda deshabilitado.
+- La prueba de widget CA-05 cubre la recarga, el enlace y la navegación. Queda ejecutarla con Flutter.
+
+## KNOCK-70 — Espera al cancelar
+- La hoja de cancelación deshabilita la confirmación durante el `Retry-After`. La espera desbloquea el botón, sin reenviar la petición. El transporte existente controla el intervalo si la persona vuelve a abrir la hoja.
+- La hoja anuncia los segundos de espera del 429 y ofrece «Reintentar» ante validación rechazada o un fallo del servicio. Las pruebas de widget cubren el aviso y el botón. Queda ejecutarlas con Flutter.
+## KNOCK-71 — Permiso para volver a pedir
+- El repositorio real conserva el permiso del detalle de la solicitud, con falso por omisión. Solo un booleano verdadero del servidor habilita el permiso.
+- Pendientes de la spec 025: conectar el permiso al formulario, conservar el prellenado con las reglas del borrador y verificar el recorrido con fotos privadas en un entorno de pruebas.
 
 ## 2026-11-26 — Lista y globo REST de conversaciones (KNOCK-73, spec 020)
 - **Avance parcial:** con sesión y API, las pantallas de mensajes de cliente y técnico usan la lista real paginada. El globo existente en Actividad y Explorar consulta el contador del servidor, con tope visual `9+` y etiqueta semántica; al volver de la lista vuelve a consultar. El controlador borra datos ante 401 o cambio de sesión.
@@ -972,6 +987,19 @@
 ## 2026-11-26 — Lecturas de la cotización final y los ajustes (KNOCK-266, spec 039)
 - **Qué cambió:** al revisar la enmienda, un 404 de la cotización final y una lista vacía de ajustes ahora se dicen en pantalla en vez de ocultar la sección.
 - **Pendiente:** teléfono y backend desplegado.
+## 2026-11-26 — Registro real del dispositivo para notificaciones (spec 012, T-01, KNOCK-60)
+- **Qué cambió:** `RegistroDispositivosApi` (`POST /dispositivos` 201/200 y `DELETE /dispositivos/{id}`) reemplaza al simulado cuando hay `KNOCK_API_URL` (el simulado queda solo fuera de `release` sin URL). `registrar` devuelve el id del servidor y `desregistrar` lo usa; el id se guarda en el almacén seguro para dar de baja el dispositivo aunque la app se reinicie. Se registra al terminar la entrada (si ya hay permiso) y al aceptar el permiso; se da de baja al cerrar sesión, antes de revocar, sin romper el cierre si falla. Con 503 la sección Avisos dice que no están disponibles por ahora y no se reintenta.
+- **Por qué:** el contrato borra por id, no por token; con 503 (push apagado en el servidor) un reintento solo repetiría el error. El 503 es una excepción propia porque `Failure` es sellada y el texto vive en el ARB.
+- **Pendiente:** resuelto en la entrada siguiente (FCM tras el interruptor `NOTIFICACIONES_PUSH`). Sin eso en un teléfono real no se registra nada.
+- **A evitar:** no imprimir ni guardar en errores el identificador (es una credencial); no reintentar escrituras de registro en bucle.
+
+## 2026-11-26 — Notificaciones push con FCM tras un interruptor apagado (spec 012, KNOCK-60)
+- **Qué cambió:** `firebase_messaging` entrega el identificador, el permiso y los toques (`features/notificaciones/data/servicio_notificaciones_fcm.dart`); el registro escrito a mano se movió a `features/notificaciones/data` (ADR-007) y `main.dart` los conecta con `overridesDeNotificaciones`. El permiso con su explicación previa pasó a `core/notificaciones/permiso_notificaciones.dart` (lo usan Configuración y, con el interruptor encendido, «Qué avisos recibir» de la maqueta). Todo queda tras `NOTIFICACIONES_PUSH`, **apagado por omisión**: apagado, la app se comporta como antes (sin permiso, sin identificador, sin registro).
+- **Evaluación de `firebase_messaging` 17.1.0** (consultado el 2026-11-26): BSD-3-Clause (`LICENSE` del paquete), publicador verificado `firebase.google.com`, Flutter Favorite, mantenimiento activo (publicado 2026-11-16); acepta el `firebase_core` 5.1.0 ya fijado, así que no sube ninguna otra versión. Transitivas nuevas: `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0 (BSD-3). OSV (ecosistema Pub): sin avisos para las tres. Su manifiesto de Android declara `POST_NOTIFICATIONS`, `WAKE_LOCK` y `ACCESS_NETWORK_STATE` (se fusionan al compilar; el manifiesto de la app no cambia). No se agregó un paquete de permisos: FCM ya pide el de notificaciones; para abrir Ajustes se usa `geolocator`, que ya estaba.
+- **Por qué:** el envío desde la nube aún no está encendido; con el interruptor se puede probar sin afectar a nadie.
+- **Pendiente:** encender `NOTIFICACIONES_PUSH` cuando la nube envíe; iOS necesita `GoogleService-Info.plist` y APNs (no probado); la renovación del identificador de FCM (`onTokenRefresh`) no se vuelve a registrar sola: se registra de nuevo al iniciar sesión o al conceder el permiso. El CI (dependency-review, EXC-002) exime por nombre los paquetes de pub; los tres nuevos no están en la lista y no se tocó el CI: hay que agregarlos ahí si el paso los marca. No probado en teléfono.
+- **Pendiente de autorización:** `getToken` y `deleteToken` están obsoletos en `firebase_messaging` 17 (proponen el FID de `register()`), pero el backend envía con FCM HTTP v1 `message.token` y necesita el token de registro. La excepción de análisis y la exención de licencias de los tres paquetes **no están registradas**: hasta que las autorice el Tech Lead, el CI de este cambio falla.
+- **A evitar:** pedir el permiso sin la explicación previa; imprimir el identificador de FCM; encender el interruptor sin `google-services.json`.
 ## 2026-11-26 — Globo en todas las pestañas y contador en vivo (KNOCK-73, spec 020)
 - **Qué cambió:** con sesión y API el globo está en las cinco pestañas y se oculta con el teclado o fuera de ellas; el contador llega por `/hubs/chat` (evento `noLeidos`); canal caído = «Sin conexión», contador congelado, reintentos a 2, 10 y 30 s y «Reintentar». La lista vuelve a pedirse cuando cambia el contador.
 - **Corrige la nota anterior:** `origin/develop` del backend (89d9be32) sí tiene `UnirseAConversacion`, el grupo de la persona y `noLeidos`. La consulta previa era de una versión vieja.
@@ -1011,6 +1039,10 @@
 - **Qué no entra:** la actualización del contrato y del cliente generado (el control de cambios incompatibles la detiene) y el dominio de Trabajo que dependía de ella: no tiene pantalla que lo use y `sprint-05` ya lee la bandeja y la disponibilidad.
 - La pantalla del chat (spec 047) quedó aprobada el 2026-11-27 y sigue sin implementar; el campo de envío no está montado.
 
+## 2026-11-27 — Correcciones al integrar las notificaciones push (KNOCK-60)
+- El id del dispositivo en el servidor se guarda en `knock.dispositivo.servidor`; antes compartía la clave del identificador de la instalación (spec 009) y uno pisaba al otro.
+- Spec 012, CA-B01: el id se borra aunque la baja falle, y también cuando la sesión termina por otra vía.
+- **A evitar:** reutilizar una clave del almacén seguro para dos datos.
 ## 2026-11-27 — KNOCK-67 · Descartar desde la bandeja de Trabajo
 - La bandeja real reutiliza el repositorio de cotizaciones y la regla de transporte del PR #102. Pide confirmación antes de enviar; 204, 404 y `request_not_dismissable` retiran la tarjeta. La bandeja se lee sin caché. Otros errores conservan la tarjeta. La acción se oculta si el técnico ya cotizó.
 - El POST usa el contrato publicado por backend 028 bajo ADR-007. Quedan pendientes la migración al cliente generado, las secciones restantes del resumen (spec 019) y el recorrido E2E con un técnico de semilla.
@@ -1035,6 +1067,21 @@
 - **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
 - **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
 - **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
+## 2026-11-29 — KNOCK-297 · Pruebas de la entrada de la maqueta (spec 045, plan de cobertura)
+- **Qué cambió:** `test/features/maqueta/entrada_maqueta_test.dart`: 14 pruebas de celular, código, reenvío, nombre, zona por código postal y por ubicación, lista de espera, foto y errores, con repositorios sustituidos (`CA_045_05`, `CA_045_10`, `CA_045_12`). `entrada_maqueta.dart` pasa de 17 % a 85 % de líneas ejecutadas con este archivo solo.
+- **Observación:** con `maq.ubicacionSimulada` puesta antes de abrir la entrada, `InicioMaqueta` (detrás de la hoja) pide redibujarse durante la construcción; además `resetAll` no borra ese campo. No se cambió código de la app.
+- **A evitar:** dejar `ubicacionSimulada` puesta entre pruebas.
+## 2026-11-29 — KNOCK-297 · Sin expresiones regulares lentas en el generador del cliente (plan de Sonar, fiabilidad)
+- **Qué cambió:** `app/tool/generar_cliente_api.py` quita los comentarios `// ignore:` y `// ignore_for_file:` con `str.find` en lugar de dos expresiones regulares con `\s*` sin ancla y `.*` (regla S8786: tiempo cuadrático con una línea larga de espacios). El resultado es el mismo; el cliente generado no cambia.
+- **Pruebas:** `app/tool/test_generar_cliente_api.py` suma directivas pegadas, comentarios que no son directiva y una línea de 200 000 espacios.
+- **Pendiente:** el plan habla de 10 hallazgos S8786 en este archivo, pero solo tenía 2 expresiones; si Sonar sigue marcando otros en `scripts/`, hay que verlos en SonarQube Cloud tras el próximo análisis desde `main` (no hay acceso desde aquí).
+- **A evitar:** volver a escribir estas expresiones con `\s*` al inicio sin ancla.
+## 2026-11-29 — KNOCK-297 · Ofuscación declarada en el release de Android (sin fusionar, decide José)
+- **Qué cambió:** `build.gradle.kts` declara `isMinifyEnabled` e `isShrinkResources` en release y suma `app/android/app/proguard-rules.pro`.
+- **Por qué:** SonarCloud (kotlin:S7204) no ve que el plugin de Gradle de Flutter ya los activa; escritos, la configuración es explícita.
+- **Verificado:** `flutter build appbundle --release` local (firma de depuración) terminó y generó `app-release.aab` (69,1 MB) y `mapping.txt`.
+- **Pendiente:** instalar ese release en un teléfono y recorrer entrada, mapa, notificaciones, cámara y chat antes de fusionar; el CI no prueba el release.
+- **A evitar:** fusionar sin esa prueba o publicar sin guardar el `mapping.txt` de la versión.
 ## 2026-11-29 — KNOCK-297 · Argumentos seguros en los scripts de CI (plan de Sonar, fase 1)
 - **Qué cambió:** `scripts/ci/branch_rules.py` gana `ruta_segura()` (la ruta resuelta debe quedar dentro del repositorio o de las raíces permitidas) y `rango_seguro()` (el rango o referencia de git no puede empezar con `-` ni llevar caracteres de shell); `git log` y `git diff` llevan `--`. Se aplican a `branch_rules.py` (`--file`, `--body-file`, `--range`), `detect_changes.py` (`--base`) y `export_backlog_md.py` (`--docx-dir`, `--jira-csv`, que aceptan lo que cuelgue de la carpeta que contiene los repositorios). `knock_guard.py` ya no cae a `/tmp/knock-guard`: usa la carpeta de git del worktree y, sin git, `tempfile.mkdtemp()`.
 - **Decisión:** el patrón del plan (`[\w./-]+`) deja pasar `--output=x`; aquí el primer carácter debe ser alfanumérico o `_`. Para `msg --file` se aceptan la raíz y la carpeta de git (`--absolute-git-dir`), porque en un worktree `COMMIT_EDITMSG` vive fuera de la raíz. Los scripts son archivos protegidos: cambio con autorización de José.
@@ -1047,6 +1094,10 @@
 - **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
 - **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
 - **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
+## 2026-11-29 — KNOCK-297 · Regex y retorno constante en los scripts compartidos (plan de Sonar, fiabilidad)
+- **Qué cambió:** mismas correcciones que el PR 451 de knock-backend en `check_coverage.py`, `ci/check_exceptions.py`, `ci/pin_actions.py`, `codemap.py` (S8786) y `ci/ai_review.py` (S3516: `main()` ya no devuelve siempre 0). La lista de issues se leyó de la API pública de SonarCloud (análisis de `main`).
+- **Verificado:** `codemap --check` (mapa sin cambios), `check_exceptions`, `pin_actions --check` y `test_ai_review.py`.
+- **A evitar:** divergir de knock-backend en estos archivos.
 ## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
 - **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
 - **Por qué:** reglas S2612 y S7631.
@@ -1056,3 +1107,10 @@
 - **Qué cambió:** `ruta_segura()` y `rango_seguro()` pasan a `scripts/ci/rutas_seguras.py` (copia literal del de knock-backend, con sus pruebas); `branch_rules.py` y `detect_changes.py` la importan. `export_backlog_md.py` y `knock_guard.py` quedan como en el backend (archivo `.csv` y carpeta reales; estado en la carpeta de git o en `~/.cache/knock-guard`, con 0700).
 - **Por qué:** los dos repositorios duplican estos scripts; con dos implementaciones distintas la deuda vuelve a divergir. Sustituye lo descrito en la entrada anterior de la fase 1.
 - **A evitar:** cambiar `rutas_seguras.py` en un solo repositorio.
+## 2026-11-29 — KNOCK-297 · Pruebas de «reducir movimiento» en las animaciones de la maqueta (spec 045, CA-07)
+- **Qué cambió:** `test/features/maqueta/anim_k_test.dart`: 9 pruebas `CA_045_07` de pulsación, aparición escalonada, esqueleto de primera carga, pulso de insignias y esqueleto de reputación, con y sin el ajuste del sistema. `anim_k.dart` pasa de 51 % a 87 % de líneas con este archivo solo.
+- **A evitar:** probar animaciones sin `ignorarEntornoDePruebas = true` (bajo `flutter test` se dan por apagadas).
+## 2026-11-29 — KNOCK-297 · Pruebas de cuenta, cliente y técnico de la maqueta (spec 045, CA-01 y CA-02)
+- **Qué cambió:** `cuenta_pantallas_test.dart` (avisos, ayuda, sin conexión), `tecnico_estado_test.dart` (cotizar, visitas, ajustes, cierre y verificación) y `cliente_estado_test.dart` (chat, elegir, precio, cancelar, calificar, filtros y eliminación). Solo pruebas.
+- **Observación:** `maq.resetAll()` no cancela los temporizadores de la simulación; una prueba que los arranque debe dejarlos correr.
+- **A evitar:** dejar temporizadores pendientes al terminar una prueba de la maqueta.
