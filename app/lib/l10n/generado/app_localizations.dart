@@ -5587,6 +5587,282 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La sugerencia no está disponible. Puedes elegir el oficio.'**
   String get sugerenciaOficioNoDisponible;
+
+  /// Texto de la app: consentimientoTitulo
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de tomar las fotos'**
+  String get consentimientoTitulo;
+
+  /// Texto de la app: consentimientoDetalle
+  ///
+  /// In es, this message translates to:
+  /// **'Para verificarte pedimos tu CURP y fotos de tu INE y de tu cara. La verificación es opcional.'**
+  String get consentimientoDetalle;
+
+  /// Texto de la app: consentimientoAviso
+  ///
+  /// In es, this message translates to:
+  /// **'Tu CURP y tus fotos se usan para verificar tu identidad. Las fotos se guardan cifradas y, si nadie las revisa en 7 días, se borran. El detalle está en el aviso de privacidad.'**
+  String get consentimientoAviso;
+
+  /// Texto de la app: consentimientoVerAviso
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el aviso de privacidad'**
+  String get consentimientoVerAviso;
+
+  /// Texto de la app: consentimientoCasilla
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto que Knock use mis datos biométricos (fotos de mi INE y de mi cara) para verificar mi identidad.'**
+  String get consentimientoCasilla;
+
+  /// Texto de la app: consentimientoFalta
+  ///
+  /// In es, this message translates to:
+  /// **'Para tomar las fotos necesitamos tu permiso. Marca la casilla para continuar.'**
+  String get consentimientoFalta;
+
+  /// Texto de la app: consentimientoContinuar
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get consentimientoContinuar;
+
+  /// Texto de la app: consentimientoCurp
+  ///
+  /// In es, this message translates to:
+  /// **'Tu CURP'**
+  String get consentimientoCurp;
+
+  /// Texto de la app: verificacionCurpInvalida
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu CURP: son 18 caracteres'**
+  String get verificacionCurpInvalida;
+
+  /// Texto de la app: verificacionEmpezar
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar mi identidad'**
+  String get verificacionEmpezar;
+
+  /// Texto de la app: verificacionIntentarDeNuevo
+  ///
+  /// In es, this message translates to:
+  /// **'Intentar de nuevo'**
+  String get verificacionIntentarDeNuevo;
+
+  /// Texto de la app: verificacionSubirNivel
+  ///
+  /// In es, this message translates to:
+  /// **'Subir a completa'**
+  String get verificacionSubirNivel;
+
+  /// Texto de la app: fotoIneFrente
+  ///
+  /// In es, this message translates to:
+  /// **'INE frente'**
+  String get fotoIneFrente;
+
+  /// Texto de la app: fotoIneReverso
+  ///
+  /// In es, this message translates to:
+  /// **'INE reverso'**
+  String get fotoIneReverso;
+
+  /// Texto de la app: fotoSelfie
+  ///
+  /// In es, this message translates to:
+  /// **'Selfie'**
+  String get fotoSelfie;
+
+  /// Texto de la app: fotoInstruccionIne
+  ///
+  /// In es, this message translates to:
+  /// **'Pon tu INE en una superficie lisa, con el teléfono en horizontal y buena luz.'**
+  String get fotoInstruccionIne;
+
+  /// Texto de la app: fotoInstruccionSelfie
+  ///
+  /// In es, this message translates to:
+  /// **'Mira de frente a la cámara, con buena luz y la cara completa.'**
+  String get fotoInstruccionSelfie;
+
+  /// Texto de la app: fotoTomar
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get fotoTomar;
+
+  /// Texto de la app: fotoRepetir
+  ///
+  /// In es, this message translates to:
+  /// **'Repetir'**
+  String get fotoRepetir;
+
+  /// Texto de la app: fotoRepetirDe
+  ///
+  /// In es, this message translates to:
+  /// **'Repetir {foto}'**
+  String fotoRepetirDe(String foto);
+
+  /// Texto de la app: fotoLista
+  ///
+  /// In es, this message translates to:
+  /// **'{foto}, lista'**
+  String fotoLista(String foto);
+
+  /// Texto de la app: fotoVertical
+  ///
+  /// In es, this message translates to:
+  /// **'La foto quedó en vertical. Pon el teléfono en horizontal y tómala de nuevo.'**
+  String get fotoVertical;
+
+  /// Texto de la app: fotoMuyPequena
+  ///
+  /// In es, this message translates to:
+  /// **'La foto es muy pequeña. Tómala de nuevo.'**
+  String get fotoMuyPequena;
+
+  /// Texto de la app: fotoMuyOscura
+  ///
+  /// In es, this message translates to:
+  /// **'La foto está muy oscura. Busca más luz y tómala de nuevo.'**
+  String get fotoMuyOscura;
+
+  /// Texto de la app: fotoReflejo
+  ///
+  /// In es, this message translates to:
+  /// **'La foto tiene un reflejo o demasiada luz. Cambia el ángulo y tómala de nuevo.'**
+  String get fotoReflejo;
+
+  /// Texto de la app: fotoBorrosa
+  ///
+  /// In es, this message translates to:
+  /// **'La foto salió borrosa. Sostén firme el teléfono y tómala de nuevo.'**
+  String get fotoBorrosa;
+
+  /// Texto de la app: fotoIlegible
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos usar esa foto. Tómala de nuevo.'**
+  String get fotoIlegible;
+
+  /// Texto de la app: fotoSinCamara
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la cámara de este teléfono.'**
+  String get fotoSinCamara;
+
+  /// Texto de la app: verificacionRevisar
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tus fotos'**
+  String get verificacionRevisar;
+
+  /// Texto de la app: verificacionEnviar
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get verificacionEnviar;
+
+  /// Texto de la app: verificacionSubiendo
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo foto {numero} de {total}…'**
+  String verificacionSubiendo(int numero, int total);
+
+  /// Texto de la app: verificacionEnlaceVencido
+  ///
+  /// In es, this message translates to:
+  /// **'Tu captura venció. Vuelve a tomar las fotos.'**
+  String get verificacionEnlaceVencido;
+
+  /// Texto de la app: verificacionEnRevisionAviso
+  ///
+  /// In es, this message translates to:
+  /// **'Tus fotos ya están en revisión.'**
+  String get verificacionEnRevisionAviso;
+
+  /// Texto de la app: verificacionVolver
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a mi verificación'**
+  String get verificacionVolver;
+
+  /// Texto de la app: verificacionErrorEnRevision
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una verificación en revisión'**
+  String get verificacionErrorEnRevision;
+
+  /// Texto de la app: verificacionErrorSoporte
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos continuar con esta CURP. Escríbenos a soporte para revisarlo.'**
+  String get verificacionErrorSoporte;
+
+  /// Texto de la app: verificacionErrorYaVerificada
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes esta verificación'**
+  String get verificacionErrorYaVerificada;
+
+  /// Texto de la app: verificacionErrorYaCompleta
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes la verificación completa'**
+  String get verificacionErrorYaCompleta;
+
+  /// Texto de la app: verificacionErrorContenido
+  ///
+  /// In es, this message translates to:
+  /// **'Esa foto no se pudo usar. Tómala de nuevo.'**
+  String get verificacionErrorContenido;
+
+  /// Texto de la app: verificacionErrorFaltaFoto
+  ///
+  /// In es, this message translates to:
+  /// **'Falta una foto. Tómala para enviar.'**
+  String get verificacionErrorFaltaFoto;
+
+  /// Texto de la app: verificacionErrorEliminacion
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está por eliminarse; no puedes verificarla ahora.'**
+  String get verificacionErrorEliminacion;
+
+  /// Texto de la app: verificacionErrorAviso
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitamos que aceptes el aviso vigente'**
+  String get verificacionErrorAviso;
+
+  /// Texto de la app: verificacionErrorServidor
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal de nuestro lado. Intenta de nuevo.'**
+  String get verificacionErrorServidor;
+
+  /// Texto de la app: verificacionErrorSinConexion
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Intenta de nuevo cuando tengas señal.'**
+  String get verificacionErrorSinConexion;
+
+  /// Texto de la app: verificacionErrorNoEncontrada
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos esa captura. Vuelve a tomar las fotos.'**
+  String get verificacionErrorNoEncontrada;
+
+  /// Texto de la app: verificacionEspera
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos. Espera {segundos} segundos.'**
+  String verificacionEspera(int segundos);
 }
 
 class _AppLocalizationsDelegate

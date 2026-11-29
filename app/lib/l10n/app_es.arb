@@ -3025,5 +3025,212 @@
       }
     }
   },
-  "sugerenciaOficioNoDisponible": "La sugerencia no está disponible. Puedes elegir el oficio."
+  "sugerenciaOficioNoDisponible": "La sugerencia no está disponible. Puedes elegir el oficio.",
+  "consentimientoTitulo": "Antes de tomar las fotos",
+  "@consentimientoTitulo": {
+    "description": "Texto de la app: consentimientoTitulo"
+  },
+  "consentimientoDetalle": "Para verificarte pedimos tu CURP y fotos de tu INE y de tu cara. La verificación es opcional.",
+  "@consentimientoDetalle": {
+    "description": "Texto de la app: consentimientoDetalle"
+  },
+  "consentimientoAviso": "Tu CURP y tus fotos se usan para verificar tu identidad. Las fotos se guardan cifradas y, si nadie las revisa en 7 días, se borran. El detalle está en el aviso de privacidad.",
+  "@consentimientoAviso": {
+    "description": "Texto de la app: consentimientoAviso"
+  },
+  "consentimientoVerAviso": "Ver el aviso de privacidad",
+  "@consentimientoVerAviso": {
+    "description": "Texto de la app: consentimientoVerAviso"
+  },
+  "consentimientoCasilla": "Acepto que Knock use mis datos biométricos (fotos de mi INE y de mi cara) para verificar mi identidad.",
+  "@consentimientoCasilla": {
+    "description": "Texto de la app: consentimientoCasilla"
+  },
+  "consentimientoFalta": "Para tomar las fotos necesitamos tu permiso. Marca la casilla para continuar.",
+  "@consentimientoFalta": {
+    "description": "Texto de la app: consentimientoFalta"
+  },
+  "consentimientoContinuar": "Continuar",
+  "@consentimientoContinuar": {
+    "description": "Texto de la app: consentimientoContinuar"
+  },
+  "consentimientoCurp": "Tu CURP",
+  "@consentimientoCurp": {
+    "description": "Texto de la app: consentimientoCurp"
+  },
+  "verificacionCurpInvalida": "Revisa tu CURP: son 18 caracteres",
+  "@verificacionCurpInvalida": {
+    "description": "Texto de la app: verificacionCurpInvalida"
+  },
+  "verificacionEmpezar": "Verificar mi identidad",
+  "@verificacionEmpezar": {
+    "description": "Texto de la app: verificacionEmpezar"
+  },
+  "verificacionIntentarDeNuevo": "Intentar de nuevo",
+  "@verificacionIntentarDeNuevo": {
+    "description": "Texto de la app: verificacionIntentarDeNuevo"
+  },
+  "verificacionSubirNivel": "Subir a completa",
+  "@verificacionSubirNivel": {
+    "description": "Texto de la app: verificacionSubirNivel"
+  },
+  "fotoIneFrente": "INE frente",
+  "@fotoIneFrente": {
+    "description": "Texto de la app: fotoIneFrente"
+  },
+  "fotoIneReverso": "INE reverso",
+  "@fotoIneReverso": {
+    "description": "Texto de la app: fotoIneReverso"
+  },
+  "fotoSelfie": "Selfie",
+  "@fotoSelfie": {
+    "description": "Texto de la app: fotoSelfie"
+  },
+  "fotoInstruccionIne": "Pon tu INE en una superficie lisa, con el teléfono en horizontal y buena luz.",
+  "@fotoInstruccionIne": {
+    "description": "Texto de la app: fotoInstruccionIne"
+  },
+  "fotoInstruccionSelfie": "Mira de frente a la cámara, con buena luz y la cara completa.",
+  "@fotoInstruccionSelfie": {
+    "description": "Texto de la app: fotoInstruccionSelfie"
+  },
+  "fotoTomar": "Tomar foto",
+  "@fotoTomar": {
+    "description": "Texto de la app: fotoTomar"
+  },
+  "fotoRepetir": "Repetir",
+  "@fotoRepetir": {
+    "description": "Texto de la app: fotoRepetir"
+  },
+  "fotoRepetirDe": "Repetir {foto}",
+  "@fotoRepetirDe": {
+    "description": "Texto de la app: fotoRepetirDe",
+    "placeholders": {
+      "foto": {
+        "type": "String"
+      }
+    }
+  },
+  "fotoLista": "{foto}, lista",
+  "@fotoLista": {
+    "description": "Texto de la app: fotoLista",
+    "placeholders": {
+      "foto": {
+        "type": "String"
+      }
+    }
+  },
+  "fotoVertical": "La foto quedó en vertical. Pon el teléfono en horizontal y tómala de nuevo.",
+  "@fotoVertical": {
+    "description": "Texto de la app: fotoVertical"
+  },
+  "fotoMuyPequena": "La foto es muy pequeña. Tómala de nuevo.",
+  "@fotoMuyPequena": {
+    "description": "Texto de la app: fotoMuyPequena"
+  },
+  "fotoMuyOscura": "La foto está muy oscura. Busca más luz y tómala de nuevo.",
+  "@fotoMuyOscura": {
+    "description": "Texto de la app: fotoMuyOscura"
+  },
+  "fotoReflejo": "La foto tiene un reflejo o demasiada luz. Cambia el ángulo y tómala de nuevo.",
+  "@fotoReflejo": {
+    "description": "Texto de la app: fotoReflejo"
+  },
+  "fotoBorrosa": "La foto salió borrosa. Sostén firme el teléfono y tómala de nuevo.",
+  "@fotoBorrosa": {
+    "description": "Texto de la app: fotoBorrosa"
+  },
+  "fotoIlegible": "No pudimos usar esa foto. Tómala de nuevo.",
+  "@fotoIlegible": {
+    "description": "Texto de la app: fotoIlegible"
+  },
+  "fotoSinCamara": "No pudimos abrir la cámara de este teléfono.",
+  "@fotoSinCamara": {
+    "description": "Texto de la app: fotoSinCamara"
+  },
+  "verificacionRevisar": "Revisa tus fotos",
+  "@verificacionRevisar": {
+    "description": "Texto de la app: verificacionRevisar"
+  },
+  "verificacionEnviar": "Enviar",
+  "@verificacionEnviar": {
+    "description": "Texto de la app: verificacionEnviar"
+  },
+  "verificacionSubiendo": "Subiendo foto {numero} de {total}…",
+  "@verificacionSubiendo": {
+    "description": "Texto de la app: verificacionSubiendo",
+    "placeholders": {
+      "numero": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "verificacionEnlaceVencido": "Tu captura venció. Vuelve a tomar las fotos.",
+  "@verificacionEnlaceVencido": {
+    "description": "Texto de la app: verificacionEnlaceVencido"
+  },
+  "verificacionEnRevisionAviso": "Tus fotos ya están en revisión.",
+  "@verificacionEnRevisionAviso": {
+    "description": "Texto de la app: verificacionEnRevisionAviso"
+  },
+  "verificacionVolver": "Volver a mi verificación",
+  "@verificacionVolver": {
+    "description": "Texto de la app: verificacionVolver"
+  },
+  "verificacionErrorEnRevision": "Ya tienes una verificación en revisión",
+  "@verificacionErrorEnRevision": {
+    "description": "Texto de la app: verificacionErrorEnRevision"
+  },
+  "verificacionErrorSoporte": "No pudimos continuar con esta CURP. Escríbenos a soporte para revisarlo.",
+  "@verificacionErrorSoporte": {
+    "description": "Texto de la app: verificacionErrorSoporte"
+  },
+  "verificacionErrorYaVerificada": "Ya tienes esta verificación",
+  "@verificacionErrorYaVerificada": {
+    "description": "Texto de la app: verificacionErrorYaVerificada"
+  },
+  "verificacionErrorYaCompleta": "Ya tienes la verificación completa",
+  "@verificacionErrorYaCompleta": {
+    "description": "Texto de la app: verificacionErrorYaCompleta"
+  },
+  "verificacionErrorContenido": "Esa foto no se pudo usar. Tómala de nuevo.",
+  "@verificacionErrorContenido": {
+    "description": "Texto de la app: verificacionErrorContenido"
+  },
+  "verificacionErrorFaltaFoto": "Falta una foto. Tómala para enviar.",
+  "@verificacionErrorFaltaFoto": {
+    "description": "Texto de la app: verificacionErrorFaltaFoto"
+  },
+  "verificacionErrorEliminacion": "Tu cuenta está por eliminarse; no puedes verificarla ahora.",
+  "@verificacionErrorEliminacion": {
+    "description": "Texto de la app: verificacionErrorEliminacion"
+  },
+  "verificacionErrorAviso": "Necesitamos que aceptes el aviso vigente",
+  "@verificacionErrorAviso": {
+    "description": "Texto de la app: verificacionErrorAviso"
+  },
+  "verificacionErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "@verificacionErrorServidor": {
+    "description": "Texto de la app: verificacionErrorServidor"
+  },
+  "verificacionErrorSinConexion": "Sin conexión. Intenta de nuevo cuando tengas señal.",
+  "@verificacionErrorSinConexion": {
+    "description": "Texto de la app: verificacionErrorSinConexion"
+  },
+  "verificacionErrorNoEncontrada": "No encontramos esa captura. Vuelve a tomar las fotos.",
+  "@verificacionErrorNoEncontrada": {
+    "description": "Texto de la app: verificacionErrorNoEncontrada"
+  },
+  "verificacionEspera": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@verificacionEspera": {
+    "description": "Texto de la app: verificacionEspera",
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  }
 }

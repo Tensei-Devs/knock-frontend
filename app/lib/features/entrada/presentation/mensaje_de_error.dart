@@ -33,5 +33,6 @@ String mensajeDeErrorDeEntrada(AppLocalizations textos, Failure error) =>
       ApelacionNoPermitidaFailure() ||
       SinPerfilTecnicoFailure() ||
       CotizacionNoPermitidaFailure() ||
+      VerificacionRechazadaFailure() ||
       EleccionRechazadaFailure() => textos.entradaErrorGenerico,
     };

@@ -7,6 +7,7 @@ import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/cotizar_real.dart';
 import 'package:app/features/maqueta/datos.dart';
+import 'package:app/features/maqueta/enviar_verificacion_real.dart';
 import 'package:app/features/maqueta/entrada_maqueta.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/explorar_maqueta.dart';
@@ -29,6 +30,8 @@ import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/verificacion_real.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
+import 'package:app/features/verificacion/verificacion.dart'
+    show NivelDeVerificacion;
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:app/features/maqueta/conversacion_real.dart';
 import 'package:flutter/material.dart';
@@ -178,6 +181,18 @@ GoRoute rutaMaqueta() => GoRoute(
           builder: (c, s) => PantallaSegunSesion(
             titulo: 'Verificación',
             real: const EstadoDeVerificacionReal(),
+            ejemplo: (_) => const VerifScreen(),
+          ),
+        ),
+        GoRoute(
+          path: 'verificacion/enviar',
+          builder: (c, s) => PantallaSegunSesion(
+            titulo: AppLocalizations.of(c).verificacionEmpezar,
+            real: EnviarVerificacionReal(
+              nivel:
+                  NivelDeVerificacion.leer(s.uri.queryParameters['nivel']) ??
+                  NivelDeVerificacion.basica,
+            ),
             ejemplo: (_) => const VerifScreen(),
           ),
         ),
