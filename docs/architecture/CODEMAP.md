@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T02:04:48Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T04:38:32Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -14,7 +14,7 @@
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 9 |
 | `config` | core | 10 | 0 | 1 |
-| `cuenta` | -, data, domain, presentation | 27 | 42 | 54 |
+| `cuenta` | -, data, domain, presentation | 27 | 43 | 54 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
 | `entrada` | -, domain, presentation | 9 | 14 | 27 |
@@ -35,7 +35,7 @@
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 6 | 12 | 25 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
-| `red` | core | 9 | 6 | 22 |
+| `red` | core | 10 | 6 | 23 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
@@ -47,6 +47,14 @@
 | `verificacion` | -, data, domain, presentation | 16 | 32 | 27 |
 | `visita` | -, data, domain, presentation | 15 | 25 | 26 |
 | `widgets` | core | 6 | 8 | 9 |
+
+## ⚠️ Violaciones de arquitectura
+
+- **feature-cruzada** — `app/lib/features/maqueta/entrada_maqueta.dart`: maqueta usa internos de cuenta (package:app/features/cuenta/domain/perfil_repository.dart); muévelo a core/shared
+
+## ⚠️ Código duplicado (misma estructura)
+
+- `app/lib/features/bandeja_avisos/presentation/bandeja_avisos_controller.dart:109 PreferenciasDeAvisosController.cambiar` · `app/lib/features/cuenta/presentation/perfil_controller.dart:35 PerfilController.guardarNombre`
 
 ## Tipos con el mismo nombre en varios lugares
 
@@ -292,9 +300,9 @@
 - `app/lib/features/cuenta/data/perfil_mapper.dart` — class `PerfilMapper`
   - `desdeContrato()`:8
 - `app/lib/features/cuenta/data/perfil_repository_api.dart` — class `PerfilRepositoryApi`
-  - `obtener()`:30, `guardarNombre()`:35, `cerrarSesion()`:55
+  - `obtener()`:35, `guardarNombre()`:40, `cerrarSesion()`:68
 - `app/lib/features/cuenta/data/perfil_repository_simulado.dart` — class `PerfilRepositorySimulado`
-  - `obtener()`:22, `guardarNombre()`:25, `cerrarSesion()`:29
+  - `obtener()`:22, `guardarNombre()`:25, `cerrarSesion()`:33
 - `app/lib/features/cuenta/data/privacidad_repository_api.dart` — class `PrivacidadRepositoryApi`
   - `consentimientos()`:18, `cambiarConsentimiento()`:24, `pedirExportacion()`:39, `ultimaExportacion()`:43
 - `app/lib/features/cuenta/data/sesiones_repository_api.dart` — class `SesionesRepositoryApi`
@@ -306,7 +314,7 @@
 - `app/lib/features/cuenta/domain/numero.dart` — enum `TipoDeCuenta`, class `NumeroRepository`
 - `app/lib/features/cuenta/domain/perfil.dart` — class `Perfil`
   - `validarNombre()`:66
-- `app/lib/features/cuenta/domain/perfil_repository.dart` — class `PerfilRepository`
+- `app/lib/features/cuenta/domain/perfil_repository.dart` — typedef `ZonaDelPerfil`, class `PerfilRepository`
 - `app/lib/features/cuenta/domain/privacidad.dart` — class `Consentimiento`, enum `EstadoExportacion`, class `Exportacion`, class `PrivacidadRepository`
   - `toString()`:32
 - `app/lib/features/cuenta/domain/sesion_dispositivo.dart` — class `SesionDispositivo`
@@ -327,7 +335,7 @@
 - `app/lib/features/cuenta/presentation/eliminacion_controller.dart` — class `PendientesController`, class `EliminacionController`
   - `build()`:12, `reintentar()`:17, `build()`:27, `programar()`:34, `cancelar()`:46
 - `app/lib/features/cuenta/presentation/perfil_controller.dart` — class `PerfilController`
-  - `build()`:16, `guardarNombre()`:33, `cerrarSesion()`:47, `reintentar()`:66, `perfilCargado()`:86
+  - `build()`:17, `guardarNombre()`:35, `cerrarSesion()`:51, `reintentar()`:70, `perfilCargado()`:90
 - `app/lib/features/cuenta/presentation/privacidad_controller.dart` — class `ConsentimientosController`, class `ExportacionController`
   - `build()`:10, `reintentar()`:16, `cambiar()`:19, `build()`:42, `reintentar()`:48, `pedir()`:52
 - `app/lib/features/cuenta/presentation/sesiones_controller.dart` — class `SesionesController`
@@ -461,7 +469,7 @@
 - `app/lib/features/inicio/data/colonia_mapper.dart` — class `ColoniaMapper`
   - `desdeContrato()`:7
 - `app/lib/features/inicio/data/colonias_repository_http.dart` — class `ColoniasRepositoryHttp`
-  - `enPunto()`:20
+  - `enPunto()`:26
 - `app/lib/features/inicio/data/colonias_repository_simulado.dart` — class `ColoniasRepositorySimulado`
   - `enPunto()`:11
 - `app/lib/features/inicio/data/ubicacion_geolocator_repository.dart` — class `UbicacionGeolocatorRepository`
@@ -469,7 +477,7 @@
 - `app/lib/features/inicio/data/zona_mapper.dart` — class `ZonaMapper`
   - `zonaDesdeContrato()`:8, `registroDesdeContrato()`:24
 - `app/lib/features/inicio/data/zonas_repository_http.dart` — class `ZonasRepositoryHttp`, class `ListaEsperaRepositoryHttp`
-  - `porCodigoPostal()`:18, `registrar()`:37
+  - `porCodigoPostal()`:24, `registrar()`:48
 - `app/lib/features/inicio/data/zonas_repository_simulado.dart` — class `ZonasRepositorySimulado`, class `ListaEsperaRepositorySimulado`
   - `porCodigoPostal()`:15, `registrar()`:43
 
@@ -577,7 +585,7 @@
   - `build()`:22, `dispose()`:85, `build()`:157, `build()`:238, `build()`:267, `BtnK()`:303
 - `app/lib/features/maqueta/en_dict.dart` — —
 - `app/lib/features/maqueta/entrada_maqueta.dart` — class `EntradaMaqueta`, class `_EntradaState`
-  - `initState()`:66, `dispose()`:72, `build()`:312, `head()`:321
+  - `initState()`:74, `dispose()`:80, `build()`:339, `head()`:348
 - `app/lib/features/maqueta/enviar_verificacion_real.dart` — class `EnviarVerificacionReal`, class `_BotonVolver`, class `_PasoConsentimiento`, class `_ConsentimientoState`
   - `build()`:21, `build()`:52, `dispose()`:74, `build()`:93
 - `app/lib/features/maqueta/envio_de_visita.dart` — mixin `EnvioDeVisita`, class `ErrorDeCargaDeVisita`
@@ -595,7 +603,7 @@
 - `app/lib/features/maqueta/horarios_reales.dart` — class `HorariosSegunSesion`, class `HorariosReales`
   - `build()`:21, `build()`:51
 - `app/lib/features/maqueta/inicio_maqueta.dart` — class `InicioMaqueta`, class `_InicioMaquetaState`, class `_PuntoDeAvisos`
-  - `initState()`:190, `dispose()`:223, `build()`:277, `MaqBuilder()`:303, `Scaffold()`:414, `build()`:885
+  - `initState()`:193, `dispose()`:226, `build()`:301, `MaqBuilder()`:328, `Scaffold()`:439, `build()`:910
 - `app/lib/features/maqueta/lista_paginada_real.dart` — class `ListaPaginadaReal`, typedef `TextosDeLista`
   - `textoDeError()`:23, `build()`:29
 - `app/lib/features/maqueta/lista_tecnicos_reales.dart` — class `ListaTecnicosReales`, class `_ListaTecnicosRealesState`
@@ -921,6 +929,8 @@
   - `obtener()`:38, `guardar()`:48, `borrarTodo()`:63, `send()`:85, `close()`:132
 - `app/lib/core/red/cliente_api_provider.dart` — —
   - `usaApiReal()`:29
+- `app/lib/core/red/con_espera_maxima.dart` — —
+  - `conEsperaMaxima()`:9
 - `app/lib/core/red/configuracion_api.dart` — —
   - `validarConfiguracionApi()`:11, `normalizarUrlApi()`:24
 - `app/lib/core/red/contrato_json.dart` — —

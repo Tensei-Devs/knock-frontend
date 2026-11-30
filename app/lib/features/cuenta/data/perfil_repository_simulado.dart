@@ -22,8 +22,12 @@ class PerfilRepositorySimulado implements PerfilRepository {
   Future<Perfil> obtener() async => _perfil;
 
   @override
-  Future<Perfil> guardarNombre(String nombre) async =>
-      _perfil = Perfil(nombre: nombre.trim());
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async =>
+      _perfil = Perfil(
+        nombre: nombre.trim(),
+        colonia: zona?.colonia,
+        codigoPostal: zona?.codigoPostal,
+      );
 
   @override
   Future<void> cerrarSesion() async {
