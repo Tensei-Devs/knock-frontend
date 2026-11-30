@@ -50,9 +50,24 @@ String _mensaje(AppLocalizations t, Object error) =>
     ? t.asistenteLimite
     : mensajeDeError(t, error);
 
-/// Rutas del técnico para ASI-02 a ASI-06. Protegidas por omisión. Todavía no
-/// hay enlaces hacia ellas: el chat y los trabajos del técnico son de ejemplo y
-/// no tienen identificadores reales (KNOCK-266).
+/// Direcciones de las pantallas de [rutasAsistente].
+abstract final class RAsistente {
+  static const _base = '/m/tecnico/asistente';
+
+  static String resumen(String conversacionId) =>
+      '$_base/resumen/${Uri.encodeComponent(conversacionId)}';
+  static String borrador(String conversacionId) =>
+      '$_base/borrador/${Uri.encodeComponent(conversacionId)}';
+  static String rango(String oficio, String tipoTrabajo) =>
+      '$_base/rango/${Uri.encodeComponent(oficio)}/'
+      '${Uri.encodeComponent(tipoTrabajo)}';
+  static String bitacora(String solicitudId) =>
+      '$_base/bitacora/${Uri.encodeComponent(solicitudId)}';
+}
+
+/// Rutas del técnico para ASI-02 a ASI-06. Protegidas por omisión. Se llega
+/// desde su chat (resumen, borrador y bitácora), «Cotizar» (rango) e «Iniciar
+/// trabajo» (bitácora), solo con [asistenteDisponibleProvider].
 List<RouteBase> rutasAsistente() => [
   GoRoute(
     path: 'tecnico/asistente/resumen/:id',
