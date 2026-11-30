@@ -71,6 +71,7 @@ final class SolicitudRecibida {
     required this.dia,
     required this.franja,
     required this.yaCotizo,
+    this.totalFotos = 0,
   });
 
   final String solicitudId;
@@ -80,6 +81,7 @@ final class SolicitudRecibida {
   final String dia;
   final String franja;
   final bool yaCotizo;
+  final int totalFotos;
 }
 
 enum TipoPrecio { fijo, rango, visita }

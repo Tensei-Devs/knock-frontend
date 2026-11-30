@@ -7,6 +7,7 @@ import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/precio_tecnico_real.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/visita/visita.dart';
+import 'package:app/features/trabajo/trabajo.dart' show resumenTrabajoProvider;
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +73,9 @@ class _TerminarState extends ConsumerState<TerminarServicioReal>
           );
     });
     if (!bien || !mounted) return;
-    ref.invalidate(agendaControllerProvider);
+    ref
+      ..invalidate(agendaControllerProvider)
+      ..invalidate(resumenTrabajoProvider);
     maq.toast(textos.visitaTerminarHecho);
     context.go(Rutas.trabajo);
   }

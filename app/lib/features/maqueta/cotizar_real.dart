@@ -159,7 +159,8 @@ class _EnvioState extends ConsumerState<_Envio> {
 
   void _refrescarListas(ProviderContainer contenedor) => contenedor
     ..invalidate(solicitudesRecibidasProvider)
-    ..invalidate(cotizacionesEnviadasProvider);
+    ..invalidate(cotizacionesEnviadasProvider)
+    ..invalidate(resumenTrabajoProvider);
 
   @override
   Widget build(BuildContext context) {
