@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T07:50:21Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T14:34:30Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | `actividad` | -, data, domain, presentation | 54 | 142 | 170 |
 | `app` | - | 3 | 2 | 5 |
-| `asistente` | -, data, domain, presentation | 5 | 13 | 13 |
+| `asistente` | -, data, domain, presentation | 5 | 14 | 13 |
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
@@ -197,8 +197,8 @@
 
 **data**
 
-- `app/lib/features/asistente/data/asistente_repository_api.dart` — class `AsistenteRepositoryApi`
-  - `turno()`:27, `resumir()`:43, `borrador()`:58, `rango()`:75, `bitacora()`:99, `guardarBitacora()`:109
+- `app/lib/features/asistente/data/asistente_repository_api.dart` — typedef `_Llamada`, class `AsistenteRepositoryApi`
+  - `turno()`:33, `resumir()`:50, `borrador()`:66, `rango()`:84, `bitacora()`:110, `guardarBitacora()`:122
 
 **domain**
 
@@ -562,7 +562,7 @@
 - `app/lib/features/maqueta/anim_k.dart` — class `Pulsa`, class `_PulsaState`, class `Aparece`, class `_ApareceState`, class `TransicionKnock`, class `ShimmerK`, class `_ShimmerKState`, class `BoneK`, class `EsqueletoLista`, class `CargaInicial`, class `_CargaInicialState`, class `PulsoInsignia`, class `_PulsoInsigniaState`, class `EsqueletoReputacion`
   - `sinMovimiento()`:20, `hapticoLigero()`:25, `hapticoExito()`:27, `hapticoSeleccion()`:29, `build()`:55, `Listener()`:57, `didChangeDependencies()`:90, `dispose()`:109, `build()`:116, `FadeTransition()`:118, `escalona()`:133, `buildTransitions()`:141, `didChangeDependencies()`:196, `dispose()`:209, `build()`:215, `AnimatedBuilder()`:219, `build()`:252, `build()`:271, `item()`:272, `didChangeDependencies()`:331, `dispose()`:346, `build()`:352, `initState()`:379, `didChangeDependencies()`:385, `didUpdateWidget()`:394 …
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
-  - `build()`:30, `rutasAsistente()`:53, `build()`:94, `dispose()`:160, `build()`:177, `build()`:217, `build()`:243, `dispose()`:274, `build()`:282, `build()`:303, `build()`:342, `dispose()`:379, `build()`:410
+  - `build()`:30, `rutasAsistente()`:53, `build()`:94, `dispose()`:168, `build()`:185, `build()`:226, `build()`:252, `dispose()`:283, `build()`:291, `build()`:312, `build()`:351, `dispose()`:388, `build()`:436
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
   - `build()`:93, `build()`:141, `build()`:178, `build()`:263
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `CotizacionesEnviadasReal`
