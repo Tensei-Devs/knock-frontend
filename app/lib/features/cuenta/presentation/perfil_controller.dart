@@ -6,9 +6,13 @@ import 'package:app/core/sesion/sesion_provider.dart'
     show sesionIniciadaProvider;
 import 'package:app/features/cuenta/cuenta_providers.dart';
 import 'package:app/features/cuenta/domain/perfil.dart';
+import 'package:app/features/cuenta/domain/perfil_repository.dart';
 import 'package:app/features/inicio/presentation/colonia_controller.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+export 'package:app/features/cuenta/domain/perfil_repository.dart'
+    show ZonaDelPerfil;
 
 /// Perfil de la cuenta: cargando, datos o error.
 class PerfilController extends AsyncNotifier<Perfil> {
@@ -27,14 +31,15 @@ class PerfilController extends AsyncNotifier<Perfil> {
     return perfil;
   }
 
-  /// Guarda el nombre (HU-002). Devuelve el error si falla (`null` si salió
-  /// bien); en ese caso el estado no cambia y el perfil que se mostraba sigue
-  /// igual (spec 026, CA-04).
-  Future<Object?> guardarNombre(String nombre) async {
+  /// Guarda el nombre (HU-002) y, si la persona la confirmó, su [zona] (spec
+  /// 017, R-06). Devuelve el error si falla (`null` si salió bien); en ese caso
+  /// el estado no cambia y el perfil que se mostraba sigue igual (spec 026,
+  /// CA-04).
+  Future<Object?> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
     try {
-      state = AsyncData(
-        await ref.read(perfilRepositoryProvider).guardarNombre(nombre),
-      );
+      final repositorio = ref.read(perfilRepositoryProvider);
+      final guardado = await repositorio.guardarNombre(nombre, zona: zona);
+      state = AsyncData(guardado);
       return null;
     } on Object catch (error) {
       return error;

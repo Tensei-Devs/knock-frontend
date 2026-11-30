@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
+import 'package:app/core/sesion/sesion_provider.dart'
+    show sesionIniciadaProvider;
+import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/inicio/inicio.dart';
@@ -233,6 +236,27 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     curve: Curves.easeOut,
   );
 
+  /// La zona guardada en el perfil que ya se llevó a la tarjeta.
+  (String, String?)? _zonaDelPerfil;
+
+  /// La tarjeta muestra la colonia y el código postal guardados (spec 017,
+  /// CA-07). Se toma una vez por cada zona distinta del perfil, para no pisar
+  /// lo que la persona elija después en esta pantalla.
+  void _tomarZonaDelPerfil() {
+    if (!widget.conCuenta || !ref.watch(sesionIniciadaProvider)) return;
+    final perfil = perfilCargado(ref.watch(perfilControllerProvider));
+    final colonia = perfil?.colonia;
+    if (colonia == null || colonia.isEmpty) return;
+    final zona = (colonia, perfil?.codigoPostal);
+    if (zona == _zonaDelPerfil) return;
+    _zonaDelPerfil = zona;
+    maq.user.col = colonia;
+    maq.user.cp = perfil?.codigoPostal ?? '';
+  }
+
+  String _zonaVisible() =>
+      maq.user.cp.isEmpty ? maq.user.col : '${maq.user.col} · ${maq.user.cp}';
+
   void _colonia() {
     if (_fuera) {
       unawaited(
@@ -277,6 +301,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
   Widget build(BuildContext context) {
     final esTecnico = ref.watch(esTecnicoProvider);
     final datosReales = ref.watch(solicitudesRealesActivasProvider);
+    _tomarZonaDelPerfil();
     if (_pendienteUbic != null && TickerMode.valuesOf(context).enabled) {
       final p = _pendienteUbic!;
       _pendienteUbic = null;
@@ -566,7 +591,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                                             ? tr(
                                                                 'Ver zonas disponibles ▾',
                                                               )
-                                                            : '${maq.user.col} ▾',
+                                                            : '${_zonaVisible()} ▾',
                                                         size: 14,
                                                         w: FontWeight.w800,
                                                         color: k.navy,

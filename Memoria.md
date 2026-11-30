@@ -1158,6 +1158,11 @@
 - **Decisión:** solo se afirma lo comprobado en código y specs. Se quitaron dos promesas sin código: avisar del cambio dentro de la app y retirar el consentimiento de la selfie desde la cuenta. `/eliminar-cuenta/` no cambia y sigue en 1.0.
 - **Pendiente:** `/eliminar-cuenta/` dice que al eliminar la cuenta se borran los mensajes y que de la verificación solo queda el resultado; hoy Mensajería no recibe `CuentaEliminada` y la huella de la CURP no se borra. Falta decidir si se corrige el código o el texto, y la revisión legal.
 - **A evitar:** fusionar o publicar sin el PR del backend; encender una función descrita como inactiva sin revisar su frase.
+## 2026-11-29 — La colonia confirmada se guarda en el perfil (KNOCK-266, spec 017)
+- **Avance:** la entrada manda en `PUT /me` la colonia y el código postal confirmados junto al nombre y la foto vigentes (R-06, CA-07); antes solo quedaban en memoria. Un 422 vuelve a pedir la colonia (CA-E01); con el servicio caído se puede reintentar o entrar sin guardarla. La tarjeta de Inicio muestra la zona del perfil. Las consultas y el guardado de zona fallan a los 15 s, el 429 dice cuánto esperar y la lista de espera usa los textos de §7.
+- **Decisión:** una zona de «Explorar de todos modos» es de ejemplo y no se guarda como la colonia de la persona.
+- **Pendiente:** caché de 10 minutos bajo `catalogo/zonas/` (CA-09; hoy se revalida con `ETag` en cada consulta), `knock.zona` y `borrarZonaLocal()` (R-10, R-16, CA-13), tarjeta «Elige tu zona» (CA-06), cambiar la zona desde Inicio con el selector real (D-09: la hoja usa colonias fijas y no guarda), textos distintos para sin conexión y 5xx, y el paso de zona en `completar_perfil_screen`.
+- **A evitar:** mandar `maq.user.col` en el `PUT`: arranca con una colonia de ejemplo.
 ## 2026-11-29 — Enmiendas 029 CA-08 y 036 CA-10: 401 en rutas sin token (KNOCK-266)
 - **Avance:** notas sin firma que limitan el cierre de sesión por 401 a las peticiones enviadas con token.
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.

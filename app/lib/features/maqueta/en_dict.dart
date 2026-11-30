@@ -268,9 +268,13 @@ const Map<String, String> diccionarioEn = {
   "Avisarme cuando lleguen": "Let me know when you arrive",
   "Guardando…": "Saving…",
   "Ya estás en la lista de espera": "You're already on the waiting list",
-  "Ya estabas en la lista de espera": "You were already on the waiting list",
-  "Listo, te avisaremos cuando lleguemos":
-      "Done, we'll let you know when we arrive",
+  "Ya estabas en la lista. Te avisaremos.":
+      "You were already on the list. We'll let you know.",
+  "¡Listo! Te avisaremos cuando lleguemos a tu zona.":
+      "Done! We'll let you know when we reach your area.",
+  "No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».":
+      "We couldn't save that neighborhood. Pick it again or tap “Not now”.",
+  "Seguir sin guardar mi colonia": "Continue without saving my neighborhood",
   "Tu sesión venció. Entra de nuevo.": "Your session expired. Sign in again.",
   "No pudimos consultar tu zona. Revisa tu conexión e inténtalo de nuevo.":
       "We couldn't look up your area. Check your connection and try again.",
@@ -291,6 +295,10 @@ const Map<String, String> diccionarioEn = {
 
 /// Pares (patron, reemplazo) para frases con numeros o nombres.
 final List<(RegExp, String)> patronesEn = [
+  (
+    RegExp("^Hiciste muchos intentos\\. Espera (\\d+) segundos\\.\$"),
+    "Too many attempts. Wait \$1 seconds.",
+  ),
   (RegExp("^hace (\\d+) minutos\$"), "\$1 minutes ago"),
   (RegExp("^hace (\\d+) horas\$"), "\$1 hours ago"),
   (RegExp("^hace (\\d+) días\$"), "\$1 days ago"),
