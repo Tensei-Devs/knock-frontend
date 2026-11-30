@@ -9,8 +9,8 @@ export interface MenuItem {
 }
 
 export const MENU: readonly MenuItem[] = [
-  { permission: 'verification:review', label: 'verificaciones', path: null },
-  { permission: 'reports:resolve', label: 'reportes', path: null },
+  { permission: 'verification:review', label: 'verificaciones', path: '/revision/verificaciones' },
+  { permission: 'reports:resolve', label: 'reportes', path: '/revision/reportes' },
   { permission: 'reviews:moderate', label: 'opiniones', path: null },
   { permission: 'catalog:manage', label: 'catalogo', path: null },
   { permission: 'metrics:read', label: 'metricas', path: null },

@@ -48,8 +48,12 @@ El panel lee `/config.json` al arrancar; `Caddyfile` lo arma con variables de Ra
 
 Además: en `knock-backend`, la variable de Terraform `panel_origin` (`Cors:Panel:Origen`) con el origen exacto del panel, y en Firebase el dominio del panel entre los dominios autorizados y el proveedor de teléfono activo.
 
+## Pantallas de negocio
+- **Revisión (spec 043):** `features/revision-de-verificaciones-y-reportes/` (`/revision/verificaciones` con `verification:review` y `/revision/reportes` con `reports:resolve`). **Las fotos no se muestran:** el enlace del backend entrega el archivo cifrado; el servicio lo descarta al recibirlo.
+- **Piezas comunes (`shared/`):** `RequestState` (petición, fallo y espera por `Retry-After`), `CursorList` (páginas por cursor sin repetidos), `app-request-status` (carga, vacío, error, sin conexión y espera) y `confirmAction` (confirmación antes de cambiar estado).
+
 ## Lo que falta
-- Pantallas de negocio (HU-067, HU-069 y HU-070).
+- Pantallas de opiniones y métricas; ver las fotos de verificación (falta un paso de descifrado en el backend).
 - E2E con Firebase y la API reales (cuenta de semilla con TOTP), mutación con StrykerJS y comprobación de los encabezados en el entorno desplegado.
 
 ## Comandos

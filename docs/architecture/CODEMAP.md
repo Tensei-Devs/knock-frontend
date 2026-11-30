@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T15:29:39Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T15:51:56Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -35,13 +35,14 @@
 | `notificaciones` | -, core, data | 19 | 32 | 52 |
 | `oficios` | -, data, domain, presentation | 15 | 23 | 20 |
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
-| `panel` | -, shared | 4 | 2 | 2 |
+| `panel` | -, shared | 9 | 8 | 11 |
 | `permisos` | core | 2 | 4 | 4 |
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 32 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
 | `red` | core | 11 | 8 | 26 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 21 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -602,7 +603,7 @@
 **core**
 
 - `panel/src/app/core/layout/app-shell.component.ts` — class `AppShellComponent`
-  - `logout()`:40
+  - `logout()`:38
 - `panel/src/app/core/layout/menu.ts` — interface `MenuItem`
   - `menuFor()`:20
 
@@ -947,6 +948,15 @@
 
 **shared**
 
+- `panel/src/app/shared/confirm-dialog.component.ts` — interface `Confirmation`, class `ConfirmDialogComponent`
+  - `confirmAction()`:34
+- `panel/src/app/shared/cursor-list.ts` — interface `Page`, class `CursorList`
+  - `reload()`:25, `next()`:34, `update()`:46, `destroy()`:52
+- `panel/src/app/shared/day-range.ts` — —
+  - `dayStart()`:2, `dayEnd()`:6
+- `panel/src/app/shared/request-state.ts` — class `RequestState`
+  - `discard()`:39, `destroy()`:45
+- `panel/src/app/shared/request-status.component.ts` — class `RequestStatusComponent`
 - `panel/src/app/shared/retry-wait.ts` — class `RetryWait`
   - `start()`:14, `stop()`:25
 
@@ -1083,6 +1093,42 @@
   - `build()`:15, `reintentar()`:21, `cursorDe()`:24, `pedirPagina()`:27, `unirPaginas()`:32, `desbloquear()`:41
 - `app/lib/features/reportes/presentation/mis_reportes_controller.dart` — class `MisReportesController`
   - `build()`:13, `reintentar()`:19, `cursorDe()`:22, `pedirPagina()`:25, `unirPaginas()`:30, `apelar()`:37
+
+### revision-de-verificaciones-y-reportes
+
+**-**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/revision.routes.ts` — —
+
+**components**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/components/decision-form.component.ts` — interface `DecisionValue`, class `DecisionFormComponent`
+  - `reasonError()`:63, `submit()`:68
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/components/filtros-cola.component.ts` — class `FiltrosColaComponent`
+  - `submit()`:40
+
+**models**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
+  - `isValidReason()`:49
+
+**pages**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
+  - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
+  - `ngOnDestroy()`:48, `load()`:53, `decide()`:60
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
+  - `ngOnDestroy()`:52, `apply()`:56
+
+**services**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/cola.ts` — type `Query`
+  - `readQueue()`:16
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
+  - `report()`:10, `list()`:20, `decide()`:29
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
+  - `summary()`:10, `list()`:20, `open()`:33, `decide()`:43
 
 ### router
 
