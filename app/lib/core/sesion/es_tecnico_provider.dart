@@ -1,3 +1,4 @@
+import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,11 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Empieza en falso: por defecto la cuenta es de cliente
 /// (FUNCIONES_Y_FLUJOS §2). Vive solo en memoria. Es un indicador de
 /// interfaz, **no** un control de seguridad: la autorización real la hace la
-/// API. Con la API real toma el valor de `esTecnico` de `GET /me` al cargar el
-/// perfil; sin ella lo cambia el flujo de ejemplo.
+/// API. Con la API real lo dice el servidor al cargar el perfil (`esTecnico` de
+/// `GET /me` y, si viene en falso, `GET /tecnicos/me`) y se olvida al abrir o
+/// cerrar sesión; sin ella lo cambia el flujo de ejemplo.
 class EsTecnicoNotifier extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() {
+    // Al abrir o cerrar una sesión el rol de la cuenta anterior se olvida.
+    ref.watch(sesionIniciadaProvider);
+    return false;
+  }
 
   /// Cambia el indicador. Solo lo usa el interruptor de prueba de Mi cuenta.
   void cambiar({required bool esTecnico}) => state = esTecnico;
