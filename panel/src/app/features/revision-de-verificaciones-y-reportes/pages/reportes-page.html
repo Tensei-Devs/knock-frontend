@@ -1,0 +1,79 @@
+<main class="screen">
+  <h1>{{ t.revision.reportes }}</h1>
+  <app-filtros-cola
+    [classLabel]="t.revision.gravedad"
+    [classes]="severities"
+    [states]="states"
+    (apply)="apply($event)"
+  />
+
+  @for (report of list.items(); track report.id) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <h2>{{ report.motivo }}</h2>
+        <p class="text">{{ report.descripcion }}</p>
+        <dl>
+          <dt>{{ t.revision.identificador }}</dt>
+          <dd>{{ report.id }}</dd>
+          <dt>{{ t.revision.estado }}</dt>
+          <dd>{{ t.revision.valores[report.estado] || report.estado }}</dd>
+          <dt>{{ t.revision.gravedad }}</dt>
+          <dd>{{ report.gravedad ? t.revision.valores[report.gravedad] : '—' }}</dd>
+          <dt>{{ t.revision.prioridad }}</dt>
+          <dd>{{ report.prioridad ? t.revision.valores[report.prioridad] : '—' }}</dd>
+          <dt>{{ t.revision.creado }}</dt>
+          <dd>{{ report.creadoEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+        </dl>
+
+        @if (selected() !== report.id) {
+          <button
+            mat-stroked-button
+            type="button"
+            [attr.aria-label]="t.revision.resolver + ' ' + report.id"
+            (click)="select(report.id)"
+          >
+            {{ t.revision.resolver }}
+          </button>
+        } @else if (result(); as done) {
+          <div role="status">
+            <p>{{ t.revision.registrada }}</p>
+            <dl>
+              <dt>{{ t.revision.identificador }}</dt>
+              <dd>{{ done.id }}</dd>
+              <dt>{{ t.revision.estado }}</dt>
+              <dd>{{ t.revision.valores[done.estado] || done.estado }}</dd>
+              <dt>{{ t.revision.gravedad }}</dt>
+              <dd>{{ t.revision.valores[done.gravedad] || done.gravedad }}</dd>
+              <dt>{{ t.revision.respuesta }}</dt>
+              <dd>{{ t.revision.valores[done.respuesta] || done.respuesta }}</dd>
+              <dt>{{ t.revision.prioridad }}</dt>
+              <dd>{{ t.revision.valores[done.prioridad] || done.prioridad }}</dd>
+            </dl>
+          </div>
+        } @else {
+          <app-decision-form
+            [legend]="t.revision.gravedad"
+            [choices]="severities"
+            [missingChoice]="t.revision.gravedadRequerida"
+            [reasonRequiredFor]="severities"
+            [disabled]="sending.busy() || sending.wait.active()"
+            (decide)="decide(report.id, $event)"
+          />
+          <app-request-status [state]="sending" [codes]="codes" [retryable]="false" />
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <app-request-status
+    [state]="list.state"
+    [empty]="list.empty()"
+    [emptyText]="t.revision.sinReportes"
+    (retry)="list.next()"
+  />
+  @if (list.hasMore() && !list.state.failure()) {
+    <button mat-stroked-button type="button" [disabled]="list.state.busy()" (click)="list.next()">
+      {{ t.comun.cargarMas }}
+    </button>
+  }
+</main>

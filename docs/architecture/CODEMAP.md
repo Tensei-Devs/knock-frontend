@@ -1,42 +1,49 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T14:34:55Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T15:59:24Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
 
 | Módulo | Capas | Archivos | Tipos | Métodos públicos |
 |---|---|---|---|---|
+| `acceso` | -, pages | 5 | 7 | 10 |
 | `actividad` | -, data, domain, presentation | 54 | 142 | 170 |
 | `app` | - | 3 | 2 | 5 |
 | `asistente` | -, data, domain, presentation | 5 | 14 | 13 |
+| `auth` | core | 8 | 11 | 21 |
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
-| `config` | core | 11 | 0 | 1 |
+| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 19 |
+| `config` | core | 12 | 2 | 5 |
 | `cuenta` | -, data, domain, presentation | 27 | 43 | 56 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
 | `entrada` | -, domain, presentation | 9 | 14 | 27 |
 | `errores` | core | 3 | 33 | 3 |
+| `errors` | core | 1 | 2 | 4 |
 | `explorar` | -, data, domain, presentation | 7 | 11 | 7 |
-| `home` | -, components, pages | 3 | 2 | 0 |
+| `home` | -, pages | 2 | 1 | 0 |
+| `i18n` | core | 1 | 0 | 2 |
 | `inicio` | -, data, domain, presentation | 34 | 72 | 58 |
 | `l10n` | - | 3 | 4 | 249 |
-| `layout` | core | 1 | 1 | 0 |
+| `layout` | core | 2 | 2 | 2 |
+| `locale` | - | 2 | 1 | 0 |
 | `maqueta` | - | 76 | 367 | 669 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 19 | 32 | 52 |
 | `oficios` | -, data, domain, presentation | 15 | 23 | 20 |
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
-| `panel` | - | 3 | 1 | 0 |
+| `panel` | -, shared | 9 | 8 | 11 |
 | `permisos` | core | 2 | 4 | 4 |
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 32 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
 | `red` | core | 11 | 8 | 26 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 21 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -62,6 +69,21 @@
 - `Visita`: `app/lib/features/actividad/domain/visita.dart:100`, `app/lib/features/maqueta/tecnico_estado.dart:153`
 
 ## Índice por módulo
+
+### acceso
+
+**-**
+
+- `panel/src/app/features/acceso/acceso.routes.ts` — —
+
+**pages**
+
+- `panel/src/app/features/acceso/pages/acceso-page.ts` — type `Step`, type `Feedback`, class `AccesoPage`
+  - `isConfigured()`:256, `ngOnDestroy()`:102, `onlyDigits()`:106, `sendSms()`:110, `confirmSms()`:118, `enter()`:125, `retry()`:132
+- `panel/src/app/features/acceso/pages/activacion-page.ts` — type `View`, class `ActivacionPage`
+  - `secretOf()`:94, `ngOnDestroy()`:55, `activate()`:60
+- `panel/src/app/features/acceso/pages/sin-acceso-page.ts` — class `SinAccesoPage`
+- `panel/src/app/features/acceso/pages/sin-permiso-page.ts` — class `SinPermisoPage`
 
 ### actividad
 
@@ -209,6 +231,27 @@
 - `app/lib/features/asistente/presentation/asistente_controller.dart` — class `TurnoController`, class `ResumenController`, class `BorradorController`, typedef `ConsultaDeRango`, class `RangoController`, class `BitacoraController`
   - `build()`:14, `enviar()`:19, `build()`:40, `build()`:58, `build()`:78, `build()`:98, `guardar()`:104
 
+### auth
+
+**core**
+
+- `panel/src/app/core/auth/activation-token.ts` — interface `ActivationLink`
+  - `takeActivationLink()`:20
+- `panel/src/app/core/auth/almacen-sesion.ts` — interface `PanelSession`, class `SessionStore`
+  - `open()`:22, `clear()`:31, `accessToken()`:36, `has()`:40
+- `panel/src/app/core/auth/auth.interceptor.ts` — —
+  - `authInterceptor()`:18
+- `panel/src/app/core/auth/firebase-phone.service.ts` — interface `SmsChallenge`, type `FirebaseSdk`, class `FirebasePhoneService`
+  - `sendCode()`:36
+- `panel/src/app/core/auth/inactividad.service.ts` — class `InactividadService`
+  - `start()`:18, `stop()`:29
+- `panel/src/app/core/auth/permiso.ts` — type `Permission`
+  - `knownPermissions()`:13
+- `panel/src/app/core/auth/permisos.guard.ts` — —
+  - `requireSession()`:7, `sessionGuard()`:18, `permisosGuard()`:24
+- `panel/src/app/core/auth/sesion-panel.service.ts` — type `EndReason`, type `RenewOutcome`, class `SesionPanelService`
+  - `verifyPhone()`:45, `verifyTotp()`:49, `activate()`:56, `restore()`:61, `renew()`:66, `logout()`:71, `end()`:81, `reset()`:96
+
 ### bandeja_avisos
 
 **-**
@@ -267,6 +310,37 @@
 - `app/lib/core/cache/revalidador_etag.dart` — enum `OrigenCache`, class `RespuestaCache`, class `RevalidadorEtag`
   - `leerGuardado()`:52
 
+### catalogo-de-oficios
+
+**-**
+
+- `panel/src/app/features/catalogo-de-oficios/catalogo.routes.ts` — —
+
+**components**
+
+- `panel/src/app/features/catalogo-de-oficios/components/catalogo-nav.component.ts` — class `CatalogoNavComponent`
+- `panel/src/app/features/catalogo-de-oficios/components/conteos.component.ts` — interface `Count`, class `ConteosComponent`
+  - `ngOnInit()`:42, `ngOnDestroy()`:46
+- `panel/src/app/features/catalogo-de-oficios/components/oficio-form.component.ts` — class `OficioFormComponent`
+  - `text()`:39, `ngOnInit()`:84, `submit()`:94
+
+**models**
+
+- `panel/src/app/features/catalogo-de-oficios/models/catalogo.ts` — type `Trade`, interface `RequestedTrade`, interface `WaitlistZone`, interface `TradeDraft`
+  - `phrasesOf()`:35, `arePhrasesValid()`:42
+
+**pages**
+
+- `panel/src/app/features/catalogo-de-oficios/pages/espera-page.ts` — class `EsperaPage`
+- `panel/src/app/features/catalogo-de-oficios/pages/oficios-page.ts` — interface `Editing`, class `OficiosPage`
+  - `ngOnDestroy()`:68, `load()`:73, `edit()`:80, `close()`:86, `save()`:91
+- `panel/src/app/features/catalogo-de-oficios/pages/pedidos-page.ts` — class `PedidosPage`
+
+**services**
+
+- `panel/src/app/features/catalogo-de-oficios/services/catalogo.service.ts` — class `CatalogoService`
+  - `trade()`:10, `fields()`:27, `list()`:47, `create()`:52, `update()`:58, `requested()`:65, `waitlist()`:73
+
 ### config
 
 **core**
@@ -283,6 +357,8 @@
 - `app/lib/core/config/notificaciones_push.dart` — —
 - `app/lib/core/config/subida_de_fotos.dart` — —
 - `app/lib/core/config/sugerencia_oficio.dart` — —
+- `panel/src/app/core/config/panel-config.ts` — interface `FirebaseWebConfig`, interface `PanelConfig`
+  - `apiOrigin()`:21, `firebaseConfig()`:34, `parsePanelConfig()`:40, `loadPanelConfig()`:46
 
 ### cuenta
 
@@ -416,6 +492,13 @@
 - `app/lib/core/errores/mensajes_failure.dart` — —
   - `mensajeDeFailure()`:7
 
+### errors
+
+**core**
+
+- `panel/src/app/core/errors/api-error.ts` — interface `ApiFailure`, interface `HttpErrorLike`
+  - `isHttpError()`:17, `codeOf()`:25, `secondsOf()`:30, `toApiFailure()`:35
+
 ### explorar
 
 **-**
@@ -447,13 +530,16 @@
 
 - `panel/src/app/features/home/home.routes.ts` — —
 
-**components**
-
-- `panel/src/app/features/home/components/static-menu.component.ts` — class `StaticMenuComponent`
-
 **pages**
 
 - `panel/src/app/features/home/pages/home-page.component.ts` — class `HomePageComponent`
+
+### i18n
+
+**core**
+
+- `panel/src/app/core/i18n/texts.ts` — —
+  - `pickCatalog()`:5, `format()`:16
 
 ### inicio
 
@@ -549,6 +635,16 @@
 **core**
 
 - `panel/src/app/core/layout/app-shell.component.ts` — class `AppShellComponent`
+  - `logout()`:38
+- `panel/src/app/core/layout/menu.ts` — interface `MenuItem`
+  - `menuFor()`:20
+
+### locale
+
+**-**
+
+- `panel/src/locale/en.ts` — —
+- `panel/src/locale/es.ts` — type `Catalog`
 
 ### maqueta
 
@@ -882,6 +978,20 @@
 - `panel/src/app/app.ts` — class `App`
 - `panel/src/main.ts` — —
 
+**shared**
+
+- `panel/src/app/shared/confirm-dialog.component.ts` — interface `Confirmation`, class `ConfirmDialogComponent`
+  - `confirmAction()`:34
+- `panel/src/app/shared/cursor-list.ts` — interface `Page`, class `CursorList`
+  - `reload()`:25, `next()`:34, `update()`:46, `destroy()`:52
+- `panel/src/app/shared/day-range.ts` — —
+  - `dayStart()`:2, `dayEnd()`:6
+- `panel/src/app/shared/request-state.ts` — class `RequestState`
+  - `discard()`:39, `destroy()`:45
+- `panel/src/app/shared/request-status.component.ts` — class `RequestStatusComponent`
+- `panel/src/app/shared/retry-wait.ts` — class `RetryWait`
+  - `start()`:14, `stop()`:25
+
 ### permisos
 
 **core**
@@ -1015,6 +1125,42 @@
   - `build()`:15, `reintentar()`:21, `cursorDe()`:24, `pedirPagina()`:27, `unirPaginas()`:32, `desbloquear()`:41
 - `app/lib/features/reportes/presentation/mis_reportes_controller.dart` — class `MisReportesController`
   - `build()`:13, `reintentar()`:19, `cursorDe()`:22, `pedirPagina()`:25, `unirPaginas()`:30, `apelar()`:37
+
+### revision-de-verificaciones-y-reportes
+
+**-**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/revision.routes.ts` — —
+
+**components**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/components/decision-form.component.ts` — interface `DecisionValue`, class `DecisionFormComponent`
+  - `reasonError()`:63, `submit()`:68
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/components/filtros-cola.component.ts` — class `FiltrosColaComponent`
+  - `submit()`:40
+
+**models**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
+  - `isValidReason()`:49
+
+**pages**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
+  - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
+  - `ngOnDestroy()`:48, `load()`:53, `decide()`:60
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
+  - `ngOnDestroy()`:52, `apply()`:56
+
+**services**
+
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/cola.ts` — type `Query`
+  - `readQueue()`:16
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
+  - `report()`:10, `list()`:20, `decide()`:29
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
+  - `summary()`:10, `list()`:20, `open()`:33, `decide()`:43
 
 ### router
 
