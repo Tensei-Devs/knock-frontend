@@ -1153,3 +1153,8 @@
 - **Decisión:** una zona de «Explorar de todos modos» es de ejemplo y no se guarda como la colonia de la persona.
 - **Pendiente:** caché de 10 minutos bajo `catalogo/zonas/` (CA-09; hoy se revalida con `ETag` en cada consulta), `knock.zona` y `borrarZonaLocal()` (R-10, R-16, CA-13), tarjeta «Elige tu zona» (CA-06), cambiar la zona desde Inicio con el selector real (D-09: la hoja usa colonias fijas y no guarda), textos distintos para sin conexión y 5xx, y el paso de zona en `completar_perfil_screen`.
 - **A evitar:** mandar `maq.user.col` en el `PUT`: arranca con una colonia de ejemplo.
+## 2026-11-29 — Enmiendas 029 CA-08 y 036 CA-10: 401 en rutas sin token (KNOCK-266)
+- **Avance:** notas sin firma que limitan el cierre de sesión por 401 a las peticiones enviadas con token.
+- **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
+- **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
+- **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
