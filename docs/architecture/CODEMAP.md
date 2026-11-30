@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T18:03:02Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T18:17:05Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -651,7 +651,7 @@
 **-**
 
 - `app/lib/features/maqueta/actividad_real.dart` — class `MensajeDeServicio`, class `AvisoDeMensajes`, class `ErrorDeSolicitudes`, class `PieDeActividad`, class `AlLlegarAlFinal`
-  - `tarjetaReal()`:25, `build()`:163, `build()`:221, `build()`:245, `build()`:281, `build()`:313
+  - `tarjetaReal()`:25, `build()`:164, `build()`:222, `build()`:246, `build()`:282, `build()`:314
 - `app/lib/features/maqueta/agenda_real.dart` — class `AgendaReal`
   - `build()`:23
 - `app/lib/features/maqueta/ampliar_real.dart` — class `AmpliarSolicitudReal`, enum `_Paso`, class `_AmpliarState`

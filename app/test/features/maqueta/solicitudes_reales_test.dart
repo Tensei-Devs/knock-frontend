@@ -35,6 +35,7 @@ class _Solicitudes extends SolicitudesFalsas {
   int listados = 0;
   final detallesPedidos = <String>[];
   Failure? falloAlObtener;
+  Completer<void>? esperaDetalle;
   bool cancelada = false;
   final cancelaciones = <String>[];
   MotivoCancelacion? motivoEnviado;
@@ -72,6 +73,7 @@ class _Solicitudes extends SolicitudesFalsas {
   @override
   Future<Solicitud> obtener(String id) async {
     detallesPedidos.add(id);
+    await esperaDetalle?.future;
     if (falloAlObtener != null) throw falloAlObtener!;
     return _solicitud(
       id: id,
@@ -312,6 +314,32 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('CA_025_12 Volver a pedir desde Actividad espera el detalle', (
+      tester,
+    ) async {
+      final respuesta = Completer<void>();
+      final repo =
+          _Solicitudes([
+              [_solicitud(estado: EstadoSolicitud.vencida)],
+            ])
+            ..estadoDetalle = EstadoSolicitud.vencida
+            ..permiteRepetir = true
+            ..esperaDetalle = respuesta;
+      await _abrir(tester, repo);
+      await tester.tap(find.text('Volver a pedir'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Volver a pedir'), findsOneWidget);
+      respuesta.complete();
+      await asentarMaqueta(tester);
+      expect(
+        find.widgetWithText(TextField, 'Gotea la llave del baño desde ayer'),
+        findsOneWidget,
+      );
+      expect(repo.detallesPedidos, [_idUno]);
+      expect(maq.req?.day, -1);
+      expect(maq.req?.slot, 1);
     });
 
     testWidgets('CA_045_13 la lista no desborda a 364 dp con letra 1.3', (
