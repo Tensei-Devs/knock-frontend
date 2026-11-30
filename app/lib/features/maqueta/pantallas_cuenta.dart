@@ -504,7 +504,7 @@ void editarDatos(BuildContext context) {
           maq.toast('Datos actualizados');
         }),
       ]);
-    }).whenComplete(() {
+    }, sensible: true).whenComplete(() {
       name.dispose();
       addr.dispose();
     }),
@@ -525,7 +525,11 @@ bool _numeroConServidor(BuildContext context, {required bool recuperar}) {
 void cambiarNumero(BuildContext context, {required bool recuperar}) {
   if (_numeroConServidor(context, recuperar: recuperar)) {
     unawaited(
-      hoja<void>(context, (_, _) => HojaDeNumeroReal(recuperar: recuperar)),
+      hoja<void>(
+        context,
+        (_, _) => HojaDeNumeroReal(recuperar: recuperar),
+        sensible: true,
+      ),
     );
     return;
   }
@@ -846,7 +850,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
             ],
           ]);
       }
-    }).whenComplete(() {
+    }, sensible: true).whenComplete(() {
       cOld.dispose();
       cNew.dispose();
       cCode.dispose();

@@ -1,5 +1,6 @@
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/plataforma/captura_en_recientes.dart';
+import 'package:app/core/plataforma/ventana_segura.dart';
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/enlaces/enlaces.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../soporte/accesibilidad.dart';
 import '../../../soporte/pantalla_maqueta.dart';
+import '../../../soporte/ventana_segura_falsa.dart';
 
 const _id = 'vvvvvvvvvvvvvvvvvvvvvvvv';
 
@@ -93,9 +95,12 @@ void main() {
     captura = _CapturaFalsa();
   });
 
+  /// Con [canalesReales], la miniatura de recientes y la ventana segura usan
+  /// sus implementaciones de Android sobre el canal simulado (spec 048, CA-06).
   Future<ProviderContainer> montar(
     WidgetTester tester, {
     bool avisoDisponible = true,
+    bool canalesReales = false,
   }) async {
     final contenedor = ProviderContainer(
       overrides: [
@@ -104,7 +109,11 @@ void main() {
           VisitaLocalRepositorySeguro(almacen),
         ),
         abridorDeEnlacesProvider.overrideWithValue(enlaces),
-        capturaEnRecientesProvider.overrideWithValue(captura),
+        capturaEnRecientesProvider.overrideWithValue(
+          canalesReales ? const CapturaEnRecientesAndroid() : captura,
+        ),
+        if (!canalesReales)
+          ventanaSeguraProvider.overrideWithValue(VentanaSeguraFalsa()),
         avisoDeConfianzaDisponibleProvider.overrideWithValue(avisoDisponible),
         relojSolicitudProvider.overrideWithValue(() => DateTime(2026, 11, 12)),
       ],
@@ -196,6 +205,43 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       expect(captura.llamadas, [false, true]);
+    });
+
+    testWidgets('CA_048_06 la ventana segura y la miniatura de recientes '
+        'conviven y salir de la visita quita las dos', (tester) async {
+      final llamadas = <(String, Object?)>[];
+      simularCanalDePantalla((llamada) async {
+        llamadas.add((llamada.method, llamada.arguments));
+        return null;
+      });
+      visitas.visita = _visita();
+      final c = await montar(tester, canalesReales: true);
+      expect(find.text('Tu código'), findsWidgets);
+      expect(c.read(contadorDeVentanaSeguraProvider).marcada, isTrue);
+      expect(
+        llamadas,
+        unorderedEquals([
+          ('capturaEnRecientes', false),
+          ('ventanaSegura', true),
+        ]),
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(c.read(contadorDeVentanaSeguraProvider).marcada, isFalse);
+      expect(llamadas, hasLength(4));
+      expect(
+        llamadas.sublist(2),
+        unorderedEquals([
+          ('capturaEnRecientes', true),
+          ('ventanaSegura', false),
+        ]),
+      );
+      // Lo último de cada método deja la ventana como antes de entrar.
+      Object? ultimo(String metodo) =>
+          llamadas.lastWhere((l) => l.$1 == metodo).$2;
+      expect(ultimo('capturaEnRecientes'), isTrue);
+      expect(ultimo('ventanaSegura'), isFalse);
     });
   });
 
