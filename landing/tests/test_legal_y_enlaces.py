@@ -159,3 +159,10 @@ class RevisionLegal(unittest.TestCase):
         texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
         self.assertIn("aplicación Knock", texto)
         self.assertIn("motivos de seguridad", texto)
+
+    def test_los_plazos_que_dependen_de_una_actualizacion_estan_separados_y_dicen_su_estado(self):
+        texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
+        self.assertIn("todavía no funcionan en el servicio publicado", texto)
+        for plazo in ("180 días", "730 días", "365 días"):
+            self.assertIn(plazo, texto)
+        self.assertIn("plazos-pendientes", leer("privacidad/index.html"))
