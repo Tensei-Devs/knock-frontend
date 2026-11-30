@@ -83,6 +83,18 @@ final subidaDeFotoDeTrabajoProvider = Provider<Future<String> Function(String)>(
   ).subir,
 );
 
+/// Subida de la foto pública del perfil del técnico (spec 036, PUT
+/// `tecnicos/me`; backend 032): devuelve la dirección `https` que se guarda en
+/// `fotoUrl`. Va tras el interruptor de la subida de fotos.
+final subidaDeFotoDePerfilProvider = Provider<Future<String> Function(String)>(
+  (ref) => SubidaDeFotosApi(
+    transporte: ref.watch(transporteApiProvider),
+    url: ref.watch(urlApiProvider),
+    almacenamiento: ref.watch(transporteDeSubidasProvider),
+    proposito: 'perfil',
+  ).subirPublica,
+);
+
 /// Una sola instancia en memoria para solicitudes y visitas, para que la
 /// visita salga de la cita que se eligió (backend 021 y 022).
 final _datosDePruebaProvider = Provider<SolicitudRepositoryDePrueba>(

@@ -89,6 +89,22 @@ class _Resumen extends StatelessWidget {
     };
     return CardK(
       child: stack([
+        // KNOCK-302: la foto que el técnico subió desde su perfil.
+        if (perfil.fotoUrl case final foto?)
+          Center(
+            child: Semantics(
+              image: true,
+              label: l.tecnicoFotoDePerfil,
+              child: ExcludeSemantics(
+                child: Av(
+                  ini: initials(perfil.nombre),
+                  color: const Color(0xFF2A5568),
+                  size: 88,
+                  photoUrl: foto,
+                ),
+              ),
+            ),
+          ),
         if (perfil.nombreNegocio case final negocio?) bT(negocio),
         sMut(
           [
