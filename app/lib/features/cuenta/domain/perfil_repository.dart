@@ -1,5 +1,9 @@
 import 'package:app/features/cuenta/domain/perfil.dart';
 
+/// La zona que la persona confirmó (spec 017, R-06). Nunca lleva coordenadas
+/// ni la dirección.
+typedef ZonaDelPerfil = ({String colonia, String codigoPostal});
+
 /// Fuente del perfil y de la sesión de la cuenta.
 ///
 /// La implementación real usa `GET/PUT /api/v1/me` y
@@ -10,8 +14,9 @@ abstract interface class PerfilRepository {
   /// `GET /me`.
   Future<Perfil> obtener();
 
-  /// `PUT /me`: guarda el nombre y devuelve el perfil guardado.
-  Future<Perfil> guardarNombre(String nombre);
+  /// `PUT /me`: guarda el nombre y, si la hay, la [zona] confirmada, y
+  /// devuelve el perfil guardado. Sin [zona] se conserva la que ya tenía.
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona});
 
   /// Revoca la sesión y borra lo guardado de la cuenta (HU-004 CA2). Pase lo
   /// que pase con la red, la sesión local queda cerrada.
