@@ -425,7 +425,6 @@ void main() {
       tester,
       visitas,
       solicitud: _solicitud(clave: 'mec', nombre: 'Mecánica'),
-      boton: 'Ver cita y cómo llegar',
     );
     expect(
       find.text(
