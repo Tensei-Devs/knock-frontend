@@ -1,4 +1,6 @@
-# Servidor estático del panel (spec 003, R-02 y R-03). Railway termina el HTTPS y reenvía a este puerto.
+# Servidor estático del panel (spec 003, R-02 y R-03; spec 023, R-14). Railway termina el HTTPS y reenvía a este puerto.
+# Variables del despliegue (ninguna es un secreto): KNOCK_API_URL, KNOCK_FIREBASE_API_KEY, KNOCK_FIREBASE_AUTH_DOMAIN,
+# KNOCK_FIREBASE_PROJECT_ID y KNOCK_FIREBASE_APP_ID.
 {
 	admin off
 	auto_https off
@@ -10,6 +12,13 @@
 	try_files {path} /index.html
 	file_server
 
+	# Configuración que el panel lee al arrancar. Sin las variables, el panel arranca «sin configurar».
+	handle /config.json {
+		header Content-Type application/json
+		header Cache-Control "no-store"
+		respond `{"apiUrl":"{$KNOCK_API_URL}","firebase":{"apiKey":"{$KNOCK_FIREBASE_API_KEY}","authDomain":"{$KNOCK_FIREBASE_AUTH_DOMAIN}","projectId":"{$KNOCK_FIREBASE_PROJECT_ID}","appId":"{$KNOCK_FIREBASE_APP_ID}"}}`
+	}
+
 	header {
 		X-Robots-Tag "noindex, nofollow, noarchive"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -17,7 +26,8 @@
 		X-Frame-Options "DENY"
 		Referrer-Policy "no-referrer"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		# connect-src, script-src y frame-src admiten solo la API configurada, Firebase Auth y su reCAPTCHA.
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' {$KNOCK_API_URL} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 		-Server
 	}
 

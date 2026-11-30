@@ -1,0 +1,70 @@
+import type { Catalog } from './es';
+
+/** English catalog of the panel; same shape as the Spanish one (the compiler checks it). */
+export const EN: Catalog = {
+  app: {
+    titulo: 'Panel Knock',
+    sinConfigurar: 'The panel is not configured. Tell whoever deploys it.',
+  },
+  acceso: {
+    titulo: 'Sign in to the panel',
+    paso: 'Step {n} of 3',
+    celular: 'Mobile number (10 digits)',
+    celularInvalido: 'Type the 10 digits of your mobile number.',
+    enviarSms: 'Send code',
+    codigoSms: 'SMS code',
+    continuar: 'Continue',
+    codigoTotp: 'Code from your authenticator app',
+    codigoInvalido: 'Type the 6 digits of the code.',
+    entrar: 'Sign in',
+    enviando: 'Sending…',
+    errorGenerico: 'We could not verify your data. Start again.',
+    codigoIncorrecto: 'Wrong code. Check your authenticator app.',
+    intentos: '{n} attempts left',
+    desafioVencido: 'Your code expired. Start again.',
+    espera: 'Too many attempts. Wait {minutos} minutes.',
+    bloqueada: 'Account temporarily locked. Wait {minutos} minutes.',
+    noDisponible: 'The panel is not available right now. Try again in a few minutes.',
+    sinConexion: 'We could not connect',
+    reintentar: 'Retry',
+  },
+  sesion: {
+    permisosCambiaron: 'Your permissions changed. Sign in again.',
+    terminada: 'Your session ended. Sign in again.',
+  },
+  panel: {
+    salir: 'Sign out',
+    inactividad: 'We closed your session due to inactivity',
+    secciones: 'Panel sections',
+    bienvenida: 'Choose a section from the menu.',
+    sinSecciones: 'Your account has no sections assigned.',
+    menu: {
+      verificaciones: 'Verifications',
+      reportes: 'Reports',
+      opiniones: 'Reviews',
+      catalogo: 'Trade catalog',
+      metricas: 'Metrics',
+    },
+    pendiente: 'Screen pending',
+  },
+  sinPermiso: {
+    titulo: 'You do not have permission for this section',
+    detalle: 'If you need it, ask whoever manages the panel accounts.',
+    volver: 'Back to the start',
+  },
+  sinAcceso: {
+    titulo: 'This account has no access to the panel',
+    detalle: 'The panel is only for registered accounts of the Knock team.',
+    volver: 'Back to the sign-in screen',
+  },
+  activacion: {
+    titulo: 'Activate the second factor',
+    cargando: 'Preparing your code…',
+    instrucciones: 'Scan the code with your authenticator app or type the key.',
+    qr: 'QR code for your authenticator app',
+    clave: 'Key',
+    unaVez: 'This key is shown only once.',
+    enlaceInvalido: 'This link no longer works. Ask for a new one.',
+    irAlAcceso: 'Go to the sign-in screen',
+  },
+};
