@@ -55,9 +55,10 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
   ({String col, String cp, String muni, bool out, bool approx, bool ejemplo})?
   zone;
   List<String> opciones = const [];
+  List<Colonia> coloniasDeZona = const [];
 
   /// La colonia confirmada, que viaja en `PUT /me` (spec 017, R-06).
-  ZonaDelPerfil? confirmada;
+  Colonia? confirmada;
   bool zonaSinGuardar = false;
   bool zbusy = false, cpOpen = false;
   String zerr = '';
@@ -172,6 +173,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         }
         final c = r.colonias.first;
         opciones = [for (final x in r.colonias) x.nombre];
+        coloniasDeZona = r.colonias;
         zone = (
           col: c.nombre,
           cp: c.cp,
@@ -258,6 +260,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         final c = r.colonia;
         if (r.enCobertura && c != null) {
           opciones = [c.nombre];
+          coloniasDeZona = [c];
           zone = (
             col: c.nombre,
             cp: c.cp,
@@ -289,9 +292,11 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
     });
     final nm = _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     final zona = confirmada;
-    final err = await ref
-        .read(perfilControllerProvider.notifier)
-        .guardarNombre(nm, zona: zona);
+    // Con colonia confirmada también queda en `knock.zona` (R-10).
+    final perfil = ref.read(perfilControllerProvider.notifier);
+    final err = zona == null
+        ? await perfil.guardarNombre(nm)
+        : await perfil.guardarZonaElegida(nm, zona);
     if (!mounted) return;
     // Con colonia, un rechazo (422) es de la colonia (spec 017, CA-E01): se
     // vuelve a elegirla o se sigue con «Ahora no».
@@ -620,7 +625,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             setState(() {
               confirmada = z.ejemplo
                   ? null
-                  : (colonia: z.col, codigoPostal: z.cp);
+                  : coloniasDeZona.where((c) => c.nombre == z.col).firstOrNull;
               zonaSinGuardar = false;
               generalErr = null;
               step = 'photo';

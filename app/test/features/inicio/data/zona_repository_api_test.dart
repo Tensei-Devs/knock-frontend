@@ -12,7 +12,7 @@ import '../../../soporte/api_falsa.dart';
 
 const _cuerpo = {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {'id': '1', 'nombre': 'Centro', 'cp': '42800', 'municipio': 'Tula'},
   ],
@@ -84,7 +84,11 @@ void main() {
     await repo.porCodigoPostal('42800');
     reloj = reloj.add(const Duration(minutes: 11));
     api.responder = (_) => jsonOk(
-      {'enCobertura': false, 'ciudadPiloto': false, 'colonias': <Object>[]},
+      {
+        'enCobertura': false,
+        'ciudadPiloto': 'Tula de Allende',
+        'colonias': <Object>[],
+      },
       h: {'etag': '"z2"'},
     );
 

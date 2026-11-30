@@ -1195,3 +1195,10 @@
 - **Decisión:** `ZonaRepositoryApi` va en un archivo nuevo y no en `zonas_repository_http.dart` para no chocar con el PR de la colonia confirmada; la caché usa `AlmacenCache` (spec 010) y no el revalidador porque este convierte el 422 y los 5xx en «sin conexión».
 - **Pendiente:** el paso de zona en `completar_perfil_screen` y cambiar la zona desde la tarjeta de la maqueta (D-09) dependen del guardado de la colonia en el perfil (PR de KNOCK-266); la maqueta aún no escribe `knock.zona`; `ZonasRepositoryHttp` queda solo para pruebas hasta que se unifique con `ZonaRepositoryApi`.
 - **A evitar:** poner `lat` o `lon` en una clave de caché; mandar `If-None-Match` por encima de la caché de respuestas del transporte sin aceptar el 304.
+
+## 2026-11-30 — Paso de zona, cambio desde Inicio y un solo repositorio (KNOCK-266, spec 017)
+- **Avance:** «Completar perfil» tiene un segundo paso de zona (selector, lista de colonias, confirmar o cambiar, «Ahora no» y lista de espera); Inicio y, con datos reales, la maqueta cambian la zona con el mismo selector (D-09). Todo guardado confirmado pasa por `guardarZonaElegida`: perfil y después `knock.zona`. La maqueta lee `knock.zona` si el perfil no trae colonia. `ZonasRepositoryHttp` se retiró y `ZonaRepositoryApi` tiene la espera de 15 s.
+- **Porqué:** el contrato y backend 023 mandan `ciudadPiloto` como texto y la app lo exigía booleano, así que toda consulta real por código postal fallaba como datos inválidos.
+- **Decisión:** sin cobertura por ubicación se dice «Todavía no llegamos a tu zona» y se pide el código postal, porque `colonias/en-punto` no devuelve la ciudad. La lista de ejemplo de la maqueta (sin cuenta o sin datos reales) no se guarda. La colonia que la maqueta detecta sola con la ubicación se muestra pero no se escribe en `knock.zona`, para no pisar la confirmada.
+- **Pendiente:** recorrido real en teléfono, revisión con lector de pantalla y prueba de datos del 422 de la lista de espera.
+- **A evitar:** escribir `knock.zona` antes de que el servidor acepte la colonia; deducir el tipo de un campo del contrato por el nombre.

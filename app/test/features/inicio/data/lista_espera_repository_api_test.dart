@@ -1,6 +1,6 @@
 // Spec 017 (R-15, CA-14): la lista de espera es idempotente por persona y
 // código postal; repetir el registro no es un error ni se reintenta.
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/lista_espera_repository_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
