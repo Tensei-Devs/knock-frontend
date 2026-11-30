@@ -2,3 +2,34 @@
   display: block;
   min-height: 100vh;
 }
+
+.spacer {
+  flex: 1;
+}
+
+.name {
+  margin-right: 1rem;
+  font: var(--mat-sys-body-medium);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.menu {
+  flex: 0 0 15rem;
+  padding: 0 0.5rem;
+}
+
+.pending {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.content {
+  flex: 1 1 20rem;
+  min-width: 0;
+}

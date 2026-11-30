@@ -1,0 +1,70 @@
+/** Catálogo de textos del panel en español (spec 023, §7 y R-12). `{nombre}` se sustituye al mostrar. */
+export const ES = {
+  app: {
+    titulo: 'Panel Knock',
+    sinConfigurar: 'El panel no está configurado. Avisa a quien lo despliega.',
+  },
+  acceso: {
+    titulo: 'Entrar al panel',
+    paso: 'Paso {n} de 3',
+    celular: 'Celular (10 dígitos)',
+    celularInvalido: 'Escribe los 10 dígitos de tu celular.',
+    enviarSms: 'Enviar código',
+    codigoSms: 'Código del SMS',
+    continuar: 'Continuar',
+    codigoTotp: 'Código de tu app de autenticación',
+    codigoInvalido: 'Escribe los 6 dígitos del código.',
+    entrar: 'Entrar',
+    enviando: 'Enviando…',
+    errorGenerico: 'No pudimos verificar tus datos. Vuelve a empezar.',
+    codigoIncorrecto: 'Código incorrecto. Revisa tu app de autenticación.',
+    intentos: 'Te quedan {n} intentos',
+    desafioVencido: 'Tu código venció. Vuelve a empezar.',
+    espera: 'Demasiados intentos. Espera {minutos} minutos.',
+    bloqueada: 'Cuenta bloqueada temporalmente. Espera {minutos} minutos.',
+    noDisponible: 'El panel no está disponible en este momento. Intenta en unos minutos.',
+    sinConexion: 'No pudimos conectar',
+    reintentar: 'Reintentar',
+  },
+  sesion: {
+    permisosCambiaron: 'Tus permisos cambiaron. Entra de nuevo.',
+    terminada: 'Tu sesión terminó. Entra de nuevo.',
+  },
+  panel: {
+    salir: 'Salir',
+    inactividad: 'Cerramos tu sesión por inactividad',
+    secciones: 'Secciones del panel',
+    bienvenida: 'Elige una sección del menú.',
+    sinSecciones: 'Tu cuenta no tiene secciones asignadas.',
+    menu: {
+      verificaciones: 'Verificaciones',
+      reportes: 'Reportes',
+      opiniones: 'Opiniones',
+      catalogo: 'Catálogo de oficios',
+      metricas: 'Métricas',
+    },
+    pendiente: 'Pantalla pendiente',
+  },
+  sinPermiso: {
+    titulo: 'No tienes permiso para esta sección',
+    detalle: 'Si necesitas verla, pide el permiso a quien administra las cuentas del panel.',
+    volver: 'Volver al inicio',
+  },
+  sinAcceso: {
+    titulo: 'Esta cuenta no tiene acceso al panel',
+    detalle: 'El panel es solo para cuentas del equipo de Knock dadas de alta.',
+    volver: 'Volver a la pantalla de acceso',
+  },
+  activacion: {
+    titulo: 'Activar el segundo factor',
+    cargando: 'Preparando tu código…',
+    instrucciones: 'Escanea el código con tu app de autenticación o escribe la clave.',
+    qr: 'Código QR para tu app de autenticación',
+    clave: 'Clave',
+    unaVez: 'Esta clave se muestra una sola vez.',
+    enlaceInvalido: 'Este enlace ya no sirve. Pide uno nuevo.',
+    irAlAcceso: 'Ir a la pantalla de acceso',
+  },
+};
+
+export type Catalog = typeof ES;

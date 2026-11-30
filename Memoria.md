@@ -1257,3 +1257,12 @@
 - **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
 - **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
 - **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
+
+## 2026-11-30 — Panel: entrada con permisos y doble factor (KNOCK-75, spec 023)
+- **Qué cambió:** acceso en tres pasos (celular, SMS y TOTP), activación del TOTP, sesión solo en memoria con renovación e inactividad, guarda y menú por permisos, páginas «Sin permiso» y «Sin acceso», textos es/en, encabezados en `Caddyfile` y configuración en `/config.json`. Cliente TypeScript generado (spec 006, T-03) con `panel/tool/generar_cliente_api.py`, que reutiliza el generador fijado por SHA-256 de la app (`typescript-angular`); quita `text/plain` y `text/json` de las respuestas (si no, Angular lee el cuerpo como texto) y los comentarios de supresión que agrega el generador.
+- **Dependencias nuevas (versión fija; `npm audit` sin hallazgos el 2026-11-30):** `@firebase/app` 0.16.7 y `@firebase/auth` 1.13.11 (Google, Apache-2.0; spec 023 D-05). Se descartó el paquete `firebase` porque arrastra Firestore con 4 avisos altos. De desarrollo: `@playwright/test` 1.65.1 (Apache-2.0), `@axe-core/playwright` y `axe-core` 4.14.1 (MPL-2.0, solo en pruebas).
+- **Cambios en pruebas anteriores:** el menú estático de TT-PRU-03 se reemplaza por el menú por permisos del shell (spec 023, §7 y §9); TC-TT-PRU-03-04 ahora lo comprueba ahí.
+- **Efecto en CI:** al existir `panel/playwright.config.ts`, el paso de E2E de humo del job del panel deja de omitirse.
+- **Pendiente:** E2E con Firebase y la API reales; mutación con StrykerJS (spec 023, §8; no se agregó la dependencia); `test:architecture` no corre en `ci-pr` (el job llama a `ng test`), así que CA-10 y CA-11 solo se comprueban en local hasta que el líder lo agregue; `--check` del cliente TypeScript en el CI; la inactividad se mide por pestaña (una pestaña olvidada cierra la sesión compartida).
+- **Diferencia con el backend:** la herramienta de alta (backend 033) imprime `{origen}/activacion#token=` y la spec 023 dice `/activar`; el panel acepta las dos. Falta que una persona decida cuál queda.
+- **A evitar:** guardar la sesión de Firebase en IndexedDB (es su valor por omisión); importar el barril `src/app/api` (mete todos los servicios en el paquete inicial); poner el panel sin `KNOCK_API_URL` esperando que llame a la API.
