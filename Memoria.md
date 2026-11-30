@@ -1229,3 +1229,8 @@
 - **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
 - **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
 
+## 2026-11-30 — Avisos de la cadena de solicitudes: carga, destino y aviso dentro de la app (spec 024, KNOCK-105 y KNOCK-60)
+- **Qué cambió:** lectura estricta de la carga v1, destino por evento, aviso dentro de la app con «Ver», refresco de lo afectado, filtro por sesión, preferencia, repetidos y conversación abierta (que antes nadie marcaba). Todo llega solo con `NOTIFICACIONES_PUSH`, que sigue apagado. Sin dependencias nuevas.
+- **Conflicto:** la spec 024 llama `request_cancelled` y `request_expired` a lo que backend 037 envía como `solicitud_cancelada` y `solicitud_vencida`. Falta la enmienda; mientras, esos dos avisos caen en la pestaña de su tipo.
+- **Pendiente:** CA-01, 02, 04, 05, 07, 09, 10 y 11; la notificación del sistema (T-09 y T-10, dependencia sin aprobar), por lo que la mitad «sin notificación del sistema» de CA-13 y CA-14 habrá que probarla de nuevo; `integration_test` (T-11), mutación y prueba en teléfono.
+- **A evitar:** adivinar nombres de evento o rutas que no existen; mostrar texto que venga en la carga.

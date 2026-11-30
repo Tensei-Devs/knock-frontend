@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/notificaciones/avisos_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/config/bloqueo_en_chat.dart';
 import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
@@ -36,6 +37,7 @@ class ConversacionReal extends ConsumerStatefulWidget {
 class _ConversacionRealState extends ConsumerState<ConversacionReal>
     with WidgetsBindingObserver {
   late final ConversacionController _controller;
+  late final ConversacionAbiertaNotifier _abierta;
   bool _enPrimerPlano = true;
   bool _arriba = true;
 
@@ -51,6 +53,13 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
       canal: ref.read(canalMensajesProvider),
       alMarcarLeido: () => unawaited(globo.actualizar()),
     )..addListener(_actualizar);
+    // Para no avisar de lo que ya se ve en vivo (specs 012, R-04 y 024).
+    _abierta = ref.read(conversacionAbiertaProvider.notifier);
+    unawaited(
+      Future.microtask(() {
+        if (mounted) _abierta.abrir(widget.conversacionId);
+      }),
+    );
     unawaited(_iniciar());
   }
 
@@ -102,6 +111,10 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    final abierta = _abierta;
+    final id = widget.conversacionId;
+    // Fuera del desmontaje: ahí no se puede cambiar un proveedor.
+    unawaited(Future.microtask(() => abierta.cerrar(id)));
     _controller
       ..removeListener(_actualizar)
       ..dispose();

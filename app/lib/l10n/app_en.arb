@@ -1706,5 +1706,18 @@
   "zonaListaYaEstaba": "You were already on the list. We will let you know.",
   "zonaDemasiadosIntentos": "Too many attempts. Wait {segundos} seconds.",
   "zonaNoGuardada": "We could not save that neighborhood. Choose it again or tap “Not now”.",
-  "inicioTuZonaCambiar": "Change area"
+  "inicioTuZonaCambiar": "Change area",
+  "avisoSolicitudNuevaTitulo": "You have a new request",
+  "avisoSolicitudNuevaCuerpo": "Check it and send a quote before it expires.",
+  "avisoCotizacionNuevaTitulo": "You got a quote",
+  "avisoCotizacionNuevaCuerpo": "Open it to compare.",
+  "avisoCotizacionAceptadaTitulo": "You were chosen for a job",
+  "avisoCotizacionAceptadaCuerpo": "Check the visit day and time.",
+  "avisoSolicitudSinTecnicosTitulo": "No pros available yet",
+  "avisoSolicitudSinTecnicosCuerpo": "Your request is still open. Check the details.",
+  "avisoCotizacionVencidaTitulo": "A request you quoted expired",
+  "avisoCotizacionVencidaCuerpo": "The client did not choose in time.",
+  "avisoMensajeNuevoTitulo": "You have a new message",
+  "avisoMensajeNuevoCuerpo": "Open it in Knock.",
+  "avisoVer": "View"
 }

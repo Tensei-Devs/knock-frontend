@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T14:34:30Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T14:34:38Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -27,7 +27,7 @@
 | `maqueta` | - | 75 | 357 | 653 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
-| `notificaciones` | -, core, data | 12 | 26 | 40 |
+| `notificaciones` | -, core, data | 19 | 32 | 52 |
 | `oficios` | -, data, domain, presentation | 15 | 23 | 20 |
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
 | `panel` | - | 3 | 1 | 0 |
@@ -46,7 +46,7 @@
 | `trabajo` | -, data, domain, presentation | 13 | 37 | 30 |
 | `verificacion` | -, data, domain, presentation | 17 | 33 | 28 |
 | `visita` | -, data, domain, presentation | 15 | 25 | 26 |
-| `widgets` | core | 6 | 8 | 9 |
+| `widgets` | core | 7 | 8 | 10 |
 
 ## Tipos con el mismo nombre en varios lugares
 
@@ -537,7 +537,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:6395, `isSupported()`:6400, `shouldReload()`:6404, `lookupAppLocalizations()`:6407
+  - `of()`:70, `load()`:6473, `isSupported()`:6478, `shouldReload()`:6482, `lookupAppLocalizations()`:6485
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:555, `entradaCodigoEnviadoA()`:618, `entradaReenviarEn()`:632, `previaExpertosCerca()`:714, `previaPinSemantica()`:725, `previaTarjetaSemantica()`:730 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -586,7 +586,7 @@
 - `app/lib/features/maqueta/confianza_real.dart` — class `ConfianzaReal`, class `_Tarjeta`, class `GuardarTecnicoReal`, class `_GuardarTecnicoState`
   - `idDeTecnicoReal()`:15, `build()`:33, `stack()`:36, `build()`:73, `build()`:140
 - `app/lib/features/maqueta/conversacion_real.dart` — class `ConversacionReal`, class `_ConversacionRealState`, class `_Burbuja`
-  - `initState()`:43, `didChangeAppLifecycleState()`:69, `dispose()`:103, `build()`:112, `LayoutBuilder()`:163, `NotificationListener()`:224, `abrir()`:306, `PopupMenuButton()`:353, `build()`:379
+  - `initState()`:45, `didChangeAppLifecycleState()`:78, `dispose()`:112, `build()`:125, `LayoutBuilder()`:176, `NotificationListener()`:237, `abrir()`:319, `PopupMenuButton()`:366, `build()`:392
 - `app/lib/features/maqueta/conversaciones_reales.dart` — class `ConversacionesReales`, class `_ConversacionesRealesState`
   - `initState()`:25, `dispose()`:70, `build()`:77
 - `app/lib/features/maqueta/cotizar_real.dart` — class `CotizarReal`, class `_Detalle`, class `_Envio`, class `_EnvioState`, class `_ReferenciaDeMercado`
@@ -772,34 +772,46 @@
 **-**
 
 - `app/lib/features/notificaciones/notificaciones_providers.dart` — —
-  - `registroDispositivosReal()`:19, `overridesDeNotificaciones()`:34
+  - `registroDispositivosReal()`:21, `overridesDeNotificaciones()`:36
+- `app/lib/features/notificaciones/refresco_de_listas.dart` — —
+  - `refrescarPorAviso()`:20
 
 **core**
 
 - `app/lib/core/notificaciones/avisos_provider.dart` — class `PreferenciasAvisos`, class `AvisosNotifier`, class `ConversacionAbiertaNotifier`
-  - `recibe()`:28, `build()`:33, `elegir()`:42, `build()`:67, `abrir()`:69
+  - `recibe()`:28, `build()`:33, `elegir()`:42, `build()`:67, `abrir()`:69, `cerrar()`:72
+- `app/lib/core/notificaciones/carga_aviso.dart` — class `IdRecurso`, class `CargaAviso`
+  - `desde()`:17, `toString()`:29, `desde()`:44, `toString()`:84
 - `app/lib/core/notificaciones/carga_notificacion.dart` — enum `DestinoNotificacion`, class `CargaNotificacion`
   - `desde()`:39, `toString()`:82
 - `app/lib/core/notificaciones/contenido_notificacion.dart` — enum `MotivoSensible`
   - `revisarTextoDeNotificacion()`:27, `esTextoSeguro()`:34
+- `app/lib/core/notificaciones/destino_aviso.dart` — typedef `DestinoAviso`
+  - `destinoDeAviso()`:13
+- `app/lib/core/notificaciones/evento_aviso.dart` — enum `EventoAviso`
+  - `ruta()`:30
 - `app/lib/core/notificaciones/navegacion_notificaciones.dart` — —
-  - `abrirPantallaDesdeNotificaciones()`:13, `abrir()`:14
+  - `abrirPantallaDesdeNotificaciones()`:25, `contexto()`:26, `abrir()`:28, `mostrar()`:45
 - `app/lib/core/notificaciones/permiso_notificaciones.dart` — class `PermisoDeNotificaciones`, class `_PermisoDeNotificacionesState`
   - `initState()`:28, `build()`:55
+- `app/lib/core/notificaciones/presentador_avisos.dart` — enum `DecisionAviso`, class `PresentadorAvisos`
+  - `build()`:27, `recibir()`:32
+- `app/lib/core/notificaciones/refresco_por_aviso.dart` — —
 - `app/lib/core/notificaciones/registro_dispositivo_controller.dart` — class `EstadoRegistro`, class `SinRegistrar`, class `SinPermisoDeNotificaciones`, class `SinIdentificador`, class `RegistroFallido`, class `NotificacionesNoDisponibles`, class `Registrado`, class `RegistroDispositivoController`
   - `toString()`:50, `build()`:60, `alIniciarSesion()`:64, `alCerrarSesion()`:104
 - `app/lib/core/notificaciones/registro_dispositivos.dart` — class `NotificacionesNoDisponiblesException`, class `RegistroDispositivosRepository`, class `RegistroDispositivosSimulado`
   - `toString()`:8, `registrar()`:36, `desregistrar()`:44
 - `app/lib/core/notificaciones/registro_dispositivos_provider.dart` — —
 - `app/lib/core/notificaciones/servicio_notificaciones.dart` — class `ServicioNotificaciones`, class `ServicioNotificacionesNoDisponible`
-  - `obtenerIdentificador()`:30, `borrarIdentificador()`:33, `toqueInicial()`:39
+  - `obtenerIdentificador()`:33, `borrarIdentificador()`:36, `toqueInicial()`:42
+- `app/lib/core/notificaciones/texto_aviso.dart` — —
 
 **data**
 
 - `app/lib/features/notificaciones/data/registro_dispositivos_api.dart` — class `RegistroDispositivosApi`
   - `registrar()`:30, `desregistrar()`:52
 - `app/lib/features/notificaciones/data/servicio_notificaciones_fcm.dart` — class `FuenteFcm`, class `FuenteFcmFirebase`, class `ServicioNotificacionesFcm`, class `GestorPermisosFcm`
-  - `token()`:43, `borrarToken()`:47, `inicial()`:55, `permiso()`:61, `pedirPermiso()`:66, `abrirAjustes()`:72, `estadoDePermisoFcm()`:81, `obtenerIdentificador()`:100, `borrarIdentificador()`:110, `toqueInicial()`:116, `estado()`:133, `pedir()`:139, `abrirAjustes()`:145
+  - `token()`:46, `borrarToken()`:50, `inicial()`:58, `permiso()`:68, `pedirPermiso()`:73, `abrirAjustes()`:79, `estadoDePermisoFcm()`:88, `obtenerIdentificador()`:107, `borrarIdentificador()`:117, `toqueInicial()`:123, `estado()`:143, `pedir()`:149, `abrirAjustes()`:155
 
 ### oficios
 
@@ -1281,6 +1293,8 @@
 
 **core**
 
+- `app/lib/core/widgets/aviso_en_app.dart` — —
+  - `avisoEnApp()`:5
 - `app/lib/core/widgets/estado_knock.dart` — class `EstadoKnock`
   - `build()`:25
 - `app/lib/core/widgets/fila_knock.dart` — class `GrupoDeFilas`, class `FilaKnock`

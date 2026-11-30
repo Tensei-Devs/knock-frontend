@@ -6385,6 +6385,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar zona'**
   String get inicioTuZonaCambiar;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una solicitud nueva'**
+  String get avisoSolicitudNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revísala y cotiza antes de que venza.'**
+  String get avisoSolicitudNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Recibiste una cotización'**
+  String get avisoCotizacionNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrela para compararla.'**
+  String get avisoCotizacionNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Te eligieron para un trabajo'**
+  String get avisoCotizacionAceptadaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el día y la hora de la visita.'**
+  String get avisoCotizacionAceptadaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay técnicos disponibles'**
+  String get avisoSolicitudSinTecnicosTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud sigue abierta. Revisa el detalle.'**
+  String get avisoSolicitudSinTecnicosCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Una solicitud que cotizaste venció'**
+  String get avisoCotizacionVencidaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente no eligió a tiempo.'**
+  String get avisoCotizacionVencidaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un mensaje nuevo'**
+  String get avisoMensajeNuevoTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrelo en Knock.'**
+  String get avisoMensajeNuevoCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get avisoVer;
 }
 
 class _AppLocalizationsDelegate
