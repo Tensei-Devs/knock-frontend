@@ -45,7 +45,13 @@ export 'package:app/features/actividad/presentation/cotizaciones_reales_controll
     show ConsultaCotizaciones, cotizacionesRealesProvider, eleccionRealProvider;
 export 'package:app/features/actividad/domain/aviso.dart' show MensajeAviso;
 export 'package:app/features/actividad/domain/visita.dart'
-    show EstadoVisita, MotivoCodigo, TecnicoDeVisita, Visita;
+    show
+        EstadoVisita,
+        MotivoCodigo,
+        ParteDeVisita,
+        PropuestaDeReprogramacion,
+        TecnicoDeVisita,
+        Visita;
 export 'package:app/features/actividad/presentation/visitas_reales_controller.dart'
     show avisoRealProvider, visitaRealProvider;
 export 'package:app/features/actividad/domain/sugerencia_oficio.dart';

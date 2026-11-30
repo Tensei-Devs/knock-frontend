@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -5,10 +7,11 @@ import 'package:app/features/verificacion/verificacion.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// La pantalla de estado de mi verificación con datos reales (spec 018). El
-/// envío de las fotos todavía no está en la app y la pantalla lo dice. Se
-/// refresca al abrirla y al volver a la app.
+/// La pantalla de estado de mi verificación con datos reales (spec 018). Si el
+/// envío no está disponible, lo dice. Se refresca al abrirla y al volver a la
+/// app.
 class EstadoDeVerificacionReal extends ConsumerStatefulWidget {
   const EstadoDeVerificacionReal({super.key});
 
@@ -59,6 +62,15 @@ class _EstadoState extends ConsumerState<EstadoDeVerificacionReal> {
         );
   }
 
+  String _textoDeEnviar(AppLocalizations textos, Verificacion v) {
+    if (v.estado == EstadoDeVerificacion.verificada) {
+      return textos.verificacionSubirNivel;
+    }
+    return v.estado == EstadoDeVerificacion.noVerificada || v.fotosBorradas
+        ? textos.verificacionIntentarDeNuevo
+        : textos.verificacionEmpezar;
+  }
+
   List<Widget> _contenido(
     BuildContext context,
     AppLocalizations textos,
@@ -96,6 +108,7 @@ class _EstadoState extends ConsumerState<EstadoDeVerificacionReal> {
       ),
     };
     final porEnviar = v.estado != EstadoDeVerificacion.enRevision && !completa;
+    final disponible = ref.watch(envioDeVerificacionDisponibleProvider);
     return [
       h1(titulo),
       NoteK(color, icono, detalle),
@@ -108,7 +121,16 @@ class _EstadoState extends ConsumerState<EstadoDeVerificacionReal> {
         ),
       if (v.estado == EstadoDeVerificacion.noVerificada)
         for (final consejo in v.consejos) T('• $consejo', size: 15),
-      if (porEnviar) sMut(textos.verificacionEnvioNoDisponible),
+      if (porEnviar && !disponible) sMut(textos.verificacionEnvioNoDisponible),
+      if (v.nivelPorEnviar case final nivel? when disponible)
+        BtnK(
+          _textoDeEnviar(textos, v),
+          () => unawaited(
+            context.push(
+              '/m/tecnico/verificacion/enviar?nivel=${nivel.codigo}',
+            ),
+          ),
+        ),
     ];
   }
 }

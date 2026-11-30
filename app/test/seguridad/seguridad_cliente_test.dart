@@ -169,8 +169,10 @@ void main() {
   });
 
   group('R-04 permisos mínimos', () {
+    // `POST_NOTIFICATIONS`: spec 012 (R-06) y enmienda 2026-11-29 de la 028.
     test(
-      'CA_009_03 el manifiesto solo declara ubicación aproximada e INTERNET',
+      'CA_009_03 el manifiesto solo declara ubicación aproximada, INTERNET y '
+      'avisos',
       () {
         final permisos = RegExp(r'<uses-permission[^>]*android:name="([^"]+)"')
             .allMatches(_manifiesto())
@@ -179,6 +181,7 @@ void main() {
         expect(permisos, {
           'android.permission.ACCESS_COARSE_LOCATION',
           'android.permission.INTERNET',
+          'android.permission.POST_NOTIFICATIONS',
         });
       },
     );

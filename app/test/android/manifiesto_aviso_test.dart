@@ -24,7 +24,9 @@ void main() {
     expect(vistas.hasMatch(queries!.group(1)!), isTrue);
   });
 
-  test('CA_028_09 no agrega permisos nuevos al teléfono', () {
+  // Lista fijada por la enmienda del 2026-11-29 (CA-E02): `POST_NOTIFICATIONS`
+  // lo agrega el adaptador real de la spec 012.
+  test('CA_028_09 solo declara los permisos acordados', () {
     final permisos = RegExp(r'<uses-permission\s+android:name="([^"]+)"')
         .allMatches(manifiesto)
         .map((m) => m.group(1))
@@ -33,6 +35,7 @@ void main() {
     expect(permisos, {
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
     });
   });
 }
