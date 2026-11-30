@@ -7,6 +7,7 @@ import 'package:app/features/maqueta/carga_k.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/en_dict.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -771,13 +772,15 @@ class ChipK extends StatelessWidget {
                 spacing: 6,
                 children: [
                   if (icon != null) Icon(icn(icon!), size: 18, color: fg),
-                  Text(
-                    tr(label),
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: fg,
+                  Flexible(
+                    child: Text(
+                      tr(label),
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: fg,
+                      ),
                     ),
                   ),
                 ],
@@ -1709,17 +1712,25 @@ Widget sheetH(BuildContext c, String title, {bool big = false}) => Row(
   spacing: 10,
   children: [
     Expanded(child: big ? h1(title) : h2(title)),
-    InkWell(
-      customBorder: const CircleBorder(),
-      onTap: () => Navigator.of(c).pop(),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: kc(c).surface2,
-          shape: BoxShape.circle,
+    Semantics(
+      button: true,
+      label: Localizations.of<AppLocalizations>(
+        c,
+        AppLocalizations,
+      )?.avisoCerrar,
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.of(c).pop(),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: kc(c).surface2,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.close, color: kc(c).ink),
         ),
-        child: Icon(Icons.close, color: kc(c).ink),
       ),
     ),
   ],

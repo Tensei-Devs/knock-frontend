@@ -166,6 +166,7 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
       child: stack([
         bT('${solicitud.oficio} · ${solicitud.colonia}'),
         T(solicitud.descripcion),
+        sMut(t.solicitudTotalFotos(solicitud.totalFotos)),
         sMut(
           t.cotizarCuando(
             fechaLegible(context, solicitud.dia),

@@ -134,6 +134,10 @@ class CotizarRepositoryApi implements CotizarRepository {
     dia: textoObligatorio(s['dia']),
     franja: textoObligatorio(s['franja']),
     yaCotizo: booleanoObligatorio(s['yaCotizo']),
+    totalFotos: switch (s['fotos']) {
+      final List<Object?> fotos => fotos.length,
+      _ => 0,
+    },
   );
 
   @override

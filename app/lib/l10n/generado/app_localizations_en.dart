@@ -354,6 +354,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inicioZonaSinPedir => 'Find out if your area is covered.';
 
   @override
+  String get inicioTuZonaSinElegir =>
+      'Choose your area to see experts near you';
+
+  @override
+  String get zonaSinConexion =>
+      'No connection. Try again when you have signal.';
+
+  @override
+  String get zonaError => 'Something went wrong on our side. Try again.';
+
+  @override
   String get inicioZonaBuscando => 'Looking up your neighborhood…';
 
   @override
@@ -1392,6 +1403,152 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opinionesTitulo => 'Reviews';
 
   @override
+  String get actividadEnCurso => 'In progress';
+
+  @override
+  String get actividadTerminados => 'Finished';
+
+  @override
+  String actividadCotizacionesListas(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total quotes ready',
+      one: '1 quote ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actividadVerYElegir => 'View and choose';
+
+  @override
+  String get actividadVerVisita => 'View visit';
+
+  @override
+  String get actividadVerDetalle => 'View details';
+
+  @override
+  String get actividadCalificada => 'Rated';
+
+  @override
+  String get actividadVaciaServiciosTitulo => 'You have no services yet';
+
+  @override
+  String get actividadPedirPrimera => 'Request my first quote';
+
+  @override
+  String get actividadCargarMas => 'Load more';
+
+  @override
+  String actividadErrorLimite(int segundos) {
+    return 'Too many attempts. Wait $segundos seconds.';
+  }
+
+  @override
+  String get actividadErrorServidor =>
+      'Something went wrong on our side. Try again.';
+
+  @override
+  String get actividadSesionVencida => 'Your session expired. Sign in again.';
+
+  @override
+  String get actividadDatosInvalidos => 'We received data we could not read.';
+
+  @override
+  String get actividadMensajesError => 'We couldn\'t load your messages.';
+
+  @override
+  String get actividadMensajesReintentar => 'Retry messages';
+
+  @override
+  String get solicitudVolverAPedir => 'Request again';
+
+  @override
+  String get avisosBandejaNoDisponible => 'That notice is no longer available.';
+
+  @override
+  String get avisosBandejaCargando => 'Loading your notices…';
+
+  @override
+  String get avisosBandejaError => 'We could not load your notices.';
+
+  @override
+  String get avisosBandejaVacia =>
+      'No notices for now. You will see here when quotes arrive or a visit is confirmed.';
+
+  @override
+  String get avisosBandejaMarcarLeidos => 'Mark as read';
+
+  @override
+  String get avisosBandejaNuevo => 'New';
+
+  @override
+  String get avisosPreferenciasCargando => 'Loading your preferences…';
+
+  @override
+  String get avisosPreferenciasError => 'We could not load your preferences.';
+
+  @override
+  String get avisosSiempreActivo => 'Always on';
+
+  @override
+  String get avisosTipoCotizaciones => 'New quotes';
+
+  @override
+  String get avisosTipoCotizacionesDetalle =>
+      'When an expert answers your request';
+
+  @override
+  String get avisosTipoMensajes => 'Messages';
+
+  @override
+  String get avisosTipoMensajesDetalle => 'From the people you talk to';
+
+  @override
+  String get avisosTipoVisitas => 'Visits and appointments';
+
+  @override
+  String get avisosTipoVisitasDetalle => 'Confirmations, changes and arrival';
+
+  @override
+  String get avisosTipoSolicitudes => 'Requests';
+
+  @override
+  String get avisosTipoSolicitudesDetalle => 'New requests and their changes';
+
+  @override
+  String get avisosTipoOpiniones => 'Reviews and replies';
+
+  @override
+  String get avisosTipoOpinionesDetalle => 'When someone reviews or replies';
+
+  @override
+  String get avisosTipoVerificaciones => 'Verification';
+
+  @override
+  String get avisosTipoVerificacionesDetalle =>
+      'The status of your verification';
+
+  @override
+  String get avisosTipoSeguridad => 'Security';
+
+  @override
+  String get avisosTipoSeguridadDetalle => 'Notices about your account';
+
+  @override
+  String get avisosTipoPromociones => 'Promotions and news';
+
+  @override
+  String get avisosTipoPromocionesDetalle => 'Offers and news from Knock';
+
+  @override
+  String get avisosTipoOtros => 'Other notices';
+
+  @override
+  String get avisosTipoOtrosDetalle => 'Notices from Knock';
+
+  @override
   String get conversacionesSinConexion => 'Offline';
 
   @override
@@ -1576,7 +1733,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trabajoProximasVisitas => 'Upcoming visits';
 
   @override
-  String get trabajoPendiente => 'Finished jobs aren’t shown here yet.';
+  String get trabajoErrorServidor =>
+      'Something went wrong on our side. Try again.';
+
+  @override
+  String get trabajoSinConexion => 'You’re offline. Pull down to try again.';
+
+  @override
+  String trabajoEspera(int segundos) {
+    return 'Too many attempts. Wait $segundos seconds.';
+  }
+
+  @override
+  String get trabajoVerificacionPendiente =>
+      'Verify your profile to complete your technician information.';
+
+  @override
+  String get trabajoVisitasVacio =>
+      'Your visits will appear here once a customer chooses you.';
+
+  @override
+  String get trabajoEnviadasVacio => 'Quotes you send will appear here.';
+
+  @override
+  String get trabajoCanceladaPorCliente => 'Cancelled by the customer';
+
+  @override
+  String get trabajoTerminadasTitulo => 'Completed';
+
+  @override
+  String get trabajoTerminadasVacio => 'Your completed jobs will appear here.';
+
+  @override
+  String get trabajoResumenTitulo => 'Summary';
+
+  @override
+  String get trabajoCargarMas => 'Load more';
+
+  @override
+  String get trabajoCargandoMas => 'Loading more jobs…';
+
+  @override
+  String get trabajoYaLlegue => 'I’m here';
+
+  @override
+  String trabajoTrabajosTerminados(int total) {
+    return 'Completed jobs: $total';
+  }
+
+  @override
+  String trabajoCalificacion(double nota) {
+    final intl.NumberFormat notaNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String notaString = notaNumberFormat.format(nota);
+
+    return 'Rating: $notaString';
+  }
 
   @override
   String get trabajoVerificacion => 'My verification';
@@ -3411,4 +3624,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String verificacionEspera(int segundos) {
     return 'You made too many attempts. Wait $segundos seconds.';
   }
+
+  @override
+  String get zonaTitulo => 'Where are you looking for experts?';
+
+  @override
+  String get zonaDetalle =>
+      'We only save your neighborhood and postal code, never your exact location.';
+
+  @override
+  String get zonaBuscar => 'Search';
+
+  @override
+  String get zonaColonias => 'Choose your neighborhood';
+
+  @override
+  String zonaCodigoPostalCorto(String cp) {
+    return 'Postal code $cp';
+  }
+
+  @override
+  String zonaResumen(String colonia, String cp) {
+    return '$colonia, postal code $cp';
+  }
+
+  @override
+  String get zonaConfirmar => 'Confirm';
+
+  @override
+  String get zonaCambiar => 'Change';
+
+  @override
+  String get zonaAhoraNo => 'Not now';
+
+  @override
+  String zonaFueraDeCobertura(String ciudad) {
+    return 'For now we only serve $ciudad';
+  }
+
+  @override
+  String get zonaCodigoPostalAviso => 'Postal code to notify you';
+
+  @override
+  String get zonaMunicipio => 'Municipality (optional)';
+
+  @override
+  String get zonaMunicipioInvalido =>
+      'Check the municipality: letters, spaces, periods, hyphens or apostrophes only';
+
+  @override
+  String get zonaAvisame => 'Let me know when you arrive';
+
+  @override
+  String get zonaListaRegistrado =>
+      'Done! We will let you know when we reach your area.';
+
+  @override
+  String get zonaListaYaEstaba =>
+      'You were already on the list. We will let you know.';
+
+  @override
+  String zonaDemasiadosIntentos(int segundos) {
+    return 'Too many attempts. Wait $segundos seconds.';
+  }
+
+  @override
+  String get zonaNoGuardada =>
+      'We could not save that neighborhood. Choose it again or tap “Not now”.';
+
+  @override
+  String get inicioTuZonaCambiar => 'Change area';
 }

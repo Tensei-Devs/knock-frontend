@@ -1,3 +1,4 @@
+import 'package:app/features/actividad/data/actividad_repository_api.dart';
 import 'package:app/features/actividad/data/ampliar_solicitud_api.dart';
 import 'package:app/core/preferencias/almacen_borrador_solicitud.dart';
 import 'package:app/core/preferencias/almacen_preferencias.dart';
@@ -13,6 +14,7 @@ import 'package:app/features/actividad/data/subida_de_fotos_api.dart';
 import 'package:app/features/actividad/data/sugerencia_oficio_api.dart';
 import 'package:app/features/actividad/data/visita_local_repository.dart';
 import 'package:app/features/actividad/data/visita_repository_api.dart';
+import 'package:app/features/actividad/domain/actividad_repository.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/solicitud_repository.dart';
@@ -56,6 +58,18 @@ final solicitudesRealesRepositoryProvider = Provider<SolicitudRepository>((
       almacenamiento: ref.watch(transporteDeSubidasProvider),
     ),
   );
+});
+
+/// La lista de Actividad por páginas (spec 020): sobre la API cuando las
+/// solicitudes son las reales; si no, el repositorio entero en una página.
+final actividadRepositoryProvider = Provider<ActividadRepository>((ref) {
+  final solicitudes = ref.watch(solicitudesRealesRepositoryProvider);
+  return solicitudes is SolicitudRepositoryApi
+      ? ActividadRepositoryApi(
+          transporte: solicitudes.transporte,
+          url: solicitudes.url,
+        )
+      : ActividadDeUnaPagina(solicitudes);
 });
 
 /// Subida de una foto del trabajo terminado (spec 040, VIS-09): devuelve su

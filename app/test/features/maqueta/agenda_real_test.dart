@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../soporte/fecha_esperada.dart';
 
 class _Agenda implements AgendaRepository {
+  Failure? error;
   bool falla = false;
   bool vacia = false;
   bool paginar = false;
@@ -18,6 +19,7 @@ class _Agenda implements AgendaRepository {
   @override
   Future<PaginaAgenda> listar({String? cursor}) async {
     cursorPedido = cursor;
+    if (error != null) throw error!;
     if (falla) throw const ServicioNoDisponibleFailure();
     if (vacia) return PaginaAgenda([], null);
     return PaginaAgenda([
@@ -34,14 +36,18 @@ class _Agenda implements AgendaRepository {
   }
 }
 
-Future<void> _montar(WidgetTester tester, _Agenda repo) => tester.pumpWidget(
+Future<void> _montar(
+  WidgetTester tester,
+  _Agenda repo, {
+  String idioma = 'es',
+}) => tester.pumpWidget(
   ProviderScope(
     overrides: [agendaRepositoryProvider.overrideWithValue(repo)],
-    child: const MaterialApp(
-      locale: Locale('es'),
+    child: MaterialApp(
+      locale: Locale(idioma),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: SingleChildScrollView(child: AgendaReal())),
+      home: const Scaffold(body: SingleChildScrollView(child: AgendaReal())),
     ),
   ),
 );
@@ -77,7 +83,9 @@ void main() {
     expect(find.text('No tienes visitas próximas.'), findsOneWidget);
   });
 
-  testWidgets('pide y muestra la siguiente página', (tester) async {
+  testWidgets('CA_040_04 pide y muestra la siguiente página sin repetir', (
+    tester,
+  ) async {
     final repo = _Agenda()..paginar = true;
     await _montar(tester, repo);
     await tester.pumpAndSettle();
@@ -87,5 +95,79 @@ void main() {
     expect(find.text('${_dia(tester)} · 12:00'), findsOneWidget);
     expect(find.text('${_dia(tester)} · 13:00'), findsOneWidget);
     expect(find.text('Ver más visitas'), findsNothing);
+  });
+
+  for (final (idioma, texto) in [
+    ('es', 'No tienes permiso para hacer esto.'),
+    ('en', "You don't have permission to do this."),
+  ]) {
+    testWidgets('CA_040_03 un 403 muestra el mensaje del catálogo en $idioma', (
+      tester,
+    ) async {
+      final repo = _Agenda()..error = const AccesoDenegadoFailure();
+      await _montar(tester, repo, idioma: idioma);
+      await tester.pumpAndSettle();
+      expect(find.text(texto), findsOneWidget);
+      expect(find.textContaining('403'), findsNothing);
+    });
+  }
+
+  testWidgets('CA_040_26 Trabajo: carga, falla, sin conexión, vacío y '
+      'reintentar', (tester) async {
+    final repo = _Agenda()..error = const ServicioNoDisponibleFailure();
+    await _montar(tester, repo);
+    expect(find.text('Cargando tu agenda…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('No pudimos cargar tu agenda.'), findsOneWidget);
+    expect(
+      find.text(
+        'No pudimos conectar con Knock. Revisa tu conexión e inténtalo de '
+        'nuevo.',
+      ),
+      findsOneWidget,
+    );
+    repo
+      ..error = null
+      ..vacia = true;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No tienes visitas próximas.'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
+  });
+
+  testWidgets('CA_040_35 en inglés los textos salen del ARB', (tester) async {
+    await _montar(tester, _Agenda(), idioma: 'en');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Visit locations are not available on the map.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('At home'), findsOneWidget);
+    expect(find.textContaining('Confirmed'), findsOneWidget);
+    expect(find.text('Arrived'), findsNothing);
+  });
+
+  testWidgets('CA_040_36 la agenda cabe al 200 % y sus controles miden '
+      '48 dp', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final semantica = tester.ensureSemantics();
+    await _montar(tester, _Agenda()..paginar = true);
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+    semantica.dispose();
+  });
+
+  testWidgets('CA_040_T01 la vista del técnico no ofrece «El técnico no se '
+      'presentó»', (tester) async {
+    await _montar(tester, _Agenda());
+    await tester.pumpAndSettle();
+    expect(find.text('El técnico no se presentó'), findsNothing);
+    expect(find.text('El cliente no estaba'), findsOneWidget);
   });
 }

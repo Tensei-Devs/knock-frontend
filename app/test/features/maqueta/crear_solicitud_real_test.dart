@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/config/sugerencia_oficio.dart';
 import 'package:app/core/router/app_router.dart';
@@ -17,7 +18,7 @@ import 'package:app/features/actividad/data/sugerencia_oficio_api.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/direcciones/data/direcciones_repository_api.dart';
 import 'package:app/features/direcciones/direcciones_providers.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
@@ -37,7 +38,7 @@ const _solicitudId = 'b0b0b0b0b0b0b0b0b0b0b0b0';
 
 Map<String, Object?> _zona() => {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {
       'id': 'a0a0a0a0a0a0a0a0a0a0a0a0',
@@ -192,7 +193,11 @@ Future<void> _abrir(
         DireccionesRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
       ),
       zonasRepositoryProvider.overrideWithValue(
-        ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+        ZonaRepositoryApi(
+          transporte: api.cliente,
+          url: urlApiPrueba,
+          almacen: AlmacenCacheEnMemoria(),
+        ),
       ),
       solicitudesRealesActivasProvider.overrideWithValue(conApi),
       oficiosRepositoryProvider.overrideWithValue(OficiosFalsos()),

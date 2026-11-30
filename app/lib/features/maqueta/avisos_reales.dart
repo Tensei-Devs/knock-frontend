@@ -15,49 +15,57 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 void _avisarFalla(BuildContext context, Failure? falla) {
   if (falla == null || !context.mounted) return;
+  final t = AppLocalizations.of(context);
   maq.toast(
     falla is NoEncontradoFailure
-        ? 'Ese aviso ya no está disponible.'
-        : mensajeDeError(AppLocalizations.of(context), falla),
+        ? t.avisosBandejaNoDisponible
+        : mensajeDeError(t, falla),
   );
 }
 
 /// Nombre y explicación de cada tipo que conoce la app.
-({String titulo, String detalle}) textoDeTipo(String tipo) => switch (tipo) {
+({String titulo, String detalle}) textoDeTipo(
+  AppLocalizations t,
+  String tipo,
+) => switch (tipo) {
   'cotizaciones' => (
-    titulo: 'Nuevas cotizaciones',
-    detalle: 'Cuando un experto responde tu solicitud',
+    titulo: t.avisosTipoCotizaciones,
+    detalle: t.avisosTipoCotizacionesDetalle,
   ),
   'mensajes' => (
-    titulo: 'Mensajes',
-    detalle: 'De las personas con las que hablas',
+    titulo: t.avisosTipoMensajes,
+    detalle: t.avisosTipoMensajesDetalle,
   ),
   'visitas' => (
-    titulo: 'Visitas y citas',
-    detalle: 'Confirmaciones, cambios y llegada',
+    titulo: t.avisosTipoVisitas,
+    detalle: t.avisosTipoVisitasDetalle,
   ),
   'solicitudes' => (
-    titulo: 'Solicitudes',
-    detalle: 'Solicitudes nuevas y sus cambios',
+    titulo: t.avisosTipoSolicitudes,
+    detalle: t.avisosTipoSolicitudesDetalle,
   ),
   'opiniones' => (
-    titulo: 'Opiniones y respuestas',
-    detalle: 'Cuando opinan o responden',
+    titulo: t.avisosTipoOpiniones,
+    detalle: t.avisosTipoOpinionesDetalle,
   ),
   'verificaciones' => (
-    titulo: 'Verificación',
-    detalle: 'El estado de tu verificación',
+    titulo: t.avisosTipoVerificaciones,
+    detalle: t.avisosTipoVerificacionesDetalle,
   ),
-  'seguridad' => (titulo: 'Seguridad', detalle: 'Avisos de tu cuenta'),
+  'seguridad' => (
+    titulo: t.avisosTipoSeguridad,
+    detalle: t.avisosTipoSeguridadDetalle,
+  ),
   'promociones' => (
-    titulo: 'Promociones y novedades',
-    detalle: 'Ofertas y noticias de Knock',
+    titulo: t.avisosTipoPromociones,
+    detalle: t.avisosTipoPromocionesDetalle,
   ),
-  _ => (titulo: 'Otros avisos', detalle: 'Avisos de Knock'),
+  _ => (titulo: t.avisosTipoOtros, detalle: t.avisosTipoOtrosDetalle),
 };
 
 /// Carga, error con Reintentar y datos (CA-13 y CA-17).
 Widget _estados<D>(
+  BuildContext context,
   AsyncValue<D> estado, {
   required String cargando,
   required String error,
@@ -67,7 +75,11 @@ Widget _estados<D>(
   loading: () => sMut(cargando),
   error: (_, _) => stack([
     NoteK('red', 'help', error),
-    BtnK('Reintentar', reintentar, kind: Bk.sec),
+    BtnK(
+      AppLocalizations.of(context).busquedaReintentar,
+      reintentar,
+      kind: Bk.sec,
+    ),
   ], gap: 12),
   data: datos,
 );
@@ -80,19 +92,19 @@ class AvisosReales extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final control = ref.read(bandejaAvisosControllerProvider.notifier);
+    final t = AppLocalizations.of(context);
     return _estados(
+      context,
       ref.watch(bandejaAvisosControllerProvider),
-      cargando: 'Cargando tus avisos…',
-      error: 'No pudimos cargar tus avisos.',
+      cargando: t.avisosBandejaCargando,
+      error: t.avisosBandejaError,
       reintentar: control.reintentar,
       datos: (pagina) => stack([
         if (pagina.items.isEmpty)
-          sMut(
-            'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.',
-          )
+          sMut(t.avisosBandejaVacia)
         else ...[
           if (pagina.items.any((a) => !a.leido))
-            LinkK('Marcar leídos', () async {
+            LinkK(t.avisosBandejaMarcarLeidos, () async {
               final falla = await control.marcarTodos();
               if (context.mounted) _avisarFalla(context, falla);
             }),
@@ -110,7 +122,7 @@ class AvisosReales extends ConsumerWidget {
           ]),
         ],
         if (pagina.siguiente != null)
-          BtnK('Ver más', () async {
+          BtnK(t.bloqueosVerMas, () async {
             final falla = await control.cargarMas();
             if (context.mounted) _avisarFalla(context, falla);
           }, kind: Bk.ghost),
@@ -144,7 +156,11 @@ class _Fila extends StatelessWidget {
               ],
             ),
           ),
-          if (!aviso.leido) const Pill('Nuevo', kind: 'amber'),
+          if (!aviso.leido)
+            Pill(
+              AppLocalizations.of(context).avisosBandejaNuevo,
+              kind: 'amber',
+            ),
         ],
       ),
     ),
@@ -162,10 +178,12 @@ class PreferenciasDeAvisosReales extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final control = ref.read(preferenciasDeAvisosControllerProvider.notifier);
     final push = ref.watch(notificacionesPushActivasProvider);
+    final t = AppLocalizations.of(context);
     return _estados(
+      context,
       ref.watch(preferenciasDeAvisosControllerProvider),
-      cargando: 'Cargando tus preferencias…',
-      error: 'No pudimos cargar tus preferencias.',
+      cargando: t.avisosPreferenciasCargando,
+      error: t.avisosPreferenciasError,
       reintentar: control.reintentar,
       datos: (preferencias) => _conPermiso(
         push: push,
@@ -181,18 +199,18 @@ class PreferenciasDeAvisosReales extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 2,
                       children: [
-                        T(textoDeTipo(p.tipo).titulo, w: FontWeight.w800),
+                        T(textoDeTipo(t, p.tipo).titulo, w: FontWeight.w800),
                         sMut(
                           p.apagable
-                              ? textoDeTipo(p.tipo).detalle
-                              : 'Siempre activo',
+                              ? textoDeTipo(t, p.tipo).detalle
+                              : t.avisosSiempreActivo,
                           size: 13.5,
                         ),
                       ],
                     ),
                   ),
                   Semantics(
-                    label: textoDeTipo(p.tipo).titulo,
+                    label: textoDeTipo(t, p.tipo).titulo,
                     toggled: p.activo,
                     child: Sw(
                       on: p.activo,

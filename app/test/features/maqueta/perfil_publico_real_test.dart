@@ -1,6 +1,7 @@
 // Specs 036 (TEC-05 a TEC-07) y 037 (SRV-01): el perfil público de un técnico
 // real. Solo datos ficticios.
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/core/cache/almacen_cache.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/maqueta/perfil_publico_real.dart';
@@ -38,7 +39,7 @@ const _perfil = {
 
 const _zona = {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {
       'id': 'col-1',
@@ -97,7 +98,11 @@ Future<ProviderContainer> _montar(
           ),
         ),
         zonasRepositoryProvider.overrideWithValue(
-          ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+          ZonaRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+            almacen: AlmacenCacheEnMemoria(),
+          ),
         ),
       ],
       child: MaterialApp(

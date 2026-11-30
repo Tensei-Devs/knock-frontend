@@ -7,17 +7,17 @@
 |---|---|---|---|---|---|
 | T-00 | Prerrequisitos que hoy no existen y no son parte de esta spec: Despachador de avisos de la spec 037, único que crea avisos (hoy no implementado) | §10 | — | T-01 | pendiente |
 | T-01 | Vendorizar las rutas de backend 044 y regenerar el cliente Dart | §4 | Backend 044 publicado en OpenAPI | T-02 | pendiente: `contracts/openapi.v1.json` no trae `/avisos`, `/avisos/leidos`, `/avisos/no-leidos/contador`, `/avisos/{}/leido`, `/me/preferencias-avisos`; el cliente no se regenera (ADR-007) |
-| T-02 | Dominio: entidades, reglas y errores | §4 · CA-01, CA-04, CA-06, CA-09, CA-11 | — | T-01 | parcial (con prueba nombrada: CA-04; sin ella: CA-01, CA-06, CA-09, CA-11) |
+| T-02 | Dominio: entidades, reglas y errores | §4 · CA-01, CA-04, CA-06, CA-09, CA-11 | — | T-01 | parcial (con prueba nombrada: CA-04; con prueba nombrada también CA-01, CA-06, CA-09 y CA-11 en `bandeja_avisos_repository_api_test.dart`) |
 | T-03 | Repositorio de `GET /api/v1/avisos` (AVI-01) y mapeo de errores | §4 · CA-01 a CA-10 | T-01, T-02 | otras rutas | parcial (con prueba nombrada: CA-03, CA-04, CA-08; sin ella: CA-01, CA-02, CA-05, CA-06, CA-07, CA-09, CA-10) |
 | T-04 | Repositorio de `GET /api/v1/avisos/no-leidos/contador` (AVI-02) y mapeo de errores | §4 · CA-04 a CA-05 | T-01, T-02 | otras rutas | parcial (con prueba nombrada: CA-04; sin ella: CA-05) |
 | T-05 | Repositorio de `POST /api/v1/avisos/{id}/leido` (AVI-03) y mapeo de errores | §4 · CA-06 a CA-08 | T-01, T-02 | otras rutas | parcial (con prueba nombrada: CA-08; sin ella: CA-06, CA-07) |
-| T-06 | Repositorio de `POST /api/v1/avisos/leidos` (AVI-04) y mapeo de errores | §4 · CA-09 a CA-10 | T-01, T-02 | otras rutas | pendiente |
-| T-07 | Repositorio de `GET /api/v1/me/preferencias-avisos` (PRE-01) y mapeo de errores | §4 · CA-11 a CA-12 | T-01, T-02 | otras rutas | pendiente |
-| T-08 | Pantalla «Avisos»: estados, textos es/en, 48 dp y semántica | §7 · CA-13 | T-02 y su repositorio | otras pantallas | hecha (pruebas nombradas: `avisos_reales_test.dart`) |
+| T-06 | Repositorio de `POST /api/v1/avisos/leidos` (AVI-04) y mapeo de errores | §4 · CA-09 a CA-10 | T-01, T-02 | otras rutas | parcial (con prueba nombrada: CA-09 en `bandeja_avisos_repository_api_test.dart`; sin ella: CA-10) |
+| T-07 | Repositorio de `GET /api/v1/me/preferencias-avisos` (PRE-01) y mapeo de errores | §4 · CA-11 a CA-12 | T-01, T-02 | otras rutas | parcial (con prueba nombrada: CA-11 en `bandeja_avisos_repository_api_test.dart`; sin ella: CA-12) |
+| T-08 | Pantalla «Avisos»: estados, textos es/en, 48 dp y semántica | §7 · CA-13 | T-02 y su repositorio | otras pantallas | hecha (CA-18 y CA-19 también; pruebas nombradas: `avisos_reales_test.dart`) |
 | T-09 | Pantalla «Mi cuenta»: estados, textos es/en, 48 dp y semántica | §7 · CA-14 | T-02 y su repositorio | otras pantallas | pendiente |
 | T-10 | Pantalla «Inicio»: estados, textos es/en, 48 dp y semántica | §7 · CA-15 | T-02 y su repositorio | otras pantallas | pendiente |
 | T-11 | Pantalla «Configuración»: estados, textos es/en, 48 dp y semántica | §7 · CA-16 | T-02 y su repositorio | otras pantallas | pendiente |
-| T-12 | Pantalla «Qué avisos recibir»: estados, textos es/en, 48 dp y semántica | §7 · CA-17 | T-02 y su repositorio | otras pantallas | hecha (pruebas nombradas: `avisos_reales_test.dart`) |
+| T-12 | Pantalla «Qué avisos recibir»: estados, textos es/en, 48 dp y semántica | §7 · CA-17 | T-02 y su repositorio | otras pantallas | hecha (CA-18 y CA-19 también; pruebas nombradas: `avisos_reales_test.dart`) |
 | T-13 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-05, CA-07, CA-10, CA-12, CA-18 a CA-20 | T-02 | — | pendiente |
 | T-14 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | pendiente |
 

@@ -107,6 +107,8 @@ void main() {
           await tester.enterText(find.byType(TextFormField), 'Ana López');
           await tester.tap(find.text('Continuar'));
           await tester.pumpAndSettle();
+          await tester.tap(find.text('Ahora no'));
+          await tester.pumpAndSettle();
 
           expect(find.text(texto), findsOneWidget);
           expect(find.text('¡Listo, ya entraste!'), findsNothing);

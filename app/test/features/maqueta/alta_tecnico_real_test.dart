@@ -1,11 +1,12 @@
 // Spec 036 y 045: «Registrarse como técnico» en la maqueta con sesión y API:
 // sin segundo código SMS, envía lo que pide el servidor y conserva lo escrito
 // cuando lo rechaza. Solo datos ficticios.
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/features/actividad/actividad_providers.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/oficios/oficios.dart';
@@ -30,7 +31,7 @@ ApiFalsa _servidor({http.Response Function()? alRegistrar}) => ApiFalsa((p) {
   if (p.metodo == 'GET' && p.ruta.startsWith('zonas/cp/')) {
     return jsonOk({
       'enCobertura': true,
-      'ciudadPiloto': true,
+      'ciudadPiloto': 'Tula de Allende',
       'colonias': [
         {
           'id': _colonia,
@@ -80,7 +81,11 @@ Future<ProviderContainer> _abrir(WidgetTester tester, ApiFalsa api) async {
     extra: [
       solicitudesRealesActivasProvider.overrideWithValue(true),
       zonasRepositoryProvider.overrideWithValue(
-        ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+        ZonaRepositoryApi(
+          transporte: api.cliente,
+          url: urlApiPrueba,
+          almacen: AlmacenCacheEnMemoria(),
+        ),
       ),
       tecnicoRepositoryProvider.overrideWithValue(
         TecnicoRepositoryApi(transporte: api.cliente, url: urlApiPrueba),

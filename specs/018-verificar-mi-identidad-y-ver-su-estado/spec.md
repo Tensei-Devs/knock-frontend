@@ -350,9 +350,18 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **No cambia:** nada más de esta spec. La demostración y el soporte usan la compilación de demostración de la spec 048 (§8).
 - **CA-E01:** Dadas las pantallas de consentimiento, captura y revisión en una compilación sin `BLOQUEO_CAPTURAS=false`, cuando están abiertas, entonces la ventana está marcada como segura y se quita al salir del flujo. · Verificación: prueba de widget con el canal simulado.
 
+## Nota de enmienda (2026-11-29, encabezados de subida)
+
+- **Estado de esta enmienda:** SIN FIRMAR. Va junto con la enmienda del mismo nombre de backend 025.
+- **Qué reemplaza:** en §4, la forma de cada elemento de `fotos` y la fila del `PUT`; en §10, la parte pendiente de la dependencia con backend 025; y el punto «Bloqueante» de §13.
+- **Qué cambia:** la creación responde `fotos[{ tipo, urlSubida, venceEn, encabezados }]`. La app envía `encabezados` tal cual en el `PUT` a `urlSubida` y agrega `Content-Type: image/jpeg`, que es el formato que ella misma prepara (CA-18). El `PUT` va sin el token de la sesión y sin seguir redirecciones. Una respuesta sin `encabezados` no cumple el contrato.
+- **Respuestas del almacenamiento:** 2xx es éxito; una falla de red o 5xx deja reintentar la misma captura; cualquier otra respuesta es un enlace vencido o rechazado (CA-06).
+- **No cambia:** el interruptor `ENVIO_DE_VERIFICACION` (apagado por omisión) ni los criterios de aceptación.
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 (ventana segura) — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Enmienda 2026-11-29 (encabezados de subida) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

@@ -302,30 +302,51 @@ void main() {
     expect(api.peticiones.any((p) => p.ruta.startsWith('visitas/')), isFalse);
   });
 
-  test('cancelación CA_025_04 envía motivo y acepta 200 repetido', () async {
-    var llamadas = 0;
-    final repo = _repo(
-      MockClient((p) async {
-        llamadas++;
-        expect(p.method, 'POST');
-        expect(p.url.path, '/api/v1/solicitudes/$_id/cancelar');
-        expect(jsonDecode(p.body), {'motivo': 'other'});
-        return _json({
-          'id': _id,
-          'estado': 'cancelada',
-          'canceladaEn': '2026-11-20T12:00:00Z',
-          'motivo': 'other',
-        });
-      }),
-    );
-    for (var i = 0; i < 2; i++) {
-      expect(
-        await repo.cancelar(_id, motivo: MotivoCancelacion.otro),
-        isA<Cancelada>(),
+  test(
+    'cancelación CA_025_04 CA_025_M01 envía motivo other y acepta 200 repetido',
+    () async {
+      var llamadas = 0;
+      final repo = _repo(
+        MockClient((p) async {
+          llamadas++;
+          expect(p.method, 'POST');
+          expect(p.url.path, '/api/v1/solicitudes/$_id/cancelar');
+          expect(jsonDecode(p.body), {'motivo': 'other'});
+          return _json({
+            'id': _id,
+            'estado': 'cancelada',
+            'canceladaEn': '2026-11-20T12:00:00Z',
+            'motivo': 'other',
+          });
+        }),
       );
-    }
-    expect(llamadas, 2);
-  });
+      for (var i = 0; i < 2; i++) {
+        expect(
+          await repo.cancelar(_id, motivo: MotivoCancelacion.otro),
+          isA<Cancelada>(),
+        );
+      }
+      expect(llamadas, 2);
+    },
+  );
+
+  test(
+    'cancelación sin motivo usa el cuerpo opcional del cliente generado',
+    () async {
+      final repo = _repo(
+        MockClient((r) async {
+          expect(r.body, isEmpty);
+          return _json({
+            'id': _id,
+            'estado': 'cancelada',
+            'canceladaEn': '2026-11-20T12:00:00Z',
+            'motivo': null,
+          });
+        }),
+      );
+      expect(await repo.cancelar(_id), isA<Cancelada>());
+    },
+  );
 
   test(
     'cancelación CA_025_07 mapea 404 y conflictos sin filtrar datos',

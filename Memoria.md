@@ -1,5 +1,24 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Mi actividad con estados, último mensaje y páginas (spec 020, KNOCK-69 y KNOCK-73)
+- **Avance:** Actividad de la maqueta pide `GET /solicitudes` de 20 en 20 con el cliente generado y trae la página siguiente al llegar al final o con «Cargar más». Separa «En curso» y «Terminados»; cada tarjeta muestra la etiqueta y la acción de su estado (§7), el último mensaje y los no leídos de `GET /conversaciones`, y el vacío invita a pedir la primera cotización. 429, 5xx y las demás fallas se avisan con su texto en Actividad y en Conversaciones, sin reintento automático.
+- **Decisión:** la regla (orden, acción por estado y resumen de mensajes) vive en `domain/`; la pantalla es la de la maqueta (spec 045, E-01 y E-03), no se modifica `actividad_screen.dart`. La spec pide la ruta `/actividad/solicitud/:id/cotizaciones`; en la maqueta su equivalente es `/m/comparar/:id`. El resumen de mensajes lee como máximo 5 páginas y se vuelve a pedir cuando cambia el contador del servidor.
+- **A evitar:** dar por hecho que los parámetros de la consulta van en minúsculas (el cliente generado manda `Limit` y `Cursor`); guardar en disco el último mensaje o el nombre.
+- **Pendiente:** «Volver a pedir» desde la tarjeta abre el detalle hasta que la spec 025 prellene el formulario; falta el recorrido en `integration_test` y en un teléfono con datos de prueba (T-09). Una solicitud de un oficio que la maqueta no dibuja (distinto de `mec`, `plo` y `ele`) sigue sin mostrarse.
+
+## 2026-11-30 — Pruebas por ruta de la cuenta y de la recuperación de acceso (spec 029, KNOCK-104)
+- **Qué cambió:** pruebas con identificador para CA-04 (confirmar el cambio de número), CA-06 (409 y 429 al confirmar, con el código conservado), CA-08 (enmienda 2026-11-29: un 401 de `POST /recuperacion-acceso` sale sin token y no cierra la sesión que hubiera), CA-09 (429 en la recuperación), CA-22 (cancelar la eliminación), CA-25 («Mis datos»: carga, falla, sin conexión y vacío con «Reintentar») y CA-26 (recuperación sin conexión que se reintenta). Solo cambia `app/test` y el estado de las tareas.
+- **Por qué:** la traza (`sdd_lint.py --trace 029`) los daba sin prueba y el comportamiento ya existía.
+- **A evitar:** leer CA-08 como el resto de los 401: esa ruta es pública y su 401 no dice nada de la sesión; «Mis datos» solo carga las direcciones (spec 030), que es lo único con estados propios.
+## 2026-11-30 — Pruebas de estados, idiomas y accesibilidad de la spec 040 (KNOCK-92)
+- **Qué cambió:** pruebas nombradas para CA-03, CA-04, CA-26, CA-29 a CA-36 y CA-T01 de la agenda, la cita, las hojas de cancelar, «El cliente no estaba», terminar, «No se terminó» y calificar. Sin conexión, cada hoja conserva lo escrito o elegido y el mismo botón vuelve a enviar; la agenda muestra carga, error y vacío con «Reintentar» y su 403 sale del catálogo en español e inglés.
+- **Corregido al probar CA-36:** el botón de cerrar de toda hoja medía 44 dp y no tenía etiqueta (ahora 48 dp y «Cerrar»); a 320 dp con texto al 200 % se desbordaban la fila del técnico de la visita y los chips de motivo (ahora envuelven).
+- **A evitar:** leer «Reintentar» en las hojas como un botón aparte: es el mismo botón de confirmar, que se reactiva tras un error.
+- **Pendiente:** el recorrido con técnico y cliente reales y T-20 (borrado local al cerrar sesión no tiene prueba nueva aquí).
+## 2026-11-30 — Avisos dentro de la app: textos en ARB y pruebas de contrato (spec 034, KNOCK-105)
+- **Qué cambió:** «Avisos» y «Qué avisos recibir» tomaban sus textos fijos en español del código; ahora salen de los ARB en español e inglés (CA-18). Pruebas nuevas por ruta del repositorio (CA-01, CA-06, CA-09, CA-11), de idioma y de 48 dp con texto al 200 % (CA-19).
+- **A evitar:** volver a escribir texto en `avisos_reales.dart` (`textoDeTipo` ahora recibe `AppLocalizations`).
+- **Pendiente:** CA-14, CA-15 y CA-16 (Mi cuenta, Inicio y Configuración con carga, vacío, falla y «Reintentar»): esas pantallas solo alojan el contador de la campana, que sin datos o con falla no muestra nada, y la bandeja ya tiene sus estados (CA-13). Falta decidir si el contador debe mostrar un texto con «Reintentar» antes de tocarlo; no se inventó.
 ## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
 - **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
 - **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.
@@ -14,6 +33,12 @@
 - **Qué cambió:** la tarjeta de referencia de mercado del formulario de cotizar muestra «Reintentar» cuando la petición falla o no hay conexión, y vuelve a pedir la referencia al tocarlo (`ref.invalidate` del proveedor). Pruebas `CA_038_13` (sin conexión y 500); el 403 de `CA_038_F02` comprueba que ahí no aparece.
 - **Decisión:** no se ofrece con 403 ni 404, porque repetir no cambia el resultado. Se reutiliza la clave `bloqueosReintentar`, la que ya usa la misma pantalla. Sigue sin reintento automático (el proveedor tiene `retry: null`).
 - **A evitar:** dar T-07 por terminada: mientras carga, la tarjeta no muestra texto (CA-13 pide un texto por estado).
+
+## KNOCK-67 y KNOCK-70 · Resumen de Trabajo y cliente generado
+- La pestaña real consulta la bandeja existente y el resumen autenticado con `TrabajoApi`. El resumen lee visitas, cotizaciones, nivel y calificación. Terminadas se abre plegada y pagina de 20 en 20, sin repetir identificadores ni descartar la página visible si falla la siguiente.
+- Tras el PR #199, la cancelación usa `CancelacionApi`. Se conservan el mapeo de 409 y la espera del transporte autenticado. La ruta y `puedeVolverAPedir` siguen en el contrato ya integrado.
+- Las direcciones se muestran solo para visitas vigentes a domicilio. El resumen es de memoria y se invalida al cambiar de sesión. La ausencia del cliente, la llegada, la terminación y el envío de una cotización invalidan el resumen.
+
 ## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
 - **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
 - **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.
@@ -1148,6 +1173,16 @@
 - **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
 - **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
 
+## 2026-11-29 — Aviso de privacidad: sugerencia de oficio con foto (KNOCK-266, spec 067)
+- **Avance:** `landing/privacidad/` describe el análisis opcional de la foto con Azure AI Vision y lo suma en proveedores.
+- **Pendiente:** subir a la versión 1.1. El número y la fecha no cambian todavía porque el backend registra los consentimientos con `Consentimientos:AvisoPrivacidad` y `Consentimientos:Opcionales` en 1.0, la verificación compara `Verificacion:AvisoVersion` (backend) con `versionDelAvisoBiometrico` (app), y `test_legal_y_enlaces.py` y `landing/README.md` fijan 1.0.
+- **A evitar:** publicar el texto nuevo bajo la versión 1.0; cambiar `Verificacion:AvisoVersion` sin cambiar la app (la creación respondería 422).
+
+## 2026-11-29 — Aviso de privacidad 1.1 (KNOCK-266, specs 004, 018 y 050)
+- **Avance:** `landing/privacidad/` pasa a 1.1 y suma CURP, mensajes del chat, asistente de IA y la comprobación de integridad (inactiva); `versionDelAvisoBiometrico` pasa a `1.1`. El backend sube `Consentimientos:*` y `Verificacion:AvisoVersion` en su propio PR.
+- **Decisión:** solo se afirma lo comprobado en código y specs. Se quitaron dos promesas sin código: avisar del cambio dentro de la app y retirar el consentimiento de la selfie desde la cuenta. `/eliminar-cuenta/` no cambia y sigue en 1.0.
+- **Pendiente:** `/eliminar-cuenta/` dice que al eliminar la cuenta se borran los mensajes y que de la verificación solo queda el resultado; hoy Mensajería no recibe `CuentaEliminada` y la huella de la CURP no se borra. Falta decidir si se corrige el código o el texto, y la revisión legal.
+- **A evitar:** fusionar o publicar sin el PR del backend; encender una función descrita como inactiva sin revisar su frase.
 ## 2026-11-29 — La colonia confirmada se guarda en el perfil (KNOCK-266, spec 017)
 - **Avance:** la entrada manda en `PUT /me` la colonia y el código postal confirmados junto al nombre y la foto vigentes (R-06, CA-07); antes solo quedaban en memoria. Un 422 vuelve a pedir la colonia (CA-E01); con el servicio caído se puede reintentar o entrar sin guardarla. La tarjeta de Inicio muestra la zona del perfil. Las consultas y el guardado de zona fallan a los 15 s, el 429 dice cuánto esperar y la lista de espera usa los textos de §7.
 - **Decisión:** una zona de «Explorar de todos modos» es de ejemplo y no se guarda como la colonia de la persona.
@@ -1158,3 +1193,21 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
+- **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
+- **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
+- **Pendiente:** probar contra el almacenamiento real; fusionar primero el backend.
+- **A evitar:** fusionar la app antes que el backend (sin `encabezados` la creación se rechaza); usar el transporte con sesión para el `PUT`.
+
+## 2026-11-30 — Caché de la zona, zona guardada y textos de error (KNOCK-266, spec 017)
+- **Avance:** el código postal se guarda 10 minutos bajo `catalogo/zonas/<cp>` y después se revalida con `If-None-Match` (CA-09; un 200 con `no-store` no se guarda y la ubicación sigue sin caché). `knock.zona` vive en `core/preferencias/almacen_zona.dart` y el cierre de sesión llama a `borrarZonaYCatalogo`, que también vacía `catalogo/zonas/*` sin tocar otras cachés (R-10, CA-13). La tarjeta «Tu zona» de Inicio dice «Elige tu zona para ver expertos cerca» sin zona y muestra la guardada sin consultar la red (CA-06). Sin conexión y fallo 5xx tienen texto propio (CA-10) gracias a `ServicioNoDisponibleFailure.sinConexion`.
+- **Decisión:** `ZonaRepositoryApi` va en un archivo nuevo y no en `zonas_repository_http.dart` para no chocar con el PR de la colonia confirmada; la caché usa `AlmacenCache` (spec 010) y no el revalidador porque este convierte el 422 y los 5xx en «sin conexión».
+- **Pendiente:** el paso de zona en `completar_perfil_screen` y cambiar la zona desde la tarjeta de la maqueta (D-09) dependen del guardado de la colonia en el perfil (PR de KNOCK-266); la maqueta aún no escribe `knock.zona`; `ZonasRepositoryHttp` queda solo para pruebas hasta que se unifique con `ZonaRepositoryApi`.
+- **A evitar:** poner `lat` o `lon` en una clave de caché; mandar `If-None-Match` por encima de la caché de respuestas del transporte sin aceptar el 304.
+
+## 2026-11-30 — Paso de zona, cambio desde Inicio y un solo repositorio (KNOCK-266, spec 017)
+- **Avance:** «Completar perfil» tiene un segundo paso de zona (selector, lista de colonias, confirmar o cambiar, «Ahora no» y lista de espera); Inicio y, con datos reales, la maqueta cambian la zona con el mismo selector (D-09). Todo guardado confirmado pasa por `guardarZonaElegida`: perfil y después `knock.zona`. La maqueta lee `knock.zona` si el perfil no trae colonia. `ZonasRepositoryHttp` se retiró y `ZonaRepositoryApi` tiene la espera de 15 s.
+- **Porqué:** el contrato y backend 023 mandan `ciudadPiloto` como texto y la app lo exigía booleano, así que toda consulta real por código postal fallaba como datos inválidos.
+- **Decisión:** sin cobertura por ubicación se dice «Todavía no llegamos a tu zona» y se pide el código postal, porque `colonias/en-punto` no devuelve la ciudad. La lista de ejemplo de la maqueta (sin cuenta o sin datos reales) no se guarda. La colonia que la maqueta detecta sola con la ubicación se muestra pero no se escribe en `knock.zona`, para no pisar la confirmada.
+- **Pendiente:** recorrido real en teléfono, revisión con lector de pantalla y prueba de datos del 422 de la lista de espera.
+- **A evitar:** escribir `knock.zona` antes de que el servidor acepte la colonia; deducir el tipo de un campo del contrato por el nombre.
