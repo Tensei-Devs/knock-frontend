@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import '../../soporte/montar_app.dart' show leerArb;
 import '../../soporte/api_falsa.dart';
 import '../../soporte/montar_cuerpo_real.dart';
 
@@ -40,7 +41,7 @@ Iterable<PeticionApi> _escrituras(ApiFalsa api) =>
     api.peticiones.where((p) => p.metodo == 'PUT');
 
 void main() {
-  testWidgets('CA_040_23 guarda y muestra el valor del servidor', (
+  testWidgets('CA_040_23 CA_040_P02 guarda y muestra el valor del servidor', (
     tester,
   ) async {
     final respuesta = Completer<http.Response>();
@@ -63,6 +64,16 @@ void main() {
     expect(p.json, {'permiso': true});
   });
 
+  testWidgets('CA_040_P01 el cliente lo ve apagado, con sus textos', (
+    tester,
+  ) async {
+    await _montar(tester, ApiFalsa((_) => _vista()));
+    expect(_interruptor(tester).value, isFalse);
+    final textos = leerArb('es');
+    expect(find.text(textos['visitaPermisoFotosCasilla']!), findsOneWidget);
+    expect(find.text(textos['visitaPermisoFotosDetalle']!), findsOneWidget);
+  });
+
   for (final (estado, texto) in [
     (400, 'Revisa los datos'),
     (403, 'No tienes permiso'),
@@ -72,7 +83,7 @@ void main() {
     (429, 'demasiados intentos'),
     (500, 'No pudimos conectar'),
   ]) {
-    testWidgets('CA_040_25 un $estado regresa al valor anterior', (
+    testWidgets('CA_040_25 CA_040_P02 un $estado regresa al valor anterior', (
       tester,
     ) async {
       final api = ApiFalsa(
@@ -87,7 +98,7 @@ void main() {
     });
   }
 
-  testWidgets('CA_040_25 sin red conserva el valor', (tester) async {
+  testWidgets('CA_040_25 CA_040_P02 sin red conserva el valor', (tester) async {
     final api = ApiFalsa((p) {
       if (p.metodo == 'PUT') throw http.ClientException('sin red');
       return _vista(permiso: true);
@@ -103,7 +114,9 @@ void main() {
     ('en_curso', 'cliente'),
     ('terminada', 'tecnico'),
   ]) {
-    testWidgets('CA_040_23 no aparece en $estado como $rol', (tester) async {
+    testWidgets('CA_040_23 CA_040_P01 no aparece en $estado como $rol', (
+      tester,
+    ) async {
       final api = ApiFalsa((_) => _vista(estado: estado, rol: rol));
       await _montar(tester, api);
       expect(find.byType(SwitchListTile), findsNothing);

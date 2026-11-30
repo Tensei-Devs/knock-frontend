@@ -4,6 +4,7 @@
 // (CA-12). Todo corre con repositorios sustituidos, sin red ni Firebase.
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
 import 'package:app/features/cuenta/domain/perfil.dart';
 import 'package:app/features/cuenta/domain/perfil_repository.dart';
@@ -14,7 +15,12 @@ import 'package:app/features/inicio/domain/zonas_repository.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:app/features/inicio/domain/ubicacion_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../inicio/presentation/mapa/fakes_ubicacion.dart';
 
 import '../../soporte/entrada_falsa.dart';
 import '../../soporte/montar_app.dart';
@@ -138,7 +144,11 @@ Future<void> _abrirEntrada(WidgetTester tester, _Entorno e) async {
 }
 
 /// Abre la entrada en el paso del nombre (la ruta de revisión de la maqueta).
-Future<void> _abrirEnElNombre(WidgetTester tester, _Entorno e) async {
+Future<void> _abrirEnElNombre(
+  WidgetTester tester,
+  _Entorno e, {
+  List<Override> extra = const [],
+}) async {
   fijarPantalla(tester, tamano: tamanoMovil);
   final c = await montarApp(
     tester,
@@ -150,10 +160,28 @@ Future<void> _abrirEnElNombre(WidgetTester tester, _Entorno e) async {
       listaEsperaRepositoryProvider.overrideWithValue(e.listaEspera),
       coloniasRepositoryProvider.overrideWithValue(e.colonias),
       perfilRepositoryProvider.overrideWithValue(e.perfil),
+      ...extra,
     ],
   );
   c.read(appRouterProvider).go('/m/entrada-prueba');
   await asentarMaqueta(tester);
+}
+
+/// Ni las preferencias ni el almacén seguro del teléfono contienen [datos].
+Future<void> _sinGuardar(
+  AlmacenSeguroEnMemoria almacen,
+  List<String> datos,
+) async {
+  final preferencias = await SharedPreferences.getInstance();
+  final guardado = [
+    for (final clave in preferencias.getKeys())
+      '$clave=${preferencias.get(clave)}',
+    for (final MapEntry(:key, :value) in almacen.contenido.entries)
+      '$key=$value',
+  ].join(' ');
+  for (final dato in datos) {
+    expect(guardado, isNot(contains(dato)));
+  }
 }
 
 Future<void> _tocar(WidgetTester tester, String texto) async {
@@ -276,7 +304,8 @@ void main() {
     });
 
     testWidgets(
-      'CA_045_10 el código postal consulta la zona y guarda el nombre',
+      'CA_045_10 CA_017_03 el código postal consulta la zona, se elige la '
+      'colonia y guarda el nombre',
       (tester) async {
         final e = _Entorno();
         await _abrirEnElNombre(tester, e);
@@ -382,6 +411,95 @@ void main() {
       await _tocar(tester, 'Avisarme cuando lleguen');
       expect(_avisos.last, 'Ya estabas en la lista de espera');
     });
+  });
+
+  group('spec 017: ubicación y privacidad de la zona', () {
+    testWidgets(
+      'CA_017_01 la colonia del punto se propone, se puede cambiar o confirmar '
+      'y las coordenadas no se guardan',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final almacen = AlmacenSeguroEnMemoria();
+        final e = _Entorno();
+        await _abrirEnElNombre(
+          tester,
+          e,
+          extra: [almacenSeguroProvider.overrideWithValue(almacen)],
+        );
+        maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mi ubicación');
+        expect(find.textContaining('Centro, Tula de Allende'), findsOneWidget);
+
+        // Puede cambiarla…
+        await _tocar(tester, 'Usar otra opción');
+        expect(find.text('Te ubicamos en'), findsNothing);
+
+        // …o confirmarla.
+        await _tocar(tester, 'Usar mi ubicación');
+        await _tocar(tester, 'Continuar');
+        expect(maq.user.col, 'Centro');
+        await _sinGuardar(almacen, ['20.05', '-99.34']);
+      },
+    );
+
+    testWidgets(
+      'CA_017_02 con el permiso negado ve antes la explicación, se le pide el '
+      'código postal y puede seguir',
+      (tester) async {
+        final e = _Entorno();
+        final ubicacion = UbicacionFalsa(const Denegada(), permiso: false);
+        await _abrirEnElNombre(
+          tester,
+          e,
+          extra: [ubicacionRepositoryProvider.overrideWithValue(ubicacion)],
+        );
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mi ubicación');
+        expect(find.text('¿Usar tu ubicación?'), findsOneWidget);
+        expect(ubicacion.llamadas, 0);
+
+        await _tocar(tester, 'Continuar');
+        expect(ubicacion.llamadas, 1);
+        expect(
+          find.text(
+            'No pudimos obtener tu ubicación. Escribe tu código postal.',
+          ),
+          findsWidgets,
+        );
+        expect(e.colonias.puntos, isEmpty);
+
+        expect(find.text('Tu código postal'), findsOneWidget);
+        await _escribir(tester, '42800');
+        await _tocar(tester, 'Continuar con mi código postal');
+        expect(find.textContaining('Centro, Tula de Allende'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'CA_017_15 el código postal confirmado no queda en preferencias ni en el '
+      'almacén seguro',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final almacen = AlmacenSeguroEnMemoria();
+        final e = _Entorno();
+        await _abrirEnElNombre(
+          tester,
+          e,
+          extra: [almacenSeguroProvider.overrideWithValue(almacen)],
+        );
+        await _escribir(tester, 'Ana');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'O escribir mi código postal');
+        await _escribir(tester, '42800');
+        await _tocar(tester, 'Continuar con mi código postal');
+        await _tocar(tester, 'Continuar');
+        expect(maq.user.cp, '42800');
+        await _sinGuardar(almacen, ['42800']);
+      },
+    );
   });
 
   group('CA_045_12 errores del servidor en nombre y zona', () {
