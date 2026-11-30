@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
+- **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
+- **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.
+- **A evitar:** poner el identificador de un criterio en una prueba que no lo verifica; quedan sin prueba los criterios cuyo código falta (por ejemplo, specs 024 y 017) y las rutas públicas de 029 CA-08 y 036 CA-10.
+
 ## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
 - **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
 - **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.

@@ -60,7 +60,7 @@ SubidaDeFotosApi _subida(
 );
 
 void main() {
-  test('CA_015_18 pide el enlace, sube los bytes preparados sin la sesión y '
+  test('CA_015_18 CA_015_E01 pide el enlace, sube los bytes preparados sin la sesión y '
       'confirma', () async {
     final api = _api();
     final almacen = ApiFalsa((_) => http.Response('', 201));
@@ -82,6 +82,7 @@ void main() {
     expect(put.url.toString(), _destino);
     expect(put.autorizacion, isNull);
     expect(put.cabeceras['x-ms-blob-type'], 'BlockBlob');
+    expect(put.cabeceras['content-type'], startsWith('image/jpeg'));
     expect(put.cuerpo.codeUnits, [1, 2, 3]);
   });
 

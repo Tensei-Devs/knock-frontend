@@ -234,6 +234,43 @@ void main() {
       },
     );
 
+    // La app no tiene ningún registro propio ni reporte de errores: así ningún
+    // dato de la persona puede llegar a ellos. Agregar uno obliga a revisar
+    // cada uno de estos criterios.
+    test(
+      'CA_019_16 CA_024_16 CA_025_17 CA_029_34 CA_031_19 CA_032_15 CA_034_20 '
+      'CA_035_11 CA_036_60 CA_037_19 CA_038_17 CA_039_21 CA_040_37 CA_041_18 '
+      'CA_042_28 la app no tiene consola, registros ni reportes de errores',
+      () {
+        final prohibido = RegExp(
+          r'\b(print|debugPrint|debugPrintStack|log)\s*\(|dart:developer|'
+          r'package:logging|\bLogger\s*\(|\b(stdout|stderr)\b|'
+          r'FlutterError\.(report|dumpErrorToConsole)|recordError|'
+          r'crashlytics|sentry',
+          caseSensitive: false,
+        );
+        var cuantos = 0;
+        for (final archivo in _archivos(['lib'], {'.dart'})) {
+          cuantos++;
+          expect(
+            prohibido.hasMatch(archivo.readAsStringSync()),
+            isFalse,
+            reason: archivo.path,
+          );
+        }
+        expect(cuantos, greaterThan(100));
+        final pubspec = File('pubspec.yaml').readAsStringSync();
+        for (final paquete in [
+          'logging:',
+          'logger:',
+          'sentry',
+          'crashlytics',
+        ]) {
+          expect(pubspec, isNot(contains(paquete)));
+        }
+      },
+    );
+
     test(
       'CA_022_18 el aviso de confianza no registra contactos, código ni texto',
       () {

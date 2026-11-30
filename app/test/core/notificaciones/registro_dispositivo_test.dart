@@ -1,3 +1,7 @@
+import 'package:app/features/cuenta/cuenta_providers.dart';
+import 'package:app/features/cuenta/domain/perfil.dart';
+import 'package:app/features/cuenta/domain/perfil_repository.dart';
+import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
 import 'package:app/core/notificaciones/registro_dispositivos.dart';
 import 'package:app/core/notificaciones/registro_dispositivos_provider.dart';
@@ -42,6 +46,24 @@ _preparar({EstadoPermiso permiso = EstadoPermiso.concedido}) {
 
 EstadoRegistro _estado(ProviderContainer c) =>
     c.read(registroDispositivoControllerProvider);
+
+/// Anota qué dispositivos seguían registrados cuando se descartó la sesión.
+class _PerfilQueMiraElServidor implements PerfilRepository {
+  _PerfilQueMiraElServidor(this._servidor);
+
+  final RegistroDispositivosSimulado _servidor;
+  Set<String>? registradosAlCerrar;
+
+  @override
+  Future<Perfil> obtener() async => Perfil.nuevo;
+
+  @override
+  Future<Perfil> guardarNombre(String nombre) async => Perfil.nuevo;
+
+  @override
+  Future<void> cerrarSesion() async =>
+      registradosAlCerrar = {..._servidor.registrados};
+}
 
 void main() {
   group('CA-012-01 el identificador se registra al aceptar', () {
@@ -182,6 +204,33 @@ void main() {
         expect(t.almacen.contenido, isEmpty);
       },
     );
+
+    test('CA_012_E01 al cerrar sesión pide el borrado con el id antes de '
+        'descartar la sesión local', () async {
+      final t = _preparar();
+      final perfil = _PerfilQueMiraElServidor(t.servidor);
+      final c = ProviderContainer(
+        overrides: [
+          registroDispositivosRepositoryProvider.overrideWithValue(t.servidor),
+          servicioNotificacionesProvider.overrideWithValue(t.servicio),
+          almacenSeguroProvider.overrideWithValue(t.almacen),
+          gestorPermisosProvider.overrideWithValue(
+            GestorPermisosFalso(estadoInicial: EstadoPermiso.concedido),
+          ),
+          perfilRepositoryProvider.overrideWithValue(perfil),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c
+          .read(registroDispositivoControllerProvider.notifier)
+          .alIniciarSesion();
+      expect(t.servidor.registrados, {'id-prueba-1'});
+
+      await c.read(perfilControllerProvider.notifier).cerrarSesion();
+
+      expect(perfil.registradosAlCerrar, isEmpty);
+      expect(t.servidor.registrados, isEmpty);
+    });
 
     test('CA_012_B01 si la baja falla no queda el id guardado', () async {
       final t = _preparar();
