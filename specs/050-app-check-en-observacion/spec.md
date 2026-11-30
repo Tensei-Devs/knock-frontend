@@ -83,8 +83,13 @@ CA-01 a CA-08 con pruebas en verde, CA-09 anotado, CI en verde, revisión de una
 - **E-02:** Mientras tanto `APP_CHECK` sigue apagado por omisión (CA-01) y no se enciende en la publicada sin CA-09 y sin el aviso de privacidad actualizado.
 - **Estado verificado el 2026-11-29:** sin implementar en `sprint-05`.
 
+## Nota de enmienda (2026-11-29, decisiones aceptadas)
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones aceptadas)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **E-01:** **D-01** se acepta: dependencia de App Check y su configuración en Firebase y Google Play. Si el CI no reconoce la licencia de los paquetes nuevos, ampliar la excepción de licencias sigue necesitando autorización aparte. **D-02** se decide con la propuesta de §12: la compilación publicada enciende el interruptor solo después de pasar CA-09 y de actualizar el aviso de privacidad. Reemplaza la enmienda «decisiones pendientes».
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-11-29 (decisiones aceptadas) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

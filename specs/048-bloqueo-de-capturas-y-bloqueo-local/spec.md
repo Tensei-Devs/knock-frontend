@@ -131,8 +131,13 @@ CA-01 a CA-15 con pruebas en verde, CI en verde, recorrido en teléfono con la c
   - **D-04** (demostración con la compilación de §8): **pendiente**. · Responsable: José Julián Hernández Hernández (quien aprueba).
 - **Estado verificado el 2026-11-29:** ninguna de las dos partes está implementada en `sprint-05` (sin `ventanaSegura` ni `local_auth` en `app/lib` y `pubspec.yaml`).
 
+## Nota de enmienda (2026-11-29, bloqueo local, decisiones)
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (bloqueo local, decisiones)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **E-01:** quedan decididas con la propuesta de §12: **D-02** (60 segundos en segundo plano para volver a pedir el desbloqueo), **D-03** (se hacen las dos partes; la A primero y la B en otro PR) y **D-04** (la demostración usa la compilación de §8). Reemplaza el «pendiente» de la enmienda «permiso de avisos y decisiones».
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (permiso de avisos y decisiones) — nombre: Julián Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-11-29 (bloqueo local, decisiones) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

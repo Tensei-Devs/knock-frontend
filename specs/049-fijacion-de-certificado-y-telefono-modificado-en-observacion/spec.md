@@ -119,8 +119,13 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, recor
 - **E-02:** Mientras no se decidan, vale lo que ya fijan los criterios: `OBSERVAR_TLS` y `OBSERVAR_DISPOSITIVO` sin definir no hacen nada (CA-01 y CA-07).
 - **Estado verificado el 2026-11-29:** sin implementar en `sprint-05`.
 
+## Nota de enmienda (2026-11-29, decisiones aceptadas)
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (decisiones aceptadas)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **E-01:** quedan decididas con la propuesta de §12: **D-01** (solo observación), **D-02** (dos partes en dos PR, primero la A), **D-03** (sin advertencias a la persona), **D-04** (interruptores apagados al publicar; encendidos solo en compilaciones de prueba) y **D-05** (`DIAGNOSTICO_SEGURIDAD` solo en compilaciones de prueba del equipo, que no se publican). Reemplaza la enmienda «decisiones pendientes».
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-11-29 (decisiones aceptadas) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
