@@ -129,6 +129,35 @@ class PaginasLegales(unittest.TestCase):
         ):
             self.assertIn(esperado, texto)
 
+    def test_el_aviso_dice_lo_que_la_app_hace_con_notificaciones_y_descarga_de_datos(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        for esperado in (
+            "Solo si das el permiso de notificaciones",
+            "Firebase Cloud Messaging",
+            "identificadores internos",
+            "todavía no muestra notificaciones en el teléfono",
+            "lo descargas desde la aplicación",
+            "La descarga puede no estar activa todavía",
+        ):
+            self.assertIn(esperado, texto)
+        # El aviso de «tu archivo está listo» no lleva enlace (backend 039).
+        self.assertNotIn("llega con un enlace", texto)
+
+    def test_el_aviso_dice_que_el_resumen_y_el_borrador_envian_el_chat_a_azure_openai(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        for esperado in (
+            "Resumen y borrador para técnicos",
+            "conversación abierta y sin bloqueos",
+            "incluidos los mensajes del cliente",
+            "hasta 4 000 caracteres",
+            "los nombres de personas escritos dentro de un mensaje no se reconocen",
+            "su versión reducida y sin metadatos",
+            "La aplicación de hoy no adjunta fotos al asistente",
+            "el técnico con quien conversas",
+        ):
+            self.assertIn(esperado, texto)
+        self.assertNotIn("todavía no están disponibles", texto)
+
     def test_el_aviso_no_promete_un_aviso_de_cambios_que_la_app_no_hace(self):
         texto = analizar(leer("privacidad/index.html")).texto_visible()
         self.assertNotIn("te lo avisamos dentro de la aplicación", texto)

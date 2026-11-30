@@ -11,6 +11,7 @@ typedef ResumenDeTrabajo = ({
 
 typedef VisitaProxima = ({
   String id,
+  String solicitudId,
   DateTime dia,
   String hora,
   String modalidad,
