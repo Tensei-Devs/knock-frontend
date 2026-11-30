@@ -15,6 +15,10 @@
 - **Corregido al probar CA-36:** el botón de cerrar de toda hoja medía 44 dp y no tenía etiqueta (ahora 48 dp y «Cerrar»); a 320 dp con texto al 200 % se desbordaban la fila del técnico de la visita y los chips de motivo (ahora envuelven).
 - **A evitar:** leer «Reintentar» en las hojas como un botón aparte: es el mismo botón de confirmar, que se reactiva tras un error.
 - **Pendiente:** el recorrido con técnico y cliente reales y T-20 (borrado local al cerrar sesión no tiene prueba nueva aquí).
+## 2026-11-30 — Avisos dentro de la app: textos en ARB y pruebas de contrato (spec 034, KNOCK-105)
+- **Qué cambió:** «Avisos» y «Qué avisos recibir» tomaban sus textos fijos en español del código; ahora salen de los ARB en español e inglés (CA-18). Pruebas nuevas por ruta del repositorio (CA-01, CA-06, CA-09, CA-11), de idioma y de 48 dp con texto al 200 % (CA-19).
+- **A evitar:** volver a escribir texto en `avisos_reales.dart` (`textoDeTipo` ahora recibe `AppLocalizations`).
+- **Pendiente:** CA-14, CA-15 y CA-16 (Mi cuenta, Inicio y Configuración con carga, vacío, falla y «Reintentar»): esas pantallas solo alojan el contador de la campana, que sin datos o con falla no muestra nada, y la bandeja ya tiene sus estados (CA-13). Falta decidir si el contador debe mostrar un texto con «Reintentar» antes de tocarlo; no se inventó.
 ## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
 - **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
 - **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.

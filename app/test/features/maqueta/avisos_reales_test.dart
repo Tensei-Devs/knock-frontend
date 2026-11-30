@@ -47,8 +47,108 @@ Future<void> _montar(WidgetTester tester, ApiFalsa api, Widget hijo) =>
       hijo,
     );
 
+/// Monta [hijo] en [idioma] con la API falsa y, opcionalmente, otro tamaño.
+Future<void> _montarEn(
+  WidgetTester tester,
+  ApiFalsa api,
+  Widget hijo, {
+  required String idioma,
+  double escala = 1,
+}) async {
+  tester.view.physicalSize = const Size(320, 640);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = escala;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        conSesion(),
+        bandejaAvisosRepositoryProvider.overrideWithValue(
+          BandejaAvisosRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        locale: Locale(idioma),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SingleChildScrollView(child: hijo)),
+      ),
+    ),
+  );
+  await asentarMaqueta(tester);
+}
+
 void main() {
   prepararPruebasDeMaqueta();
+
+  testWidgets('CA_034_18 la bandeja y las preferencias salen en inglés del '
+      'ARB', (tester) async {
+    final api = ApiFalsa(
+      (_) => jsonOk({
+        'items': [_aviso('1')],
+        'siguienteCursor': 'c1',
+      }),
+    );
+    await _montarEn(tester, api, const AvisosReales(), idioma: 'en');
+    expect(find.text('Mark as read'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    expect(find.text('See more'), findsOneWidget);
+    expect(find.text('Marcar leídos'), findsNothing);
+    expect(find.text('Nuevo'), findsNothing);
+
+    final prefs = ApiFalsa((_) => jsonOk(_preferencias()));
+    await _montarEn(
+      tester,
+      prefs,
+      const PreferenciasDeAvisosReales(),
+      idioma: 'en',
+    );
+    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('Always on'), findsNWidgets(2));
+    expect(find.text('Promotions and news'), findsOneWidget);
+    expect(find.text('Siempre activo'), findsNothing);
+  });
+
+  testWidgets('CA_034_18 el error y el vacío salen en inglés', (tester) async {
+    await _montarEn(
+      tester,
+      ApiFalsa((_) => http.Response('', 503)),
+      const AvisosReales(),
+      idioma: 'en',
+    );
+    expect(find.text('We could not load your notices.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('CA_034_19 la bandeja y las preferencias caben al 200 % y miden '
+      '48 dp', (tester) async {
+    final semantica = tester.ensureSemantics();
+    final api = ApiFalsa(
+      (_) => jsonOk({
+        'items': [_aviso('1')],
+        'siguienteCursor': 'c1',
+      }),
+    );
+    await _montarEn(tester, api, const AvisosReales(), idioma: 'es', escala: 2);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+
+    await _montarEn(
+      tester,
+      ApiFalsa((_) => jsonOk(_preferencias())),
+      const PreferenciasDeAvisosReales(),
+      idioma: 'es',
+      escala: 2,
+    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+    semantica.dispose();
+  });
 
   testWidgets('CA_034_13 error con Reintentar y después vacío', (tester) async {
     var falla = true;

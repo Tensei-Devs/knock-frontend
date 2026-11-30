@@ -2558,6 +2558,168 @@ abstract class AppLocalizations {
   /// **'Volver a pedir'**
   String get solicitudVolverAPedir;
 
+  /// No description provided for @avisosBandejaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese aviso ya no está disponible.'**
+  String get avisosBandejaNoDisponible;
+
+  /// No description provided for @avisosBandejaCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus avisos…'**
+  String get avisosBandejaCargando;
+
+  /// No description provided for @avisosBandejaError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus avisos.'**
+  String get avisosBandejaError;
+
+  /// No description provided for @avisosBandejaVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.'**
+  String get avisosBandejaVacia;
+
+  /// No description provided for @avisosBandejaMarcarLeidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar leídos'**
+  String get avisosBandejaMarcarLeidos;
+
+  /// No description provided for @avisosBandejaNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get avisosBandejaNuevo;
+
+  /// No description provided for @avisosPreferenciasCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus preferencias…'**
+  String get avisosPreferenciasCargando;
+
+  /// No description provided for @avisosPreferenciasError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus preferencias.'**
+  String get avisosPreferenciasError;
+
+  /// No description provided for @avisosSiempreActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre activo'**
+  String get avisosSiempreActivo;
+
+  /// No description provided for @avisosTipoCotizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevas cotizaciones'**
+  String get avisosTipoCotizaciones;
+
+  /// No description provided for @avisosTipoCotizacionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando un experto responde tu solicitud'**
+  String get avisosTipoCotizacionesDetalle;
+
+  /// No description provided for @avisosTipoMensajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensajes'**
+  String get avisosTipoMensajes;
+
+  /// No description provided for @avisosTipoMensajesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'De las personas con las que hablas'**
+  String get avisosTipoMensajesDetalle;
+
+  /// No description provided for @avisosTipoVisitas.
+  ///
+  /// In es, this message translates to:
+  /// **'Visitas y citas'**
+  String get avisosTipoVisitas;
+
+  /// No description provided for @avisosTipoVisitasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmaciones, cambios y llegada'**
+  String get avisosTipoVisitasDetalle;
+
+  /// No description provided for @avisosTipoSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get avisosTipoSolicitudes;
+
+  /// No description provided for @avisosTipoSolicitudesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes nuevas y sus cambios'**
+  String get avisosTipoSolicitudesDetalle;
+
+  /// No description provided for @avisosTipoOpiniones.
+  ///
+  /// In es, this message translates to:
+  /// **'Opiniones y respuestas'**
+  String get avisosTipoOpiniones;
+
+  /// No description provided for @avisosTipoOpinionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando opinan o responden'**
+  String get avisosTipoOpinionesDetalle;
+
+  /// No description provided for @avisosTipoVerificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificación'**
+  String get avisosTipoVerificaciones;
+
+  /// No description provided for @avisosTipoVerificacionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El estado de tu verificación'**
+  String get avisosTipoVerificacionesDetalle;
+
+  /// No description provided for @avisosTipoSeguridad.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad'**
+  String get avisosTipoSeguridad;
+
+  /// No description provided for @avisosTipoSeguridadDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de tu cuenta'**
+  String get avisosTipoSeguridadDetalle;
+
+  /// No description provided for @avisosTipoPromociones.
+  ///
+  /// In es, this message translates to:
+  /// **'Promociones y novedades'**
+  String get avisosTipoPromociones;
+
+  /// No description provided for @avisosTipoPromocionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas y noticias de Knock'**
+  String get avisosTipoPromocionesDetalle;
+
+  /// No description provided for @avisosTipoOtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros avisos'**
+  String get avisosTipoOtros;
+
+  /// No description provided for @avisosTipoOtrosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de Knock'**
+  String get avisosTipoOtrosDetalle;
+
   /// No description provided for @conversacionesSinConexion.
   ///
   /// In es, this message translates to:
