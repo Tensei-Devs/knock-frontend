@@ -303,11 +303,24 @@ class _ReferenciaDeMercado extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final proveedor = referenciaDeMercadoProvider((oficio: oficio, tipo: tipo));
     final contenido = ref
-        .watch(referenciaDeMercadoProvider((oficio: oficio, tipo: tipo)))
+        .watch(proveedor)
         .when(
           loading: () => <Widget>[],
-          error: (e, _) => [sMut(mensajeDeError(t, e))],
+          // CA-13: con una falla o sin conexión se puede volver a pedir. Un
+          // 403 o un 404 no cambian al repetir, así que ahí no se ofrece.
+          error: (e, _) => [
+            sMut(mensajeDeError(t, e)),
+            if (e is! AccesoDenegadoFailure && e is! NoEncontradoFailure)
+              BtnK(
+                t.bloqueosReintentar,
+                () => ref.invalidate(proveedor),
+                kind: Bk.sec,
+                sm: true,
+                auto: true,
+              ),
+          ],
           data: (r) => _textos(t, r),
         );
     if (contenido.isEmpty) return const SizedBox.shrink();

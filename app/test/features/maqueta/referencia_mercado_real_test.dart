@@ -137,6 +137,7 @@ void main() {
 
     expect(find.text('Referencia de mercado'), findsOneWidget);
     expect(find.text('Usar este rango'), findsNothing);
+    expect(find.text('Reintentar'), findsNothing, reason: 'un 403 no cambia');
 
     await tester.enterText(find.byType(TextField).first, '350');
     await tester.tap(
@@ -149,4 +150,26 @@ void main() {
 
     expect(api.peticiones.where((p) => p.metodo == 'POST').length, 1);
   });
+
+  for (final (caso, falla) in [
+    ('sin conexión', () => throw http.ClientException('sin red')),
+    ('con un 500', () => http.Response('', 500)),
+  ]) {
+    testWidgets('CA_038_13 $caso ofrece «Reintentar» y vuelve a pedir la '
+        'referencia', (tester) async {
+      var llamadas = 0;
+      final api = _api(
+        () => ++llamadas == 1 ? falla() : jsonOk(referenciaJson()),
+      );
+      await _montar(tester, api);
+
+      expect(find.text(_rango), findsNothing);
+      await tester.tap(find.text('Reintentar'));
+      await asentarMaqueta(tester);
+
+      expect(find.text(_rango), findsOneWidget);
+      expect(find.text('Reintentar'), findsNothing);
+      expect(_referencias(api), hasLength(2));
+    });
+  }
 }
