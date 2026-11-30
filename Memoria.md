@@ -1184,3 +1184,8 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
+- **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
+- **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
+- **Pendiente:** probar contra el almacenamiento real; fusionar primero el backend.
+- **A evitar:** fusionar la app antes que el backend (sin `encabezados` la creación se rechaza); usar el transporte con sesión para el `PUT`.

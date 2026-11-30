@@ -81,6 +81,7 @@ Map<String, Object?> creadaJson({
         'estado': 'pendiente',
         'urlSubida': '$esquema://almacen.knock.test/$tipo?sig=$firmaFicticia',
         'venceEn': '2026-11-28T10:05:00Z',
+        'encabezados': {'x-ms-blob-type': 'BlockBlob'},
       },
   ],
   'capturaVenceEn': '2026-11-29T10:00:00Z',
@@ -124,7 +125,7 @@ ApiFalsa apiDeEnvio([http.Response? Function(PeticionApi p)? antes]) {
   });
 }
 
-/// Doble de la subida (la real no existe, spec 018 §13).
+/// Doble de la subida.
 class SubidaFalsa implements SubidaDeVerificacion {
   final subidas = <TipoDeFoto>[];
 

@@ -28,11 +28,19 @@ enum NivelDeVerificacion {
 /// El enlace firmado de una foto. No se guarda, no se registra y [toString] no
 /// lo muestra.
 final class Subida {
-  const Subida({required this.tipo, required this.url, required this.venceEn});
+  const Subida({
+    required this.tipo,
+    required this.url,
+    required this.venceEn,
+    required this.encabezados,
+  });
 
   final TipoDeFoto tipo;
   final Uri url;
   final DateTime venceEn;
+
+  /// Los que el servidor pide enviar tal cual en el `PUT`.
+  final Map<String, String> encabezados;
 
   @override
   String toString() => 'Subida(${tipo.codigo})';
@@ -50,10 +58,6 @@ final class CapturaCreada {
 }
 
 /// Sube una foto a su enlace firmado.
-///
-/// **No hay implementación real todavía** (spec 018, §13: «Hasta resolverlo no
-/// se implementa la subida»): el almacenamiento exige encabezados que el
-/// servidor no devuelve. Solo las pruebas la implementan.
 ///
 /// Un enlace vencido o rechazado falla con la captura vencida (CA-06).
 abstract interface class SubidaDeVerificacion {
