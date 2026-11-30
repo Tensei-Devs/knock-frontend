@@ -91,5 +91,5 @@ CA-01 a CA-08 con pruebas en verde, CA-09 anotado, CI en verde, revisión de una
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-11-29 (decisiones aceptadas) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (decisiones aceptadas) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

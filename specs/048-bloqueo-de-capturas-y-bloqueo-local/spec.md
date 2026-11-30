@@ -139,5 +139,5 @@ CA-01 a CA-15 con pruebas en verde, CI en verde, recorrido en teléfono con la c
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (permiso de avisos y decisiones) — nombre: Julián Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-11-29 (bloqueo local, decisiones) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (bloqueo local, decisiones) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
