@@ -6,6 +6,7 @@ import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/core/router/destino_de_regreso_provider.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/features/entrada/entrada.dart';
 import 'package:app/features/entrada/presentation/entrada_controller.dart';
@@ -446,7 +447,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       ];
     } else if (step == 'code') {
       body = [
-        head('Escribe el código'),
+        // Código de SMS: ventana segura mientras se ve (spec 048, §7).
+        PantallaSensible(child: head('Escribe el código')),
         rich(
           'Lo mandamos por SMS al **+52 ${fmtPhone(celular)}**.',
           w: FontWeight.w400,

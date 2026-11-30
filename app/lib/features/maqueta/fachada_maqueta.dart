@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/asistente_real.dart';
@@ -110,7 +111,9 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
     GoRoute(
       path: 'visita/:id',
-      builder: (c, s) => VisitaMaqueta(id: s.pathParameters['id']!),
+      // Código de 4 dígitos: ventana segura (spec 048, §7; spec 016, CA-E01).
+      builder: (c, s) =>
+          PantallaSensible(child: VisitaMaqueta(id: s.pathParameters['id']!)),
     ),
     GoRoute(
       path: 'cita/:id',
@@ -150,13 +153,22 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
     GoRoute(path: 'aviso-privacidad', builder: (c, s) => const AvisoScreen()),
     GoRoute(path: 'terminos', builder: (c, s) => const TerminosScreen()),
+    // Datos de la cuenta, exportación y eliminación: ventana segura (spec 048,
+    // §7).
     GoRoute(
       path: 'privacidad',
-      builder: (c, s) =>
-          PrivacidadScreen(sesiones: s.uri.queryParameters['s'] == '1'),
+      builder: (c, s) => PantallaSensible(
+        child: PrivacidadScreen(sesiones: s.uri.queryParameters['s'] == '1'),
+      ),
     ),
-    GoRoute(path: 'eliminar/1', builder: (c, s) => const Eliminar1Screen()),
-    GoRoute(path: 'eliminar/2', builder: (c, s) => const Eliminar2Screen()),
+    GoRoute(
+      path: 'eliminar/1',
+      builder: (c, s) => const PantallaSensible(child: Eliminar1Screen()),
+    ),
+    GoRoute(
+      path: 'eliminar/2',
+      builder: (c, s) => const PantallaSensible(child: Eliminar2Screen()),
+    ),
     GoRoute(path: 'eliminado', builder: (c, s) => const EliminadoScreen()),
     GoRoute(
       path: 'ayuda',
@@ -181,19 +193,24 @@ GoRoute rutaMaqueta() => GoRoute(
           builder: (c, s) => PantallaSegunSesion(
             titulo: 'Verificación',
             real: const EstadoDeVerificacionReal(),
-            ejemplo: (_) => const VerifScreen(),
+            // El ejemplo es el flujo de captura: ventana segura (spec 048).
+            ejemplo: (_) => const PantallaSensible(child: VerifScreen()),
           ),
         ),
+        // Consentimiento, captura y revisión: ventana segura (spec 048, §7;
+        // spec 018, CA-E01).
         GoRoute(
           path: 'verificacion/enviar',
-          builder: (c, s) => PantallaSegunSesion(
-            titulo: AppLocalizations.of(c).verificacionEmpezar,
-            real: EnviarVerificacionReal(
-              nivel:
-                  NivelDeVerificacion.leer(s.uri.queryParameters['nivel']) ??
-                  NivelDeVerificacion.basica,
+          builder: (c, s) => PantallaSensible(
+            child: PantallaSegunSesion(
+              titulo: AppLocalizations.of(c).verificacionEmpezar,
+              real: EnviarVerificacionReal(
+                nivel:
+                    NivelDeVerificacion.leer(s.uri.queryParameters['nivel']) ??
+                    NivelDeVerificacion.basica,
+              ),
+              ejemplo: (_) => const VerifScreen(),
             ),
-            ejemplo: (_) => const VerifScreen(),
           ),
         ),
         GoRoute(path: 'pendiente', builder: (c, s) => const PendienteScreen()),
@@ -218,12 +235,16 @@ GoRoute rutaMaqueta() => GoRoute(
             ejemplo: (_) => CotizarScreen(rid: s.pathParameters['rid']!),
           ),
         ),
+        // El técnico captura el código de la visita: ventana segura (spec
+        // 048, §7; spec 016, CA-E01).
         GoRoute(
           path: 'iniciar/:vid',
-          builder: (c, s) => PantallaSegunSesion(
-            titulo: AppLocalizations.of(c).llegadaTitulo,
-            real: LlegadaReal(visitaId: s.pathParameters['vid']!),
-            ejemplo: (_) => IniciarScreen(vid: s.pathParameters['vid']!),
+          builder: (c, s) => PantallaSensible(
+            child: PantallaSegunSesion(
+              titulo: AppLocalizations.of(c).llegadaTitulo,
+              real: LlegadaReal(visitaId: s.pathParameters['vid']!),
+              ejemplo: (_) => IniciarScreen(vid: s.pathParameters['vid']!),
+            ),
           ),
         ),
         GoRoute(
