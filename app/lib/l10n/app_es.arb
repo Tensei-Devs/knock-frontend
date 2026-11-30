@@ -2037,6 +2037,22 @@
   "@opinionesVisitaNoDisponible": {
     "description": "Opiniones (spec 041)."
   },
+  "opinionesResponder": "Responder",
+  "@opinionesResponder": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaCampo": "Tu respuesta",
+  "@opinionesRespuestaCampo": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaPublicar": "Publicar respuesta",
+  "@opinionesRespuestaPublicar": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaPublicada": "Publicamos tu respuesta.",
+  "@opinionesRespuestaPublicada": {
+    "description": "Responder una opinión (spec 041)."
+  },
   "cuentaPendientesCargando": "Revisando lo que tienes pendiente…",
   "cuentaPendientesVacio": "No tienes citas ni cotizaciones abiertas.",
   "cuentaPendientesTitulo": "Lo que tienes pendiente",

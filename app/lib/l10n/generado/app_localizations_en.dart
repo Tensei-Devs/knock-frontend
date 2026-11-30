@@ -2117,6 +2117,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'That visit is no longer available.';
 
   @override
+  String get opinionesResponder => 'Reply';
+
+  @override
+  String get opinionesRespuestaCampo => 'Your reply';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publish reply';
+
+  @override
+  String get opinionesRespuestaPublicada => 'We published your reply.';
+
+  @override
   String get cuentaPendientesCargando => 'Checking what you have pending…';
 
   @override
