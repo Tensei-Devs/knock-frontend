@@ -38,7 +38,14 @@ final class MiPerfilTecnico {
 }
 
 /// Los campos que la persona puede cambiar en «Tu perfil público».
-enum CampoPerfil { nombre, nombreNegocio, anios, descripcion, direccionTaller }
+enum CampoPerfil {
+  nombre,
+  oficios,
+  nombreNegocio,
+  anios,
+  descripcion,
+  direccionTaller,
+}
 
 /// Lo que la persona escribe. Se abre con los datos guardados.
 final class EdicionPerfil {
@@ -49,6 +56,7 @@ final class EdicionPerfil {
     required this.descripcion,
     required this.direccionTaller,
     required this.radioKm,
+    required this.oficios,
   });
 
   factory EdicionPerfil.desde(MiPerfilTecnico p) => EdicionPerfil(
@@ -58,6 +66,7 @@ final class EdicionPerfil {
     descripcion: p.descripcion ?? '',
     direccionTaller: p.direccionTaller ?? '',
     radioKm: p.radioKm,
+    oficios: [...p.oficios],
   );
 
   String nombre;
@@ -66,6 +75,10 @@ final class EdicionPerfil {
   String descripcion;
   String direccionTaller;
   int? radioKm;
+
+  /// Claves del catálogo; incluye las que la pantalla no ofrece, para no
+  /// quitarlas sin querer.
+  List<String> oficios;
 }
 
 /// Radios que acepta el servidor para quien va a domicilio.
@@ -78,6 +91,9 @@ Map<CampoPerfil, String> erroresDeEdicion(EdicionPerfil e) {
   final nombre = e.nombre.trim();
   if (nombre.length < 2 || nombre.length > 80) {
     errores[CampoPerfil.nombre] = 'Escribe tu nombre completo';
+  }
+  if (e.oficios.isEmpty) {
+    errores[CampoPerfil.oficios] = 'Elige al menos un oficio';
   }
   if (textoDeUnaLinea(e.nombreNegocio).length > 60) {
     errores[CampoPerfil.nombreNegocio] = 'Usa hasta 60 caracteres';
@@ -123,8 +139,12 @@ Map<String, Object?> cambiosDelPerfil(
   }
 
   final anios = int.tryParse(e.anios.trim());
+  final antes = original.oficios.toSet();
+  final cambiaronOficios =
+      e.oficios.length != antes.length || !antes.containsAll(e.oficios);
   return {
     'nombre': ?cambio(e.nombre, original.nombre),
+    if (cambiaronOficios) 'oficios': e.oficios,
     'nombreNegocio': ?opcional(e.nombreNegocio, original.nombreNegocio),
     if (anios != null && anios != original.anios) 'anios': anios,
     'descripcion': ?opcional(e.descripcion, original.descripcion),

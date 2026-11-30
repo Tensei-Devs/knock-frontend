@@ -2574,6 +2574,13 @@
       }
     }
   },
+  "tecnicosSugerenciasCargando": "Buscando sugerencias…",
+  "tecnicosSinSugerencias": "No hay sugerencias para ese texto.",
+  "tecnicosReintentarSugerencias": "Reintentar sugerencias",
+  "tecnicosOficiosCargando": "Cargando los oficios…",
+  "tecnicosOficiosVacio": "Todavía no hay oficios disponibles.",
+  "tecnicosSinTrabajos": "Todavía no hay fotos de trabajos terminados.",
+  "tecnicosTusOficios": "Tus oficios",
   "tecnicosListadoTitulo": "Expertos",
   "asistenteNoDisponible": "El asistente de IA no está disponible. Puedes seguir sin él.",
   "@asistenteNoDisponible": {

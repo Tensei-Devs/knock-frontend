@@ -5090,6 +5090,48 @@ abstract class AppLocalizations {
   /// **'Hasta {km} km'**
   String tecnicosRadio(int km);
 
+  /// No description provided for @tecnicosSugerenciasCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando sugerencias…'**
+  String get tecnicosSugerenciasCargando;
+
+  /// No description provided for @tecnicosSinSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay sugerencias para ese texto.'**
+  String get tecnicosSinSugerencias;
+
+  /// No description provided for @tecnicosReintentarSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar sugerencias'**
+  String get tecnicosReintentarSugerencias;
+
+  /// No description provided for @tecnicosOficiosCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los oficios…'**
+  String get tecnicosOficiosCargando;
+
+  /// No description provided for @tecnicosOficiosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay oficios disponibles.'**
+  String get tecnicosOficiosVacio;
+
+  /// No description provided for @tecnicosSinTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay fotos de trabajos terminados.'**
+  String get tecnicosSinTrabajos;
+
+  /// No description provided for @tecnicosTusOficios.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus oficios'**
+  String get tecnicosTusOficios;
+
   /// No description provided for @tecnicosListadoTitulo.
   ///
   /// In es, this message translates to:

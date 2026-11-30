@@ -180,7 +180,14 @@ class _Servicios extends ConsumerWidget {
           reintentar: () =>
               ref.invalidate(serviciosPublicosProvider(tecnicoId)),
           datos: (servicios) => stack([
-            if (servicios.isEmpty) sMut(l.tecnicoSinServicios),
+            if (servicios.isEmpty) ...[
+              sMut(l.tecnicoSinServicios),
+              BtnK(
+                l.tecnicoReintentar,
+                () => ref.invalidate(serviciosPublicosProvider(tecnicoId)),
+                kind: Bk.ghost,
+              ),
+            ],
             for (final s in servicios)
               MergeSemantics(
                 child: Row(
@@ -229,7 +236,10 @@ class _Fotos extends ConsumerWidget {
           ref.watch(consulta),
           reintentar: control.reintentar,
           datos: (pagina) => stack([
-            if (pagina.fotos.isEmpty) sMut(l.tecnicoSinFotos),
+            if (pagina.fotos.isEmpty) ...[
+              sMut(l.tecnicoSinFotos),
+              BtnK(l.tecnicoReintentar, control.reintentar, kind: Bk.ghost),
+            ],
             if (pagina.fotos.isNotEmpty)
               Wrap(
                 spacing: 10,

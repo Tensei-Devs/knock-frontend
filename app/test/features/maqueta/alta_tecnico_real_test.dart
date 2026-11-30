@@ -13,6 +13,7 @@ import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/tecnico/data/servicios_repository_api.dart';
 import 'package:app/features/tecnico/data/tecnico_repository_api.dart';
 import 'package:app/features/tecnico/tecnico.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +160,65 @@ void main() {
     expect(find.text('Ana López'), findsWidgets);
     expect(find.text('Continuar'), findsOneWidget);
     expect(container.read(esTecnicoProvider), isFalse);
+  });
+
+  testWidgets('CA_036_46 registro: oficios cargando y vacíos, con su texto y '
+      'Reintentar', (tester) async {
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _abrir(tester, _servidor());
+    var reintentos = 0;
+    maq.reintentarOficios = () => reintentos++;
+
+    maq.fijarOficios(null, error: false);
+    await asentarMaqueta(tester);
+    expect(find.text(l.tecnicosOficiosCargando), findsOneWidget);
+    await _tocar(tester, find.text(l.tecnicoReintentar));
+
+    maq.fijarOficios(const [], error: false);
+    await asentarMaqueta(tester);
+    expect(find.text(l.tecnicosOficiosVacio), findsOneWidget);
+    await _tocar(tester, find.text(l.tecnicoReintentar));
+
+    maq.fijarOficios(const [], error: true);
+    await asentarMaqueta(tester);
+    await _tocar(
+      tester,
+      find.text('No pudimos cargar los oficios. Toca para reintentar'),
+    );
+    expect(reintentos, 3);
+    await tester.pump(const Duration(seconds: 30));
+    maq.pv.dispose();
+  });
+
+  testWidgets('CA_036_46 registro sin conexión: dice el texto, conserva lo '
+      'elegido y el mismo botón reintenta', (tester) async {
+    var sinRed = true;
+    final api = _servidor(
+      alRegistrar: () {
+        if (sinRed) throw http.ClientException('sin red');
+        return jsonOk({
+          'id': 'a0a0a0a0a0a0a0a0a0a0a0a0',
+          'nombre': 'Ana López',
+          'oficios': ['plo'],
+          'estado': 'activo',
+          'verificacion': 'sin_verificar',
+          'disponibleHoy': false,
+        }, estado: 201);
+      },
+    );
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _abrir(tester, api);
+    await _tocar(tester, find.text('Plomería'));
+    await _tocar(tester, find.textContaining('Acepto los Términos'));
+    await _tocar(tester, find.text('Continuar'));
+    expect(find.textContaining(l.errorSinConexion), findsOneWidget);
+
+    sinRed = false;
+    await _tocar(tester, find.text('Continuar'));
+
+    expect(find.textContaining('¡Cuenta creada'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
+    maq.pv.dispose();
   });
 
   testWidgets('sin un oficio del catálogo no envía nada', (tester) async {

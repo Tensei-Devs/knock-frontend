@@ -2930,6 +2930,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tecnicosSugerenciasCargando => 'Buscando sugerencias…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No hay sugerencias para ese texto.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Reintentar sugerencias';
+
+  @override
+  String get tecnicosOficiosCargando => 'Cargando los oficios…';
+
+  @override
+  String get tecnicosOficiosVacio => 'Todavía no hay oficios disponibles.';
+
+  @override
+  String get tecnicosSinTrabajos =>
+      'Todavía no hay fotos de trabajos terminados.';
+
+  @override
+  String get tecnicosTusOficios => 'Tus oficios';
+
+  @override
   String get tecnicosListadoTitulo => 'Expertos';
 
   @override

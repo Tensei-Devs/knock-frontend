@@ -6,7 +6,7 @@ import 'package:app/features/tecnico/tecnico_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Un dato y, si es la última copia porque no hubo conexión, desde cuándo
-/// (spec 036, CA-20, CA-24 y CA-29; spec 037, CA-04).
+/// (spec 036, CA-08, CA-16, CA-20, CA-24 y CA-29; spec 037, CA-04).
 final class ConFecha<T> {
   const ConFecha(this.datos, {this.copiaDel});
 
@@ -26,14 +26,16 @@ final copiasPerfilProvider = Provider<Map<String, (Object, DateTime)>>((ref) {
   return {};
 });
 
-Future<ConFecha<T>> _conCopia<T extends Object>(
+/// Pide un dato y recuerda la respuesta buena bajo [clave]; sin conexión
+/// entrega esa copia con su fecha.
+Future<ConFecha<T>> conCopia<T extends Object>(
   Ref ref,
   String clave,
-  Future<T> Function(PerfilPublicoRepository) pedir,
+  Future<T> Function() pedir,
 ) async {
   final copias = ref.watch(copiasPerfilProvider);
   try {
-    final datos = await pedir(ref.watch(perfilPublicoRepositoryProvider));
+    final datos = await pedir();
     copias[clave] = (datos, ref.read(relojPerfilProvider)());
     return ConFecha(datos);
   } on ServicioNoDisponibleFailure {
@@ -46,24 +48,34 @@ Future<ConFecha<T>> _conCopia<T extends Object>(
 /// TEC-05. Sin reintento automático, como los demás.
 final perfilPublicoProvider = FutureProvider.autoDispose
     .family<ConFecha<PerfilPublico>, String>(
-      (ref, id) => _conCopia(ref, 'perfil/$id', (r) => r.perfil(id)),
+      (ref, id) => conCopia(
+        ref,
+        'perfil/$id',
+        () => ref.watch(perfilPublicoRepositoryProvider).perfil(id),
+      ),
       retry: (_, _) => null,
     );
 
 /// SRV-01.
 final serviciosPublicosProvider = FutureProvider.autoDispose
     .family<ConFecha<List<ServicioPublico>>, String>(
-      (ref, id) => _conCopia(ref, 'servicios/$id', (r) => r.servicios(id)),
+      (ref, id) => conCopia(
+        ref,
+        'servicios/$id',
+        () => ref.watch(perfilPublicoRepositoryProvider).servicios(id),
+      ),
       retry: (_, _) => null,
     );
 
 /// TEC-06, con el técnico y el `coloniaId` de la persona.
 final llegaAMiColoniaProvider = FutureProvider.autoDispose
     .family<ConFecha<bool>, (String, String)>(
-      (ref, de) => _conCopia(
+      (ref, de) => conCopia(
         ref,
         'llega/${de.$1}/${de.$2}',
-        (r) => r.llegaAColonia(de.$1, de.$2),
+        () => ref
+            .watch(perfilPublicoRepositoryProvider)
+            .llegaAColonia(de.$1, de.$2),
       ),
       retry: (_, _) => null,
     );
@@ -76,8 +88,11 @@ class FotosDeTrabajosController extends AsyncNotifier<ConFecha<PaginaFotos>>
   final String id;
 
   @override
-  Future<ConFecha<PaginaFotos>> build() =>
-      _conCopia(ref, 'fotos/$id', (r) => r.fotos(id));
+  Future<ConFecha<PaginaFotos>> build() => conCopia(
+    ref,
+    'fotos/$id',
+    () => ref.watch(perfilPublicoRepositoryProvider).fotos(id),
+  );
 
   void reintentar() => ref.invalidateSelf();
 
