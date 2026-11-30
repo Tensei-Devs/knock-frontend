@@ -110,7 +110,7 @@ jobs:
           BUILD_NAME: ${{ steps.info.outputs.version }}
           BUILD_NUMBER: ${{ steps.info.outputs.version_code }}
           SYMBOLS_DIR: ${{ runner.temp }}/symbols
-        run: flutter build appbundle --release --obfuscate --split-debug-info="$SYMBOLS_DIR" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=KNOCK_API_URL="$API_URL"
+        run: flutter build appbundle --release --obfuscate --split-debug-info="$SYMBOLS_DIR" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=KNOCK_API_URL="$API_URL" --dart-define=SUBIDA_DE_FOTOS=true
       - name: El AAB no está firmado con la llave de depuración
         run: |
           out=$(keytool -printcert -jarfile app/build/app/outputs/bundle/release/app-release.aab)
