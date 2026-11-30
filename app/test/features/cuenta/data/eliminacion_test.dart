@@ -85,6 +85,14 @@ void main() {
     );
   });
 
+  test('CA_029_22 cancelar la eliminación envía un POST y no lee más que lo '
+      'declarado', () async {
+    final api = ApiFalsa((_) => jsonOk({'campoExtra': 1}));
+    await _repo(api).cancelar();
+    expect(api.llamadas, ['POST me/eliminacion/cancelar']);
+    expect(api.peticiones.single.cuerpo, isEmpty);
+  });
+
   test('CA_029_21 y CA_029_24 los 409, 429 y 503 son fallas', () async {
     final api = ApiFalsa((_) => http.Response('', 409));
     await expectLater(_repo(api).programar(), throwsA(isA<ConflictoFailure>()));
