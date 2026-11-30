@@ -1189,3 +1189,9 @@
 - **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
 - **Pendiente:** probar contra el almacenamiento real; fusionar primero el backend.
 - **A evitar:** fusionar la app antes que el backend (sin `encabezados` la creación se rechaza); usar el transporte con sesión para el `PUT`.
+
+## 2026-11-30 — Caché de la zona, zona guardada y textos de error (KNOCK-266, spec 017)
+- **Avance:** el código postal se guarda 10 minutos bajo `catalogo/zonas/<cp>` y después se revalida con `If-None-Match` (CA-09; un 200 con `no-store` no se guarda y la ubicación sigue sin caché). `knock.zona` vive en `core/preferencias/almacen_zona.dart` y el cierre de sesión llama a `borrarZonaYCatalogo`, que también vacía `catalogo/zonas/*` sin tocar otras cachés (R-10, CA-13). La tarjeta «Tu zona» de Inicio dice «Elige tu zona para ver expertos cerca» sin zona y muestra la guardada sin consultar la red (CA-06). Sin conexión y fallo 5xx tienen texto propio (CA-10) gracias a `ServicioNoDisponibleFailure.sinConexion`.
+- **Decisión:** `ZonaRepositoryApi` va en un archivo nuevo y no en `zonas_repository_http.dart` para no chocar con el PR de la colonia confirmada; la caché usa `AlmacenCache` (spec 010) y no el revalidador porque este convierte el 422 y los 5xx en «sin conexión».
+- **Pendiente:** el paso de zona en `completar_perfil_screen` y cambiar la zona desde la tarjeta de la maqueta (D-09) dependen del guardado de la colonia en el perfil (PR de KNOCK-266); la maqueta aún no escribe `knock.zona`; `ZonasRepositoryHttp` queda solo para pruebas hasta que se unifique con `ZonaRepositoryApi`.
+- **A evitar:** poner `lat` o `lon` en una clave de caché; mandar `If-None-Match` por encima de la caché de respuestas del transporte sin aceptar el 304.

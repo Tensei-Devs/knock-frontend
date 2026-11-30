@@ -107,6 +107,18 @@
   "@inicioZonaSinPedir": {
     "description": "Texto inicial de la tarjeta de colonia en Inicio."
   },
+  "inicioTuZonaSinElegir": "Choose your area to see experts near you",
+  "@inicioTuZonaSinElegir": {
+    "description": "Home area card when the person has not chosen an area yet (spec 017, CA-06)."
+  },
+  "zonaSinConexion": "No connection. Try again when you have signal.",
+  "@zonaSinConexion": {
+    "description": "Area error: the request did not reach the server (spec 017, CA-10)."
+  },
+  "zonaError": "Something went wrong on our side. Try again.",
+  "@zonaError": {
+    "description": "Area error: the server answered with a 5xx failure (spec 017, CA-10)."
+  },
   "inicioZonaBuscando": "Looking up your neighborhood…",
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."

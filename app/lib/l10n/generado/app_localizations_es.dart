@@ -355,6 +355,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioZonaSinPedir => 'Descubre si tu zona tiene cobertura.';
 
   @override
+  String get inicioTuZonaSinElegir => 'Elige tu zona para ver expertos cerca';
+
+  @override
+  String get zonaSinConexion =>
+      'Sin conexión. Intenta de nuevo cuando tengas señal.';
+
+  @override
+  String get zonaError => 'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
   String get inicioZonaBuscando => 'Buscando tu colonia…';
 
   @override

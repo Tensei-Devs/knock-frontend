@@ -287,6 +287,18 @@
   "@inicioZonaSinPedir": {
     "description": "Texto inicial de la tarjeta de colonia en Inicio."
   },
+  "inicioTuZonaSinElegir": "Elige tu zona para ver expertos cerca",
+  "@inicioTuZonaSinElegir": {
+    "description": "Tarjeta de zona de Inicio cuando la persona aún no eligió su zona (spec 017, CA-06)."
+  },
+  "zonaSinConexion": "Sin conexión. Intenta de nuevo cuando tengas señal.",
+  "@zonaSinConexion": {
+    "description": "Error de zona: la petición no llegó al servidor (spec 017, CA-10)."
+  },
+  "zonaError": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "@zonaError": {
+    "description": "Error de zona: el servidor respondió con un fallo 5xx (spec 017, CA-10)."
+  },
   "inicioZonaBuscando": "Buscando tu colonia…",
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
