@@ -363,5 +363,5 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 (ventana segura) — nombre: Julián Hernández fecha: 2026-11-28
-- [ ] Enmienda 2026-11-29 (encabezados de subida) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (encabezados de subida) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
