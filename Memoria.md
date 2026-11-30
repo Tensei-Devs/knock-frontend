@@ -5,6 +5,10 @@
 - **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
 - **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
 - **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
+## 2026-11-30 — Buscar dice que no salió cuando el servidor rechaza la colonia (spec 021, KNOCK-66)
+- **Qué cambió:** ante `colonia_not_found`, además de «Elegir mi zona» (CA-17), la pantalla muestra «La búsqueda no está disponible en este momento» con Reintentar.
+- **Por qué:** en el recorrido real contra dev la colonia ya estaba elegida y el servidor la rechazaba por un defecto suyo (se corrige en el backend); la pantalla solo pedía elegir la zona y volver a elegirla daba el mismo resultado.
+- **A evitar:** tratar todo rechazo del servidor como un dato que falta en la persona.
 
 ## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
 - **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).

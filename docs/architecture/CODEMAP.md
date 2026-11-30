@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T17:48:31Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T18:36:22Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -671,7 +671,7 @@
 - `app/lib/features/maqueta/boton_conversacion.dart` — class `BotonConversacion`, class `_BotonConversacionState`
   - `build()`:83
 - `app/lib/features/maqueta/busqueda_real.dart` — class `BusquedaReal`, class `_BusquedaRealState`, class `_SinZona`, class `_Error`, class `_Sugerencias`, class `_Resultados`, class `_Experto`
-  - `initState()`:56, `dispose()`:62, `build()`:89, `Pg()`:95, `stack()`:150, `build()`:169, `build()`:185, `build()`:203, `build()`:250, `stack()`:276, `build()`:348
+  - `initState()`:56, `dispose()`:62, `build()`:89, `Pg()`:95, `stack()`:150, `build()`:169, `build()`:185, `build()`:203, `build()`:250, `stack()`:281, `build()`:353
 - `app/lib/features/maqueta/campo_buscar.dart` — class `CampoBuscarK`
   - `build()`:18
 - `app/lib/features/maqueta/carga_k.dart` — enum `TipoCarga`, class `CargaK`, class `MensajesRotativos`, class `_MensajesRotativosState`, class `ExitoK`, class `_ExitoKState`
