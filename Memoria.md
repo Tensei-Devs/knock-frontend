@@ -1211,3 +1211,10 @@
 - **Decisión:** sin cobertura por ubicación se dice «Todavía no llegamos a tu zona» y se pide el código postal, porque `colonias/en-punto` no devuelve la ciudad. La lista de ejemplo de la maqueta (sin cuenta o sin datos reales) no se guarda. La colonia que la maqueta detecta sola con la ubicación se muestra pero no se escribe en `knock.zona`, para no pisar la confirmada.
 - **Pendiente:** recorrido real en teléfono, revisión con lector de pantalla y prueba de datos del 422 de la lista de espera.
 - **A evitar:** escribir `knock.zona` antes de que el servidor acepte la colonia; deducir el tipo de un campo del contrato por el nombre.
+
+## 2026-11-30 — Chat, contacto y «Cómo llegar» de la visita real (KNOCK-288, specs 016 y 047)
+- **Fallo corregido:** con sesión y API, la visita y la cita reales abrían el chat de ejemplo (que contestaba solo a nombre del técnico) y WhatsApp y «Cómo llegar» solo mostraban un aviso.
+- **Decisión:** la vista del cliente de `GET /visitas/{id}` no trae el id del técnico, así que se toma de la cotización con estado `aceptada` de `GET /solicitudes/{id}/cotizaciones`; si no aparece (por ejemplo, por un bloqueo) se dice que la conversación no está disponible.
+- **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
+- **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
+
