@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
+- **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
+- **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
+- **A evitar:** leer `esTecnicoProvider` justo al abrir la app: se llena cuando responde el servidor.
+- **Pendiente:** necesita la corrección de la app que conserva la pestaña Trabajo (KNOCK-48); sin ella los pasos de Trabajo fallan. No se ha vuelto a correr en teléfono.
+
 ## 2026-11-30 — Recorrido automático en teléfono contra desarrollo (KNOCK-100)
 - **Qué cambió:** `app/integration_test/recorrido_real_test.dart` recorre cliente y técnico contra el backend de desarrollo con números de prueba de Firebase; es opcional y se omite sin los `E2E_*` (ver `app/README.md`). No cambia código de la app. Dependencia de desarrollo declarada: `image_picker_platform_interface` 2.11.2 (equipo de Flutter, BSD-3-Clause; ya entraba como transitiva y en EXC-002), para sustituir el selector de fotos del sistema.
 - **Decisión:** la entrada usa `appVerificationDisabledForTesting` solo en el arnés y solo con números del rango ficticio; los datos llegan por `--dart-define-from-file` desde un archivo fuera del repositorio.

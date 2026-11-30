@@ -78,7 +78,7 @@ La API falsa (`test/soporte/api_falsa.dart`) y la entrada ficticia sustituyen a 
 
 ## Recorrido real contra el backend de desarrollo (KNOCK-100)
 
-`integration_test/recorrido_real_test.dart` recorre la app en un teléfono contra el backend de **desarrollo**, sin reemplazos: cliente entra, edita su perfil, explora y busca, usa el asistente, crea una solicitud con foto; el técnico entra, la ve, chatea y cotiza; el cliente elige, ve el código, contesta el chat; el técnico confirma la llegada y termina; el cliente califica y se cancela lo que quede abierto.
+`integration_test/recorrido_real_test.dart` recorre la app en un teléfono contra el backend de **desarrollo**, sin reemplazos: cliente entra, edita su perfil, explora y busca, usa el asistente; el técnico entra, se registra si falta y enciende «Disponible hoy»; el cliente crea una solicitud con foto (en ese orden, porque el reparto solo llega a quien ya está disponible); el técnico la ve, chatea y cotiza; el cliente elige, ve el código, contesta el chat; el técnico confirma la llegada y termina; el cliente califica y se cancela lo que quede abierto.
 
 Es **opcional**: sin los cuatro `E2E_*` se omite (así queda en el CI) y se niega a correr si los números no son del rango ficticio `55555550..`, si la URL no es la de desarrollo o con `MODO_MAQUETA=false`.
 

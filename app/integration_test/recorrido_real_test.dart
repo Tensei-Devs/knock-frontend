@@ -1,4 +1,5 @@
 import 'package:app/core/config/asistente_ia.dart';
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/config/sugerencia_oficio.dart';
 import 'package:app/core/router/app_router.dart';
@@ -17,7 +18,7 @@ import 'package:app/features/maqueta/opiniones_reales.dart';
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/terminar_servicio_real.dart';
 import 'package:app/features/maqueta/ui.dart';
-import 'package:app/features/tecnico/tecnico_providers.dart';
+import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/features/visita/visita.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -388,8 +389,31 @@ void main() {
     falta: () => asistenteIaDeCompilacion ? null : 'ASISTENTE_IA está apagado',
   );
 
+  // El técnico va antes que la solicitud: el reparto por oleadas (spec 028)
+  // solo envía a quien ya está registrado y «Disponible hoy» al crearla.
+  _paso('05 técnico: cierra la sesión del cliente y entra', (tester) async {
+    await lanzar(tester);
+    if (_conSesion(tester)) await _salir(tester);
+    await _entrar(tester, _Cuenta.tecnico);
+  });
+
+  _paso('06 técnico: tiene perfil y está disponible hoy', (tester) async {
+    await _como(tester, _Cuenta.tecnico);
+    await _guardarDatos(tester, _nombreDeTecnico);
+    final perfil = await _perfilDeTecnico(tester);
+    if (perfil == null) {
+      await _registrarTecnico(tester);
+    } else {
+      if (!perfil.oficios.contains(_oficio)) {
+        fail('El técnico de prueba ya existe y no atiende plomería.');
+      }
+      _anotar('06 perfil de técnico', 'DATO', 'ya estaba registrado');
+    }
+    await _encenderDisponibleHoy(tester);
+  });
+
   _paso(
-    '05 cliente: crea una solicitud con foto por la subida real',
+    '07 cliente: crea una solicitud con foto por la subida real',
     (tester) async {
       await _como(tester, _Cuenta.cliente);
       await usarFotoDePrueba();
@@ -414,7 +438,7 @@ void main() {
         await _sugerencia(tester);
       } else {
         _anotar(
-          '05 sugerencia de oficio',
+          '07 sugerencia de oficio',
           'OMITIDO',
           'SUGERENCIA_OFICIO está apagado',
         );
@@ -469,7 +493,7 @@ void main() {
         subidaDeFotosDeCompilacion ? null : 'SUBIDA_DE_FOTOS está apagado',
   );
 
-  _paso('06 cliente: Actividad muestra la solicitud', (tester) async {
+  _paso('08 cliente: Actividad muestra la solicitud', (tester) async {
     await _como(tester, _Cuenta.cliente);
     await _cargarSolicitud(tester);
     await esperar(tester, find.text(_l.actividadEnCurso), '«En curso»');
@@ -480,54 +504,6 @@ void main() {
       'ver la descripción en el detalle',
     );
   }, falta: () => _solicitudId == null ? 'no se creó la solicitud' : null);
-
-  _paso('07 técnico: cierra la sesión del cliente y entra', (tester) async {
-    await lanzar(tester);
-    if (_conSesion(tester)) await _salir(tester);
-    await _entrar(tester, _Cuenta.tecnico);
-  });
-
-  _paso('08 técnico: tiene perfil de técnico (lo registra si falta)', (
-    tester,
-  ) async {
-    await _como(tester, _Cuenta.tecnico);
-    await _guardarDatos(tester, _nombreDeTecnico);
-    if (contenedor(tester).read(esTecnicoProvider)) {
-      final perfil = await contenedor(tester)
-          .read(miPerfilRepositoryProvider)
-          .leer();
-      if (!perfil.oficios.contains(_oficio)) {
-        fail('El técnico de prueba ya existe y no atiende plomería.');
-      }
-      _anotar('08 perfil de técnico', 'DATO', 'ya estaba registrado');
-      return;
-    }
-    await tocar(
-      tester,
-      renglon('Ofrece tus servicios en Knock'),
-      'Ofrece tus servicios',
-    );
-    await escribir(
-      tester,
-      campo('Tu nombre completo'),
-      _nombreDeTecnico,
-      'el nombre del técnico',
-    );
-    await tocar(tester, opcion(cats[_oficio]!.name), 'el oficio');
-    await tocar(tester, chip('12 km'), 'el radio');
-    await tocar(
-      tester,
-      opcion('Acepto los Términos y el Aviso de privacidad de Knock.'),
-      'aceptar los términos',
-    );
-    await tocar(tester, boton('Continuar'), 'crear la cuenta de técnico');
-    await esperar(
-      tester,
-      find.textContaining('Cuenta creada'),
-      'registrar al técnico',
-    );
-    await tocar(tester, boton('Ver solicitudes cercanas'), 'ver solicitudes');
-  });
 
   _paso('09 técnico: ve la solicitud en Trabajo', (tester) async {
     await _como(tester, _Cuenta.tecnico);
@@ -664,7 +640,7 @@ void main() {
 
   _paso('15 técnico: confirma la llegada con el código', (tester) async {
     await _como(tester, _Cuenta.tecnico);
-    await _ir(tester, Rutas.trabajo);
+    await _irATrabajo(tester);
     await _abrir(tester, RT.iniciar(_visitaId!));
     await escribir(
       tester,
@@ -686,7 +662,7 @@ void main() {
     (tester) async {
       await _como(tester, _Cuenta.tecnico);
       await usarFotoDePrueba();
-      await _ir(tester, Rutas.trabajo);
+      await _irATrabajo(tester);
       await _abrir(tester, RT.cerrar(_visitaId!));
       await tocar(tester, find.byType(AddPhoto), 'agregar la foto');
       await escribir(
@@ -785,7 +761,7 @@ void main() {
 /// Pide la sugerencia de oficio con la foto (spec 051). Su falla se anota
 /// aparte y no detiene la creación de la solicitud.
 Future<void> _sugerencia(WidgetTester tester) async {
-  const nombre = '05 sugerencia de oficio';
+  const nombre = '07 sugerencia de oficio';
   try {
     await tocar(
       tester,
@@ -812,10 +788,72 @@ Future<void> _sugerencia(WidgetTester tester) async {
   }
 }
 
+/// El perfil de técnico de la cuenta según el servidor, o `null` si no tiene.
+Future<MiPerfilTecnico?> _perfilDeTecnico(WidgetTester tester) async {
+  try {
+    return await contenedor(tester).read(miPerfilRepositoryProvider).leer();
+  } on NoEncontradoFailure {
+    return null;
+  }
+}
+
+Future<void> _registrarTecnico(WidgetTester tester) async {
+  await tocar(
+    tester,
+    renglon('Ofrece tus servicios en Knock'),
+    'Ofrece tus servicios',
+  );
+  await escribir(
+    tester,
+    campo('Tu nombre completo'),
+    _nombreDeTecnico,
+    'el nombre del técnico',
+  );
+  await tocar(tester, opcion(cats[_oficio]!.name), 'el oficio');
+  await tocar(tester, chip('12 km'), 'el radio');
+  await tocar(
+    tester,
+    opcion('Acepto los Términos y el Aviso de privacidad de Knock.'),
+    'aceptar los términos',
+  );
+  await tocar(tester, boton('Continuar'), 'crear la cuenta de técnico');
+  await esperar(
+    tester,
+    find.textContaining('Cuenta creada'),
+    'registrar al técnico',
+  );
+  await tocar(tester, boton('Ver solicitudes cercanas'), 'ver solicitudes');
+}
+
+/// La pestaña Trabajo, cuando la app ya sabe que la cuenta es de técnico (sin
+/// eso, la ruta regresa a Inicio y no se pide nada).
+Future<void> _irATrabajo(WidgetTester tester) async {
+  await esperarA(
+    tester,
+    () => contenedor(tester).read(esTecnicoProvider),
+    'tener la pestaña Trabajo',
+  );
+  await _ir(tester, Rutas.trabajo);
+}
+
+Future<void> _encenderDisponibleHoy(WidgetTester tester) async {
+  await _irATrabajo(tester);
+  final interruptor = find.widgetWithText(
+    SwitchListTile,
+    _l.trabajoDisponibleHoy,
+  );
+  await esperar(tester, interruptor, '«Disponible hoy» en Trabajo');
+  bool encendido() => tester.widget<SwitchListTile>(interruptor).value;
+  if (!encendido()) {
+    await tocar(tester, interruptor, 'encender «Disponible hoy»');
+    await esperarA(tester, encendido, 'quedar disponible hoy');
+  }
+}
+
 /// La tarjeta de la solicitud de esta corrida en «Solicitudes nuevas», pasando
 /// de página si hace falta.
 Future<Finder> _tarjetaDeSolicitud(WidgetTester tester) async {
-  await _ir(tester, Rutas.trabajo);
+  await _irATrabajo(tester);
   await esperarA(
     tester,
     () => find.text(_l.cotizarCargando).evaluate().isEmpty,
@@ -833,7 +871,7 @@ Future<Finder> _tarjetaDeSolicitud(WidgetTester tester) async {
     tester,
     texto,
     'ver la solicitud (revisa que el técnico atienda plomería en la misma '
-    'colonia)',
+    'colonia y estuviera disponible hoy al crearla)',
   );
   await tester.ensureVisible(texto.first);
   await pausa(tester);
