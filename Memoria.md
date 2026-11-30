@@ -1218,3 +1218,8 @@
 - **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
 - **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
 
+## 2026-11-30 — «Mis datos» guarda en el servidor y «Responder» una opinión (specs 017 y 041, KNOCK-288)
+- **Corregido:** con sesión y API, «Guardar cambios» mostraba «Datos actualizados» sin llamar a `PUT /me`. Ahora guarda en el servidor (nombre y colonia de `zonas/cp/{cp}`) y solo avisa si el servidor acepta. Sin sesión sigue el ejemplo (spec 045).
+- **Nuevo:** «Mi reputación» lista las opiniones propias (id de `GET /tecnicos/me`) con «Responder» (`POST /opiniones/{id}/respuesta`, 1 a 500 caracteres).
+- **A evitar:** liberar controladores en el `whenComplete` de `hoja`: la hoja se reconstruye mientras se cierra (usar `AlDesmontar`).
+- **Pendiente:** la foto de «Mis datos» sigue solo en el teléfono (no hay subida de foto de perfil); falta el recorrido en un teléfono contra el backend.
