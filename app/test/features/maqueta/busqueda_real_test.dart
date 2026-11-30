@@ -230,6 +230,27 @@ void main() {
     expect(find.text('Elegir mi zona'), findsOneWidget);
   });
 
+  testWidgets('CA_021_15_17 si el servidor rechaza la colonia ya elegida, lo '
+      'dice y ofrece Reintentar', (tester) async {
+    var llamadas = 0;
+    final api = _servidor(
+      (_) => ++llamadas == 1
+          ? jsonOk({'code': 'colonia_not_found'}, estado: 422)
+          : jsonOk(_pagina()),
+    );
+    await _montar(tester, api);
+    await _escribir(tester, 'boiler');
+
+    expect(find.text(_l.busquedaNoDisponible), findsOneWidget);
+    expect(find.text(_l.busquedaElegirZona), findsOneWidget);
+
+    await tester.tap(find.text(_l.busquedaReintentar));
+    await asentarMaqueta(tester);
+
+    expect(find.text('Experto 1'), findsOneWidget);
+    expect(find.text(_l.busquedaNoDisponible), findsNothing);
+  });
+
   testWidgets('CA_021_17_18 pagina con el cursor sin repetir y un cursor '
       'vencido reinicia', (tester) async {
     var vencido = false;
