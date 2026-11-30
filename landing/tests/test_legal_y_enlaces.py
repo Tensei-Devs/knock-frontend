@@ -143,3 +143,19 @@ class PaginasLegales(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RevisionLegal(unittest.TestCase):
+    """Contenido mínimo del aviso (LFPDPPP 2025, art. 15) y de la página de eliminación (Google Play)."""
+
+    def test_el_aviso_nombra_la_ley_vigente_y_la_autoridad_actual(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        self.assertIn("20 de marzo de 2025", texto)
+        self.assertIn("Secretaría Anticorrupción y Buen Gobierno", texto)
+        self.assertNotIn("INAI", texto)
+        self.assertIn("datos sensibles", texto)
+
+    def test_la_pagina_de_eliminacion_nombra_la_aplicacion_y_el_motivo_de_lo_que_se_conserva(self):
+        texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
+        self.assertIn("aplicación Knock", texto)
+        self.assertIn("motivos de seguridad", texto)
