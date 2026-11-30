@@ -506,6 +506,53 @@ void main() {
     },
   );
 
+  testWidgets('CA_040_31 «El cliente no estaba» sin conexión se puede '
+      'reintentar', (tester) async {
+    final api = _Api()..estadoDeAccion = 503;
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    await tester.tap(find.text('El cliente no estaba'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Registrar que no estaba'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No pudimos conectar con Knock'),
+      findsOneWidget,
+    );
+    api.estadoDeAccion = 200;
+    await tester.tap(find.text('Registrar que no estaba'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registrar que no estaba'), findsNothing);
+  });
+
+  testWidgets('CA_040_32 terminar sin conexión conserva lo escrito y se puede '
+      'reintentar', (tester) async {
+    final api = _Api()..estadoDeAccion = 503;
+    await _montar(
+      tester,
+      _terminar(),
+      overrides: [
+        ...api.overrides,
+        subidaDeFotosActivaProvider.overrideWithValue(true),
+        subidaDeFotoDeTrabajoProvider.overrideWithValue((_) async => 'a' * 32),
+      ],
+    );
+    await tester.tap(find.byType(AddPhoto));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Cambié la llave');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terminar servicio'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No pudimos conectar con Knock'),
+      findsOneWidget,
+    );
+    expect(find.text('Cambié la llave'), findsOneWidget);
+    api.estadoDeAccion = 200;
+    await tester.tap(find.text('Terminar servicio'));
+    await tester.pumpAndSettle();
+    expect(find.text('en trabajo'), findsOneWidget);
+  });
+
   testWidgets('con la subida apagada no deja terminar', (tester) async {
     final api = _Api();
     await _montar(tester, _terminar(), overrides: api.overrides);

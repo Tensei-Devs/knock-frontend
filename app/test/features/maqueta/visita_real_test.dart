@@ -265,6 +265,26 @@ void main() {
     expect(find.text('Registrar que no llegó'), findsNothing);
   });
 
+  testWidgets('CA_040_T01 pide confirmar y solo al confirmar envía; en curso '
+      'y cancelada no lo ofrecen', (tester) async {
+    final acciones = _AccionesFalsas();
+    await _abrir(tester, _VisitasFalsas([_visita()]), acciones: acciones);
+    await _tocar(tester, 'El técnico no se presentó');
+    expect(find.text('Registrar que no llegó'), findsOneWidget);
+    expect(acciones.llamadas, isEmpty, reason: 'falta confirmar');
+    await _tocar(tester, 'Registrar que no llegó');
+    expect(acciones.llamadas, ['tecnico-ausente']);
+  });
+
+  for (final estado in [EstadoVisita.enCurso, EstadoVisita.cancelada]) {
+    testWidgets('CA_040_T01 con la visita ${estado.name} no se ofrece', (
+      tester,
+    ) async {
+      await _abrir(tester, _VisitasFalsas([_visita(estado: estado)]));
+      expect(find.text('El técnico no se presentó'), findsNothing);
+    });
+  }
+
   for (final (falla, texto) in <(Failure, String)>[
     (
       const ConflictoFailure(),
@@ -393,6 +413,92 @@ void main() {
       );
       expect(find.text('Cancelar el servicio'), findsOneWidget);
     });
+  });
+
+  testWidgets('CA_040_29 la cita en taller: falla sin conexión, no inventa '
+      'datos y Reintentar la pide de nuevo', (tester) async {
+    final visitas = _VisitasFalsas([
+      const ServicioNoDisponibleFailure(),
+      _visita(taller: true, codigo: null, direccion: 'Av. Hidalgo 12'),
+    ]);
+    await _abrir(
+      tester,
+      visitas,
+      solicitud: _solicitud(clave: 'mec', nombre: 'Mecánica'),
+      boton: 'Ver cita y cómo llegar',
+    );
+    expect(
+      find.text(
+        'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Av. Hidalgo 12'), findsNothing);
+    await tester.tap(find.text('Reintentar'));
+    await asentarMaqueta(tester);
+    expect(find.text('Av. Hidalgo 12'), findsOneWidget);
+    expect(visitas.visitasPedidas, 2);
+  });
+
+  testWidgets('CA_040_30 cancelar sin conexión conserva el motivo y se puede '
+      'reintentar', (tester) async {
+    final acciones = _AccionesFalsas()
+      ..falla = const ServicioNoDisponibleFailure();
+    await _abrir(tester, _VisitasFalsas([_visita()]), acciones: acciones);
+    await _tocar(tester, 'Cancelar el servicio');
+    await _tocar(tester, 'Otro motivo');
+    await _tocar(tester, 'Sí, cancelar');
+    expect(
+      find.textContaining('No pudimos conectar con Knock'),
+      findsOneWidget,
+    );
+    acciones.falla = null;
+    await _tocar(tester, 'Sí, cancelar');
+    expect(acciones.llamadas, ['cancelar Otro motivo', 'cancelar Otro motivo']);
+  });
+
+  testWidgets('CA_040_33 el reporte sin conexión conserva el texto y se puede '
+      'reintentar', (tester) async {
+    final acciones = _AccionesFalsas()
+      ..falla = const ServicioNoDisponibleFailure();
+    await _abrir(
+      tester,
+      _VisitasFalsas([_visita()]),
+      solicitud: _solicitud(estado: EstadoSolicitud.terminada),
+      boton: 'No se terminó el trabajo',
+      acciones: acciones,
+    );
+    await tester.enterText(find.byType(TextField), 'La llave sigue goteando');
+    await asentarMaqueta(tester);
+    await _tocar(tester, 'Enviar reporte');
+    expect(
+      find.textContaining('No pudimos conectar con Knock'),
+      findsOneWidget,
+    );
+    expect(find.text('La llave sigue goteando'), findsOneWidget);
+    acciones.falla = null;
+    await _tocar(tester, 'Enviar reporte');
+    expect(acciones.llamadas, hasLength(2));
+    expect(find.textContaining('Pasa a revisión'), findsOneWidget);
+  });
+
+  testWidgets('CA_040_36 la visita y su hoja caben al 200 % y miden 48 dp', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
+    await _abrir(
+      tester,
+      _VisitasFalsas([_visita()]),
+      tamano: const Size(320, 640),
+      escala: 2,
+    );
+    await tester.ensureVisible(find.text('Cancelar el servicio'));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await _tocar(tester, 'Cancelar el servicio');
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+    semantica.dispose();
   });
 
   group('acciones del cliente (spec 040)', () {

@@ -1539,8 +1539,9 @@ class VisitaMaqueta extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     h3(pr.name),
-                    Row(
+                    Wrap(
                       spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [sMut(cats[pr.cat]!.short), rateW(pr)],
                     ),
                     T(
