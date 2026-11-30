@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T02:04:48Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T05:34:29Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -619,7 +619,7 @@
 - `app/lib/features/maqueta/pantalla_segun_sesion.dart` — class `PantallaSegunSesion`
   - `build()`:22
 - `app/lib/features/maqueta/pantallas_actividad.dart` — class `Marca`, class `BarraMarcaK`, class `PgTab`, class `ActividadMaqueta`, class `MensajesScreen`, class `ChatScreen`, class `_ChatScreenState`, class `VisitaMaqueta`, class `CitaScreen`, class `CalificarScreen`, class `_CalificarScreenState`, class `BloquearScreen`, class `ReportarScreen`, class `_ReportarScreenState`, class `CompartirScreen`, class `_CompartirScreenState`
-  - `build()`:42, `build()`:66, `build()`:131, `build()`:175, `msgFab()`:255, `Positioned()`:256, `GloboConversaciones()`:266, `jobCard()`:279, `jobChat()`:509, `adjustCard()`:561, `build()`:621, `InkWell()`:662, `initState()`:748, `dispose()`:763, `build()`:834, `reprogBlock()`:1270, `BtnK()`:1278, `reprogSheet()`:1287, `cancelBlock()`:1359, `cancelSheet()`:1367, `build()`:1417, `VisitaRealGate()`:1421, `build()`:1724, `VisitaRealGate()`:1728, `initState()`:1935 …
+  - `build()`:42, `build()`:66, `build()`:131, `build()`:175, `msgFab()`:255, `Positioned()`:256, `GloboConversaciones()`:266, `jobCard()`:279, `jobChat()`:509, `adjustCard()`:561, `build()`:621, `InkWell()`:662, `initState()`:748, `dispose()`:763, `build()`:834, `reprogBlock()`:1270, `BtnK()`:1278, `reprogSheet()`:1287, `cancelBlock()`:1359, `cancelSheet()`:1367, `build()`:1417, `VisitaRealGate()`:1421, `build()`:1725, `VisitaRealGate()`:1729, `initState()`:1936 …
 - `app/lib/features/maqueta/pantallas_buscar.dart` — class `BuscarScreen`, class `_BuscarScreenState`, class `PerfilScreen`, class `_PerfilScreenState`, class `OpinionesScreen`, class `_OpinionesScreenState`, class `AsistenteScreen`, class `_AsistenteScreenState`
   - `provCard()`:26, `CardK()`:28, `initState()`:90, `dispose()`:96, `build()`:160, `reviewW()`:397, `build()`:504, `PerfilTecnicoReal()`:509, `build()`:979, `initState()`:1163, `dispose()`:1182, `build()`:1281, `composerK()`:1519, `quickK()`:1525, `burbujaK()`:1527
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
@@ -665,7 +665,7 @@
 - `app/lib/features/maqueta/trabajo_real.dart` — class `TrabajoSegunSesion`, class `_TrabajoReal`, class `_TrabajoRealState`
   - `build()`:25, `initState()`:45, `dispose()`:51, `build()`:79
 - `app/lib/features/maqueta/ui.dart` — class `KC`, class `T`, enum `Bk`, class `BtnK`, class `LinkK`, class `CardK`, class `Pill`, class `NoteK`, class `Av`, class `Stars`, class `ChipK`, class `ChoiceK`, class `GroupK`, class `LiK`, class `FoldK`, class `_FoldKState`, class `Sw`, class `Prog`, class `FieldK`, class `PhoneCc`, class `PhotoTile`, class `AddPhoto`, class `Pg`, class `MaqBuilder`, class `AvisosHost`, class `_AvisosHostState`
-  - `tr()`:30, `hit()`:33, `kc()`:100, `build()`:137, `h1()`:151, `h2()`:154, `h3()`:156, `bT()`:158, `tT()`:160, `sMut()`:163, `mutT()`:173, `labT()`:176, `fechaLegible()`:180, `stack()`:198, `rowW()`:209, `icn()`:224, `build()`:308, `build()`:404, `build()`:437, `build()`:495, `build()`:546, `rich()`:576, `build()`:627, `build()`:686, `rateW()`:707 …
+  - `tr()`:31, `hit()`:34, `kc()`:101, `build()`:138, `h1()`:152, `h2()`:155, `h3()`:157, `bT()`:159, `tT()`:161, `sMut()`:164, `mutT()`:174, `labT()`:177, `fechaLegible()`:181, `stack()`:199, `rowW()`:210, `icn()`:225, `build()`:309, `build()`:405, `build()`:438, `build()`:496, `build()`:547, `rich()`:577, `build()`:628, `build()`:687, `rateW()`:708 …
 - `app/lib/features/maqueta/verificacion_real.dart` — class `EstadoDeVerificacionReal`, class `_EstadoState`
   - `initState()`:26, `dispose()`:34, `build()`:40
 - `app/lib/features/maqueta/visita_acciones_reales.dart` — class `AccionesVisitaReal`, class `PropuestaDeFechaReal`, class `_PropuestaDeFechaRealState`, class `BotonNoTerminadoReal`, class `_HojaDeEnvio`, class `_HojaDeEnvioState`

@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Pruebas de estados, idiomas y accesibilidad de la spec 040 (KNOCK-92)
+- **Qué cambió:** pruebas nombradas para CA-03, CA-04, CA-26, CA-29 a CA-36 y CA-T01 de la agenda, la cita, las hojas de cancelar, «El cliente no estaba», terminar, «No se terminó» y calificar. Sin conexión, cada hoja conserva lo escrito o elegido y el mismo botón vuelve a enviar; la agenda muestra carga, error y vacío con «Reintentar» y su 403 sale del catálogo en español e inglés.
+- **Corregido al probar CA-36:** el botón de cerrar de toda hoja medía 44 dp y no tenía etiqueta (ahora 48 dp y «Cerrar»); a 320 dp con texto al 200 % se desbordaban la fila del técnico de la visita y los chips de motivo (ahora envuelven).
+- **A evitar:** leer «Reintentar» en las hojas como un botón aparte: es el mismo botón de confirmar, que se reactiva tras un error.
+- **Pendiente:** el recorrido con técnico y cliente reales y T-20 (borrado local al cerrar sesión no tiene prueba nueva aquí).
 ## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
 - **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
 - **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.
