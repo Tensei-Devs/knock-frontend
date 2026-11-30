@@ -20,6 +20,7 @@ import 'package:app/features/maqueta/precio_de_visita_real.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/visita_acciones_reales.dart';
+import 'package:app/features/maqueta/visita_contacto_real.dart';
 import 'package:app/features/maqueta/visita_real.dart';
 import 'package:app/core/widgets/globo_conversaciones.dart';
 import 'package:app/features/maqueta/globo_real.dart';
@@ -1624,7 +1625,9 @@ class VisitaMaqueta extends StatelessWidget {
       FoldK(
         k: 'vo-${j.id}',
         title: 'Más opciones',
-        summary: 'Avisar a alguien, conversación o reportar',
+        summary: j.real
+            ? 'Avisar a alguien o reportar'
+            : 'Avisar a alguien, conversación o reportar',
         icon: 'more',
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -1637,14 +1640,17 @@ class VisitaMaqueta extends StatelessWidget {
                 sub: 'Quién va a tu casa y a qué hora',
                 onTap: () => context.push(RM.compartir(j.id)),
               ),
-              LiK(
-                'chat',
-                'Ver la conversación',
-                onTap: () {
-                  maq.openChat(j.pid!);
-                  unawaited(context.push(RM.chat(j.pid!)));
-                },
-              ),
+              // Una visita real conversa desde el botón de abajo: aquí no se
+              // abre el chat de ejemplo.
+              if (!j.real)
+                LiK(
+                  'chat',
+                  'Ver la conversación',
+                  onTap: () {
+                    maq.openChat(j.pid!);
+                    unawaited(context.push(RM.chat(j.pid!)));
+                  },
+                ),
               liDanger(
                 context,
                 'flag',
@@ -1672,9 +1678,10 @@ class VisitaMaqueta extends StatelessWidget {
           'house',
           '**Esta visita es para ver el trabajo.** Después, $first te enviará la cotización final aquí para que la apruebes. Si la contratas, la visita se descuenta; si no, pagas solo la visita.',
         ),
-      if (j.real && j.visitaId != null)
-        AccionesVisitaReal(visitaId: j.visitaId!)
-      else ...[
+      if (j.real && j.visitaId != null) ...[
+        ContactoDeVisitaReal(visitaId: j.visitaId!),
+        AccionesVisitaReal(visitaId: j.visitaId!),
+      ] else ...[
         reprogBlock(context, j, first),
         cancelBlock(context, j),
       ],
@@ -1687,17 +1694,19 @@ class VisitaMaqueta extends StatelessWidget {
     return Pg(
       title: 'Tu visita',
       body: stack(b),
-      cta: ctaCol([
-        BtnK('Escribirle en la app', () {
-          maq.openChat(j.pid!);
-          unawaited(context.push(RM.chat(j.pid!)));
-        }, icon: 'chat'),
-        BtnK(
-          'Continuar por WhatsApp',
-          () => maq.toast('Abriendo WhatsApp con $first…'),
-          kind: Bk.ghost,
-        ),
-      ]),
+      cta: j.real
+          ? ChatDeVisitaReal(solicitudId: j.id)
+          : ctaCol([
+              BtnK('Escribirle en la app', () {
+                maq.openChat(j.pid!);
+                unawaited(context.push(RM.chat(j.pid!)));
+              }, icon: 'chat'),
+              BtnK(
+                'Continuar por WhatsApp',
+                () => maq.toast('Abriendo WhatsApp con $first…'),
+                kind: Bk.ghost,
+              ),
+            ]),
     );
   }
 }
@@ -1859,20 +1868,26 @@ class CitaScreen extends StatelessWidget {
           'help',
           '${j.price.isEmpty ? 'Diagnóstico desde \$200' : j.price}. El costo final lo acuerdas en el taller antes de cualquier reparación.',
         ),
+        if (j.real) ...[
+          ChatDeVisitaReal(solicitudId: j.id),
+          if (j.visitaId != null) ContactoDeVisitaReal(visitaId: j.visitaId!),
+        ],
         GroupK([
-          LiK(
-            'chat',
-            'Escribirle en la app',
-            onTap: () {
-              maq.openChat(pr.id);
-              unawaited(context.push(RM.chat(pr.id)));
-            },
-          ),
-          LiK(
-            'phone',
-            'Continuar por WhatsApp',
-            onTap: () => maq.toast('Abriendo WhatsApp con el taller…'),
-          ),
+          if (!j.real) ...[
+            LiK(
+              'chat',
+              'Escribirle en la app',
+              onTap: () {
+                maq.openChat(pr.id);
+                unawaited(context.push(RM.chat(pr.id)));
+              },
+            ),
+            LiK(
+              'phone',
+              'Continuar por WhatsApp',
+              onTap: () => maq.toast('Abriendo WhatsApp con el taller…'),
+            ),
+          ],
           liDanger(
             context,
             'flag',
@@ -1892,11 +1907,13 @@ class CitaScreen extends StatelessWidget {
           'Cuando el taller termine te avisamos aquí y podrás calificarlo. Si algo no queda bien, podrás reportarlo hasta 7 días después.',
         ),
       ]),
-      cta: BtnK(
-        'Cómo llegar',
-        () => maq.toast('Abriendo el mapa con la ruta…'),
-        icon: 'route',
-      ),
+      cta: j.real && j.visitaId != null
+          ? ComoLlegarReal(visitaId: j.visitaId!)
+          : BtnK(
+              'Cómo llegar',
+              () => maq.toast('Abriendo el mapa con la ruta…'),
+              icon: 'route',
+            ),
     );
   }
 }
