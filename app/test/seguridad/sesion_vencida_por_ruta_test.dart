@@ -12,6 +12,7 @@ import 'package:app/features/actividad/actividad_providers.dart';
 import 'package:app/features/asistente/asistente_providers.dart';
 import 'package:app/features/asistente/domain/asistente.dart';
 import 'package:app/features/bandeja_avisos/bandeja_avisos_providers.dart';
+import 'package:app/features/busqueda/busqueda.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
 import 'package:app/features/cuenta/domain/numero.dart';
 import 'package:app/features/oficios/oficios_providers.dart';
@@ -316,6 +317,27 @@ void main() {
     );
 
     expect(api.llamadas, ['POST recuperacion-acceso']);
+    expect(api.peticiones.single.autorizacion, isNull);
+    expect(c.read(sesionIniciadaProvider), isTrue);
+    expect(almacen.contenido.values, contains(tokensA.accessToken));
+  });
+
+  test('CA_036_10 un 401 de GET tecnicos/autocompletar sale sin token y no '
+      'renueva ni cierra la sesión', () async {
+    final api = ApiFalsa((_) => http.Response('', 401));
+    final almacen = AlmacenSeguroEnMemoria();
+    final c = contenedorConApi(api, almacen: almacen);
+    addTearDown(c.dispose);
+    await c
+        .read(almacenSesionProvider)
+        .guardar(acceso: tokensA.accessToken, refresco: tokensA.refreshToken);
+
+    await expectLater(
+      c.read(busquedaRepositoryProvider).sugerencias('boiler'),
+      throwsA(isA<NoAutorizadoFailure>()),
+    );
+
+    expect(api.llamadas, ['GET tecnicos/autocompletar']);
     expect(api.peticiones.single.autorizacion, isNull);
     expect(c.read(sesionIniciadaProvider), isTrue);
     expect(almacen.contenido.values, contains(tokensA.accessToken));

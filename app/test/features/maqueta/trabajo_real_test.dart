@@ -272,6 +272,36 @@ void main() {
     expect(find.text('cerrar v2'), findsOneWidget);
   });
 
+  testWidgets('CA_036_56 Trabajo: carga, falla y sin conexión con su texto y '
+      'Reintentar', (tester) async {
+    final api = _Api()..estadoDelResumen = 500;
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    expect(find.text(l.opinionesReintentar), findsWidgets);
+    expect(find.text('Próximas visitas'), findsNothing);
+
+    api.estadoDelResumen = 200;
+    await tester.tap(find.text(l.opinionesReintentar).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Próximas visitas'), findsOneWidget);
+  });
+
+  testWidgets('CA_036_56 Trabajo sin visitas lo dice y Reintentar vuelve a '
+      'pedir el resumen', (tester) async {
+    final api = _Api()..trabajoVacio = true;
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    expect(find.text(l.trabajoVisitasVacio), findsOneWidget);
+
+    api.trabajoVacio = false;
+    await tester.tap(find.text(l.opinionesReintentar));
+    await tester.pumpAndSettle();
+
+    expect(api.resumen, hasLength(2));
+    expect(find.text(l.trabajoVisitasVacio), findsNothing);
+  });
+
   testWidgets('CA_040_16 fuera de la ventana lo explica y no cierra la hoja', (
     tester,
   ) async {

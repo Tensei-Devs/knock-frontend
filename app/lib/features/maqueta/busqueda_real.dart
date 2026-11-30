@@ -190,6 +190,8 @@ class _Error extends StatelessWidget {
   ], gap: 12);
 }
 
+/// Sugerencias mientras se escribe, con sus estados (spec 036, CA-10 y CA-50).
+/// Sin copia sin conexión: lo buscado no se guarda (spec 021, R-05).
 class _Sugerencias extends ConsumerWidget {
   const _Sugerencias(this.alElegir);
 
@@ -197,15 +199,42 @@ class _Sugerencias extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lista = ref.watch(sugerenciasBusquedaProvider).value ?? const [];
-    if (lista.isEmpty) return const SizedBox.shrink();
-    return stack([
-      labT(AppLocalizations.of(context).busquedaSugerencias),
-      chipsWrap([
-        for (final s in lista)
-          ChipK(s.texto, on: false, onTap: () => alElegir(s)),
-      ]),
-    ], gap: 8);
+    final l = AppLocalizations.of(context);
+    // Antes de la pausa al escribir todavía no hay nada que pedir.
+    if (ref.watch(consultaBusquedaProvider.select((c) => c.texto)) == null) {
+      return const SizedBox.shrink();
+    }
+    final reintentar = BtnK(
+      l.tecnicosReintentarSugerencias,
+      () => ref.invalidate(sugerenciasBusquedaProvider),
+      kind: Bk.ghost,
+      sm: true,
+    );
+    return ref
+        .watch(sugerenciasBusquedaProvider)
+        .when(
+          skipLoadingOnRefresh: false,
+          loading: () => sMut(l.tecnicosSugerenciasCargando),
+          // La ruta es pública y sale sin token: su 401 no dice nada de la
+          // sesión (CA-10).
+          error: (error, _) => stack([
+            sMut(
+              error is NoAutorizadoFailure
+                  ? l.busquedaNoDisponible
+                  : _textoDeFalla(l, error),
+            ),
+            reintentar,
+          ], gap: 8),
+          data: (lista) => lista.isEmpty
+              ? stack([sMut(l.tecnicosSinSugerencias), reintentar], gap: 8)
+              : stack([
+                  labT(l.busquedaSugerencias),
+                  chipsWrap([
+                    for (final s in lista)
+                      ChipK(s.texto, on: false, onTap: () => alElegir(s)),
+                  ]),
+                ], gap: 8),
+        );
   }
 }
 
@@ -275,6 +304,12 @@ class _Resultados extends ConsumerWidget {
           ),
         ],
       ],
+      if (pagina.items.isEmpty)
+        BtnK(
+          l.busquedaReintentar,
+          ref.read(busquedaControllerProvider(coloniaId).notifier).reintentar,
+          kind: Bk.ghost,
+        ),
       if (pagina.items.isNotEmpty)
         Semantics(
           liveRegion: true,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/datos.dart';
@@ -13,6 +14,14 @@ import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+/// Un 422 y la falta de conexión usan el catálogo de errores (spec 036, CA-06
+/// y CA-47); el resto, el texto de la lista.
+String _textoDeFalla(AppLocalizations t, Object falla) => switch (falla) {
+  DatosRechazadosFailure() ||
+  ServicioNoDisponibleFailure(sinConexion: true) => mensajeDeError(t, falla),
+  _ => t.busquedaNoDisponible,
+};
 
 class ListaTecnicosReales extends ConsumerStatefulWidget {
   const ListaTecnicosReales({super.key, this.oficio, this.ubicacion});
@@ -89,13 +98,20 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
           .when(
             skipLoadingOnRefresh: false,
             loading: () => sMut(t.busquedaCargando),
-            error: (_, _) => stack([
-              sMut(t.busquedaNoDisponible),
+            error: (error, _) => stack([
+              sMut(_textoDeFalla(t, error)),
               BtnK(t.busquedaReintentar, controlador.reintentar, kind: Bk.sec),
             ], gap: 8),
-            data: (pagina) => stack([
-              if (pagina.items.isEmpty) sMut(t.busquedaSinResultados),
-              for (final tecnico in pagina.items)
+            data: (vista) => stack([
+              if (vista.copiaDel case final fecha?) sMut(t.tecnicoCopia(fecha)),
+              if (vista.datos.items.isEmpty) sMut(t.busquedaSinResultados),
+              if (vista.copiaDel != null || vista.datos.items.isEmpty)
+                BtnK(
+                  t.busquedaReintentar,
+                  controlador.reintentar,
+                  kind: Bk.sec,
+                ),
+              for (final tecnico in vista.datos.items)
                 CardK(
                   child: ListTile(
                     title: Text(tecnico.nombre),
@@ -126,7 +142,7 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
                         : null,
                   ),
                 ),
-              if (pagina.siguiente != null)
+              if (vista.copiaDel == null && vista.datos.siguiente != null)
                 BtnK(t.busquedaCargarMas, () async {
                   final falla = await controlador.cargarMas();
                   if (falla != null && context.mounted) {

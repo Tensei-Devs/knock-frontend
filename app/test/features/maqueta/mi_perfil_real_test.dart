@@ -1,6 +1,7 @@
 // Spec 036, enmienda 2026-11-27: «Tu perfil público» con datos reales
 // (`GET` y `PUT /api/v1/tecnicos/me`). Solo datos ficticios.
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/maqueta/mi_perfil_real.dart';
 import 'package:app/features/tecnico/data/horarios_repository_api.dart';
@@ -30,9 +31,13 @@ ApiFalsa _api({http.Response Function(PeticionApi p)? perfil}) => ApiFalsa(
   },
 );
 
-Future<void> _montar(WidgetTester tester, ApiFalsa api) async {
+Future<void> _montar(
+  WidgetTester tester,
+  ApiFalsa api, {
+  List<String> oficios = const ['plo'],
+}) async {
   fijarPantalla(tester, tamano: tamanoMovil);
-  maq.fijarOficios(['plo'], error: false);
+  maq.fijarOficios(oficios, error: false);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -56,6 +61,13 @@ Future<void> _montar(WidgetTester tester, ApiFalsa api) async {
       ),
     ),
   );
+  await asentarMaqueta(tester);
+}
+
+Future<void> _elegirOficio(WidgetTester tester, String clave) async {
+  final opcion = find.text(cats[clave]!.name);
+  await tester.ensureVisible(opcion);
+  await tester.tap(opcion);
   await asentarMaqueta(tester);
 }
 
@@ -163,6 +175,44 @@ void main() {
     await asentarMaqueta(tester);
 
     expect(find.text('Guardar cambios'), findsOneWidget);
+  });
+
+  testWidgets('CA_036_30 CA_036_G01 cambiar los oficios envía solo la lista '
+      'nueva y conserva los que no se ofrecen', (tester) async {
+    final api = _api(
+      perfil: (_) => jsonOk({
+        ...miPerfilJson(),
+        'oficios': ['plo', 'herreria'],
+      }),
+    );
+    await _montar(tester, api, oficios: ['mec', 'plo', 'ele']);
+
+    await _elegirOficio(tester, 'ele');
+    await _elegirOficio(tester, 'plo');
+    await _guardar(tester);
+
+    final put = api.peticiones.singleWhere((p) => p.metodo == 'PUT');
+    expect(put.json, {
+      'oficios': ['herreria', 'ele'],
+    });
+  });
+
+  testWidgets('CA_036_32 quitar todos los oficios no llega al servidor', (
+    tester,
+  ) async {
+    final api = _api(
+      perfil: (_) => jsonOk({
+        ...miPerfilJson(),
+        'oficios': ['plo'],
+      }),
+    );
+    await _montar(tester, api);
+
+    await _elegirOficio(tester, 'plo');
+    await _guardar(tester);
+
+    expect(find.text('Elige al menos un oficio'), findsOneWidget);
+    expect(api.peticiones.where((p) => p.metodo == 'PUT'), isEmpty);
   });
 
   testWidgets('CA_036_32 un 422 del servidor conserva lo escrito', (
