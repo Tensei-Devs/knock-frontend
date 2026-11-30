@@ -289,7 +289,7 @@ void main() {
         'All',
         "I'm not sure which",
         'Explore services and jobs',
-        '6 experts near you',
+        'There are no pros in your area yet',
         'See list',
         'Available trades',
       ]) {

@@ -368,7 +368,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioZonaBuscando => 'Buscando tu colonia…';
 
   @override
-  String get inicioZonaFuera => 'Todavía no llegamos a tu zona.';
+  String get inicioZonaFuera =>
+      'No encontramos tu colonia con tu ubicación. Escribe tu código postal.';
 
   @override
   String get inicioZonaSinUbicacion =>
@@ -706,35 +707,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mira los oficios que hay en Knock sin crear una cuenta.';
 
   @override
-  String get previaDatosDeEjemplo => 'Datos de ejemplo';
-
-  @override
   String get previaVerLista => 'Ver lista';
 
   @override
-  String get previaMapaSemantica =>
-      'Mapa de ejemplo con expertos. Datos de ejemplo.';
-
-  @override
-  String previaExpertosCerca(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad expertos cerca de ti',
-      one: '$cantidad experto cerca de ti',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String previaPinSemantica(String nombre) {
-    return 'Experto de ejemplo: $nombre. Datos de ejemplo. Toca para entrar.';
-  }
-
-  @override
-  String previaTarjetaSemantica(String nombre, String oficio) {
-    return '$nombre, $oficio. Datos de ejemplo. Toca para entrar.';
-  }
+  String get previaMapaSemantica => 'Mapa ilustrativo.';
 
   @override
   String get previaYoAqui => 'Tú estás aquí';
@@ -752,12 +728,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get previaVerMapa => 'Ver mapa';
 
   @override
-  String get previaPanelEtiqueta => 'Panel de expertos cerca de ti';
-
-  @override
-  String previaDistanciaKm(String km) {
-    return 'a $km km';
-  }
+  String get previaPanelEtiqueta => 'Panel de técnicos y oficios';
 
   @override
   String get actividadPedirCotizacion => 'Pide tu primera cotización';
@@ -3698,11 +3669,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zonaAhoraNo => 'Ahora no';
 
   @override
-  String zonaFueraDeCobertura(String ciudad) {
-    return 'Por ahora solo atendemos $ciudad';
-  }
-
-  @override
   String get zonaCodigoPostalAviso => 'Código postal para avisarte';
 
   @override
@@ -3777,4 +3743,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisoVer => 'Ver';
+
+  @override
+  String get zonaSinColonias =>
+      'Aún no tenemos ese código postal. Revisa los 5 números.';
+
+  @override
+  String get zonaAtribucion =>
+      'Códigos postales y colonias: GeoNames (CC BY 4.0)';
+
+  @override
+  String get tecnicosSinZona => 'Aún no hay técnicos en tu zona';
+
+  @override
+  String get previaSinTecnicos => 'Aún no hay técnicos en tu zona';
 }

@@ -268,7 +268,7 @@ class _CotizarState extends State<CotizarScreen> {
               ],
             ),
             rich(
-              'Por trabajos parecidos ${mk.what}, otros técnicos de Tula de Allende cotizan entre **${money(mk.lo)} y ${money(mk.hi)}**. Lo más común es cerca de **${money(mk.med)}**.',
+              'Por trabajos parecidos ${mk.what}, otros técnicos de tu zona cotizan entre **${money(mk.lo)} y ${money(mk.hi)}**. Lo más común es cerca de **${money(mk.med)}**.',
               w: FontWeight.w400,
             ),
             sMut(

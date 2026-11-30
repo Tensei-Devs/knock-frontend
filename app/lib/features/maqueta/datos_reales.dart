@@ -193,7 +193,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         ),
         BtnK(textos.zonaBuscar, _buscar, kind: Bk.sec, busy: _buscando),
         if (zona != null && (!zona.enCobertura || zona.colonias.isEmpty))
-          sMut(textos.zonaFueraDeCobertura(zona.ciudadPiloto))
+          sMut(textos.zonaSinColonias)
         else if (zona != null)
           chipsWrap([
             for (final c in zona.colonias)

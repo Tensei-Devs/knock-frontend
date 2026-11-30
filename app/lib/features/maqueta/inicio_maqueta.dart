@@ -118,7 +118,6 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
   /// de Knock se muestra «¡Pronto estaremos cerca de ti!»; si cae dentro, la
   /// colonia se toma de la zona más cercana.
   LatLng? _pendienteUbic;
-  LatLng? _zonaElegida;
 
   /// Mapa real: lo que muestra la cámara, los últimos grupos recibidos (para
   /// que los pines no parpadeen al mover) y la ubicación de la persona.
@@ -142,13 +141,6 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     unawaited(_mapa.ir(LatLng(grupo.latitud, grupo.longitud), zoom: zoom));
   }
 
-  void _irAZona(ZonaKnock z) {
-    final p = LatLng(z.lat, z.lng);
-    setState(() => _zonaElegida = p);
-    _centroMapa = p;
-    unawaited(_mapa.ir(p, zoom: 13.5));
-  }
-
   Future<void> _alUbicar(LatLng p) async {
     // Con otra pestaña a la vista se espera a que Inicio vuelva a mostrarse.
     if (!TickerMode.valuesOf(context).enabled) {
@@ -159,7 +151,6 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
         '${p.latitude.toStringAsFixed(4)},${p.longitude.toStringAsFixed(4)}';
     if (_ultimaEvaluada == clave) return;
     _ultimaEvaluada = clave;
-    _zonaElegida = null;
     setState(() => _ubicacion = (lat: p.latitude, lng: p.longitude));
     // La cobertura la decide el servidor (`GET /colonias/en-punto`, spec 017,
     // R-05); las coordenadas solo salen en esta petición y se descartan (R-03).
@@ -183,10 +174,8 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
       return;
     }
     setState(() => _fuera = true);
-    final z = await mostrarFueraDeCobertura(context);
-    if (z != null && mounted) {
-      setState(() => _fuera = false);
-      _irAZona(z);
+    if (await mostrarFueraDeCobertura(context) && mounted) {
+      await _elegirZona();
     }
   }
 
@@ -265,65 +254,28 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     maq.user.cp = zona.$2 ?? '';
   }
 
-  /// Con cuenta y datos reales, la colonia se cambia con el selector de la app
-  /// y se guarda (spec 017, D-09). La demostración conserva su lista de
-  /// ejemplo, que no se guarda.
-  bool get _zonaReal =>
-      widget.conCuenta &&
-      ref.read(sesionIniciadaProvider) &&
-      ref.read(solicitudesRealesActivasProvider);
-
-  Future<void> _cambiarZonaReal() async {
+  /// La colonia se elige por código postal o ubicación con el selector de la
+  /// app y se guarda (spec 017, D-09). Sin cuenta, primero hay que entrar.
+  Future<void> _elegirZona() async {
+    if (!widget.conCuenta) {
+      context.go('/entrar');
+      return;
+    }
     await elegirZonaEnHoja(context);
     // Se vuelve a tomar la zona guardada, aunque sea la misma de antes.
-    if (mounted) setState(() => _zonaDelPerfil = null);
+    if (mounted) {
+      setState(() {
+        _zonaDelPerfil = null;
+        _fuera = false;
+      });
+    }
   }
 
-  String _zonaVisible() =>
-      maq.user.cp.isEmpty ? maq.user.col : '${maq.user.col} · ${maq.user.cp}';
-
-  void _colonia() {
-    if (_fuera) {
-      unawaited(
-        mostrarFueraDeCobertura(context).then((z) {
-          if (z != null && mounted) {
-            setState(() => _fuera = false);
-            _irAZona(z);
-          }
-        }),
-      );
-      return;
-    }
-    if (_zonaReal) {
-      unawaited(_cambiarZonaReal());
-      return;
-    }
-    unawaited(
-      hoja<void>(
-        context,
-        (ctx, _) => stack([
-          sheetH(ctx, '¿En qué colonia estás?'),
-          sMut(
-            'Así te mostramos expertos cerca. Solo usamos la colonia, no tu dirección.',
-          ),
-          stack([
-            for (final c in colores)
-              ChoiceK(
-                on: maq.user.col == c,
-                title: c,
-                sub: 'Tula de Allende, Hgo.',
-                minH: 64,
-                onTap: () {
-                  maq.user.col = c;
-                  Navigator.pop(ctx);
-                  maq.refresh();
-                  maq.toast('Mostrando expertos cerca de $c');
-                },
-              ),
-          ], gap: 8),
-        ]),
-      ),
-    );
+  String _zonaVisible() {
+    if (maq.user.col.isEmpty) return tr('Elige tu zona');
+    return maq.user.cp.isEmpty
+        ? maq.user.col
+        : '${maq.user.col} · ${maq.user.cp}';
   }
 
   @override
@@ -357,11 +309,13 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     return MaqBuilder((context) {
       final k = kc(context);
       final c = _cat != null ? cats[_cat]! : null;
-      final list =
-          provs.values
-              .where((o) => !o.esReal && (c == null || o.cat == c.id))
-              .toList()
-            ..sort((a, b) => a.km.compareTo(b.km));
+      // Sin cuenta no hay expertos que mostrar: nunca se inventan.
+      final list = <Prov>[
+        if (widget.conCuenta && maq.conEjemplos)
+          ...provs.values.where(
+            (o) => !o.esReal && (c == null || o.cat == c.id),
+          ),
+      ]..sort((a, b) => a.km.compareTo(b.km));
       if (_sel != null && list.any((o) => o.id == _sel)) {
         final s0 = list.firstWhere((o) => o.id == _sel);
         list
@@ -494,8 +448,6 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                       TamanosPanel.mitad,
                                     ),
                                 centroAlCrear: (c) => _centroMapa = c,
-                                simulada: maq.ubicacionSimulada,
-                                centroForzado: _zonaElegida,
                                 alUbicar: _alUbicar,
                                 alTocarFondo: () {
                                   if (_panelSize > TamanosPanel.asomado + .02) {
@@ -595,10 +547,15 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                               datosReales
                                                   ? AppLocalizations.of(context)
                                                         .tecnicosListadoTitulo
+                                                  : list.isEmpty
+                                                  ? tr(
+                                                      'Aún no hay técnicos en tu zona',
+                                                    )
                                                   : '${list.length} ${c?.people ?? 'expertos'} cerca de ti',
                                             ),
                                             InkWell(
-                                              onTap: _colonia,
+                                              onTap: () =>
+                                                  unawaited(_elegirZona()),
                                               child: Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -618,7 +575,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                                       child: T(
                                                         _fuera
                                                             ? tr(
-                                                                'Ver zonas disponibles ▾',
+                                                                'Escribe tu código postal ▾',
                                                               )
                                                             : '${_zonaVisible()} ▾',
                                                         size: 14,
