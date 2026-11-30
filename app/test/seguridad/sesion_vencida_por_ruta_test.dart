@@ -13,6 +13,7 @@ import 'package:app/features/asistente/asistente_providers.dart';
 import 'package:app/features/asistente/domain/asistente.dart';
 import 'package:app/features/bandeja_avisos/bandeja_avisos_providers.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
+import 'package:app/features/cuenta/domain/numero.dart';
 import 'package:app/features/oficios/oficios_providers.dart';
 import 'package:app/features/tecnico/domain/servicios.dart';
 import 'package:app/features/tecnico/tecnico_providers.dart';
@@ -293,6 +294,33 @@ const _servicio = DatosDeServicio(
 );
 
 void main() {
+  test('CA_029_08 un 401 de POST recuperacion-acceso sale sin token y no '
+      'cierra la sesión', () async {
+    final api = ApiFalsa((_) => http.Response('', 401));
+    final almacen = AlmacenSeguroEnMemoria();
+    final c = contenedorConApi(api, almacen: almacen);
+    addTearDown(c.dispose);
+    await c
+        .read(almacenSesionProvider)
+        .guardar(acceso: tokensA.accessToken, refresco: tokensA.refreshToken);
+
+    await expectLater(
+      c
+          .read(numeroRepositoryProvider)
+          .recuperar(
+            firebaseIdToken: 'token-ficticio',
+            celularAnterior: '+527710000001',
+            tipo: TipoDeCuenta.cliente,
+          ),
+      throwsA(isA<NoAutorizadoFailure>()),
+    );
+
+    expect(api.llamadas, ['POST recuperacion-acceso']);
+    expect(api.peticiones.single.autorizacion, isNull);
+    expect(c.read(sesionIniciadaProvider), isTrue);
+    expect(almacen.contenido.values, contains(tokensA.accessToken));
+  });
+
   for (final caso in _casos) {
     test(
       '${caso.criterio} un 401 de ${caso.llamada} cierra la sesión',

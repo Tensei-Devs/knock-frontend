@@ -6,6 +6,10 @@
 - **A evitar:** dar por hecho que los parámetros de la consulta van en minúsculas (el cliente generado manda `Limit` y `Cursor`); guardar en disco el último mensaje o el nombre.
 - **Pendiente:** «Volver a pedir» desde la tarjeta abre el detalle hasta que la spec 025 prellene el formulario; falta el recorrido en `integration_test` y en un teléfono con datos de prueba (T-09). Una solicitud de un oficio que la maqueta no dibuja (distinto de `mec`, `plo` y `ele`) sigue sin mostrarse.
 
+## 2026-11-30 — Pruebas por ruta de la cuenta y de la recuperación de acceso (spec 029, KNOCK-104)
+- **Qué cambió:** pruebas con identificador para CA-04 (confirmar el cambio de número), CA-06 (409 y 429 al confirmar, con el código conservado), CA-08 (enmienda 2026-11-29: un 401 de `POST /recuperacion-acceso` sale sin token y no cierra la sesión que hubiera), CA-09 (429 en la recuperación), CA-22 (cancelar la eliminación), CA-25 («Mis datos»: carga, falla, sin conexión y vacío con «Reintentar») y CA-26 (recuperación sin conexión que se reintenta). Solo cambia `app/test` y el estado de las tareas.
+- **Por qué:** la traza (`sdd_lint.py --trace 029`) los daba sin prueba y el comportamiento ya existía.
+- **A evitar:** leer CA-08 como el resto de los 401: esa ruta es pública y su 401 no dice nada de la sesión; «Mis datos» solo carga las direcciones (spec 030), que es lo único con estados propios.
 ## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
 - **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
 - **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.
