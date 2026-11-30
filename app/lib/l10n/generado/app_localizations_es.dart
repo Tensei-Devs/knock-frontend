@@ -1401,6 +1401,89 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesTitulo => 'Opiniones';
 
   @override
+  String get avisosBandejaNoDisponible => 'Ese aviso ya no está disponible.';
+
+  @override
+  String get avisosBandejaCargando => 'Cargando tus avisos…';
+
+  @override
+  String get avisosBandejaError => 'No pudimos cargar tus avisos.';
+
+  @override
+  String get avisosBandejaVacia =>
+      'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
+
+  @override
+  String get avisosBandejaMarcarLeidos => 'Marcar leídos';
+
+  @override
+  String get avisosBandejaNuevo => 'Nuevo';
+
+  @override
+  String get avisosPreferenciasCargando => 'Cargando tus preferencias…';
+
+  @override
+  String get avisosPreferenciasError => 'No pudimos cargar tus preferencias.';
+
+  @override
+  String get avisosSiempreActivo => 'Siempre activo';
+
+  @override
+  String get avisosTipoCotizaciones => 'Nuevas cotizaciones';
+
+  @override
+  String get avisosTipoCotizacionesDetalle =>
+      'Cuando un experto responde tu solicitud';
+
+  @override
+  String get avisosTipoMensajes => 'Mensajes';
+
+  @override
+  String get avisosTipoMensajesDetalle => 'De las personas con las que hablas';
+
+  @override
+  String get avisosTipoVisitas => 'Visitas y citas';
+
+  @override
+  String get avisosTipoVisitasDetalle => 'Confirmaciones, cambios y llegada';
+
+  @override
+  String get avisosTipoSolicitudes => 'Solicitudes';
+
+  @override
+  String get avisosTipoSolicitudesDetalle => 'Solicitudes nuevas y sus cambios';
+
+  @override
+  String get avisosTipoOpiniones => 'Opiniones y respuestas';
+
+  @override
+  String get avisosTipoOpinionesDetalle => 'Cuando opinan o responden';
+
+  @override
+  String get avisosTipoVerificaciones => 'Verificación';
+
+  @override
+  String get avisosTipoVerificacionesDetalle => 'El estado de tu verificación';
+
+  @override
+  String get avisosTipoSeguridad => 'Seguridad';
+
+  @override
+  String get avisosTipoSeguridadDetalle => 'Avisos de tu cuenta';
+
+  @override
+  String get avisosTipoPromociones => 'Promociones y novedades';
+
+  @override
+  String get avisosTipoPromocionesDetalle => 'Ofertas y noticias de Knock';
+
+  @override
+  String get avisosTipoOtros => 'Otros avisos';
+
+  @override
+  String get avisosTipoOtrosDetalle => 'Avisos de Knock';
+
+  @override
   String get conversacionesSinConexion => 'Sin conexión';
 
   @override
