@@ -137,13 +137,27 @@ jobs:
         run: |
           python -m unittest app/tool/test_generar_cliente_api.py
           python app/tool/generar_cliente_api.py --check || { echo "::error::El cliente generado no coincide con contracts/openapi.v1.json. Corre python app/tool/generar_cliente_api.py y sube el resultado."; exit 1; }
+      # Igual que en knock-backend: un cambio incompatible falla, salvo con la etiqueta `contrato-incompatible`
+      # (la pone una persona): entonces pasa y la lista de cambios queda en el resumen del PR.
       - name: Cambios incompatibles respecto a la rama destino (oasdiff)
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
           git show "$BASE_SHA:contracts/openapi.v1.json" > base.json 2>/dev/null || { echo "Contrato nuevo"; exit 0; }
-          docker run --rm -v "$PWD":/w -w /w tufin/oasdiff breaking base.json contracts/openapi.v1.json --fail-on ERR
+          if docker run --rm -v "$PWD":/w -w /w tufin/oasdiff breaking base.json contracts/openapi.v1.json --fail-on ERR > diff.txt; then
+            cat diff.txt
+            exit 0
+          fi
+          cat diff.txt
+          { echo "### Cambios incompatibles en contracts/openapi.v1.json"; echo '```'; cat diff.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if echo "$PR_LABELS" | grep -q '"contrato-incompatible"'; then
+            echo "::warning::Cambios incompatibles aceptados por la etiqueta contrato-incompatible (ver el resumen)."
+            exit 0
+          fi
+          echo "::error::Cambio incompatible en el contrato. Si es intencional, el PR necesita la etiqueta contrato-incompatible."
+          exit 1
 
   app:
     name: App — formato, análisis, pruebas y build
