@@ -5,6 +5,10 @@
 - **Por qué:** spec 048 §7 y las enmiendas firmadas de las specs 016 y 018 (ventana segura). El contador evita que una hoja, un diálogo o una segunda pantalla sensible desmarquen la ventana antes de tiempo; al regresar o cerrar sesión el router quita las pantallas y el contador llega a cero.
 - **A evitar:** llamar al canal `ventanaSegura` directamente desde una pantalla (siempre por `PantallaSensible`); definir `BLOQUEO_CAPTURAS` en un flujo de publicación (`CA_048_04` lo revisa en `publish-android.yml`); marcar el chat, la búsqueda, las cotizaciones, el perfil público, los avisos o «Mi casa y mi auto» (CA-02). Una pantalla sensible que quede montada debajo (otra pestaña o una ruta encima) mantiene la marca. Falta el recorrido en un teléfono (captura rechazada en la publicada y permitida con `BLOQUEO_CAPTURAS=false`) y la parte B.
 
+## 2026-11-29 — «Reintentar» en la referencia de mercado (spec 038, CA-13, KNOCK-109)
+- **Qué cambió:** la tarjeta de referencia de mercado del formulario de cotizar muestra «Reintentar» cuando la petición falla o no hay conexión, y vuelve a pedir la referencia al tocarlo (`ref.invalidate` del proveedor). Pruebas `CA_038_13` (sin conexión y 500); el 403 de `CA_038_F02` comprueba que ahí no aparece.
+- **Decisión:** no se ofrece con 403 ni 404, porque repetir no cambia el resultado. Se reutiliza la clave `bloqueosReintentar`, la que ya usa la misma pantalla. Sigue sin reintento automático (el proveedor tiene `retry: null`).
+- **A evitar:** dar T-07 por terminada: mientras carga, la tarjeta no muestra texto (CA-13 pide un texto por estado).
 ## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
 - **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
 - **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.
