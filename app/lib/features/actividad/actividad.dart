@@ -16,7 +16,9 @@ export 'package:app/features/actividad/actividad_providers.dart'
 export 'package:app/features/actividad/domain/franja.dart' show Franja;
 export 'package:app/features/actividad/domain/solicitud.dart'
     show EstadoSolicitud, NuevaSolicitud, Solicitud;
+export 'package:app/features/actividad/domain/orden_actividad.dart';
 export 'package:app/features/actividad/domain/regla_cancelacion.dart';
+export 'package:app/features/actividad/domain/servicio_de_actividad.dart';
 export 'package:app/features/actividad/domain/vencimiento.dart';
 export 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart'
     show

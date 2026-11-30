@@ -196,7 +196,7 @@ Future<void> _abrir(
   WidgetTester tester,
   _VisitasFalsas visitas, {
   Solicitud? solicitud,
-  String boton = 'Ver visita y código',
+  String boton = 'Ver visita',
   _EnlacesFalsos? enlaces,
   _AccionesFalsas? acciones,
   Size? tamano,
@@ -380,7 +380,7 @@ void main() {
         tester,
         visitas,
         solicitud: _solicitud(clave: 'mec', nombre: 'Mecánica'),
-        boton: 'Ver cita y cómo llegar',
+        boton: 'Ver visita',
       );
       expect(find.text('Cita confirmada'), findsOneWidget);
       expect(find.text('Ricardo Mendoza'), findsOneWidget);

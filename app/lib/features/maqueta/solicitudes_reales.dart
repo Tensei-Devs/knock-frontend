@@ -72,6 +72,7 @@ Job? jobDeSolicitud(act.Solicitud s, {required Map<String, String> catalogo}) {
     quoteCount: s.totalCotizaciones,
     colonia: s.coloniaNombre ?? '',
     visitaId: s.visitaId,
+    estadoServidor: s.estado,
   );
   job.porCalificar =
       s.estado == act.EstadoSolicitud.terminada && s.visitaId != null;

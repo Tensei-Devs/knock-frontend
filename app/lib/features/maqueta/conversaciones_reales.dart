@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/sesion.dart';
+import 'package:app/features/maqueta/falla_de_lista.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/mensajes/mensajes.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -83,7 +84,11 @@ class _ConversacionesRealesState extends ConsumerState<ConversacionesReales> {
     final estado = _controller.estado;
     return stack([
       if (estado.sinConexion) ...[
-        sMut(t.conversacionesSinConexion),
+        sMut(
+          estado.falla == null
+              ? t.conversacionesSinConexion
+              : textoDeFallaDeLista(t, estado.falla),
+        ),
         BtnK(t.busquedaReintentar, _reintentar, kind: Bk.sec),
       ],
       if (estado.cargando) sMut(t.conversacionesCargando),

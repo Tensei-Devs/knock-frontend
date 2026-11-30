@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-11-29 — Mi actividad con estados, último mensaje y páginas (spec 020, KNOCK-69 y KNOCK-73)
+- **Avance:** Actividad de la maqueta pide `GET /solicitudes` de 20 en 20 con el cliente generado y trae la página siguiente al llegar al final o con «Cargar más». Separa «En curso» y «Terminados»; cada tarjeta muestra la etiqueta y la acción de su estado (§7), el último mensaje y los no leídos de `GET /conversaciones`, y el vacío invita a pedir la primera cotización. 429, 5xx y las demás fallas se avisan con su texto en Actividad y en Conversaciones, sin reintento automático.
+- **Decisión:** la regla (orden, acción por estado y resumen de mensajes) vive en `domain/`; la pantalla es la de la maqueta (spec 045, E-01 y E-03), no se modifica `actividad_screen.dart`. La spec pide la ruta `/actividad/solicitud/:id/cotizaciones`; en la maqueta su equivalente es `/m/comparar/:id`. El resumen de mensajes lee como máximo 5 páginas y se vuelve a pedir cuando cambia el contador del servidor.
+- **A evitar:** dar por hecho que los parámetros de la consulta van en minúsculas (el cliente generado manda `Limit` y `Cursor`); guardar en disco el último mensaje o el nombre.
+- **Pendiente:** «Volver a pedir» desde la tarjeta abre el detalle hasta que la spec 025 prellene el formulario; falta el recorrido en `integration_test` y en un teléfono con datos de prueba (T-09). Una solicitud de un oficio que la maqueta no dibuja (distinto de `mec`, `plo` y `ele`) sigue sin mostrarse.
+
 ## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
 - **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
 - **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.

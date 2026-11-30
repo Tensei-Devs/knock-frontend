@@ -1401,6 +1401,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesTitulo => 'Opiniones';
 
   @override
+  String get actividadEnCurso => 'En curso';
+
+  @override
+  String get actividadTerminados => 'Terminados';
+
+  @override
+  String actividadCotizacionesListas(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total cotizaciones listas',
+      one: '1 cotización lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actividadVerYElegir => 'Ver y elegir';
+
+  @override
+  String get actividadVerVisita => 'Ver visita';
+
+  @override
+  String get actividadVerDetalle => 'Ver detalle';
+
+  @override
+  String get actividadCalificada => 'Calificada';
+
+  @override
+  String get actividadVaciaServiciosTitulo => 'Aún no tienes servicios';
+
+  @override
+  String get actividadPedirPrimera => 'Pedir mi primera cotización';
+
+  @override
+  String get actividadCargarMas => 'Cargar más';
+
+  @override
+  String actividadErrorLimite(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get actividadErrorServidor =>
+      'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
+  String get actividadSesionVencida => 'Tu sesión venció. Entra de nuevo.';
+
+  @override
+  String get actividadDatosInvalidos => 'Recibimos datos que no entendimos.';
+
+  @override
+  String get actividadMensajesError => 'No pudimos cargar tus mensajes.';
+
+  @override
+  String get actividadMensajesReintentar => 'Reintentar mensajes';
+
+  @override
+  String get solicitudVolverAPedir => 'Volver a pedir';
+
+  @override
   String get conversacionesSinConexion => 'Sin conexión';
 
   @override

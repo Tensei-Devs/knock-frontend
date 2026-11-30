@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/tecnico_estado.dart';
 import 'package:flutter/foundation.dart';
@@ -90,8 +91,13 @@ class Job {
     this.quoteCount = 0,
     this.colonia = '',
     this.visitaId,
+    this.estadoServidor,
   });
   final String id;
+
+  /// Estado que mandó el servidor (solo en las reales): decide la etiqueta y
+  /// la acción de la tarjeta (spec 020, CA-03).
+  final act.EstadoSolicitud? estadoServidor;
 
   /// Solicitud real del servidor (`GET /solicitudes`, spec 045 enmienda 1):
   /// su [id] es el de la solicitud y sus cotizaciones se piden al abrirla.

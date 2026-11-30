@@ -2438,6 +2438,108 @@ abstract class AppLocalizations {
   /// **'Opiniones'**
   String get opinionesTitulo;
 
+  /// No description provided for @actividadEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get actividadEnCurso;
+
+  /// No description provided for @actividadTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get actividadTerminados;
+
+  /// No description provided for @actividadCotizacionesListas.
+  ///
+  /// In es, this message translates to:
+  /// **'{total, plural, =1{1 cotización lista} other{{total} cotizaciones listas}}'**
+  String actividadCotizacionesListas(int total);
+
+  /// No description provided for @actividadVerYElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver y elegir'**
+  String get actividadVerYElegir;
+
+  /// No description provided for @actividadVerVisita.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver visita'**
+  String get actividadVerVisita;
+
+  /// No description provided for @actividadVerDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver detalle'**
+  String get actividadVerDetalle;
+
+  /// No description provided for @actividadCalificada.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificada'**
+  String get actividadCalificada;
+
+  /// No description provided for @actividadVaciaServiciosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes servicios'**
+  String get actividadVaciaServiciosTitulo;
+
+  /// No description provided for @actividadPedirPrimera.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir mi primera cotización'**
+  String get actividadPedirPrimera;
+
+  /// No description provided for @actividadCargarMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get actividadCargarMas;
+
+  /// No description provided for @actividadErrorLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos. Espera {segundos} segundos.'**
+  String actividadErrorLimite(int segundos);
+
+  /// No description provided for @actividadErrorServidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal de nuestro lado. Intenta de nuevo.'**
+  String get actividadErrorServidor;
+
+  /// No description provided for @actividadSesionVencida.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión venció. Entra de nuevo.'**
+  String get actividadSesionVencida;
+
+  /// No description provided for @actividadDatosInvalidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibimos datos que no entendimos.'**
+  String get actividadDatosInvalidos;
+
+  /// No description provided for @actividadMensajesError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus mensajes.'**
+  String get actividadMensajesError;
+
+  /// No description provided for @actividadMensajesReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar mensajes'**
+  String get actividadMensajesReintentar;
+
+  /// No description provided for @solicitudVolverAPedir.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a pedir'**
+  String get solicitudVolverAPedir;
+
   /// No description provided for @conversacionesSinConexion.
   ///
   /// In es, this message translates to:

@@ -1392,6 +1392,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opinionesTitulo => 'Reviews';
 
   @override
+  String get actividadEnCurso => 'In progress';
+
+  @override
+  String get actividadTerminados => 'Finished';
+
+  @override
+  String actividadCotizacionesListas(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total quotes ready',
+      one: '1 quote ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actividadVerYElegir => 'View and choose';
+
+  @override
+  String get actividadVerVisita => 'View visit';
+
+  @override
+  String get actividadVerDetalle => 'View details';
+
+  @override
+  String get actividadCalificada => 'Rated';
+
+  @override
+  String get actividadVaciaServiciosTitulo => 'You have no services yet';
+
+  @override
+  String get actividadPedirPrimera => 'Request my first quote';
+
+  @override
+  String get actividadCargarMas => 'Load more';
+
+  @override
+  String actividadErrorLimite(int segundos) {
+    return 'Too many attempts. Wait $segundos seconds.';
+  }
+
+  @override
+  String get actividadErrorServidor =>
+      'Something went wrong on our side. Try again.';
+
+  @override
+  String get actividadSesionVencida => 'Your session expired. Sign in again.';
+
+  @override
+  String get actividadDatosInvalidos => 'We received data we could not read.';
+
+  @override
+  String get actividadMensajesError => 'We couldn\'t load your messages.';
+
+  @override
+  String get actividadMensajesReintentar => 'Retry messages';
+
+  @override
+  String get solicitudVolverAPedir => 'Request again';
+
+  @override
   String get conversacionesSinConexion => 'Offline';
 
   @override
