@@ -42,8 +42,11 @@ class NotaIaDeEjemplo extends ConsumerWidget {
   }
 }
 
+/// El límite diario de IA (backend 052, R-17) tiene su propio texto; otro 429
+/// usa el común.
 String _mensaje(AppLocalizations t, Object error) =>
-    error is DemasiadosIntentosFailure
+    error is DemasiadosIntentosFailure &&
+        error.codigo == 'ai_daily_limit_reached'
     ? t.asistenteLimite
     : mensajeDeError(t, error);
 

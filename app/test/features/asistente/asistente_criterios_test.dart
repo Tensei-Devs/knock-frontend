@@ -254,6 +254,7 @@ void main() {
           (403, 'forbidden', 'errorAccesoDenegado'),
           (403, 'not_a_technician', 'errorAccesoDenegado'),
           (429, 'ai_daily_limit_reached', 'asistenteLimite'),
+          (429, 'otro_limite', 'errorDemasiadosIntentos'),
         ]) {
           testWidgets('$caso $nombre: $estado $codigo', (tester) async {
             final api = ApiFalsa((_) => _error(estado, codigo));
