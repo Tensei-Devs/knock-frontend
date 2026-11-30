@@ -5881,6 +5881,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hiciste muchos intentos. Espera {segundos} segundos.'**
   String verificacionEspera(int segundos);
+
+  /// Zona (spec 017): ¿Dónde buscas expertos?
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde buscas expertos?'**
+  String get zonaTitulo;
+
+  /// Zona (spec 017): Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.'**
+  String get zonaDetalle;
+
+  /// Zona (spec 017): Buscar
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get zonaBuscar;
+
+  /// Zona (spec 017): Elige tu colonia
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu colonia'**
+  String get zonaColonias;
+
+  /// Zona (spec 017): C.P. {cp}
+  ///
+  /// In es, this message translates to:
+  /// **'C.P. {cp}'**
+  String zonaCodigoPostalCorto(String cp);
+
+  /// Zona (spec 017): {colonia}, C.P. {cp}
+  ///
+  /// In es, this message translates to:
+  /// **'{colonia}, C.P. {cp}'**
+  String zonaResumen(String colonia, String cp);
+
+  /// Zona (spec 017): Confirmar
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get zonaConfirmar;
+
+  /// Zona (spec 017): Cambiar
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get zonaCambiar;
+
+  /// Zona (spec 017): Ahora no
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get zonaAhoraNo;
+
+  /// Zona (spec 017): Por ahora solo atendemos {ciudad}
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora solo atendemos {ciudad}'**
+  String zonaFueraDeCobertura(String ciudad);
+
+  /// Zona (spec 017): Código postal para avisarte
+  ///
+  /// In es, this message translates to:
+  /// **'Código postal para avisarte'**
+  String get zonaCodigoPostalAviso;
+
+  /// Zona (spec 017): Municipio (opcional)
+  ///
+  /// In es, this message translates to:
+  /// **'Municipio (opcional)'**
+  String get zonaMunicipio;
+
+  /// Zona (spec 017): Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo'**
+  String get zonaMunicipioInvalido;
+
+  /// Zona (spec 017): Avísame cuando lleguen
+  ///
+  /// In es, this message translates to:
+  /// **'Avísame cuando lleguen'**
+  String get zonaAvisame;
+
+  /// Zona (spec 017): ¡Listo! Te avisaremos cuando lleguemos a tu zona.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Listo! Te avisaremos cuando lleguemos a tu zona.'**
+  String get zonaListaRegistrado;
+
+  /// Zona (spec 017): Ya estabas en la lista. Te avisaremos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya estabas en la lista. Te avisaremos.'**
+  String get zonaListaYaEstaba;
+
+  /// Zona (spec 017): Hiciste muchos intentos. Espera {segundos} segundos.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos. Espera {segundos} segundos.'**
+  String zonaDemasiadosIntentos(int segundos);
+
+  /// Zona (spec 017): No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».'**
+  String get zonaNoGuardada;
+
+  /// Zona (spec 017): Cambiar zona
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar zona'**
+  String get inicioTuZonaCambiar;
 }
 
 class _AppLocalizationsDelegate

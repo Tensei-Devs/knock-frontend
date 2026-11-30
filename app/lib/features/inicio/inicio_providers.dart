@@ -3,10 +3,10 @@ import 'package:app/core/preferencias/almacen_preferencias.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/inicio/data/colonias_repository_http.dart';
 import 'package:app/features/inicio/data/colonias_repository_simulado.dart';
+import 'package:app/features/inicio/data/lista_espera_repository_http.dart';
 import 'package:app/features/inicio/data/ubicacion_geolocator_repository.dart';
 import 'package:app/features/inicio/data/zona_local_repository.dart';
 import 'package:app/features/inicio/data/zona_repository_api.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
 import 'package:app/features/inicio/data/zonas_repository_simulado.dart';
 import 'package:app/features/inicio/domain/colonias_repository.dart';
 import 'package:app/features/inicio/domain/ubicacion_repository.dart';
@@ -59,4 +59,17 @@ final zonaLocalRepositoryProvider = Provider<ZonaLocalRepository>(
     almacen: ref.watch(almacenPreferenciasProvider),
     cache: ref.watch(almacenCacheProvider),
   ),
+);
+
+/// Avanza cada vez que cambia la zona guardada, para que Inicio la vuelva a
+/// leer.
+class ZonaRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void avanzar() => state++;
+}
+
+final zonaRevisionProvider = NotifierProvider<ZonaRevision, int>(
+  ZonaRevision.new,
 );

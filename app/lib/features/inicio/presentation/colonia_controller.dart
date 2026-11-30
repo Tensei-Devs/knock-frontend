@@ -83,6 +83,7 @@ class ColoniaController extends Notifier<EstadoColonia> {
   Future<void> _recordar(Colonia colonia) async {
     try {
       await ref.read(zonaLocalRepositoryProvider).guardar(colonia);
+      if (ref.mounted) ref.read(zonaRevisionProvider.notifier).avanzar();
     } on Object {
       return;
     }

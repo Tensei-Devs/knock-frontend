@@ -3429,4 +3429,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String verificacionEspera(int segundos) {
     return 'Hiciste muchos intentos. Espera $segundos segundos.';
   }
+
+  @override
+  String get zonaTitulo => '¿Dónde buscas expertos?';
+
+  @override
+  String get zonaDetalle =>
+      'Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.';
+
+  @override
+  String get zonaBuscar => 'Buscar';
+
+  @override
+  String get zonaColonias => 'Elige tu colonia';
+
+  @override
+  String zonaCodigoPostalCorto(String cp) {
+    return 'C.P. $cp';
+  }
+
+  @override
+  String zonaResumen(String colonia, String cp) {
+    return '$colonia, C.P. $cp';
+  }
+
+  @override
+  String get zonaConfirmar => 'Confirmar';
+
+  @override
+  String get zonaCambiar => 'Cambiar';
+
+  @override
+  String get zonaAhoraNo => 'Ahora no';
+
+  @override
+  String zonaFueraDeCobertura(String ciudad) {
+    return 'Por ahora solo atendemos $ciudad';
+  }
+
+  @override
+  String get zonaCodigoPostalAviso => 'Código postal para avisarte';
+
+  @override
+  String get zonaMunicipio => 'Municipio (opcional)';
+
+  @override
+  String get zonaMunicipioInvalido =>
+      'Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo';
+
+  @override
+  String get zonaAvisame => 'Avísame cuando lleguen';
+
+  @override
+  String get zonaListaRegistrado =>
+      '¡Listo! Te avisaremos cuando lleguemos a tu zona.';
+
+  @override
+  String get zonaListaYaEstaba => 'Ya estabas en la lista. Te avisaremos.';
+
+  @override
+  String zonaDemasiadosIntentos(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get zonaNoGuardada =>
+      'No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».';
+
+  @override
+  String get inicioTuZonaCambiar => 'Cambiar zona';
 }

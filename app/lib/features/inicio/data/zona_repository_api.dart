@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/preferencias/almacen_zona.dart';
+import 'package:app/core/red/con_espera_maxima.dart';
 import 'package:app/core/red/enviar_json.dart';
 import 'package:app/features/inicio/data/zona_mapper.dart';
 import 'package:app/features/inicio/domain/zona.dart';
@@ -17,13 +18,15 @@ import 'package:http/http.dart' as http;
 /// [vigencia] no se llama al servidor; pasado ese tiempo se pregunta con
 /// `If-None-Match` y un 304 renueva lo guardado sin descargarlo. Un 200 con
 /// `Cache-Control: no-store` no se guarda. Pide sesión por el transporte con
-/// sesión (spec 026).
+/// sesión (spec 026). Pasada [espera] sin respuesta falla con
+/// `ServicioNoDisponibleFailure` (CA-10).
 class ZonaRepositoryApi implements ZonasRepository {
   ZonaRepositoryApi({
     required this.transporte,
     required this.url,
     required this.almacen,
     this.vigencia = const Duration(minutes: 10),
+    this.espera = esperaMaximaDeZona,
     DateTime Function()? ahora,
   }) : _ahora = ahora ?? DateTime.now;
 
@@ -31,6 +34,7 @@ class ZonaRepositoryApi implements ZonasRepository {
   final String url;
   final AlmacenCache almacen;
   final Duration vigencia;
+  final Duration espera;
   final DateTime Function() _ahora;
 
   @override
@@ -44,13 +48,18 @@ class ZonaRepositoryApi implements ZonasRepository {
       final vigente = _leerGuardado(guardado);
       if (vigente != null) return vigente;
     }
-    final respuesta = await enviarJson(
-      transporte,
-      url,
-      'GET',
-      'zonas/cp/$cp',
-      cabeceras: {if (guardado?.etag != null) 'If-None-Match': guardado!.etag!},
-      aceptar: const {304},
+    final respuesta = await conEsperaMaxima(
+      enviarJson(
+        transporte,
+        url,
+        'GET',
+        'zonas/cp/$cp',
+        cabeceras: {
+          if (guardado?.etag != null) 'If-None-Match': guardado!.etag!,
+        },
+        aceptar: const {304},
+      ),
+      espera,
     );
     if (respuesta.estado == 304) {
       final renovado = guardado == null ? null : _leerGuardado(guardado);

@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T06:29:22Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T06:57:10Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -14,15 +14,15 @@
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
 | `config` | core | 10 | 0 | 1 |
-| `cuenta` | -, data, domain, presentation | 27 | 43 | 54 |
+| `cuenta` | -, data, domain, presentation | 27 | 43 | 56 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
 | `entrada` | -, domain, presentation | 9 | 14 | 27 |
 | `errores` | core | 3 | 33 | 3 |
 | `explorar` | -, data, domain, presentation | 7 | 11 | 7 |
 | `home` | -, components, pages | 3 | 2 | 0 |
-| `inicio` | -, data, domain, presentation | 28 | 53 | 40 |
-| `l10n` | - | 3 | 4 | 231 |
+| `inicio` | -, data, domain, presentation | 34 | 72 | 58 |
+| `l10n` | - | 3 | 4 | 239 |
 | `layout` | core | 1 | 1 | 0 |
 | `maqueta` | - | 72 | 343 | 634 |
 | `mensajes` | -, data, domain, presentation | 15 | 31 | 45 |
@@ -317,7 +317,7 @@
 - `app/lib/features/cuenta/presentation/avatar_iniciales.dart` — class `AvatarIniciales`
   - `build()`:12
 - `app/lib/features/cuenta/presentation/completar_perfil_screen.dart` — class `CompletarPerfilScreen`, class `_EstadoCompletar`, class `_Listo`
-  - `dispose()`:30, `build()`:61, `build()`:112
+  - `dispose()`:36, `build()`:85, `PopScope()`:87, `build()`:148
 - `app/lib/features/cuenta/presentation/configuracion_screen.dart` — class `ConfiguracionScreen`, class `_Encabezado`, class `_Opcion`
   - `build()`:17, `build()`:79, `build()`:96
 - `app/lib/features/cuenta/presentation/contactos_confianza_screen.dart` — class `ContactosConfianzaScreen`
@@ -327,7 +327,7 @@
 - `app/lib/features/cuenta/presentation/eliminacion_controller.dart` — class `PendientesController`, class `EliminacionController`
   - `build()`:12, `reintentar()`:17, `build()`:27, `programar()`:34, `cancelar()`:46
 - `app/lib/features/cuenta/presentation/perfil_controller.dart` — class `PerfilController`
-  - `build()`:20, `guardarNombre()`:38, `cerrarSesion()`:52, `reintentar()`:71, `perfilCargado()`:91
+  - `build()`:22, `guardarNombre()`:40, `guardarZonaElegida()`:54, `cerrarSesion()`:78, `reintentar()`:97, `perfilCargado()`:117
 - `app/lib/features/cuenta/presentation/privacidad_controller.dart` — class `ConsentimientosController`, class `ExportacionController`
   - `build()`:10, `reintentar()`:16, `cambiar()`:19, `build()`:42, `reintentar()`:48, `pedir()`:52
 - `app/lib/features/cuenta/presentation/sesiones_controller.dart` — class `SesionesController`
@@ -452,7 +452,8 @@
 **-**
 
 - `app/lib/features/inicio/inicio.dart` — —
-- `app/lib/features/inicio/inicio_providers.dart` — —
+- `app/lib/features/inicio/inicio_providers.dart` — class `ZonaRevision`
+  - `build()`:68, `avanzar()`:70
 - `app/lib/features/inicio/zona_providers.dart` — class `EstadoZona`, class `ZonaSinElegir`, class `ZonaPideCodigoPostal`, class `ZonaPorUbicacion`, class `ZonaPorCodigoPostal`, class `ZonaController`
   - `build()`:40, `usarCodigoPostal()`:60
 
@@ -464,18 +465,18 @@
   - `enPunto()`:26
 - `app/lib/features/inicio/data/colonias_repository_simulado.dart` — class `ColoniasRepositorySimulado`
   - `enPunto()`:11
+- `app/lib/features/inicio/data/lista_espera_repository_http.dart` — class `ListaEsperaRepositoryHttp`
+  - `registrar()`:23
 - `app/lib/features/inicio/data/ubicacion_geolocator_repository.dart` — class `UbicacionGeolocatorRepository`
   - `permisoConcedido()`:19, `obtenerUnaVez()`:30, `abrirAjustes()`:75
 - `app/lib/features/inicio/data/zona_local_repository.dart` — class `ZonaLocalRepository`
   - `leer()`:17, `guardar()`:28, `borrarZonaLocal()`:36
 - `app/lib/features/inicio/data/zona_mapper.dart` — class `ZonaMapper`
-  - `zonaDesdeContrato()`:8, `registroDesdeContrato()`:24
+  - `zonaDesdeContrato()`:8, `registroDesdeContrato()`:22
 - `app/lib/features/inicio/data/zona_repository_api.dart` — class `ZonaRepositoryApi`
-  - `porCodigoPostal()`:37
-- `app/lib/features/inicio/data/zonas_repository_http.dart` — class `ZonasRepositoryHttp`, class `ListaEsperaRepositoryHttp`
-  - `porCodigoPostal()`:24, `registrar()`:48
+  - `porCodigoPostal()`:41
 - `app/lib/features/inicio/data/zonas_repository_simulado.dart` — class `ZonasRepositorySimulado`, class `ListaEsperaRepositorySimulado`
-  - `porCodigoPostal()`:15, `registrar()`:43
+  - `porCodigoPostal()`:16, `registrar()`:44
 
 **domain**
 
@@ -488,7 +489,7 @@
 - `app/lib/features/inicio/domain/ubicar_con_aviso.dart` — —
   - `ubicarSiHayPermiso()`:24
 - `app/lib/features/inicio/domain/zona.dart` — class `ResultadoZona`, class `RegistroListaEspera`
-  - `esCodigoPostalValido()`:34
+  - `esCodigoPostalValido()`:35, `esMunicipioValido()`:40
 - `app/lib/features/inicio/domain/zonas_repository.dart` — class `ZonasRepository`, class `ListaEsperaRepository`
 
 **presentation**
@@ -496,7 +497,9 @@
 - `app/lib/features/inicio/presentation/colonia_controller.dart` — class `EstadoColonia`, class `ColoniaSinPedir`, class `ColoniaConsultando`, class `ColoniaEncontrada`, class `ColoniaFueraDeCobertura`, class `ColoniaSinUbicacion`, class `ColoniaConError`, class `ColoniaController`
   - `build()`:46
 - `app/lib/features/inicio/presentation/inicio_screen.dart` — class `InicioScreen`, class `_TarjetaColonia`, class `_BarraBusqueda`
-  - `build()`:27, `build()`:70, `consultar()`:73, `build()`:153
+  - `build()`:28, `build()`:71, `consultar()`:74, `build()`:173
+- `app/lib/features/inicio/presentation/lista_espera_controller.dart` — class `EstadoListaEspera`, class `ListaSinEnviar`, class `ListaEnviando`, class `ListaRegistrada`, class `ListaMunicipioRechazado`, class `ListaConFalla`, class `ListaEsperaController`
+  - `build()`:40, `registrar()`:42
 - `app/lib/features/inicio/presentation/mapa/boton_mi_ubicacion.dart` — class `BotonMiUbicacion`
   - `build()`:25, `FloatingActionButton()`:45
 - `app/lib/features/inicio/presentation/mapa/mapa_con_pines.dart` — class `MapaConPines`, class `_MapaConPinesState`, class `_CamaraGoogleMap`
@@ -509,15 +512,25 @@
   - `build()`:30, `Scaffold()`:31
 - `app/lib/features/inicio/presentation/spike/pines_de_prueba.dart` — —
   - `pinesDePrueba()`:28
+- `app/lib/features/inicio/presentation/zona/busqueda_de_zona_controller.dart` — class `EstadoBusquedaZona`, class `ZonaSinBuscar`, class `ZonaBuscando`, class `ZonaConColonias`, class `ZonaSinCobertura`, class `ZonaConFalla`, class `BusquedaDeZonaController`
+  - `build()`:48, `porCodigoPostal()`:50, `porUbicacion()`:60, `reintentar()`:72, `elegir()`:74, `cambiar()`:82, `reiniciar()`:91, `intento()`:98
+- `app/lib/features/inicio/presentation/zona/hoja_de_zona.dart` — class `_HojaDeZona`, class `_EstadoHojaDeZona`
+  - `elegirZonaEnHoja()`:13, `build()`:64
+- `app/lib/features/inicio/presentation/zona/paso_de_zona.dart` — class `PasoDeZona`
+  - `build()`:37
 - `app/lib/features/inicio/presentation/zona/selector_de_zona.dart` — class `SelectorDeZona`, class `_SelectorDeZonaState`
-  - `dispose()`:30, `build()`:53
+  - `dispose()`:49, `build()`:73
+- `app/lib/features/inicio/presentation/zona/sin_cobertura.dart` — class `SinCobertura`, class `_EstadoSinCobertura`
+  - `dispose()`:27, `build()`:44
+- `app/lib/features/inicio/presentation/zona/texto_de_error_de_zona.dart` — —
+  - `textoDeErrorDeZona()`:7
 
 ### l10n
 
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:5891, `isSupported()`:5896, `shouldReload()`:5900, `lookupAppLocalizations()`:5903
+  - `of()`:70, `load()`:6005, `isSupported()`:6010, `shouldReload()`:6014, `lookupAppLocalizations()`:6017
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:555, `entradaCodigoEnviadoA()`:618, `entradaReenviarEn()`:632, `previaExpertosCerca()`:714, `previaPinSemantica()`:725, `previaTarjetaSemantica()`:730 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -581,7 +594,7 @@
   - `build()`:22, `dispose()`:85, `build()`:157, `build()`:238, `build()`:267, `BtnK()`:303
 - `app/lib/features/maqueta/en_dict.dart` — —
 - `app/lib/features/maqueta/entrada_maqueta.dart` — class `EntradaMaqueta`, class `_EntradaState`
-  - `initState()`:73, `dispose()`:79, `build()`:338, `head()`:347
+  - `initState()`:74, `dispose()`:80, `build()`:343, `head()`:352
 - `app/lib/features/maqueta/enviar_verificacion_real.dart` — class `EnviarVerificacionReal`, class `_BotonVolver`, class `_PasoConsentimiento`, class `_ConsentimientoState`
   - `build()`:21, `build()`:52, `dispose()`:74, `build()`:93
 - `app/lib/features/maqueta/envio_de_visita.dart` — mixin `EnvioDeVisita`, class `ErrorDeCargaDeVisita`
@@ -599,7 +612,7 @@
 - `app/lib/features/maqueta/horarios_reales.dart` — class `HorariosSegunSesion`, class `HorariosReales`
   - `build()`:21, `build()`:51
 - `app/lib/features/maqueta/inicio_maqueta.dart` — class `InicioMaqueta`, class `_InicioMaquetaState`, class `_PuntoDeAvisos`
-  - `initState()`:193, `dispose()`:226, `build()`:301, `MaqBuilder()`:328, `Scaffold()`:439, `build()`:910
+  - `initState()`:194, `dispose()`:227, `build()`:330, `MaqBuilder()`:357, `Scaffold()`:468, `build()`:939
 - `app/lib/features/maqueta/lista_paginada_real.dart` — class `ListaPaginadaReal`, typedef `TextosDeLista`
   - `textoDeError()`:23, `build()`:29
 - `app/lib/features/maqueta/lista_tecnicos_reales.dart` — class `ListaTecnicosReales`, class `_ListaTecnicosRealesState`

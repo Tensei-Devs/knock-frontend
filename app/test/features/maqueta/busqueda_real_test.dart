@@ -1,8 +1,9 @@
 // Specs 021 y 036 (TEC-03): «Buscar» con sesión y servidor. Solo datos
 // ficticios.
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/features/busqueda/busqueda.dart';
 import 'package:app/features/busqueda/data/busqueda_repository_api.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/busqueda_real.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
@@ -19,7 +20,7 @@ import '../../soporte/preparar_maqueta.dart';
 
 const _zona = {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {
       'id': 'col-1',
@@ -84,7 +85,11 @@ Future<void> _montar(WidgetTester tester, ApiFalsa api) async {
           BusquedaRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
         ),
         zonasRepositoryProvider.overrideWithValue(
-          ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+          ZonaRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+            almacen: AlmacenCacheEnMemoria(),
+          ),
         ),
       ],
       child: const MaterialApp(
