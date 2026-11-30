@@ -13,6 +13,7 @@ import 'package:app/features/inicio/domain/colonias_repository.dart';
 import 'package:app/features/inicio/domain/zona.dart';
 import 'package:app/features/inicio/domain/zonas_repository.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
+import 'package:app/features/maqueta/cobertura.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -91,17 +92,28 @@ class _ColoniasFalsas implements ColoniasRepository {
 
 class _PerfilFalso implements PerfilRepository {
   Object? errorAlGuardar;
+
+  /// Solo falla el guardado que lleva colonia (422 o 503 del servidor).
+  Object? errorAlGuardarZona;
+  Perfil actual = Perfil.nuevo;
   final nombresGuardados = <String>[];
+  final zonasGuardadas = <ZonaDelPerfil?>[];
 
   @override
-  Future<Perfil> obtener() async => Perfil.nuevo;
+  Future<Perfil> obtener() async => actual;
 
   @override
-  Future<Perfil> guardarNombre(String nombre) async {
-    final e = errorAlGuardar;
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
+    final e = errorAlGuardar ?? (zona == null ? null : errorAlGuardarZona);
     if (e != null) Error.throwWithStackTrace(e, StackTrace.current);
     nombresGuardados.add(nombre);
-    return Perfil(nombre: nombre, perfilCompleto: true);
+    zonasGuardadas.add(zona);
+    return actual = Perfil(
+      nombre: nombre,
+      colonia: zona?.colonia,
+      codigoPostal: zona?.codigoPostal,
+      perfilCompleto: true,
+    );
   }
 
   @override
@@ -195,6 +207,20 @@ Future<void> _tocar(WidgetTester tester, String texto) async {
 Future<void> _escribir(WidgetTester tester, String valor) async {
   await tester.enterText(find.byType(TextField).first, valor);
   await tester.pump();
+}
+
+/// Nombre «Ana» y un código postal que el servidor deja fuera de cobertura.
+Future<void> _hastaFueraDeCobertura(WidgetTester tester, _Entorno e) async {
+  e.zonas.respuesta = const ResultadoZona(
+    enCobertura: false,
+    ciudadPiloto: false,
+  );
+  await _abrirEnElNombre(tester, e);
+  await _escribir(tester, 'Ana');
+  await _tocar(tester, 'Continuar');
+  await _tocar(tester, 'O escribir mi código postal');
+  await _escribir(tester, '99999');
+  await _tocar(tester, 'Continuar con mi código postal');
 }
 
 void main() {
@@ -374,21 +400,15 @@ void main() {
       'CA_045_10 fuera de cobertura la lista de espera lleva el código postal',
       (tester) async {
         final e = _Entorno();
-        e.zonas.respuesta = const ResultadoZona(
-          enCobertura: false,
-          ciudadPiloto: false,
-        );
-        await _abrirEnElNombre(tester, e);
-        await _escribir(tester, 'Ana');
-        await _tocar(tester, 'Continuar');
-        await _tocar(tester, 'O escribir mi código postal');
-        await _escribir(tester, '99999');
-        await _tocar(tester, 'Continuar con mi código postal');
+        await _hastaFueraDeCobertura(tester, e);
         expect(find.text('Avisarme cuando lleguen'), findsOneWidget);
 
         await _tocar(tester, 'Avisarme cuando lleguen');
         expect(e.listaEspera.codigos, ['99999']);
-        expect(_avisos.last, 'Listo, te avisaremos cuando lleguemos');
+        expect(
+          _avisos.last,
+          '¡Listo! Te avisaremos cuando lleguemos a tu zona.',
+        );
         expect(find.text('Ya estás en la lista de espera'), findsOneWidget);
       },
     );
@@ -398,18 +418,9 @@ void main() {
     ) async {
       final e = _Entorno();
       e.listaEspera.yaRegistrado = true;
-      e.zonas.respuesta = const ResultadoZona(
-        enCobertura: false,
-        ciudadPiloto: false,
-      );
-      await _abrirEnElNombre(tester, e);
-      await _escribir(tester, 'Ana');
-      await _tocar(tester, 'Continuar');
-      await _tocar(tester, 'O escribir mi código postal');
-      await _escribir(tester, '99999');
-      await _tocar(tester, 'Continuar con mi código postal');
+      await _hastaFueraDeCobertura(tester, e);
       await _tocar(tester, 'Avisarme cuando lleguen');
-      expect(_avisos.last, 'Ya estabas en la lista de espera');
+      expect(_avisos.last, 'Ya estabas en la lista. Te avisaremos.');
     });
   });
 
@@ -555,6 +566,169 @@ void main() {
         );
         expect(find.text('¡Listo, ya entraste!'), findsNothing);
         expect(e.perfil.nombresGuardados, isEmpty);
+      },
+    );
+  });
+  group('spec 017: la colonia confirmada se guarda en el perfil', () {
+    /// Nombre «Ana» y zona por el código postal 42800, sin confirmar todavía.
+    Future<void> hastaLaZona(WidgetTester tester, _Entorno e) async {
+      await _abrirEnElNombre(tester, e);
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'O escribir mi código postal');
+      await _escribir(tester, '42800');
+      await _tocar(tester, 'Continuar con mi código postal');
+    }
+
+    testWidgets(
+      'CA_017_07 la colonia y el código postal confirmados van en el PUT',
+      (tester) async {
+        final e = _Entorno();
+        await hastaLaZona(tester, e);
+        await _tocar(tester, 'San Marcos');
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(e.perfil.zonasGuardadas, [
+          (colonia: 'San Marcos', codigoPostal: '42800'),
+        ]);
+        expect(find.text('¡Listo, ya entraste!'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CA_017_07 la colonia confirmada por ubicación también va', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await _abrirEnElNombre(tester, e);
+      maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'Usar mi ubicación');
+      await _tocar(tester, 'Continuar');
+      // La ubicación de prueba solo hace falta para la zona.
+      maq.ubicacionSimulada = null;
+      await _tocar(tester, 'Usar mis iniciales');
+      expect(e.perfil.zonasGuardadas, [
+        (colonia: 'Centro', codigoPostal: '42800'),
+      ]);
+    });
+
+    testWidgets('CA_017_06 con «Ahora no» no se guarda ninguna colonia', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      await hastaLaZona(tester, e);
+      await _tocar(tester, 'Usar otra opción');
+      await _tocar(tester, 'Ahora no');
+      await _tocar(tester, 'Usar mis iniciales');
+      expect(e.perfil.zonasGuardadas, [null]);
+    });
+
+    testWidgets(
+      'CA_017_06 una zona de ejemplo de «explorar» no se guarda como la propia',
+      (tester) async {
+        final e = _Entorno();
+        await _hastaFueraDeCobertura(tester, e);
+        await _tocar(tester, 'Explorar de todos modos');
+        await _tocar(tester, zonasKnock.first.colonia);
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(e.perfil.zonasGuardadas, [null]);
+      },
+    );
+
+    testWidgets(
+      'CA_017_E01 si el servidor rechaza la colonia (422) se vuelve a la zona',
+      (tester) async {
+        final e = _Entorno();
+        e.perfil.errorAlGuardarZona = const DatosRechazadosFailure();
+        await hastaLaZona(tester, e);
+        await _tocar(tester, 'Continuar');
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(find.text('¿Dónde buscas expertos?'), findsOneWidget);
+        expect(
+          find.text(
+            'No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».',
+          ),
+          findsWidgets,
+        );
+        expect(e.perfil.nombresGuardados, isEmpty);
+
+        await _tocar(tester, 'Ahora no');
+        await _tocar(tester, 'Usar mis iniciales');
+        expect(e.perfil.zonasGuardadas, [null]);
+        expect(find.text('¡Listo, ya entraste!'), findsOneWidget);
+      },
+    );
+
+    testWidgets('CA_017_10 sin servicio al guardar, reintentar manda la '
+        'colonia otra vez', (tester) async {
+      final e = _Entorno();
+      e.perfil.errorAlGuardarZona = const ServicioNoDisponibleFailure();
+      await hastaLaZona(tester, e);
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'Usar mis iniciales');
+      expect(find.text('¡Listo, ya entraste!'), findsNothing);
+      expect(e.perfil.nombresGuardados, isEmpty);
+
+      e.perfil.errorAlGuardarZona = null;
+      await _tocar(tester, 'Usar mis iniciales');
+      expect(e.perfil.zonasGuardadas, [
+        (colonia: 'Centro', codigoPostal: '42800'),
+      ]);
+    });
+
+    testWidgets('CA_017_10 con el guardado de la colonia caído se puede entrar '
+        'sin ella', (tester) async {
+      final e = _Entorno();
+      e.perfil.errorAlGuardarZona = const ServicioNoDisponibleFailure();
+      await hastaLaZona(tester, e);
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'Usar mis iniciales');
+      await _tocar(tester, 'Seguir sin guardar mi colonia');
+      expect(e.perfil.zonasGuardadas, [null]);
+      expect(find.text('¡Listo, ya entraste!'), findsOneWidget);
+    });
+
+    testWidgets('CA_017_10 tras un 429 la zona dice cuánto esperar', (
+      tester,
+    ) async {
+      final e = _Entorno();
+      e.zonas.error = const DemasiadosIntentosFailure(
+        espera: Duration(seconds: 42),
+      );
+      await hastaLaZona(tester, e);
+      expect(
+        find.text('Hiciste muchos intentos. Espera 42 segundos.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'CA_017_07 la tarjeta de la zona muestra la colonia y el código postal '
+      'del perfil',
+      (tester) async {
+        final e = _Entorno();
+        e.perfil.actual = const Perfil(
+          nombre: 'Ana',
+          colonia: 'San Marcos',
+          codigoPostal: '42800',
+          perfilCompleto: true,
+        );
+        fijarPantalla(tester, tamano: tamanoMovil);
+        await montarApp(
+          tester,
+          esTecnico: false,
+          maqueta: true,
+          servicioEntrada: e.servicio,
+          extra: [
+            zonasRepositoryProvider.overrideWithValue(e.zonas),
+            coloniasRepositoryProvider.overrideWithValue(e.colonias),
+            perfilRepositoryProvider.overrideWithValue(e.perfil),
+          ],
+        );
+        await asentarMaqueta(tester);
+        expect(find.textContaining('San Marcos · 42800'), findsOneWidget);
       },
     );
   });
