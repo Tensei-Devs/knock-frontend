@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T04:38:32Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T04:40:29Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -47,14 +47,6 @@
 | `verificacion` | -, data, domain, presentation | 16 | 32 | 27 |
 | `visita` | -, data, domain, presentation | 15 | 25 | 26 |
 | `widgets` | core | 6 | 8 | 9 |
-
-## ⚠️ Violaciones de arquitectura
-
-- **feature-cruzada** — `app/lib/features/maqueta/entrada_maqueta.dart`: maqueta usa internos de cuenta (package:app/features/cuenta/domain/perfil_repository.dart); muévelo a core/shared
-
-## ⚠️ Código duplicado (misma estructura)
-
-- `app/lib/features/bandeja_avisos/presentation/bandeja_avisos_controller.dart:109 PreferenciasDeAvisosController.cambiar` · `app/lib/features/cuenta/presentation/perfil_controller.dart:35 PerfilController.guardarNombre`
 
 ## Tipos con el mismo nombre en varios lugares
 
@@ -335,7 +327,7 @@
 - `app/lib/features/cuenta/presentation/eliminacion_controller.dart` — class `PendientesController`, class `EliminacionController`
   - `build()`:12, `reintentar()`:17, `build()`:27, `programar()`:34, `cancelar()`:46
 - `app/lib/features/cuenta/presentation/perfil_controller.dart` — class `PerfilController`
-  - `build()`:17, `guardarNombre()`:35, `cerrarSesion()`:51, `reintentar()`:70, `perfilCargado()`:90
+  - `build()`:20, `guardarNombre()`:38, `cerrarSesion()`:52, `reintentar()`:71, `perfilCargado()`:91
 - `app/lib/features/cuenta/presentation/privacidad_controller.dart` — class `ConsentimientosController`, class `ExportacionController`
   - `build()`:10, `reintentar()`:16, `cambiar()`:19, `build()`:42, `reintentar()`:48, `pedir()`:52
 - `app/lib/features/cuenta/presentation/sesiones_controller.dart` — class `SesionesController`
@@ -585,7 +577,7 @@
   - `build()`:22, `dispose()`:85, `build()`:157, `build()`:238, `build()`:267, `BtnK()`:303
 - `app/lib/features/maqueta/en_dict.dart` — —
 - `app/lib/features/maqueta/entrada_maqueta.dart` — class `EntradaMaqueta`, class `_EntradaState`
-  - `initState()`:74, `dispose()`:80, `build()`:339, `head()`:348
+  - `initState()`:73, `dispose()`:79, `build()`:338, `head()`:347
 - `app/lib/features/maqueta/enviar_verificacion_real.dart` — class `EnviarVerificacionReal`, class `_BotonVolver`, class `_PasoConsentimiento`, class `_ConsentimientoState`
   - `build()`:21, `build()`:52, `dispose()`:74, `build()`:93
 - `app/lib/features/maqueta/envio_de_visita.dart` — mixin `EnvioDeVisita`, class `ErrorDeCargaDeVisita`

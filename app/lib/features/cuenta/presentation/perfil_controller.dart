@@ -11,6 +11,9 @@ import 'package:app/features/inicio/presentation/colonia_controller.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'package:app/features/cuenta/domain/perfil_repository.dart'
+    show ZonaDelPerfil;
+
 /// Perfil de la cuenta: cargando, datos o error.
 class PerfilController extends AsyncNotifier<Perfil> {
   @override
@@ -34,11 +37,9 @@ class PerfilController extends AsyncNotifier<Perfil> {
   /// CA-04).
   Future<Object?> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
     try {
-      state = AsyncData(
-        await ref
-            .read(perfilRepositoryProvider)
-            .guardarNombre(nombre, zona: zona),
-      );
+      final repositorio = ref.read(perfilRepositoryProvider);
+      final guardado = await repositorio.guardarNombre(nombre, zona: zona);
+      state = AsyncData(guardado);
       return null;
     } on Object catch (error) {
       return error;
