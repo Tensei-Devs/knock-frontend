@@ -1,4 +1,5 @@
 import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/features/trabajo/data/cotizar_repository_api.dart';
 import 'package:app/features/trabajo/data/resumen_trabajo_repository_api.dart';
 import 'package:app/features/trabajo/domain/cotizar.dart';
@@ -30,7 +31,10 @@ final referenciaDeMercadoProvider = FutureProvider.autoDispose
     );
 
 /// Resumen y terminadas de Trabajo con el transporte autenticado (spec 019).
-final resumenTrabajoRepositoryProvider = Provider<ResumenTrabajoRepository>(
-  (ref) =>
-      ResumenTrabajoRepositoryApi(TrabajoApi(ref.watch(clienteApiProvider))),
-);
+final resumenTrabajoRepositoryProvider = Provider<ResumenTrabajoRepository>((
+  ref,
+) {
+  final configurada = normalizarUrlApi(ref.watch(urlApiProvider)) != null;
+  final api = configurada ? TrabajoApi(ref.watch(clienteApiProvider)) : null;
+  return ResumenTrabajoRepositoryApi(api);
+});

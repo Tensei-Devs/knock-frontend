@@ -10,7 +10,7 @@ import 'package:knock_api/api.dart' as api;
 class ResumenTrabajoRepositoryApi implements ResumenTrabajoRepository {
   const ResumenTrabajoRepositoryApi(this._api);
 
-  final api.TrabajoApi _api;
+  final api.TrabajoApi? _api;
 
   @override
   Future<ResumenDeTrabajo> consultar({
@@ -18,7 +18,8 @@ class ResumenTrabajoRepositoryApi implements ResumenTrabajoRepository {
     Future<void>? cancelar,
   }) => llamarApi(() async {
     try {
-      final respuesta = await _api.apiVversionTecnicosMeTrabajoGet(
+      final trabajo = _api ?? (throw const ApiNoConfiguradaFailure());
+      final respuesta = await trabajo.apiVversionTecnicosMeTrabajoGet(
         versionApi,
         cursorTerminadas: cursor,
         limit: 20,
