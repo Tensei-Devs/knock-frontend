@@ -1158,3 +1158,8 @@
 - **Decisión:** solo se afirma lo comprobado en código y specs. Se quitaron dos promesas sin código: avisar del cambio dentro de la app y retirar el consentimiento de la selfie desde la cuenta. `/eliminar-cuenta/` no cambia y sigue en 1.0.
 - **Pendiente:** `/eliminar-cuenta/` dice que al eliminar la cuenta se borran los mensajes y que de la verificación solo queda el resultado; hoy Mensajería no recibe `CuentaEliminada` y la huella de la CURP no se borra. Falta decidir si se corrige el código o el texto, y la revisión legal.
 - **A evitar:** fusionar o publicar sin el PR del backend; encender una función descrita como inactiva sin revisar su frase.
+## 2026-11-29 — Enmiendas 029 CA-08 y 036 CA-10: 401 en rutas sin token (KNOCK-266)
+- **Avance:** notas sin firma que limitan el cierre de sesión por 401 a las peticiones enviadas con token.
+- **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
+- **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
+- **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
