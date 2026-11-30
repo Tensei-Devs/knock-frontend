@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)
+- **Qué cambió:** si `GET /me` dice `esTecnico: false`, la app pregunta por el perfil de técnico (`GET /tecnicos/me`) antes de quitar la pestaña: con perfil la deja, con 404 la quita y ante otro error no la cambia. El rol se olvida al abrir o cerrar sesión.
+- **Por qué:** el alta guarda el perfil en Mercado y nada en el backend pone `usuarios.esTecnico` en verdadero; al recargar el perfil tras el alta, la app quitaba Trabajo y la bandeja del técnico no se pedía.
+- **A evitar:** tomar `GET /me` como única fuente del rol mientras Identidad no reciba el alta.
+- **Pendiente (decide una persona):** que el backend marque `esTecnico` al registrar (también lo usan la suspensión preventiva, spec 059, y la recuperación de acceso); hecho eso, esta consulta sobra. La spec 026 dice que el rol sale de `GET /me`: falta su enmienda.
+
 ## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
 - **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
 - **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.
