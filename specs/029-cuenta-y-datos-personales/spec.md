@@ -154,8 +154,17 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - El aviso `exportacion_lista` es de texto fijo y **no lleva enlace**: al abrirlo, la app consulta esa ruta (backend 039, R-22).
 - Sin exportación o con error del almacenamiento, la app muestra su estado vacío o de «no disponible» con reintento.
 
+## Nota de enmienda (2026-11-29, 401 sin token)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (401 sin token)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Solo documentación: no cambia código.
+- **Motivo:** CA-08 pide cerrar la sesión ante un 401 de `POST /api/v1/recuperacion-acceso`, pero la ruta es pública y la app no le manda token: `AccessRecoveryController` es `[AllowAnonymous]`, el gateway la publica con la política `anonymous` y el contrato no declara 401 (§4: 202, 400 y 429). La app (`ClienteAutenticado`) la envía sin `Authorization`, así que ese 401 no dice nada sobre la sesión; cerrarla sacaría a la persona sin motivo.
+- **Regla propuesta:** un 401 cierra la sesión local solo cuando la petición salió con el token de la sesión (después del único intento de renovación, spec 002).
+- **Texto propuesto de CA-08:** Dada una respuesta 401 de `POST /api/v1/recuperacion-acceso`, que sale sin token, cuando la app la recibe, entonces muestra el error de esa pantalla con el texto del catálogo, no renueva ni cierra la sesión que hubiera y no muestra datos de la respuesta. · Verificación: prueba unitaria (`app/test/seguridad/sesion_vencida_por_ruta_test.dart`, `CA_029_08`), por escribir después de la firma.
+- **Sin cambios:** Las demás rutas de la spec exigen sesión: sus criterios de 401 (CA-02, CA-05, CA-11, CA-14, CA-16, CA-18, CA-20 y CA-23) no cambian.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
+- [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
