@@ -224,6 +224,15 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 - **No cambia:** las rutas, los errores, el almacén de tokens ni ningún criterio de aceptación.
 - **Pendiente:** sustituir esas llamadas por el cliente generado antes del 2026-12-15. · Responsable: José Julián Hernández Hernández (quien aprueba).
 
+## Nota de enmienda (2026-11-30, rol de técnico)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma una línea «Enmienda 2026-11-30 (rol de técnico)» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** esta spec dice que con la API real el rol de técnico sale de `esTecnico` de `GET /me`. Hasta ahora el backend nunca lo ponía en verdadero al registrar al técnico, así que la app quitaba la pestaña Trabajo justo después del alta (recorrido real del 2026-11-30, KNOCK-100 y KNOCK-48).
+- **E-02:** el rol sigue saliendo de `GET /me`. Mientras `esTecnico` venga en falso, la app confirma con `GET /api/v1/tecnicos/me` antes de quitar la pestaña Trabajo: 200 deja el rol, 404 lo quita y cualquier otro error no lo cambia. El rol se olvida al abrir o cerrar sesión. Es una consulta de transición.
+- **E-03:** el backend marca `usuarios.esTecnico` al registrar al técnico (spec 046 del backend, enmienda propuesta del 2026-11-30, R-59 a R-61). Cuando ese cambio y el script de corrección de las cuentas anteriores estén aplicados en todos los ambientes, E-02 se retira.
+- **No cambia:** ningún criterio de aceptación de esta spec ni las rutas que ya usa.
+- **Pendiente:** retirar E-02 tras aplicar el backend. · Responsable: José Julián Hernández Hernández (quien aprueba).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-10
 - [x] Sin conflicto con la constitución
