@@ -1152,3 +1152,9 @@
 - **Avance:** `landing/privacidad/` describe el análisis opcional de la foto con Azure AI Vision y lo suma en proveedores.
 - **Pendiente:** subir a la versión 1.1. El número y la fecha no cambian todavía porque el backend registra los consentimientos con `Consentimientos:AvisoPrivacidad` y `Consentimientos:Opcionales` en 1.0, la verificación compara `Verificacion:AvisoVersion` (backend) con `versionDelAvisoBiometrico` (app), y `test_legal_y_enlaces.py` y `landing/README.md` fijan 1.0.
 - **A evitar:** publicar el texto nuevo bajo la versión 1.0; cambiar `Verificacion:AvisoVersion` sin cambiar la app (la creación respondería 422).
+
+## 2026-11-29 — Aviso de privacidad 1.1 (KNOCK-266, specs 004, 018 y 050)
+- **Avance:** `landing/privacidad/` pasa a 1.1 y suma CURP, mensajes del chat, asistente de IA y la comprobación de integridad (inactiva); `versionDelAvisoBiometrico` pasa a `1.1`. El backend sube `Consentimientos:*` y `Verificacion:AvisoVersion` en su propio PR.
+- **Decisión:** solo se afirma lo comprobado en código y specs. Se quitaron dos promesas sin código: avisar del cambio dentro de la app y retirar el consentimiento de la selfie desde la cuenta. `/eliminar-cuenta/` no cambia y sigue en 1.0.
+- **Pendiente:** `/eliminar-cuenta/` dice que al eliminar la cuenta se borran los mensajes y que de la verificación solo queda el resultado; hoy Mensajería no recibe `CuentaEliminada` y la huella de la CURP no se borra. Falta decidir si se corrige el código o el texto, y la revisión legal.
+- **A evitar:** fusionar o publicar sin el PR del backend; encender una función descrita como inactiva sin revisar su frase.

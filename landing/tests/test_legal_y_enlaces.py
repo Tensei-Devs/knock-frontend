@@ -17,6 +17,9 @@ import check_links  # noqa: E402
 from test_landing import LANDING, analizar, enlaces_externos, leer  # noqa: E402
 
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
+# Versión vigente de cada texto legal. El aviso de privacidad sube junto con
+# `versionDelAvisoBiometrico` (app) y `Consentimientos:*` / `Verificacion:AvisoVersion` (backend).
+VERSIONES = {"privacidad/index.html": "1.1", "eliminar-cuenta/index.html": "1.0"}
 CORREO = "soporte@tdevs.com.mx"
 RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Aviación", "42506", "Actopan", "Hidalgo")
 
@@ -48,7 +51,7 @@ class PaginasLegales(unittest.TestCase):
             html = pagina.de("html")[0]
             self.assertEqual(html.get("lang"), "es-MX", nombre)
             self.assertEqual(html.get("data-estado"), "vigente", nombre)
-            self.assertEqual(html.get("data-version"), "1.0", nombre)
+            self.assertEqual(html.get("data-version"), VERSIONES[nombre], nombre)
             self.assertNotIn({"name": "robots", "content": "noindex"}, pagina.de("meta"), nombre)
             texto = pagina.texto_visible()
             for ausente in ("Borrador por revisar", "Texto provisional", "(borrador)"):
@@ -105,6 +108,31 @@ class PaginasLegales(unittest.TestCase):
         # Afirmaciones que ninguna spec respalda no deben aparecer.
         for prohibida in ("anonimiz", "contraseña", "garantiz", "vendemos", "publicidad"):
             self.assertNotIn(prohibida, texto.lower())
+
+    def test_el_aviso_declara_curp_chat_asistente_foto_y_comprobacion_de_integridad(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        for esperado in (
+            "CURP",
+            "huella calculada con una llave secreta",
+            "tampoco se borra al eliminar la cuenta",
+            "Mensajes del chat",
+            "180 días",
+            "Eliminar tu cuenta no borra hoy los mensajes",
+            "Azure AI Content Safety",
+            "Asistente Knock",
+            "Azure OpenAI",
+            "no reconoce nombres de personas",
+            "Azure AI Vision",
+            "Firebase App Check",
+            "Play Integrity",
+            "Hoy no está activa",
+        ):
+            self.assertIn(esperado, texto)
+
+    def test_el_aviso_no_promete_un_aviso_de_cambios_que_la_app_no_hace(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        self.assertNotIn("te lo avisamos dentro de la aplicación", texto)
+        self.assertIn("no te muestra un aviso automático del cambio", texto)
 
     def test_eliminar_cuenta_no_recoge_datos(self):
         pagina = analizar(leer("eliminar-cuenta/index.html"))
