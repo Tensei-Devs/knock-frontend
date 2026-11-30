@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/carga_k.dart';
 import 'package:app/features/maqueta/datos.dart';
@@ -1645,6 +1646,8 @@ Future<R?> hoja<R>(
   BuildContext context,
   Widget Function(BuildContext, StateSetter) build, {
   bool scroll = true,
+  // Hoja de la lista de la spec 048, §7: marca la ventana como segura.
+  bool sensible = false,
 }) {
   final k = kc(context);
   return showModalBottomSheet<R>(
@@ -1656,37 +1659,40 @@ Future<R?> hoja<R>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    builder: (ctx) => ListenableBuilder(
-      listenable: maq,
-      builder: (ctx, _) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              10,
-              20,
-              22 + MediaQuery.of(ctx).padding.bottom,
+    builder: (ctx) => _hojaSensible(
+      sensible: sensible,
+      child: ListenableBuilder(
+        listenable: maq,
+        builder: (ctx, _) => StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: k.line,
-                      borderRadius: BorderRadius.circular(3),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                20,
+                22 + MediaQuery.of(ctx).padding.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: k.line,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                ),
-                build(ctx, set),
-              ],
+                  build(ctx, set),
+                ],
+              ),
             ),
           ),
         ),
@@ -1694,6 +1700,9 @@ Future<R?> hoja<R>(
     ),
   );
 }
+
+Widget _hojaSensible({required bool sensible, required Widget child}) =>
+    sensible ? PantallaSensible(child: child) : child;
 
 Widget sheetH(BuildContext c, String title, {bool big = false}) => Row(
   crossAxisAlignment: CrossAxisAlignment.start,
