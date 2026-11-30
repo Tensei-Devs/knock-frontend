@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Al cerrar sesión no quedan datos de la cuenta anterior en la interfaz (specs 002 y 026, KNOCK-100)
+- **Qué cambió:** al cerrarse la sesión con servidor, el router pide a la maqueta olvidar nombre, colonia, código postal, dirección, foto y registro de técnico que tenía en memoria (`PantallasMaqueta.olvidarCuenta`), por cualquier camino de cierre.
+- **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
+- **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
+- **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
+
 ## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
 - **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
 - **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.

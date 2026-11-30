@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T15:59:24Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T17:35:55Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -30,7 +30,7 @@
 | `l10n` | - | 3 | 4 | 249 |
 | `layout` | core | 2 | 2 | 2 |
 | `locale` | - | 2 | 1 | 0 |
-| `maqueta` | - | 76 | 367 | 669 |
+| `maqueta` | - | 76 | 367 | 670 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 19 | 32 | 52 |
@@ -714,7 +714,7 @@
 - `app/lib/features/maqueta/explorar_real.dart` — class `ExplorarReal`, class `_SinTrabajos`, class `_Aviso`, class `_Seccion`, class `_Fila`, class `_Servicio`, class `_Fotos`, class `_Tecnico`
   - `iconoDeOficio()`:15, `fechaDeCopia()`:22, `dos()`:23, `build()`:42, `reintentar()`:45, `build()`:122, `build()`:138, `build()`:157, `build()`:177, `build()`:195, `build()`:250, `foto()`:251, `build()`:310
 - `app/lib/features/maqueta/fachada_maqueta.dart` — class `PantallasMaqueta`, class `ShellMaqueta`, class `RaizMaqueta`, class `_PuenteDeDatos`, class `_PuenteDeDatosState`
-  - `previa()`:53, `entrada()`:54, `inicio()`:55, `explorar()`:56, `actividad()`:57, `trabajo()`:58, `cuenta()`:59, `conversacion()`:62, `configuracion()`:64, `rutaMaqueta()`:68, `Consumer()`:92, `build()`:304, `preparar()`:320, `conTransiciones()`:327, `envolver()`:335, `initState()`:358, `dispose()`:436, `build()`:444
+  - `previa()`:53, `entrada()`:54, `inicio()`:55, `explorar()`:56, `actividad()`:57, `trabajo()`:58, `cuenta()`:59, `olvidarCuenta()`:63, `conversacion()`:78, `configuracion()`:80, `rutaMaqueta()`:84, `Consumer()`:108, `build()`:320, `preparar()`:336, `conTransiciones()`:343, `envolver()`:351, `initState()`:374, `dispose()`:452, `build()`:460
 - `app/lib/features/maqueta/falla_de_lista.dart` — —
   - `textoDeFallaDeLista()`:6
 - `app/lib/features/maqueta/globo_real.dart` — class `GloboReal`, class `AvisoCanalCaido`
