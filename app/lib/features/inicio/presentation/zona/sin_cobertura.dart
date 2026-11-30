@@ -7,12 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Zona sin cobertura con su lista de espera (spec 017, R-08, CA-04 y CA-05).
 class SinCobertura extends ConsumerStatefulWidget {
-  const SinCobertura({this.cp, this.ciudadPiloto, super.key});
+  const SinCobertura({this.cp, super.key});
 
   /// El código postal buscado; `null` si se llegó por ubicación, y entonces se
   /// le pide a la persona (D-06).
   final String? cp;
-  final String? ciudadPiloto;
 
   @override
   ConsumerState<SinCobertura> createState() => _EstadoSinCobertura();
@@ -44,14 +43,11 @@ class _EstadoSinCobertura extends ConsumerState<SinCobertura> {
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final estado = ref.watch(listaEsperaControllerProvider);
-    final ciudad = widget.ciudadPiloto;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          ciudad == null
-              ? textos.inicioZonaFuera
-              : textos.zonaFueraDeCobertura(ciudad),
+          widget.cp == null ? textos.inicioZonaFuera : textos.zonaSinColonias,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 16),

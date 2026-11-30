@@ -1270,6 +1270,11 @@
 - **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
 - **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
 
+## 2026-11-30 · KNOCK-47 · Cobertura nacional: sin zonas fijas ni expertos inventados
+- **Qué cambió:** la app dejó de traer zonas, textos, colonia y centro de mapa de una ciudad; sin permiso el mapa muestra todo México; sin sesión y con servidor no hay expertos de ejemplo («Aún no hay técnicos en tu zona»); se acredita a GeoNames en el paso de zona y en la landing. Enmiendas 2026-11-30 de las specs 017, 027 y 045, sin firma.
+- **Por qué:** el Tech Lead pidió cobertura de todo México (backend 023) y ver el entorno real.
+- **Decidido:** los ejemplos de la maqueta quedan solo en la compilación sin `KNOCK_API_URL` (`maq.conEjemplos`); la prueba de concepto `main_spike_mapa.dart` y los repositorios simulados no se tocan.
+- **A evitar:** volver a poner zonas o coordenadas fijas en la app (la cobertura la decide el servidor) o mostrar ejemplos cuando hay servidor.
 ## 2026-11-30 — Panel: entrada con permisos y doble factor (KNOCK-75, spec 023)
 - **Qué cambió:** acceso en tres pasos (celular, SMS y TOTP), activación del TOTP, sesión solo en memoria con renovación e inactividad, guarda y menú por permisos, páginas «Sin permiso» y «Sin acceso», textos es/en, encabezados en `Caddyfile` y configuración en `/config.json`. Cliente TypeScript generado (spec 006, T-03) con `panel/tool/generar_cliente_api.py`, que reutiliza el generador fijado por SHA-256 de la app (`typescript-angular`); quita `text/plain` y `text/json` de las respuestas (si no, Angular lee el cuerpo como texto) y los comentarios de supresión que agrega el generador.
 - **Dependencias nuevas (versión fija; `npm audit` sin hallazgos el 2026-11-30):** `@firebase/app` 0.16.7 y `@firebase/auth` 1.13.11 (Google, Apache-2.0; spec 023 D-05). Se descartó el paquete `firebase` porque arrastra Firestore con 4 avisos altos. De desarrollo: `@playwright/test` 1.65.1 (Apache-2.0), `@axe-core/playwright` y `axe-core` 4.14.1 (MPL-2.0, solo en pruebas).

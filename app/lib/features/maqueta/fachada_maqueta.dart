@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
@@ -357,6 +359,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
   @override
   void initState() {
     super.initState();
+    maq.conEjemplos = normalizarUrlApi(ref.read(urlApiProvider)) == null;
     maq.reintentarOficios = () =>
         ref.read(oficiosControllerProvider.notifier).reintentar();
     maq.reintentarSolicitudes = () {
