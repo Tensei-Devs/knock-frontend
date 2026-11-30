@@ -5,6 +5,12 @@
 - **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.
 - **A evitar:** nombrar varios criterios como `CA_036_17_21_25` (la traza solo reconoce el identificador completo de cada uno).
 - **Pendiente (decide una persona):** CA-12 pide copia de las sugerencias y la spec 021 (R-05) prohíbe guardar lo buscado; CA-55 «Mi negocio» hoy es un grupo de accesos sin datos que cargar; CA-58 pide ARB en pantallas de la maqueta cuyos textos siguen la spec 045; la foto del perfil necesita que la subida de fotos devuelva la dirección pública.
+## 2026-11-30 — La espera por 429 del asistente ya no detiene la app (specs 009, 042 y 051, KNOCK-99)
+- **Qué cambió:** `ClienteConEspera` separa dos esperas: un 429 de `/asistente/*` hace esperar solo a esas rutas; un 429 de cualquier otra sigue deteniendo todas. `DemasiadosIntentosFailure` lleva el `code`, y las pantallas del asistente muestran el texto del límite diario solo con `ai_daily_limit_reached`.
+- **Decisión:** la spec 009 (R-09, CA-06) prohíbe reintentar antes de `Retry-After` y no fija el alcance; la 042 (D-04) y la 051 (CA-09) piden que el flujo manual siga disponible tras un 429 del asistente. El tope de 1 hora de la espera no cambia.
+- **A evitar:** una sola marca de espera para toda la app: un límite de una función opcional deja sin servicio al resto.
+- **Pendiente:** la revisión de José de la lectura de CA-06; el límite diario también hace esperar a bitácora y rango, que no usan IA.
+
 ## 2026-11-30 — Criterios restantes del asistente de IA (spec 042, KNOCK-99, KNOCK-106 y KNOCK-107)
 - **Qué cambió:** el repositorio del asistente usa `AsistenteApi` del cliente generado (las cinco rutas ya están en el contrato); resumen, rango y bitácora vacíos muestran «Reintentar»; «Atrás» de las pantallas del asistente sale del ARB. Pruebas nuevas por ruta, código de error, estado, idioma y accesibilidad. El interruptor `ASISTENTE_IA` sigue apagado.
 - **Decisión:** la respuesta se sigue leyendo a mano (no con los modelos generados) para rechazar lo que no cumple el contrato. En la bitácora vacía, «Reintentar» desaparece al escribir, para no borrar lo escrito.

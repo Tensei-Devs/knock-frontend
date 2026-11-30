@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T14:34:38Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T14:34:42Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -35,7 +35,7 @@
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 32 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
-| `red` | core | 10 | 6 | 23 |
+| `red` | core | 10 | 6 | 24 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
@@ -562,7 +562,7 @@
 - `app/lib/features/maqueta/anim_k.dart` — class `Pulsa`, class `_PulsaState`, class `Aparece`, class `_ApareceState`, class `TransicionKnock`, class `ShimmerK`, class `_ShimmerKState`, class `BoneK`, class `EsqueletoLista`, class `CargaInicial`, class `_CargaInicialState`, class `PulsoInsignia`, class `_PulsoInsigniaState`, class `EsqueletoReputacion`
   - `sinMovimiento()`:20, `hapticoLigero()`:25, `hapticoExito()`:27, `hapticoSeleccion()`:29, `build()`:55, `Listener()`:57, `didChangeDependencies()`:90, `dispose()`:109, `build()`:116, `FadeTransition()`:118, `escalona()`:133, `buildTransitions()`:141, `didChangeDependencies()`:196, `dispose()`:209, `build()`:215, `AnimatedBuilder()`:219, `build()`:252, `build()`:271, `item()`:272, `didChangeDependencies()`:331, `dispose()`:346, `build()`:352, `initState()`:379, `didChangeDependencies()`:385, `didUpdateWidget()`:394 …
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
-  - `build()`:30, `rutasAsistente()`:53, `build()`:94, `dispose()`:168, `build()`:185, `build()`:226, `build()`:252, `dispose()`:283, `build()`:291, `build()`:312, `build()`:351, `dispose()`:388, `build()`:436
+  - `build()`:30, `rutasAsistente()`:56, `build()`:97, `dispose()`:171, `build()`:188, `build()`:229, `build()`:255, `dispose()`:286, `build()`:294, `build()`:315, `build()`:354, `dispose()`:391, `build()`:439
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
   - `build()`:93, `build()`:141, `build()`:178, `build()`:263
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `CotizacionesEnviadasReal`
@@ -977,9 +977,9 @@
 - `app/lib/core/red/enviar_json.dart` — class `RespuestaJson`
   - `enviarJson()`:35
 - `app/lib/core/red/errores_api.dart` — —
-  - `mapearErrorApi()`:11
+  - `mapearErrorApi()`:11, `codigoDeProblema()`:36
 - `app/lib/core/red/espera_por_limite.dart` — class `ClienteConEspera`
-  - `send()`:32, `close()`:75
+  - `send()`:39, `close()`:87
 - `app/lib/core/red/obtener_json.dart` — —
   - `obtenerJson()`:11
 - `app/lib/core/red/paginas_por_cursor.dart` — mixin `PaginasPorCursor`

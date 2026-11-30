@@ -65,11 +65,14 @@ final class DatosRechazadosFailure extends Failure {
 /// Demasiados intentos en poco tiempo (429).
 ///
 /// [espera] es el tiempo que la API pidió con `Retry-After` (spec 009, R-09);
-/// `null` si el error no viene de una respuesta con esa cabecera.
+/// `null` si el error no viene de una respuesta con esa cabecera. [codigo] es el
+/// `code` del ProblemDetails cuando se conoce (por ejemplo
+/// `ai_daily_limit_reached`, backend 052).
 final class DemasiadosIntentosFailure extends Failure {
-  const DemasiadosIntentosFailure({this.espera});
+  const DemasiadosIntentosFailure({this.espera, this.codigo});
 
   final Duration? espera;
+  final String? codigo;
 }
 
 /// La persona no aceptó el aviso de privacidad: no se llama al servidor
