@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T08:24:15Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T09:18:32Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -13,7 +13,7 @@
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
-| `config` | core | 10 | 0 | 1 |
+| `config` | core | 11 | 0 | 1 |
 | `cuenta` | -, data, domain, presentation | 27 | 43 | 56 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
@@ -24,7 +24,7 @@
 | `inicio` | -, data, domain, presentation | 34 | 72 | 58 |
 | `l10n` | - | 3 | 4 | 249 |
 | `layout` | core | 1 | 1 | 0 |
-| `maqueta` | - | 75 | 355 | 651 |
+| `maqueta` | - | 75 | 357 | 656 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 12 | 26 | 40 |
@@ -35,7 +35,7 @@
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 32 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
-| `red` | core | 10 | 6 | 24 |
+| `red` | core | 11 | 8 | 26 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
@@ -271,6 +271,7 @@
 
 **core**
 
+- `app/lib/core/config/app_check.dart` — —
 - `app/lib/core/config/asistente_ia.dart` — —
 - `app/lib/core/config/aviso_de_privacidad.dart` — —
   - `direccionDelAvisoDePrivacidad()`:17
@@ -561,8 +562,8 @@
   - `build()`:50
 - `app/lib/features/maqueta/anim_k.dart` — class `Pulsa`, class `_PulsaState`, class `Aparece`, class `_ApareceState`, class `TransicionKnock`, class `ShimmerK`, class `_ShimmerKState`, class `BoneK`, class `EsqueletoLista`, class `CargaInicial`, class `_CargaInicialState`, class `PulsoInsignia`, class `_PulsoInsigniaState`, class `EsqueletoReputacion`
   - `sinMovimiento()`:20, `hapticoLigero()`:25, `hapticoExito()`:27, `hapticoSeleccion()`:29, `build()`:55, `Listener()`:57, `didChangeDependencies()`:90, `dispose()`:109, `build()`:116, `FadeTransition()`:118, `escalona()`:133, `buildTransitions()`:141, `didChangeDependencies()`:196, `dispose()`:209, `build()`:215, `AnimatedBuilder()`:219, `build()`:252, `build()`:271, `item()`:272, `didChangeDependencies()`:331, `dispose()`:346, `build()`:352, `initState()`:379, `didChangeDependencies()`:385, `didUpdateWidget()`:394 …
-- `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
-  - `build()`:30, `rutasAsistente()`:56, `build()`:97, `dispose()`:171, `build()`:188, `build()`:229, `build()`:255, `dispose()`:286, `build()`:294, `build()`:315, `build()`:354, `dispose()`:391, `build()`:439
+- `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `RAsistente`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
+  - `build()`:30, `resumen()`:57, `borrador()`:59, `rango()`:61, `bitacora()`:64, `rutasAsistente()`:71, `build()`:112, `dispose()`:186, `build()`:203, `build()`:244, `build()`:270, `dispose()`:301, `build()`:309, `build()`:330, `build()`:369, `dispose()`:406, `build()`:454
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
   - `build()`:93, `build()`:141, `build()`:178, `build()`:263
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `CotizacionesEnviadasReal`
@@ -586,11 +587,11 @@
 - `app/lib/features/maqueta/confianza_real.dart` — class `ConfianzaReal`, class `_Tarjeta`, class `GuardarTecnicoReal`, class `_GuardarTecnicoState`
   - `idDeTecnicoReal()`:15, `build()`:33, `stack()`:36, `build()`:73, `build()`:140
 - `app/lib/features/maqueta/conversacion_real.dart` — class `ConversacionReal`, class `_ConversacionRealState`, class `_Burbuja`
-  - `initState()`:43, `didChangeAppLifecycleState()`:69, `dispose()`:103, `build()`:112, `LayoutBuilder()`:163, `NotificationListener()`:224, `abrir()`:306, `PopupMenuButton()`:353, `build()`:379
+  - `initState()`:46, `didChangeAppLifecycleState()`:72, `dispose()`:106, `build()`:115, `LayoutBuilder()`:166, `NotificationListener()`:228, `abrir()`:344, `PopupMenuButton()`:391, `build()`:417
 - `app/lib/features/maqueta/conversaciones_reales.dart` — class `ConversacionesReales`, class `_ConversacionesRealesState`
   - `initState()`:25, `dispose()`:70, `build()`:77
 - `app/lib/features/maqueta/cotizar_real.dart` — class `CotizarReal`, class `_Detalle`, class `_Envio`, class `_EnvioState`, class `_ReferenciaDeMercado`
-  - `build()`:18, `build()`:46, `dispose()`:108, `build()`:166, `build()`:305
+  - `build()`:22, `build()`:50, `dispose()`:112, `build()`:170, `build()`:322
 - `app/lib/features/maqueta/datos.dart` — class `Cat`, class `Review`, class `Prov`
   - `guessCat()`:145, `longDate()`:648, `money()`:651, `nowH()`:661, `initials()`:666
 - `app/lib/features/maqueta/detalle_oficio_real.dart` — class `FrasesDelOficio`
@@ -628,8 +629,8 @@
   - `textoDeError()`:23, `build()`:29
 - `app/lib/features/maqueta/lista_tecnicos_reales.dart` — class `ListaTecnicosReales`, class `_ListaTecnicosRealesState`
   - `build()`:37
-- `app/lib/features/maqueta/llegada_real.dart` — class `LlegadaReal`, class `_LlegadaRealState`
-  - `initState()`:31, `dispose()`:39, `build()`:46
+- `app/lib/features/maqueta/llegada_real.dart` — class `LlegadaReal`, class `_LlegadaRealState`, class `_BitacoraDelTrabajo`
+  - `initState()`:32, `dispose()`:40, `build()`:47, `build()`:212
 - `app/lib/features/maqueta/mapa_google.dart` — class `MarcadorAgenda`, class `ControlMapaGoogle`, class `MapaGoogleKnock`, class `_MapaGoogleState`, class `ControlesMapaGoogle`
   - `posicionDeMundo()`:36, `posicionDeExperto()`:46, `vista()`:81, `acercar()`:87, `alejar()`:88, `moverA()`:91, `ir()`:98, `ajustar()`:101, `consultaDeVista()`:120, `grados()`:125, `dibujarPin()`:177, `initState()`:318, `dispose()`:331, `didUpdateWidget()`:380, `build()`:498, `build()`:549, `b()`:569, `ListenableBuilder()`:586
 - `app/lib/features/maqueta/mapa_tecnicos_real.dart` — class `EstadoDelMapaReal`
@@ -952,10 +953,12 @@
 
 **core**
 
+- `app/lib/core/red/app_check.dart` — class `ProveedorDeAppCheck`, class `ClienteConAppCheck`
+  - `send()`:56, `close()`:92
 - `app/lib/core/red/cache_respuestas.dart` — class `EntradaCache`, class `CacheRespuestas`, class `ClienteConCache`
   - `obtener()`:38, `guardar()`:48, `borrarTodo()`:63, `send()`:85, `close()`:132
 - `app/lib/core/red/cliente_api_provider.dart` — —
-  - `usaApiReal()`:29
+  - `usaApiReal()`:42
 - `app/lib/core/red/con_espera_maxima.dart` — —
   - `conEsperaMaxima()`:9
 - `app/lib/core/red/configuracion_api.dart` — —
