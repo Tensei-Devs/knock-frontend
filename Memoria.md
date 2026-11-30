@@ -1137,3 +1137,9 @@
 - **Decisión:** el envío queda apagado (`--dart-define=ENVIO_DE_VERIFICACION=true`) y además exige una implementación de `SubidaDeVerificacion`, que no existe: spec 018 §13 no deja implementar la subida mientras backend 025 no devuelva los encabezados del `PUT`. Con cualquiera de las dos faltas la pantalla de estado lo dice y no pide la CURP ni abre la cámara. El código vive en `features/verificacion/` (la función ya existía ahí), no en `features/trabajo/` (D-01).
 - **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
 - **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
+
+## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
+- **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
+- **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
+- **Pendiente:** probar contra el almacenamiento real; fusionar primero el backend.
+- **A evitar:** fusionar la app antes que el backend (sin `encabezados` la creación se rechaza); usar el transporte con sesión para el `PUT`.

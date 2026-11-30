@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-29T23:12:25Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T04:16:39Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -44,7 +44,7 @@
 | `tecnicos_confianza` | -, data, domain, presentation | 6 | 6 | 11 |
 | `tema` | core | 6 | 11 | 5 |
 | `trabajo` | -, data, domain, presentation | 10 | 29 | 27 |
-| `verificacion` | -, data, domain, presentation | 16 | 32 | 27 |
+| `verificacion` | -, data, domain, presentation | 17 | 33 | 28 |
 | `visita` | -, data, domain, presentation | 15 | 25 | 26 |
 | `widgets` | core | 5 | 6 | 6 |
 
@@ -1164,6 +1164,8 @@
   - `camaraDelTelefono()`:21, `tomar()`:43, `borrarTodas()`:69
 - `app/lib/features/verificacion/data/preparar_foto.dart` — —
   - `medirFoto()`:98, `prepararFotoDeVerificacion()`:118, `prepararFotoDeVerificacionAparte()`:140
+- `app/lib/features/verificacion/data/subida_de_verificacion_api.dart` — class `SubidaDeVerificacionApi`
+  - `subir()`:16
 - `app/lib/features/verificacion/data/verificacion_mapper.dart` — —
   - `verificacionDelContrato()`:25, `capturaDelContrato()`:47
 - `app/lib/features/verificacion/data/verificacion_repository_api.dart` — class `VerificacionRepositoryApi`
@@ -1175,7 +1177,7 @@
 - `app/lib/features/verificacion/domain/curp.dart` — class `Curp`
   - `leer()`:17, `toString()`:23
 - `app/lib/features/verificacion/domain/envio.dart` — enum `NivelDeVerificacion`, class `Subida`, class `CapturaCreada`, class `SubidaDeVerificacion`
-  - `leer()`:20, `toString()`:38, `toString()`:49
+  - `leer()`:20, `toString()`:46, `toString()`:57
 - `app/lib/features/verificacion/domain/foto_de_verificacion.dart` — enum `TipoDeFoto`, class `FotoDeVerificacion`, class `ResultadoDeCaptura`, class `FotoTomada`, class `FotoNoAceptada`, class `CapturaCancelada`, class `SinCamara`, class `FotosDeVerificacion`
   - `toString()`:29
 - `app/lib/features/verificacion/domain/revision_foto.dart` — enum `CodigoDeRevision`, class `MedidasDeFoto`, class `RevisionFoto`
