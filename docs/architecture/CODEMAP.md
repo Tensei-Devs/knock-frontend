@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T18:56:48Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T23:10:36Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -411,7 +411,7 @@
 - `app/lib/features/cuenta/presentation/eliminacion_controller.dart` — class `PendientesController`, class `EliminacionController`
   - `build()`:12, `reintentar()`:17, `build()`:27, `programar()`:34, `cancelar()`:46
 - `app/lib/features/cuenta/presentation/perfil_controller.dart` — class `PerfilController`
-  - `build()`:22, `guardarNombre()`:40, `guardarZonaElegida()`:54, `cerrarSesion()`:78, `reintentar()`:97, `perfilCargado()`:117
+  - `build()`:27, `guardarNombre()`:69, `guardarZonaElegida()`:83, `cerrarSesion()`:107, `reintentar()`:126, `perfilCargado()`:146
 - `app/lib/features/cuenta/presentation/privacidad_controller.dart` — class `ConsentimientosController`, class `ExportacionController`
   - `build()`:10, `reintentar()`:16, `cambiar()`:19, `build()`:42, `reintentar()`:48, `pedir()`:52
 - `app/lib/features/cuenta/presentation/sesiones_controller.dart` — class `SesionesController`
@@ -671,7 +671,7 @@
 - `app/lib/features/maqueta/boton_conversacion.dart` — class `BotonConversacion`, class `_BotonConversacionState`
   - `build()`:83
 - `app/lib/features/maqueta/busqueda_real.dart` — class `BusquedaReal`, class `_BusquedaRealState`, class `_SinZona`, class `_Error`, class `_Sugerencias`, class `_Resultados`, class `_Experto`
-  - `initState()`:56, `dispose()`:62, `build()`:89, `Pg()`:95, `stack()`:150, `build()`:169, `build()`:185, `build()`:203, `build()`:250, `stack()`:276, `build()`:348
+  - `initState()`:56, `dispose()`:62, `build()`:89, `Pg()`:95, `stack()`:150, `build()`:169, `build()`:185, `build()`:203, `build()`:250, `stack()`:281, `build()`:353
 - `app/lib/features/maqueta/campo_buscar.dart` — class `CampoBuscarK`
   - `build()`:18
 - `app/lib/features/maqueta/carga_k.dart` — enum `TipoCarga`, class `CargaK`, class `MensajesRotativos`, class `_MensajesRotativosState`, class `ExitoK`, class `_ExitoKState`
@@ -1183,7 +1183,7 @@
 - `app/lib/core/sesion/datos_de_visita.dart` — —
   - `leerIndiceDeVisitas()`:21, `escribirIndiceDeVisitas()`:32, `borrarDatosDeVisita()`:40
 - `app/lib/core/sesion/es_tecnico_provider.dart` — class `EsTecnicoNotifier`
-  - `build()`:13, `cambiar()`:16
+  - `build()`:15, `cambiar()`:22
 - `app/lib/core/sesion/identificador_dispositivo.dart` — class `IdentificadorDispositivo`
   - `borrarIdDispositivoEnServidor()`:13, `obtener()`:42
 - `app/lib/core/sesion/preparar_canje.dart` — class `PrepararCanje`

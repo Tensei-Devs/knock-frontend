@@ -124,10 +124,13 @@ void main() {
     }
   });
 
-  test('con la API real, el rol de técnico lo dice GET /me', () async {
+  test('con la API real, el rol de técnico lo dice el servidor', () async {
     for (final esTecnico in [true, false]) {
+      // Sin perfil de técnico, Mercado responde 404 (KNOCK-48).
       final api = ApiFalsa(
-        (_) => jsonOk({...perfilJson(), 'esTecnico': esTecnico}),
+        (p) => p.ruta == 'tecnicos/me'
+            ? http.Response('', 404)
+            : jsonOk({...perfilJson(), 'esTecnico': esTecnico}),
       );
       final c = contenedorConApi(api);
       addTearDown(c.dispose);
@@ -135,6 +138,7 @@ void main() {
       c.listen(perfilControllerProvider, (_, _) {});
 
       await c.read(perfilControllerProvider.future);
+      await pumpEventQueue();
 
       expect(c.read(esTecnicoProvider), esTecnico);
     }
