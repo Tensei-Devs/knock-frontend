@@ -209,6 +209,20 @@ Future<void> _escribir(WidgetTester tester, String valor) async {
   await tester.pump();
 }
 
+/// Nombre «Ana» y un código postal que el servidor deja fuera de cobertura.
+Future<void> _hastaFueraDeCobertura(WidgetTester tester, _Entorno e) async {
+  e.zonas.respuesta = const ResultadoZona(
+    enCobertura: false,
+    ciudadPiloto: false,
+  );
+  await _abrirEnElNombre(tester, e);
+  await _escribir(tester, 'Ana');
+  await _tocar(tester, 'Continuar');
+  await _tocar(tester, 'O escribir mi código postal');
+  await _escribir(tester, '99999');
+  await _tocar(tester, 'Continuar con mi código postal');
+}
+
 void main() {
   // `resetAll` no borra la ubicación simulada: se quita al terminar cada prueba.
   prepararPruebasDeMaqueta(alTerminar: () => maq.ubicacionSimulada = null);
@@ -386,16 +400,7 @@ void main() {
       'CA_045_10 fuera de cobertura la lista de espera lleva el código postal',
       (tester) async {
         final e = _Entorno();
-        e.zonas.respuesta = const ResultadoZona(
-          enCobertura: false,
-          ciudadPiloto: false,
-        );
-        await _abrirEnElNombre(tester, e);
-        await _escribir(tester, 'Ana');
-        await _tocar(tester, 'Continuar');
-        await _tocar(tester, 'O escribir mi código postal');
-        await _escribir(tester, '99999');
-        await _tocar(tester, 'Continuar con mi código postal');
+        await _hastaFueraDeCobertura(tester, e);
         expect(find.text('Avisarme cuando lleguen'), findsOneWidget);
 
         await _tocar(tester, 'Avisarme cuando lleguen');
@@ -413,16 +418,7 @@ void main() {
     ) async {
       final e = _Entorno();
       e.listaEspera.yaRegistrado = true;
-      e.zonas.respuesta = const ResultadoZona(
-        enCobertura: false,
-        ciudadPiloto: false,
-      );
-      await _abrirEnElNombre(tester, e);
-      await _escribir(tester, 'Ana');
-      await _tocar(tester, 'Continuar');
-      await _tocar(tester, 'O escribir mi código postal');
-      await _escribir(tester, '99999');
-      await _tocar(tester, 'Continuar con mi código postal');
+      await _hastaFueraDeCobertura(tester, e);
       await _tocar(tester, 'Avisarme cuando lleguen');
       expect(_avisos.last, 'Ya estabas en la lista. Te avisaremos.');
     });
@@ -632,16 +628,7 @@ void main() {
       'CA_017_06 una zona de ejemplo de «explorar» no se guarda como la propia',
       (tester) async {
         final e = _Entorno();
-        e.zonas.respuesta = const ResultadoZona(
-          enCobertura: false,
-          ciudadPiloto: false,
-        );
-        await _abrirEnElNombre(tester, e);
-        await _escribir(tester, 'Ana');
-        await _tocar(tester, 'Continuar');
-        await _tocar(tester, 'O escribir mi código postal');
-        await _escribir(tester, '99999');
-        await _tocar(tester, 'Continuar con mi código postal');
+        await _hastaFueraDeCobertura(tester, e);
         await _tocar(tester, 'Explorar de todos modos');
         await _tocar(tester, zonasKnock.first.colonia);
         await _tocar(tester, 'Continuar');
