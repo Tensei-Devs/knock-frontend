@@ -275,7 +275,14 @@ class _BuscarScreenState extends State<BuscarScreen> {
       ],
     );
     Widget body;
-    if (maq.sNone) {
+    if (!maq.conEjemplos) {
+      body = emptyK(
+        'search',
+        'Aún no hay técnicos en tu zona',
+        'Entra para buscar técnicos cerca de ti.',
+        BtnK('Entrar', () => context.go('/entrar')),
+      );
+    } else if (maq.sNone) {
       body = emptyK(
         'search',
         'No encontramos «${maq.sQ}»',

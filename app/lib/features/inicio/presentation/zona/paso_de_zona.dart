@@ -66,13 +66,15 @@ class PasoDeZona extends ConsumerWidget {
             colonias,
             busqueda,
           ),
-          ZonaSinCobertura(:final cp, :final ciudadPiloto) => [
-            SinCobertura(cp: cp, ciudadPiloto: ciudadPiloto),
+          ZonaSinCobertura(:final cp) => [
+            SinCobertura(cp: cp),
             const SizedBox(height: 8),
             _botonCambiar(textos, busqueda),
           ],
         },
         if (ocupado) const LinearProgressIndicator(),
+        const SizedBox(height: 8),
+        Text(textos.zonaAtribucion, style: tema.textTheme.bodySmall),
         if (alOmitir != null) ...[
           const SizedBox(height: 8),
           TextButton(

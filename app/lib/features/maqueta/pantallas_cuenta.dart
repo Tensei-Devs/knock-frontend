@@ -19,7 +19,6 @@ import 'dart:async';
 import 'package:app/core/preferencias/preferencias_provider.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
-import 'package:app/features/maqueta/cobertura.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/datos_reales.dart';
 import 'package:app/features/maqueta/direcciones_reales.dart';
@@ -121,7 +120,7 @@ class CuentaMaqueta extends ConsumerWidget {
                     children: [
                       h3(u.name.isEmpty ? '—' : u.name),
                       if (u.phone.isNotEmpty) sMut('+52 ${u.phone}'),
-                      sMut('${u.col}, Tula de Allende'),
+                      if (u.col.isNotEmpty) sMut(u.col),
                     ],
                   ),
                 ),
@@ -223,55 +222,21 @@ class CuentaMaqueta extends ConsumerWidget {
           if (ref.watch(interruptorDePruebaProvider)) ...[
             const _Gl('Zona de pruebas'),
             GroupK([
-              LiK(
-                'user',
-                'Cliente con historial de ejemplo',
-                sub: 'Carga trabajos, chats y guardados de la maqueta',
-                onTap: () {
-                  maq.loadDemo();
-                  maq.toast('Historial de ejemplo cargado');
-                },
-              ),
+              if (maq.conEjemplos)
+                LiK(
+                  'user',
+                  'Cliente con historial de ejemplo',
+                  sub: 'Carga trabajos, chats y guardados de la maqueta',
+                  onTap: () {
+                    maq.loadDemo();
+                    maq.toast('Historial de ejemplo cargado');
+                  },
+                ),
               LiK(
                 'user',
                 'Ver pasos de registro (nombre, zona, foto)',
                 sub: 'No guarda nada',
                 onTap: () => context.push('/m/entrada-prueba'),
-              ),
-              LiK(
-                'pin',
-                'Simular ubicación fuera de cobertura (Actopan)',
-                sub: 'Muestra «¡Pronto estaremos cerca de ti!»',
-                onTap: () {
-                  maq.ubicacionSimulada = (
-                    lat: actopanHidalgo.latitude,
-                    lng: actopanHidalgo.longitude,
-                  );
-                  maq.refresh();
-                  maq.toast('Ubicación simulada: Actopan, Hgo.');
-                },
-              ),
-              LiK(
-                'pin',
-                'Simular ubicación dentro de cobertura',
-                sub: 'Col. Centro, Tula de Allende',
-                onTap: () {
-                  maq.ubicacionSimulada = (
-                    lat: zonasKnock.first.lat,
-                    lng: zonasKnock.first.lng,
-                  );
-                  maq.refresh();
-                  maq.toast('Ubicación simulada: Tula de Allende');
-                },
-              ),
-              LiK(
-                'locate',
-                'Usar mi ubicación real',
-                onTap: () {
-                  maq.ubicacionSimulada = null;
-                  maq.refresh();
-                  maq.toast('Ubicación real');
-                },
               ),
               LiK(
                 'wifi',
@@ -406,7 +371,6 @@ void editarDatos(BuildContext context) {
   ).read(solicitudesRealesActivasProvider);
   final name = TextEditingController(text: u.name);
   final addr = TextEditingController(text: u.addr);
-  var col = u.col;
   String? photo = u.photoPath;
   var err = false;
   unawaited(
@@ -474,14 +438,6 @@ void editarDatos(BuildContext context) {
             help: 'Se pide al pedir un servicio a domicilio. Solo la ve el experto que elijas.',
             onChanged: (_) => set(() {}),
           ),
-        if (!conServidor)
-          stack([
-            labT('Colonia'),
-            chipsWrap([
-              for (final c in colores)
-                ChipK(c, on: col == c, onTap: () => set(() => col = c)),
-            ]),
-          ], gap: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -513,7 +469,6 @@ void editarDatos(BuildContext context) {
             u.name = nm;
             u.first = nm.split(' ').first;
             u.addr = addr.text.trim().replaceAll(RegExp(r'\s+'), ' ');
-            u.col = col;
             u.photoPath = photo;
             Navigator.pop(ctx);
             maq.refresh();
@@ -940,7 +895,11 @@ class MiCasaScreen extends StatelessWidget {
                 ],
               ),
               BtnK('Pedir cotización', () {
-                maq.startReq(cat: 'mec', pid: 'tr', desc: 'Cambio de aceite');
+                maq.startReq(
+                  cat: 'mec',
+                  pid: maq.conEjemplos ? 'tr' : null,
+                  desc: 'Cambio de aceite',
+                );
                 unawaited(context.push(RM.solicitar));
               }),
               BtnK(

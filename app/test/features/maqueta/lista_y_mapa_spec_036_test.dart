@@ -197,7 +197,7 @@ void main() {
 
     espera.complete(_pagina([]));
     await tester.pumpAndSettle();
-    expect(find.text(l.busquedaSinResultados), findsOneWidget);
+    expect(find.text(l.tecnicosSinZona), findsOneWidget);
 
     fase = 'falla';
     await _tocar(tester, l.busquedaReintentar);
