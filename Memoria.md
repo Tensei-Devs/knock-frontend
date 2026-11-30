@@ -1153,3 +1153,9 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+
+## 2026-11-30 — Enmienda propuesta 034: estados del contador (KNOCK-105)
+- **Avance:** nota de enmienda sin firma en la spec 034 que reemplaza CA-14, CA-15 y CA-16 por un criterio por pantalla (el contador sin datos, cargando o con falla no muestra número ni error); carga, vacío, falla, sin conexión y «Reintentar» quedan solo en «Avisos» (CA-13). No cambia código ni contrato.
+- **Porqué:** «Mi cuenta», «Inicio» y «Configuración» solo alojan el contador de la campana y no tienen contenido que reintentar.
+- **Pendiente:** revisión y firma de José; después, las pruebas de widget por estado del contador. La línea no está en el manifiesto de pendientes hasta que se apruebe.
+- **A evitar:** implementar la enmienda o cambiar CA-14/15/16 antes de la firma.
