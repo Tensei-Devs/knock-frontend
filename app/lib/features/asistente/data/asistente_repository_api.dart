@@ -2,13 +2,19 @@ import 'dart:convert';
 
 import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/contrato_json.dart';
-import 'package:app/core/red/enviar_json.dart';
+import 'package:app/core/red/errores_api.dart';
 import 'package:app/features/asistente/domain/asistente.dart';
 import 'package:http/http.dart' as http;
+import 'package:knock_api/api.dart' as api;
 
-/// REAL: `/api/v1/asistente/*` (backend 052). Va por el transporte con sesión
-/// (un 401 la cierra). No registra textos de la persona ni de las respuestas.
+/// Una llamada del cliente generado, antes de leer la respuesta.
+typedef _Llamada = Future<http.Response> Function(api.AsistenteApi cliente);
+
+/// REAL: `/api/v1/asistente/*` (backend 052) con el cliente generado. Va por el
+/// transporte con sesión (un 401 la cierra). No registra textos de la persona
+/// ni de las respuestas.
 class AsistenteRepositoryApi implements AsistenteRepository {
   const AsistenteRepositoryApi({
     required this.transporte,
@@ -26,9 +32,10 @@ class AsistenteRepositoryApi implements AsistenteRepository {
   @override
   Future<TurnoAsistente> turno(String mensaje) async {
     final m = await _pedir(
-      'POST',
-      'conversaciones',
-      cuerpo: {'mensaje': mensaje, 'foto': null, 'contexto': null},
+      (c) => c.apiVversionAsistenteConversacionesPostWithHttpInfo(
+        versionApi,
+        api.TurnoBody(mensaje: mensaje, foto: null, contexto: null),
+      ),
     );
     return TurnoAsistente(
       categoria: textoObligatorio(m['categoria']),
@@ -42,9 +49,10 @@ class AsistenteRepositoryApi implements AsistenteRepository {
   @override
   Future<ResumenChat> resumir(String conversacionId) async {
     final m = await _pedir(
-      'POST',
-      'resumen-chat',
-      cuerpo: {'conversacionId': conversacionId},
+      (c) => c.apiVversionAsistenteResumenChatPostWithHttpInfo(
+        versionApi,
+        api.ConversacionBody(conversacionId: conversacionId),
+      ),
     );
     return ResumenChat(
       sabe: _textos(m['sabe']),
@@ -57,9 +65,10 @@ class AsistenteRepositoryApi implements AsistenteRepository {
   @override
   Future<BorradorCotizacionIa> borrador(String conversacionId) async {
     final m = await _pedir(
-      'POST',
-      'borrador-cotizacion',
-      cuerpo: {'conversacionId': conversacionId},
+      (c) => c.apiVversionAsistenteBorradorCotizacionPostWithHttpInfo(
+        versionApi,
+        api.ConversacionBody(conversacionId: conversacionId),
+      ),
     );
     return BorradorCotizacionIa(
       precioSugerido: _numero(m['precioSugerido']),
@@ -75,17 +84,19 @@ class AsistenteRepositoryApi implements AsistenteRepository {
   Future<RangoPrecio?> rango(String oficio, String tipoTrabajo) async {
     final clave = 'catalogo/rango-precio/$oficio/$tipoTrabajo';
     try {
-      final r = await _enviar(
-        'GET',
-        'rango-precio',
-        consulta: {'oficio': oficio, 'tipoTrabajo': tipoTrabajo},
-        aceptar: const {404},
+      final json = await _enviar(
+        (c) => c.apiVversionAsistenteRangoPrecioGetWithHttpInfo(
+          versionApi,
+          oficio: oficio,
+          tipoTrabajo: tipoTrabajo,
+        ),
+        sinDatosCon404: true,
       );
-      if (r.estado == 404) return null;
-      final rango = _rango(r.json);
+      if (json == null) return null;
+      final rango = _rango(json);
       await cache.guardar(
         clave,
-        EntradaCache(cuerpo: jsonEncode(r.json), guardadoEn: DateTime.now()),
+        EntradaCache(cuerpo: jsonEncode(json), guardadoEn: DateTime.now()),
       );
       return rango;
     } on ServicioNoDisponibleFailure {
@@ -97,55 +108,58 @@ class AsistenteRepositoryApi implements AsistenteRepository {
 
   @override
   Future<Bitacora?> bitacora(String solicitudId) async {
-    final r = await _enviar(
-      'GET',
-      'bitacora/${Uri.encodeComponent(solicitudId)}',
-      aceptar: const {404},
+    final json = await _enviar(
+      (c) => c.apiVversionAsistenteBitacoraSolicitudIdGetWithHttpInfo(
+        Uri.encodeComponent(solicitudId),
+        versionApi,
+      ),
+      sinDatosCon404: true,
     );
-    return r.estado == 404 ? null : _bitacora(objetoDelContrato(r.json));
+    return json == null ? null : _bitacora(objetoDelContrato(json));
   }
 
   @override
   Future<Bitacora> guardarBitacora(String solicitudId, Bitacora b) async =>
       _bitacora(
         await _pedir(
-          'PUT',
-          'bitacora/${Uri.encodeComponent(solicitudId)}',
-          cuerpo: {
-            'sabe': b.sabe,
-            'porConfirmar': b.porConfirmar,
-            'queLlevar': b.queLlevar,
-          },
+          (c) => c.apiVversionAsistenteBitacoraSolicitudIdPutWithHttpInfo(
+            Uri.encodeComponent(solicitudId),
+            versionApi,
+            api.BitacoraBody(
+              sabe: b.sabe,
+              porConfirmar: b.porConfirmar,
+              queLlevar: b.queLlevar,
+            ),
+          ),
         ),
       );
 
-  Future<Map<Object?, Object?>> _pedir(
-    String metodo,
-    String ruta, {
-    Object? cuerpo,
-  }) async =>
-      objetoDelContrato((await _enviar(metodo, ruta, cuerpo: cuerpo)).json);
+  Future<Map<Object?, Object?>> _pedir(_Llamada llamada) async =>
+      objetoDelContrato(await _enviar(llamada));
 
-  /// Un 503 es «sin recurso de IA» (backend 052, CA-29), no falta de conexión.
-  Future<RespuestaJson> _enviar(
-    String metodo,
-    String ruta, {
-    Map<String, String>? consulta,
-    Object? cuerpo,
-    Set<int> aceptar = const {},
-  }) async {
-    final r = await enviarJson(
-      transporte,
-      url,
-      metodo,
-      'asistente/$ruta',
-      consulta: consulta,
-      cuerpo: cuerpo,
-      aceptar: {503, ...aceptar},
-    );
-    if (r.estado == 503) throw const AsistenteNoDisponibleFailure();
-    return r;
-  }
+  /// El cuerpo JSON de una respuesta correcta; `null` si es un 404 que aquí
+  /// significa «sin datos». Un 503 es «sin recurso de IA» (backend 052, CA-29),
+  /// no falta de conexión. La respuesta se lee aquí, y no con los modelos
+  /// generados, para rechazar lo que no cumple el contrato.
+  Future<Object?> _enviar(_Llamada llamada, {bool sinDatosCon404 = false}) =>
+      llamarApi(() async {
+        final base = normalizarUrlApi(url);
+        if (base == null) throw const ApiNoConfiguradaFailure();
+        final cliente = api.ApiClient(basePath: base)..client = transporte;
+        final r = await llamada(api.AsistenteApi(cliente));
+        final estado = r.statusCode;
+        if (estado == 503) throw const AsistenteNoDisponibleFailure();
+        if (estado == 404 && sinDatosCon404) return null;
+        if (estado == 304) throw const DatosInvalidosFailure();
+        if (estado < 200 || estado > 299) {
+          throw mapearErrorApi(api.ApiException(estado, r.body));
+        }
+        try {
+          return jsonDecode(utf8.decode(r.bodyBytes)) as Object?;
+        } on FormatException {
+          throw const DatosInvalidosFailure();
+        }
+      });
 
   static bool _deIa(Map<Object?, Object?> m) =>
       textoObligatorio(m['origen']) == 'proveedor' &&
