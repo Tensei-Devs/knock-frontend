@@ -20,9 +20,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 /// maqueta son simulados: se colocan alrededor del centro con un
 /// desplazamiento fijo en metros (ver [posicionDeExperto]), no aleatorio.
 
-/// Centro por defecto (Col. Centro de Tula de Allende, CP 42800) cuando no
-/// hay permiso de ubicación.
-const centroPorDefecto = LatLng(20.0527, -99.3427);
+/// Sin permiso de ubicación el mapa muestra todo México.
+const centroPorDefecto = LatLng(23.6345, -102.5528);
+const zoomDeTodoElPais = 4.5;
 
 /// Metros por unidad del mundo dibujado de la maqueta (1200 x 1600 unidades).
 const _metrosPorUnidad = 7.0;
@@ -268,14 +268,11 @@ class MapaGoogleKnock extends ConsumerStatefulWidget {
     this.alTocarFondo,
     this.padInferior = 0,
     this.centroAlCrear,
-    this.simulada,
     this.alUbicar,
-    this.centroForzado,
     this.grupos = const [],
     this.alTocarGrupo,
     this.alMoverCamara,
   });
-  final LatLng? centroForzado;
 
   /// Grupos reales de `GET /mapa/tecnicos`: centro de celda y cuántos hay.
   final List<GrupoMapa> grupos;
@@ -295,9 +292,6 @@ class MapaGoogleKnock extends ConsumerStatefulWidget {
 
   /// Se llama con el centro usado (real o por defecto).
   final ValueChanged<LatLng>? centroAlCrear;
-
-  /// Ubicación de prueba que sustituye a la real.
-  final ({double lat, double lng})? simulada;
 
   /// Se llama con la ubicación (real o simulada) de la persona.
   final ValueChanged<LatLng>? alUbicar;
@@ -355,17 +349,10 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   Future<void> _ubicar() async {
     try {
       LatLng? p;
-      final sim = widget.simulada;
-      if (sim != null) {
-        p = LatLng(sim.lat, sim.lng);
-      } else {
-        // Sin que la persona toque nada: solo si el permiso ya se concedió;
-        // el aviso previo sale en «Mi ubicación» (spec 012, R-06).
-        final r = await ubicarSiHayPermiso(
-          ref.read(ubicacionRepositoryProvider),
-        );
-        if (r is Concedida) p = LatLng(r.latitud, r.longitud);
-      }
+      // Sin que la persona toque nada: solo si el permiso ya se concedió;
+      // el aviso previo sale en «Mi ubicación» (spec 012, R-06).
+      final r = await ubicarSiHayPermiso(ref.read(ubicacionRepositoryProvider));
+      if (r is Concedida) p = LatLng(r.latitud, r.longitud);
       if (!mounted || p == null) return;
       setState(() => _centro = p!);
       widget.centroAlCrear?.call(p);
@@ -374,14 +361,6 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
     } on Object {
       // Sin ubicación: se queda el centro por defecto.
     }
-  }
-
-  @override
-  void didUpdateWidget(MapaGoogleKnock old) {
-    super.didUpdateWidget(old);
-    if (old.simulada != widget.simulada) unawaited(_ubicar());
-    final f = widget.centroForzado;
-    if (f != null && f != old.centroForzado) setState(() => _centro = f);
   }
 
   Future<void> _pedirIcono(
@@ -517,7 +496,10 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       // claro: se fija el esquema según el tema de la app (solo se puede al
       // crearlo, por eso la clave de arriba lo recrea al cambiar de tema).
       colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
-      initialCameraPosition: CameraPosition(target: _centro, zoom: 13.5),
+      initialCameraPosition: CameraPosition(
+        target: _centro,
+        zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : 13.5,
+      ),
       style: oscuro ? _estiloOscuro : _estiloClaro,
       buildingsEnabled: false,
       trafficEnabled: false,

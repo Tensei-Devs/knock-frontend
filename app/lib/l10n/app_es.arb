@@ -303,7 +303,7 @@
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
   },
-  "inicioZonaFuera": "Todavía no llegamos a tu zona.",
+  "inicioZonaFuera": "No encontramos tu colonia con tu ubicación. Escribe tu código postal.",
   "@inicioZonaFuera": {
     "description": "La ubicación está fuera de la cobertura."
   },
@@ -717,51 +717,13 @@
   "@previaExplorarDetalle": {
     "description": "Detalle de la tarjeta Explorar servicios y trabajos."
   },
-  "previaDatosDeEjemplo": "Datos de ejemplo",
-  "@previaDatosDeEjemplo": {
-    "description": "Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar."
-  },
   "previaVerLista": "Ver lista",
   "@previaVerLista": {
     "description": "Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta)."
   },
-  "previaMapaSemantica": "Mapa de ejemplo con expertos. Datos de ejemplo.",
+  "previaMapaSemantica": "Mapa ilustrativo.",
   "@previaMapaSemantica": {
     "description": "Etiqueta de lectura de pantalla del mapa dibujado de la previa."
-  },
-  "previaExpertosCerca": "{cantidad, plural, one{{cantidad} experto cerca de ti} other{{cantidad} expertos cerca de ti}}",
-  "@previaExpertosCerca": {
-    "description": "Encabezado del panel de la previa con el número de expertos de ejemplo.",
-    "placeholders": {
-      "cantidad": {
-        "type": "int",
-        "description": "Número de expertos de ejemplo"
-      }
-    }
-  },
-  "previaPinSemantica": "Experto de ejemplo: {nombre}. Datos de ejemplo. Toca para entrar.",
-  "@previaPinSemantica": {
-    "description": "Etiqueta de lectura de pantalla de un pin del mapa de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      }
-    }
-  },
-  "previaTarjetaSemantica": "{nombre}, {oficio}. Datos de ejemplo. Toca para entrar.",
-  "@previaTarjetaSemantica": {
-    "description": "Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      },
-      "oficio": {
-        "type": "String",
-        "description": "Oficio del experto de ejemplo"
-      }
-    }
   },
   "previaYoAqui": "Tú estás aquí",
   "@previaYoAqui": {
@@ -783,19 +745,9 @@
   "@previaVerMapa": {
     "description": "Botón del panel de expertos: baja el panel para ver el mapa."
   },
-  "previaPanelEtiqueta": "Panel de expertos cerca de ti",
+  "previaPanelEtiqueta": "Panel de técnicos y oficios",
   "@previaPanelEtiqueta": {
     "description": "Etiqueta de lectura de pantalla del panel inferior de la previa."
-  },
-  "previaDistanciaKm": "a {km} km",
-  "@previaDistanciaKm": {
-    "description": "Distancia de un experto de ejemplo en su tarjeta.",
-    "placeholders": {
-      "km": {
-        "type": "String",
-        "description": "Distancia con un decimal"
-      }
-    }
   },
   "actividadPedirCotizacion": "Pide tu primera cotización",
   "@actividadPedirCotizacion": {
@@ -3355,8 +3307,6 @@
   "@zonaCambiar": {"description": "Zona (spec 017): Cambiar"},
   "zonaAhoraNo": "Ahora no",
   "@zonaAhoraNo": {"description": "Zona (spec 017): Ahora no"},
-  "zonaFueraDeCobertura": "Por ahora solo atendemos {ciudad}",
-  "@zonaFueraDeCobertura": {"description": "Zona (spec 017): Por ahora solo atendemos {ciudad}", "placeholders": {"ciudad": {"type": "String"}}},
   "zonaCodigoPostalAviso": "Código postal para avisarte",
   "@zonaCodigoPostalAviso": {"description": "Zona (spec 017): Código postal para avisarte"},
   "zonaMunicipio": "Municipio (opcional)",
@@ -3426,5 +3376,21 @@
   "avisoVer": "Ver",
   "@avisoVer": {
     "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "zonaSinColonias": "Aún no tenemos ese código postal. Revisa los 5 números.",
+  "@zonaSinColonias": {
+    "description": "Zona: el código postal escrito no tiene colonias."
+  },
+  "zonaAtribucion": "Códigos postales y colonias: GeoNames (CC BY 4.0)",
+  "@zonaAtribucion": {
+    "description": "Atribución obligatoria de los datos de colonias."
+  },
+  "tecnicosSinZona": "Aún no hay técnicos en tu zona",
+  "@tecnicosSinZona": {
+    "description": "Listado sin filtros y sin técnicos."
+  },
+  "previaSinTecnicos": "Aún no hay técnicos en tu zona",
+  "@previaSinTecnicos": {
+    "description": "Previa sin sesión: estado vacío del panel."
   }
 }

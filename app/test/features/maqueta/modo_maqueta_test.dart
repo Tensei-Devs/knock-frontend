@@ -19,7 +19,7 @@ bool _tieneRutaRaiz(GoRouter router, String ruta) =>
 void main() {
   prepararPruebasDeMaqueta();
 
-  final rotulo = leerArb('es')['previaDatosDeEjemplo']!;
+  const rotulo = 'Datos de ejemplo';
 
   group('CA_045_01 modo maqueta encendido', () {
     for (final (ruta, texto) in pantallasMaqueta) {

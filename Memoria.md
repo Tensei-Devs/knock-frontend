@@ -1257,3 +1257,9 @@
 - **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
 - **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
 - **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
+
+## 2026-11-30 · KNOCK-47 · Cobertura nacional: sin zonas fijas ni expertos inventados
+- **Qué cambió:** la app dejó de traer zonas, textos, colonia y centro de mapa de una ciudad; sin permiso el mapa muestra todo México; sin sesión y con servidor no hay expertos de ejemplo («Aún no hay técnicos en tu zona»); se acredita a GeoNames en el paso de zona y en la landing. Enmiendas 2026-11-30 de las specs 017, 027 y 045, sin firma.
+- **Por qué:** el Tech Lead pidió cobertura de todo México (backend 023) y ver el entorno real.
+- **Decidido:** los ejemplos de la maqueta quedan solo en la compilación sin `KNOCK_API_URL` (`maq.conEjemplos`); la prueba de concepto `main_spike_mapa.dart` y los repositorios simulados no se tocan.
+- **A evitar:** volver a poner zonas o coordenadas fijas en la app (la cobertura la decide el servidor) o mostrar ejemplos cuando hay servidor.

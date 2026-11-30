@@ -161,3 +161,8 @@ Tabla pantalla → spec → estado (CA-11). «Conectada» = lee el repositorio r
 | 24 Avisar a alguien de confianza | El texto lo escribe el servidor (sin código ni dirección) y los botones abren WhatsApp o SMS con ese texto. Los contactos siguen siendo los de la maqueta | `POST /visitas/{id}/aviso` | 022 | Conectada | 2026-11-17 |
 | 45 «Ya llegué»: código (técnico) | Pendiente: no hay endpoint con el que el técnico encuentre sus visitas (backend 036) | `POST /visitas/{id}/llegada` | 016 | Simulada | — |
 
+
+## Cobertura nacional (2026-11-30, enmienda de la spec 045 sin firma)
+
+- Inicio, Buscar y las cotizaciones de ejemplo: con servidor configurado no hay expertos simulados; se dice «Aún no hay técnicos en tu zona». Los ejemplos quedan solo en la compilación sin `KNOCK_API_URL`.
+- Sin zonas fijas ni colonia por omisión; sin permiso de ubicación el mapa muestra todo México.

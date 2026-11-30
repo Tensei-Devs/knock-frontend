@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:app/core/red/cliente_api_provider.dart';
-import 'package:app/features/previa/demo/datos_de_ejemplo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,13 +83,4 @@ void main() {
       );
     }
   });
-
-  test(
-    'CA_027_33 los datos de ejemplo no se muestran como datos de contacto',
-    () {
-      for (final e in expertosDeEjemplo) {
-        expect('${e.nombre}${e.oficio}${e.calificacion}', isNot(contains('@')));
-      }
-    },
-  );
 }

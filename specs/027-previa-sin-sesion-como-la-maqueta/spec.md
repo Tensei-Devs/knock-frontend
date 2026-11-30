@@ -176,7 +176,20 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 - **Dependencia de la spec 026:** si no está implementada, `GET /oficios` y el cierre de sesión no se comportan como esta spec supone.
 - No se verificó la clave de Jira ni el contrato desplegado en esta etapa.
 
+## Nota de enmienda (2026-11-30, previa sin datos de ejemplo)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (previa sin datos de ejemplo)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el Tech Lead decidió el 2026-11-30 que la previa muestre el entorno real: sin expertos inventados.
+- **E-01 (sustituye D-12 en lo que toca a los ejemplos, y R-10 a R-13 y R-17):** la previa ya no muestra expertos, pines, colonia ni el rótulo «Datos de ejemplo». El panel dice «Aún no hay técnicos en tu zona» y conserva «Ver lista» / «Ver mapa», «Explorar servicios y trabajos» y el catálogo real de oficios.
+- **E-02 (R-18):** el mapa dibujado queda como ilustración, sin nombres de colonias, calles, parques ni río; conserva el punto, el zoom, el arrastre y sus botones. Se anuncia como «Mapa ilustrativo.»
+- **E-03:** los chips filtran solo el catálogo de oficios.
+- **E-04 (casos):** CA-25, CA-28 (la parte de pines y tarjetas), CA-29 y la parte de expertos de CA-26, CA-33, CA-35 y CA-36 quedan sustituidos por CA-E01 y CA-E02. En la maqueta (modo por omisión) la pantalla sin sesión la rige la spec 045, enmienda del mismo día.
+- **No cambia:** las rutas, la sesión, el catálogo sin `Authorization` ni que la previa no pida ubicación ni permisos.
+- **CA-E01:** Dada la previa, cuando se abre en cualquier compilación, entonces no muestra expertos ni «Datos de ejemplo» y el panel dice «Aún no hay técnicos en tu zona».
+- **CA-E02:** Dado el código de la previa, cuando se revisa, entonces no contiene expertos de ejemplo, nombres de lugares ni banderas que los enciendan.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-10
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-30 (previa sin datos de ejemplo) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
