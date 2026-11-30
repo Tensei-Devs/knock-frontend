@@ -58,8 +58,9 @@ Widget tarjetaReal(BuildContext context, Job j, {required bool principal}) {
             final solicitud = await ref.read(
               act.solicitudRealDetalleProvider(j.id).future,
             );
-            if (!context.mounted || volverAPedir(context, ref, solicitud))
+            if (!context.mounted || volverAPedir(context, ref, solicitud)) {
               return;
+            }
           } on Exception {
             // El detalle muestra el error de carga.
           }
