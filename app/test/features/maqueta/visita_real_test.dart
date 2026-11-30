@@ -3,21 +3,26 @@
 // cuando el servidor lo manda (nunca un «0000» inventado), el aviso lo escribe
 // el servidor sin código ni dirección y los errores salen sin códigos HTTP.
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
+import 'package:app/core/enlaces/enlaces.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/features/actividad/actividad_providers.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
+import 'package:app/features/actividad/domain/cotizacion.dart';
 import 'package:app/features/actividad/domain/franja.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/visita.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
+import 'package:app/features/mensajes/mensajes_providers.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/visita/visita.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../soporte/conversacion_falsa.dart';
+import '../../soporte/mensajes_falsos.dart';
 import '../../soporte/montar_app.dart';
 import '../../soporte/pantalla_maqueta.dart';
 import '../../soporte/preparar_maqueta.dart';
@@ -136,13 +141,37 @@ class _SinPrecio implements PrecioDeVisitaRepository {
 
 class _EnlacesFalsos implements AbridorDeEnlaces {
   final abiertos = <Uri>[];
+  bool abre = true;
 
   @override
   Future<bool> abrir(Uri direccion) async {
     abiertos.add(direccion);
-    return true;
+    return abre;
   }
 }
+
+Cotizacion _cotizacion(String tecnicoId, {bool elegida = false}) => Cotizacion(
+  id: 'cot-$tecnicoId',
+  tipoPrecio: TipoPrecio.fijo,
+  precio: 450,
+  tope: 500,
+  requiereAprobacion: false,
+  dia: DateTime(2026, 11, 20),
+  hora: '16:00',
+  cubre: 'Arreglo completo',
+  tecnico: TecnicoResumen(id: tecnicoId, nombre: 'T', verificado: true),
+  elegida: elegida,
+);
+
+ResultadoComparacion _yaElegida(List<Cotizacion> cotizaciones) =>
+    ResultadoComparacion(
+      cotizaciones: cotizaciones,
+      totalCotizaciones: cotizaciones.length,
+      tiposMixtos: false,
+      puedeElegir: false,
+      motivo: MotivoSinEleccion.yaElegida,
+      visitaId: _visitaId,
+    );
 
 Visita _visita({
   bool taller = false,
@@ -152,6 +181,8 @@ Visita _visita({
   bool pendiente = false,
   PropuestaDeReprogramacion? propuesta,
   String direccion = 'Calle 5 #10, Col. Centro',
+  String? telefono = '+527711234567',
+  String? whatsapp,
 }) => Visita(
   id: _visitaId,
   estado: estado,
@@ -160,10 +191,11 @@ Visita _visita({
   esTaller: taller,
   dia: DateTime(2026, 11, 20),
   hora: '16:00 a 18:00',
-  tecnico: const TecnicoDeVisita(
+  tecnico: TecnicoDeVisita(
     nombre: 'Ricardo Mendoza',
     verificado: true,
-    telefono: '+527711234567',
+    telefono: telefono,
+    whatsapp: whatsapp,
   ),
   direccion: direccion,
   codigo: codigo,
@@ -201,12 +233,16 @@ Future<void> _abrir(
   _AccionesFalsas? acciones,
   Size? tamano,
   double escala = 1,
+  ResultadoComparacion? comparacion,
+  ConversacionFalsa? chat,
 }) async {
   fijarPantalla(tester, tamano: tamano ?? tamanoMovil, escalaDeTexto: escala);
   maq.resetAll();
   // Los pliegues son estado global de la maqueta: cada prueba parte cerrada.
   maq.fold.clear();
   final repo = SolicitudesFalsas()..listadas.add(solicitud ?? _solicitud());
+  if (comparacion != null) repo.comparacion = comparacion;
+  final conversacion = chat ?? ConversacionFalsa();
   final container = await montarApp(
     tester,
     esTecnico: false,
@@ -223,6 +259,12 @@ Future<void> _abrir(
       abridorDeEnlacesProvider.overrideWithValue(enlaces ?? _EnlacesFalsos()),
       oficiosRepositoryProvider.overrideWithValue(OficiosFalsos()),
       intervaloRefrescoSolicitudProvider.overrideWithValue(null),
+      lecturaDeConversacionProvider.overrideWithValue(conversacion),
+      envioDeMensajesProvider.overrideWithValue(conversacion),
+      conversacionesRepositoryProvider.overrideWithValue(
+        ConversacionesDePrueba(),
+      ),
+      canalMensajesProvider.overrideWithValue(CanalDePrueba()),
     ],
   );
   container.read(appRouterProvider).go('/actividad');
@@ -763,6 +805,135 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Reintentar'), findsNothing);
+    });
+  });
+
+  group('contacto y chat de la visita real (KNOCK-288)', () {
+    for (final taller in [false, true]) {
+      final lugar = taller ? 'la cita en taller' : 'la visita a domicilio';
+      final solicitud = taller
+          ? _solicitud(clave: 'mec', nombre: 'Mecánica')
+          : _solicitud();
+
+      testWidgets('CA_047_01 en $lugar «Escribirle en la app» abre la '
+          'conversación real con el técnico elegido', (tester) async {
+        final chat = ConversacionFalsa();
+        await _abrir(
+          tester,
+          _VisitasFalsas([_visita(taller: taller)]),
+          solicitud: solicitud,
+          chat: chat,
+          comparacion: _yaElegida([
+            _cotizacion('tec-otro'),
+            _cotizacion('tec-elegido', elegida: true),
+          ]),
+        );
+
+        await _tocar(tester, 'Escribirle en la app');
+
+        expect(chat.aperturas, [(solicitudId: _id, tecnicoId: 'tec-elegido')]);
+        expect(find.text('No pagues por adelantado.'), findsOneWidget);
+        expect(maq.threads.keys.where((k) => k.startsWith('api:')), isEmpty);
+      });
+
+      testWidgets('CA_016_21 en $lugar llama al teléfono publicado y no finge '
+          'abrir WhatsApp', (tester) async {
+        final enlaces = _EnlacesFalsos();
+        await _abrir(
+          tester,
+          _VisitasFalsas([_visita(taller: taller)]),
+          solicitud: solicitud,
+          enlaces: enlaces,
+        );
+
+        expect(find.textContaining('WhatsApp'), findsNothing);
+        await _tocar(tester, 'Llamar');
+
+        expect(enlaces.abiertos, [Uri.parse('tel:527711234567')]);
+      });
+    }
+
+    testWidgets('CA_047_01 sin una cotización elegida lo explica y no abre '
+        'ninguna conversación', (tester) async {
+      final chat = ConversacionFalsa();
+      await _abrir(
+        tester,
+        _VisitasFalsas([_visita()]),
+        chat: chat,
+        comparacion: _yaElegida([_cotizacion('tec-otro')]),
+      );
+
+      await _tocar(tester, 'Escribirle en la app');
+
+      expect(chat.aperturas, isEmpty);
+      expect(
+        find.text('Esta conversación ya no está disponible.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('CA_016_21 con WhatsApp publicado lo abre en wa.me', (
+      tester,
+    ) async {
+      final enlaces = _EnlacesFalsos();
+      await _abrir(
+        tester,
+        _VisitasFalsas([_visita(telefono: null, whatsapp: '7711234567')]),
+        enlaces: enlaces,
+      );
+
+      expect(find.text('Llamar'), findsNothing);
+      await _tocar(tester, 'WhatsApp');
+
+      expect(enlaces.abiertos, [Uri.parse('https://wa.me/527711234567')]);
+    });
+
+    testWidgets('CA_016_21 sin teléfono ni WhatsApp lo dice', (tester) async {
+      await _abrir(tester, _VisitasFalsas([_visita(telefono: null)]));
+
+      expect(
+        find.textContaining('Este técnico no publicó un teléfono'),
+        findsOneWidget,
+      );
+      expect(find.text('Llamar'), findsNothing);
+    });
+
+    testWidgets('CA_016_04 «Cómo llegar» abre el mapa con la dirección del '
+        'taller', (tester) async {
+      final enlaces = _EnlacesFalsos();
+      await _abrir(
+        tester,
+        _VisitasFalsas([
+          _visita(taller: true, codigo: null, direccion: 'Av. Hidalgo #12'),
+        ]),
+        solicitud: _solicitud(clave: 'mec', nombre: 'Mecánica'),
+        enlaces: enlaces,
+      );
+
+      await _tocar(tester, 'Cómo llegar');
+
+      expect(enlaces.abiertos, [Enlaces.mapa('Av. Hidalgo #12')]);
+    });
+
+    testWidgets('CA_016_04 sin app de mapas avisa sin bloquear', (
+      tester,
+    ) async {
+      final enlaces = _EnlacesFalsos()..abre = false;
+      await _abrir(
+        tester,
+        _VisitasFalsas([_visita(taller: true, codigo: null)]),
+        solicitud: _solicitud(clave: 'mec', nombre: 'Mecánica'),
+        enlaces: enlaces,
+      );
+
+      await _tocar(tester, 'Cómo llegar');
+
+      expect(
+        find.textContaining('No encontramos una app de mapas'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
     });
   });
 }

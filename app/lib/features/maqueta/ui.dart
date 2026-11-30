@@ -26,6 +26,8 @@ const _extraEn = <String, String>{
   'Zonas disponibles': 'Available areas',
   'Knock está disponible en estas colonias de Tula de Allende. Elige una para explorar expertos de ejemplo.': 'Knock is available in these neighborhoods of Tula de Allende. Pick one to explore sample pros.',
   'Mostrar más o menos la lista': 'Show more or less of the list',
+  'Escribirle en la app': 'Message in the app',
+  'Avisar a alguien o reportar': 'Tell someone or report',
 };
 
 String tr(String s) {

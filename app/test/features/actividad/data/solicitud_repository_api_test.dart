@@ -511,6 +511,33 @@ void main() {
   });
 
   group('GET /solicitudes/{id}/cotizaciones', () {
+    test('CA_047_01 solo la cotización «aceptada» es la elegida', () async {
+      final repo = _repo(
+        MockClient(
+          (_) async => _json({
+            'solicitudId': _id,
+            'cotizaciones': [
+              {..._item(), 'id': 'c1', 'estado': 'rechazada'},
+              {..._item(), 'id': 'c2', 'estado': 'aceptada'},
+              {..._item(), 'id': 'c3'},
+            ],
+            'totalCotizaciones': 3,
+            'tiposMixtos': false,
+            'puedeElegir': false,
+            'motivo': 'request_already_chosen',
+            'visitaId': 'v1',
+          }),
+        ),
+      );
+
+      final comparacion = await repo.cotizaciones(_id);
+
+      expect(
+        [for (final c in comparacion.cotizaciones) c.elegida],
+        [false, true, false],
+      );
+    });
+
     test('CA_015_13 rechaza una comparación de otra solicitud', () async {
       final repo = _repo(
         MockClient(
