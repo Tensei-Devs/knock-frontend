@@ -29,6 +29,9 @@ void main() {
     // Interruptor de prueba (solo fuera de release) para ganar Trabajo.
     await tester.tap(enLaBarra('Mi cuenta'));
     await tester.pumpAndSettle();
+    // El interruptor puede quedar fuera de la pantalla del emulador.
+    await tester.ensureVisible(find.text('Modo técnico (prueba)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Modo técnico (prueba)'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationDestination), findsNWidgets(5));
