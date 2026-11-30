@@ -178,7 +178,9 @@ void main() {
   testWidgets('CA_042_03 el controlador conserva lo escrito ante el límite', (
     tester,
   ) async {
-    final api = ApiFalsa((_) => http.Response('', 429));
+    final api = ApiFalsa(
+      (_) => http.Response('{"code":"ai_daily_limit_reached"}', 429),
+    );
     await _montar(
       tester,
       api,

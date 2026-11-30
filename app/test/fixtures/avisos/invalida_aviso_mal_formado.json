@@ -1,0 +1,8 @@
+{
+  "v": "1",
+  "tipo": "cotizaciones",
+  "evento": "cotizacion_nueva",
+  "recurso": "333333333333333333333333",
+  "aviso": "no-es-uuid",
+  "destino": "configuracion"
+}

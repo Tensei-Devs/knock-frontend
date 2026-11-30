@@ -114,7 +114,15 @@ class _TrabajoRealState extends ConsumerState<_TrabajoReal> {
             ),
           ],
           h2(t.trabajoProximasVisitas),
-          if (datos.visitas.isEmpty) sMut(t.trabajoVisitasVacio),
+          if (datos.visitas.isEmpty) ...[
+            sMut(t.trabajoVisitasVacio),
+            BtnK(
+              t.opinionesReintentar,
+              () => ref.invalidate(resumenTrabajoProvider),
+              kind: Bk.ghost,
+              sm: true,
+            ),
+          ],
           for (final visita in datos.visitas) _TarjetaVisita(visita),
         ],
         const SolicitudesNuevasReal(),

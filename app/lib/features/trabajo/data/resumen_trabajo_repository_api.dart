@@ -62,6 +62,7 @@ class ResumenTrabajoRepositoryApi implements ResumenTrabajoRepository {
         for (final v in respuesta.proximasVisitas)
           (
             id: v.visitaId,
+            solicitudId: v.solicitudId,
             dia:
                 DateTime.tryParse(v.dia) ??
                 (throw const DatosInvalidosFailure()),

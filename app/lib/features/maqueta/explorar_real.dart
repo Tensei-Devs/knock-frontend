@@ -6,6 +6,7 @@ import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,8 +35,8 @@ class ExplorarReal extends ConsumerWidget {
   /// Oficio elegido en los chips (`null` es «Todo»).
   final String? oficio;
 
-  /// Abre una solicitud del oficio.
-  final void Function(String oficio) alPedir;
+  /// Abre una solicitud del oficio con su texto (vacío si no hay).
+  final void Function(String oficio, String texto) alPedir;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,15 +56,20 @@ class ExplorarReal extends ConsumerWidget {
             'Sin conexión. Es lo que viste el ${fechaDeCopia(vista.copiaDel!)}; puede estar desactualizado.',
             reintentar,
           ),
-        if (vista.datos.vacio)
-          sMut('Todavía no hay expertos para mostrar aquí.')
-        else
-          ..._bloques(context, vista.datos),
+        if (vista.datos.vacio) ...[
+          sMut('Todavía no hay expertos para mostrar aquí.'),
+          if (!vista.esCopia) BtnK('Reintentar', reintentar, kind: Bk.sec),
+        ] else
+          ..._bloques(context, vista.datos, reintentar),
       ], gap: 26),
     );
   }
 
-  List<Widget> _bloques(BuildContext context, Explorar e) => [
+  List<Widget> _bloques(
+    BuildContext context,
+    Explorar e,
+    VoidCallback reintentar,
+  ) => [
     if (e.serviciosPopulares.isNotEmpty)
       _Seccion(
         'Servicios populares',
@@ -71,8 +77,13 @@ class ExplorarReal extends ConsumerWidget {
           for (final s in e.serviciosPopulares) _Servicio(s, alPedir: alPedir),
         ]),
       ),
-    if (e.trabajosReales case final fotos? when fotos.isNotEmpty)
-      _Seccion('Trabajos reales', _Fotos(fotos), sub: 'de expertos de Knock'),
+    // `null` sin sesión; vacío cuando todavía no hay fotos (CA-53).
+    if (e.trabajosReales case final fotos?)
+      _Seccion(
+        'Trabajos reales',
+        fotos.isEmpty ? _SinTrabajos(reintentar) : _Fotos(fotos),
+        sub: 'de expertos de Knock',
+      ),
     if (e.cercaDeTi case final cerca? when cerca.isNotEmpty)
       _Seccion('Cerca de ti', _Fila([for (final t in cerca) _Tecnico(t)])),
     if (e.mejorCalificados.isNotEmpty)
@@ -91,7 +102,7 @@ class ExplorarReal extends ConsumerWidget {
                   h3(i.nombre),
                   BtnK(
                     'Pedir cotización',
-                    () => alPedir(i.clave),
+                    () => alPedir(i.clave, ''),
                     kind: Bk.sec,
                     sm: true,
                   ),
@@ -100,6 +111,21 @@ class ExplorarReal extends ConsumerWidget {
         ], gap: 12),
       ),
   ];
+}
+
+class _SinTrabajos extends StatelessWidget {
+  const _SinTrabajos(this.reintentar);
+
+  final VoidCallback reintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return stack([
+      sMut(l.tecnicosSinTrabajos),
+      BtnK(l.tecnicoReintentar, reintentar, kind: Bk.sec),
+    ], gap: 8);
+  }
 }
 
 class _Aviso extends StatelessWidget {
@@ -163,7 +189,7 @@ class _Servicio extends StatelessWidget {
   const _Servicio(this.servicio, {required this.alPedir});
 
   final ServicioPopular servicio;
-  final void Function(String oficio) alPedir;
+  final void Function(String oficio, String texto) alPedir;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +204,11 @@ class _Servicio extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
-        onTap: c == null ? null : () => alPedir(servicio.clave),
+        // La solicitud llega con la categoría y el texto del servicio
+        // (HU-014, CA2); el contrato solo trae su nombre.
+        onTap: c == null
+            ? null
+            : () => alPedir(servicio.clave, servicio.nombre),
         child: Container(
           width: 156,
           constraints: const BoxConstraints(minHeight: 120),

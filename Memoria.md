@@ -1,5 +1,28 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
+- **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
+- **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.
+- **A evitar:** nombrar varios criterios como `CA_036_17_21_25` (la traza solo reconoce el identificador completo de cada uno).
+- **Pendiente (decide una persona):** CA-12 pide copia de las sugerencias y la spec 021 (R-05) prohíbe guardar lo buscado; CA-55 «Mi negocio» hoy es un grupo de accesos sin datos que cargar; CA-58 pide ARB en pantallas de la maqueta cuyos textos siguen la spec 045; la foto del perfil necesita que la subida de fotos devuelva la dirección pública.
+## 2026-11-30 — Entradas al asistente, aviso y App Check para publicar con todo encendido (specs 042, 050 y 004, KNOCK-288)
+- **Qué cambió:** el chat del técnico abre «Resumen de la conversación», «Borrador de cotización» y «Bitácora del trabajo»; «Cotizar» abre «Rango de precio» e «Iniciar trabajo», la bitácora (el `solicitudId` sale del resumen de Trabajo, `VisitaProxima`). Todo solo con `ASISTENTE_IA`, sesión y API; resumen y borrador, además, solo en conversaciones abiertas. El aviso 1.1 dice cómo son hoy las notificaciones y la descarga de datos, y que el resumen y el borrador envían a Azure OpenAI el texto del chat, con mensajes del cliente (backend PR 484). De la spec 050 entran el interruptor `APP_CHECK` (apagado), el puerto `ProveedorDeAppCheck` y el encabezado en el transporte común (CA-01 a CA-05, CA-07 y CA-08).
+- **Decisión:** el aviso se corrige sin subir de versión porque la 1.1 no se ha publicado (el sitio sirve la 1.0) y la versión va atada a la app y al backend. No se agrega `firebase_app_check`: sus tres paquetes exigen ampliar EXC-002 y `ci-pr.yml`, que son protegidos; sin él, `APP_CHECK` encendido no manda nada.
+- **A evitar:** creer que encender un interruptor enciende la función. Hoy responden 503 el resumen y el borrador (hasta fusionar y desplegar el PR 484 del backend), la verificación (sin almacén de fotos) y la exportación nunca queda lista (sin almacén); el push registra el teléfono pero no se muestra nada (spec 024, T-09 y T-10); el bloqueo desde el chat necesita el backend promovido, o el cliente pierde el bloqueo que hoy tiene.
+- **Pendiente:** autorizar la excepción de licencias; promover la landing y el backend; cambiar `publish-android.yml`; recorrido en teléfono (incluido CA-09 de la 050).
+
+## 2026-11-30 — La espera por 429 del asistente ya no detiene la app (specs 009, 042 y 051, KNOCK-99)
+- **Qué cambió:** `ClienteConEspera` separa dos esperas: un 429 de `/asistente/*` hace esperar solo a esas rutas; un 429 de cualquier otra sigue deteniendo todas. `DemasiadosIntentosFailure` lleva el `code`, y las pantallas del asistente muestran el texto del límite diario solo con `ai_daily_limit_reached`.
+- **Decisión:** la spec 009 (R-09, CA-06) prohíbe reintentar antes de `Retry-After` y no fija el alcance; la 042 (D-04) y la 051 (CA-09) piden que el flujo manual siga disponible tras un 429 del asistente. El tope de 1 hora de la espera no cambia.
+- **A evitar:** una sola marca de espera para toda la app: un límite de una función opcional deja sin servicio al resto.
+- **Pendiente:** la revisión de José de la lectura de CA-06; el límite diario también hace esperar a bitácora y rango, que no usan IA.
+
+## 2026-11-30 — Criterios restantes del asistente de IA (spec 042, KNOCK-99, KNOCK-106 y KNOCK-107)
+- **Qué cambió:** el repositorio del asistente usa `AsistenteApi` del cliente generado (las cinco rutas ya están en el contrato); resumen, rango y bitácora vacíos muestran «Reintentar»; «Atrás» de las pantallas del asistente sale del ARB. Pruebas nuevas por ruta, código de error, estado, idioma y accesibilidad. El interruptor `ASISTENTE_IA` sigue apagado.
+- **Decisión:** la respuesta se sigue leyendo a mano (no con los modelos generados) para rechazar lo que no cumple el contrato. En la bitácora vacía, «Reintentar» desaparece al escribir, para no borrar lo escrito.
+- **A evitar:** leer el OK de la traza en CA-23 y CA-25 como «Cotizar» e «Iniciar trabajo» integradas: se prueban las vistas propias del asistente, que ningún enlace abre todavía. Encender el asistente sin revisar el 429: `ClienteConEspera` detiene **todas** las llamadas de la app hasta una hora y no distingue `ai_daily_limit_reached`.
+- **Pendiente:** el backend `sprint-05` no tiene conversaciones ni referencia de mercado para el asistente (ASI-02 a ASI-04 responden 503); integrar rango y bitácora en «Cotizar» e «Iniciar trabajo» requiere una enmienda; humo en teléfono.
+
 ## 2026-11-29 — Mi actividad con estados, último mensaje y páginas (spec 020, KNOCK-69 y KNOCK-73)
 - **Avance:** Actividad de la maqueta pide `GET /solicitudes` de 20 en 20 con el cliente generado y trae la página siguiente al llegar al final o con «Cargar más». Separa «En curso» y «Terminados»; cada tarjeta muestra la etiqueta y la acción de su estado (§7), el último mensaje y los no leídos de `GET /conversaciones`, y el vacío invita a pedir la primera cotización. 429, 5xx y las demás fallas se avisan con su texto en Actividad y en Conversaciones, sin reintento automático.
 - **Decisión:** la regla (orden, acción por estado y resumen de mensajes) vive en `domain/`; la pantalla es la de la maqueta (spec 045, E-01 y E-03), no se modifica `actividad_screen.dart`. La spec pide la ruta `/actividad/solicitud/:id/cotizaciones`; en la maqueta su equivalente es `/m/comparar/:id`. El resumen de mensajes lee como máximo 5 páginas y se vuelve a pedir cuando cambia el contador del servidor.
@@ -1218,3 +1241,19 @@
 - **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
 - **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
 
+## 2026-11-30 — Avisos de la cadena de solicitudes: carga, destino y aviso dentro de la app (spec 024, KNOCK-105 y KNOCK-60)
+- **Qué cambió:** lectura estricta de la carga v1, destino por evento, aviso dentro de la app con «Ver», refresco de lo afectado, filtro por sesión, preferencia, repetidos y conversación abierta (que antes nadie marcaba). Todo llega solo con `NOTIFICACIONES_PUSH`, que sigue apagado. Sin dependencias nuevas.
+- **Conflicto:** la spec 024 llama `request_cancelled` y `request_expired` a lo que backend 037 envía como `solicitud_cancelada` y `solicitud_vencida`. Falta la enmienda; mientras, esos dos avisos caen en la pestaña de su tipo.
+- **Pendiente:** CA-01, 02, 04, 05, 07, 09, 10 y 11; la notificación del sistema (T-09 y T-10, dependencia sin aprobar), por lo que la mitad «sin notificación del sistema» de CA-13 y CA-14 habrá que probarla de nuevo; `integration_test` (T-11), mutación y prueba en teléfono.
+- **A evitar:** adivinar nombres de evento o rutas que no existen; mostrar texto que venga en la carga.
+## 2026-11-30 — «Mis datos» guarda en el servidor y «Responder» una opinión (specs 017 y 041, KNOCK-288)
+- **Corregido:** con sesión y API, «Guardar cambios» mostraba «Datos actualizados» sin llamar a `PUT /me`. Ahora guarda en el servidor (nombre y colonia de `zonas/cp/{cp}`) y solo avisa si el servidor acepta. Sin sesión sigue el ejemplo (spec 045).
+- **Nuevo:** «Mi reputación» lista las opiniones propias (id de `GET /tecnicos/me`) con «Responder» (`POST /opiniones/{id}/respuesta`, 1 a 500 caracteres).
+- **A evitar:** liberar controladores en el `whenComplete` de `hoja`: la hoja se reconstruye mientras se cierra (usar `AlDesmontar`).
+- **Pendiente:** la foto de «Mis datos» sigue solo en el teléfono (no hay subida de foto de perfil); falta el recorrido en un teléfono contra el backend.
+
+## 2026-11-30 — Evaluación de la app, el panel y la landing (KNOCK-298)
+- **Avance:** `docs/EVALUACION.md` actualizado sobre `sprint-05` (`317f4c32`) con la sección «Pendiente de `main`», 11 de 14 controles móviles, resultados del CI y de SonarCloud y la suite en teléfono.
+- **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
+- **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
+- **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.

@@ -350,8 +350,8 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
       final mapa = ref.watch(mapaTecnicosControllerProvider(consulta));
       if (mapa.hasError) {
         _grupos = const [];
-      } else if (mapa.value case final grupos?) {
-        _grupos = grupos;
+      } else if (mapa.value case final vista?) {
+        _grupos = vista.datos;
       }
     }
     return MaqBuilder((context) {

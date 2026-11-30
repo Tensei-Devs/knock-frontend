@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/notificaciones/avisos_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/config/bloqueo_en_chat.dart';
+import 'package:app/core/config/modo_maqueta.dart';
+import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/perfil_publico_real.dart';
@@ -13,6 +16,7 @@ import 'package:app/features/mensajes/mensajes.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// La conversación de la spec 047. Todo lo que se ve viene del servidor y vive
 /// solo en memoria.
@@ -36,6 +40,7 @@ class ConversacionReal extends ConsumerStatefulWidget {
 class _ConversacionRealState extends ConsumerState<ConversacionReal>
     with WidgetsBindingObserver {
   late final ConversacionController _controller;
+  late final ConversacionAbiertaNotifier _abierta;
   bool _enPrimerPlano = true;
   bool _arriba = true;
 
@@ -51,6 +56,13 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
       canal: ref.read(canalMensajesProvider),
       alMarcarLeido: () => unawaited(globo.actualizar()),
     )..addListener(_actualizar);
+    // Para no avisar de lo que ya se ve en vivo (specs 012, R-04 y 024).
+    _abierta = ref.read(conversacionAbiertaProvider.notifier);
+    unawaited(
+      Future.microtask(() {
+        if (mounted) _abierta.abrir(widget.conversacionId);
+      }),
+    );
     unawaited(_iniciar());
   }
 
@@ -102,6 +114,10 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    final abierta = _abierta;
+    final id = widget.conversacionId;
+    // Fuera del desmontaje: ahí no se puede cambiar un proveedor.
+    unawaited(Future.microtask(() => abierta.cerrar(id)));
     _controller
       ..removeListener(_actualizar)
       ..dispose();
@@ -182,6 +198,7 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
             ),
           ),
           Expanded(child: _historial(t, estado, detalle)),
+          if (!detalle.esCliente) _asistente(t, detalle),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: medidas.maxHeight * 0.45),
             child: SingleChildScrollView(
@@ -249,6 +266,40 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
           }
           return _Burbuja(mensajes[mensajes.length - 1 - i], detalle);
         },
+      ),
+    );
+  }
+
+  /// Entradas del técnico al asistente (spec 042, ASI-02, ASI-03 y ASI-05).
+  /// Las rutas son de la maqueta: sin ella no se ofrecen.
+  Widget _asistente(AppLocalizations t, DetalleDeConversacion detalle) {
+    if (!ref.watch(modoMaquetaProvider) ||
+        !ref.watch(asistenteDisponibleProvider)) {
+      return const SizedBox.shrink();
+    }
+    // Resumen y borrador leen el chat: el servidor solo entrega el de una
+    // conversación abierta.
+    final entradas = [
+      if (!detalle.cerrada) ...[
+        (t.asistenteResumenTitulo, RAsistente.resumen(widget.conversacionId)),
+        (t.asistenteBorradorTitulo, RAsistente.borrador(widget.conversacionId)),
+      ],
+      (t.asistenteBitacoraTitulo, RAsistente.bitacora(detalle.solicitudId)),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final (texto, ruta) in entradas)
+            ActionChip(
+              avatar: Icon(icn('sparkle'), size: 18),
+              label: Text(texto),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onPressed: () => unawaited(context.push(ruta)),
+            ),
+        ],
       ),
     );
   }

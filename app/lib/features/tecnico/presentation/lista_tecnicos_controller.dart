@@ -1,6 +1,7 @@
 import 'package:app/core/red/paginas_por_cursor.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/tecnico/domain/buscar_tecnicos.dart';
+import 'package:app/features/tecnico/presentation/perfil_publico_controller.dart';
 import 'package:app/features/tecnico/tecnico_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,16 +20,21 @@ typedef FiltrosTecnicos = ({
   String? lng,
 });
 
-class ListaTecnicosController extends AsyncNotifier<PaginaTecnicos>
-    with PaginasPorCursor<PaginaTecnicos> {
+class ListaTecnicosController extends AsyncNotifier<ConFecha<PaginaTecnicos>>
+    with PaginasPorCursor<ConFecha<PaginaTecnicos>> {
   ListaTecnicosController(this.filtros);
   final FiltrosTecnicos filtros;
 
   @override
-  Future<PaginaTecnicos> build() {
+  Future<ConFecha<PaginaTecnicos>> build() {
     ref.watch(sesionProvider.select((t) => t != null));
-    return _pedir();
+    return conCopia(ref, _claveDeCopia, _pedir);
   }
+
+  /// Sin las coordenadas: la copia no las guarda (spec 036, §5).
+  String get _claveDeCopia =>
+      'lista/${filtros.oficio}/${filtros.verificados}/'
+      '${filtros.disponibles}/${filtros.orden}/${filtros.radioKm}';
 
   Future<PaginaTecnicos> _pedir([String? cursor]) => ref
       .read(buscarTecnicosRepositoryProvider)
@@ -46,19 +52,27 @@ class ListaTecnicosController extends AsyncNotifier<PaginaTecnicos>
   void reintentar() => ref.invalidateSelf();
 
   @override
-  String? cursorDe(PaginaTecnicos pagina) => pagina.siguiente;
+  String? cursorDe(ConFecha<PaginaTecnicos> pagina) =>
+      pagina.copiaDel == null ? pagina.datos.siguiente : null;
+
   @override
-  Future<PaginaTecnicos> pedirPagina(String cursor) => _pedir(cursor);
+  Future<ConFecha<PaginaTecnicos>> pedirPagina(String cursor) async =>
+      ConFecha(await _pedir(cursor));
+
   @override
-  PaginaTecnicos unirPaginas(PaginaTecnicos actual, PaginaTecnicos siguiente) =>
-      PaginaTecnicos(
-        unirSinRepetir(actual.items, siguiente.items, (tecnico) => tecnico.id),
-        siguiente.siguiente,
-      );
+  ConFecha<PaginaTecnicos> unirPaginas(
+    ConFecha<PaginaTecnicos> actual,
+    ConFecha<PaginaTecnicos> siguiente,
+  ) => ConFecha(
+    PaginaTecnicos(
+      unirSinRepetir(actual.datos.items, siguiente.datos.items, (t) => t.id),
+      siguiente.datos.siguiente,
+    ),
+  );
 }
 
 final listaTecnicosControllerProvider = AsyncNotifierProvider.autoDispose
-    .family<ListaTecnicosController, PaginaTecnicos, FiltrosTecnicos>(
+    .family<ListaTecnicosController, ConFecha<PaginaTecnicos>, FiltrosTecnicos>(
       ListaTecnicosController.new,
       retry: (_, _) => null,
     );

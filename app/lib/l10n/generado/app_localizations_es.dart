@@ -2123,6 +2123,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesVisitaNoDisponible => 'Esa visita ya no está disponible.';
 
   @override
+  String get opinionesResponder => 'Responder';
+
+  @override
+  String get opinionesRespuestaCampo => 'Tu respuesta';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publicar respuesta';
+
+  @override
+  String get opinionesRespuestaPublicada => 'Publicamos tu respuesta.';
+
+  @override
   String get cuentaPendientesCargando => 'Revisando lo que tienes pendiente…';
 
   @override
@@ -2930,6 +2942,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tecnicosSugerenciasCargando => 'Buscando sugerencias…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No hay sugerencias para ese texto.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Reintentar sugerencias';
+
+  @override
+  String get tecnicosOficiosCargando => 'Cargando los oficios…';
+
+  @override
+  String get tecnicosOficiosVacio => 'Todavía no hay oficios disponibles.';
+
+  @override
+  String get tecnicosSinTrabajos =>
+      'Todavía no hay fotos de trabajos terminados.';
+
+  @override
+  String get tecnicosTusOficios => 'Tus oficios';
+
+  @override
   String get tecnicosListadoTitulo => 'Expertos';
 
   @override
@@ -3699,4 +3733,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioTuZonaCambiar => 'Cambiar zona';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'Tienes una solicitud nueva';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Revísala y cotiza antes de que venza.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'Recibiste una cotización';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Ábrela para compararla.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'Te eligieron para un trabajo';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo =>
+      'Revisa el día y la hora de la visita.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo =>
+      'Todavía no hay técnicos disponibles';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Tu solicitud sigue abierta. Revisa el detalle.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo =>
+      'Una solicitud que cotizaste venció';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo => 'El cliente no eligió a tiempo.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'Tienes un mensaje nuevo';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Ábrelo en Knock.';
+
+  @override
+  String get avisoVer => 'Ver';
 }

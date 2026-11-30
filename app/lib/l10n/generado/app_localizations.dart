@@ -3638,6 +3638,30 @@ abstract class AppLocalizations {
   /// **'Esa visita ya no está disponible.'**
   String get opinionesVisitaNoDisponible;
 
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Responder'**
+  String get opinionesResponder;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta'**
+  String get opinionesRespuestaCampo;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar respuesta'**
+  String get opinionesRespuestaPublicar;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicamos tu respuesta.'**
+  String get opinionesRespuestaPublicada;
+
   /// No description provided for @cuentaPendientesCargando.
   ///
   /// In es, this message translates to:
@@ -5090,6 +5114,48 @@ abstract class AppLocalizations {
   /// **'Hasta {km} km'**
   String tecnicosRadio(int km);
 
+  /// No description provided for @tecnicosSugerenciasCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando sugerencias…'**
+  String get tecnicosSugerenciasCargando;
+
+  /// No description provided for @tecnicosSinSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay sugerencias para ese texto.'**
+  String get tecnicosSinSugerencias;
+
+  /// No description provided for @tecnicosReintentarSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar sugerencias'**
+  String get tecnicosReintentarSugerencias;
+
+  /// No description provided for @tecnicosOficiosCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los oficios…'**
+  String get tecnicosOficiosCargando;
+
+  /// No description provided for @tecnicosOficiosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay oficios disponibles.'**
+  String get tecnicosOficiosVacio;
+
+  /// No description provided for @tecnicosSinTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay fotos de trabajos terminados.'**
+  String get tecnicosSinTrabajos;
+
+  /// No description provided for @tecnicosTusOficios.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus oficios'**
+  String get tecnicosTusOficios;
+
   /// No description provided for @tecnicosListadoTitulo.
   ///
   /// In es, this message translates to:
@@ -6343,6 +6409,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar zona'**
   String get inicioTuZonaCambiar;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una solicitud nueva'**
+  String get avisoSolicitudNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revísala y cotiza antes de que venza.'**
+  String get avisoSolicitudNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Recibiste una cotización'**
+  String get avisoCotizacionNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrela para compararla.'**
+  String get avisoCotizacionNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Te eligieron para un trabajo'**
+  String get avisoCotizacionAceptadaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el día y la hora de la visita.'**
+  String get avisoCotizacionAceptadaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay técnicos disponibles'**
+  String get avisoSolicitudSinTecnicosTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud sigue abierta. Revisa el detalle.'**
+  String get avisoSolicitudSinTecnicosCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Una solicitud que cotizaste venció'**
+  String get avisoCotizacionVencidaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente no eligió a tiempo.'**
+  String get avisoCotizacionVencidaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un mensaje nuevo'**
+  String get avisoMensajeNuevoTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrelo en Knock.'**
+  String get avisoMensajeNuevoCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get avisoVer;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:app/core/notificaciones/refresco_por_aviso.dart';
 import 'package:app/core/notificaciones/registro_dispositivos.dart';
 import 'package:app/core/notificaciones/registro_dispositivos_provider.dart';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
@@ -5,6 +6,7 @@ import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/notificaciones/data/registro_dispositivos_api.dart';
 import 'package:app/features/notificaciones/data/servicio_notificaciones_fcm.dart';
+import 'package:app/features/notificaciones/refresco_de_listas.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +38,10 @@ List<Override> overridesDeNotificaciones({
   required bool firebaseListo,
 }) => [
   registroDispositivosRepositoryProvider.overrideWith(registroDispositivosReal),
+  refrescoPorAvisoProvider.overrideWith(
+    (ref) =>
+        (carga) => refrescarPorAviso(ref, carga),
+  ),
   if (pushActivo && firebaseListo) ...[
     servicioNotificacionesProvider.overrideWith(
       (ref) => ServicioNotificacionesFcm(ref.watch(fuenteFcmProvider)),

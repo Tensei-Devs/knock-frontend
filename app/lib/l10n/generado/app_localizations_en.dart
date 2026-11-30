@@ -2117,6 +2117,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'That visit is no longer available.';
 
   @override
+  String get opinionesResponder => 'Reply';
+
+  @override
+  String get opinionesRespuestaCampo => 'Your reply';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publish reply';
+
+  @override
+  String get opinionesRespuestaPublicada => 'We published your reply.';
+
+  @override
   String get cuentaPendientesCargando => 'Checking what you have pending…';
 
   @override
@@ -2924,6 +2936,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tecnicosSugerenciasCargando => 'Looking for suggestions…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No suggestions for that text.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Retry suggestions';
+
+  @override
+  String get tecnicosOficiosCargando => 'Loading trades…';
+
+  @override
+  String get tecnicosOficiosVacio => 'There are no trades available yet.';
+
+  @override
+  String get tecnicosSinTrabajos => 'There are no photos of finished jobs yet.';
+
+  @override
+  String get tecnicosTusOficios => 'Your trades';
+
+  @override
   String get tecnicosListadoTitulo => 'Experts';
 
   @override
@@ -3694,4 +3727,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inicioTuZonaCambiar => 'Change area';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'You have a new request';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Check it and send a quote before it expires.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'You got a quote';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Open it to compare.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'You were chosen for a job';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo => 'Check the visit day and time.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo => 'No pros available yet';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Your request is still open. Check the details.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo => 'A request you quoted expired';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo =>
+      'The client did not choose in time.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'You have a new message';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Open it in Knock.';
+
+  @override
+  String get avisoVer => 'View';
 }

@@ -18,6 +18,9 @@ abstract interface class FuenteFcm {
   /// Carga de la notificación que abrió la app cerrada, si la hubo.
   Future<Map<String, Object?>?> inicial();
 
+  /// Cargas (`data`) que llegan con la app en primer plano (spec 024).
+  Stream<Map<String, Object?>> get recibidas;
+
   /// Si la persona permite las notificaciones.
   Future<EstadoPermiso> permiso();
 
@@ -56,6 +59,10 @@ class FuenteFcmFirebase implements FuenteFcm {
     final mensaje = await _mensajeria.getInitialMessage();
     return mensaje == null ? null : Map<String, Object?>.of(mensaje.data);
   }
+
+  @override
+  Stream<Map<String, Object?>> get recibidas =>
+      FirebaseMessaging.onMessage.map((m) => Map<String, Object?>.of(m.data));
 
   @override
   Future<EstadoPermiso> permiso() async => estadoDePermisoFcm(
@@ -114,6 +121,9 @@ class ServicioNotificacionesFcm implements ServicioNotificaciones {
 
   @override
   Future<Map<String, Object?>?> toqueInicial() => _fuente.inicial();
+
+  @override
+  Stream<Map<String, Object?>> get enPrimerPlano => _fuente.recibidas;
 }
 
 /// [GestorPermisos] con el permiso de notificaciones de FCM. Los demás

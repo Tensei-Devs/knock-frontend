@@ -21,7 +21,15 @@ class FuenteFcmFalsa implements FuenteFcm {
   int permisosPedidos = 0;
   final _abiertas = StreamController<Map<String, Object?>>.broadcast();
 
+  final _recibidas = StreamController<Map<String, Object?>>.broadcast();
+
   void tocar(Map<String, Object?> datos) => _abiertas.add(datos);
+
+  /// Llega un mensaje de datos con la app en primer plano.
+  void recibir(Map<String, Object?> datos) => _recibidas.add(datos);
+
+  @override
+  Stream<Map<String, Object?>> get recibidas => _recibidas.stream;
 
   @override
   Future<String?> token() async {
