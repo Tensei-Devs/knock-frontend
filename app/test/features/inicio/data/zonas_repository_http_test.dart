@@ -1,8 +1,10 @@
 // Spec 017 (R-04, R-05, R-08, R-11, R-15): zona por código postal y lista de
 // espera contra `GET /api/v1/zonas/cp/{cp}` y `POST /api/v1/zonas/lista-espera`.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:app/core/errores/failure.dart';
+import 'package:app/features/inicio/data/colonias_repository_http.dart';
 import 'package:app/features/inicio/data/zonas_repository_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -31,6 +33,45 @@ ListaEsperaRepositoryHttp _espera(MockClient cliente) =>
     ListaEsperaRepositoryHttp(transporte: cliente, url: _base);
 
 void main() {
+  group('CA_017_10 una consulta sin respuesta no se queda colgada', () {
+    final sinRespuesta = MockClient((_) => Completer<http.Response>().future);
+    const espera = Duration(milliseconds: 20);
+    final falla = throwsA(isA<ServicioNoDisponibleFailure>());
+
+    test('CA_017_10 por código postal', () async {
+      await expectLater(
+        ZonasRepositoryHttp(
+          transporte: sinRespuesta,
+          url: _base,
+          espera: espera,
+        ).porCodigoPostal('42800'),
+        falla,
+      );
+    });
+
+    test('CA_017_10 en la lista de espera', () async {
+      await expectLater(
+        ListaEsperaRepositoryHttp(
+          transporte: sinRespuesta,
+          url: _base,
+          espera: espera,
+        ).registrar(cp: '99999'),
+        falla,
+      );
+    });
+
+    test('CA_017_10 por ubicación', () async {
+      await expectLater(
+        ColoniasRepositoryHttp(
+          transporte: sinRespuesta,
+          url: _base,
+          espera: espera,
+        ).enPunto(latitud: 20.05, longitud: -99.34),
+        falla,
+      );
+    });
+  });
+
   group('GET /zonas/cp/{cp}', () {
     test('CP_EnCobertura_DevuelveSusColoniasYElMunicipioDelServidor', () async {
       Uri? recibida;

@@ -1,3 +1,4 @@
+import 'package:app/core/red/con_espera_maxima.dart';
 import 'package:app/core/red/enviar_json.dart';
 import 'package:app/core/red/obtener_json.dart';
 import 'package:app/features/cuenta/data/perfil_mapper.dart';
@@ -15,7 +16,11 @@ class PerfilRepositoryApi implements PerfilRepository {
     required this.transporte,
     required this.url,
     required this.cerrarLocal,
+    this.espera = esperaMaximaDeZona,
   });
+
+  /// Tope del guardado (spec 017, CA-10).
+  final Duration espera;
 
   final http.Client transporte;
   final String url;
@@ -32,10 +37,17 @@ class PerfilRepositoryApi implements PerfilRepository {
   );
 
   @override
-  Future<Perfil> guardarNombre(String nombre) async {
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) =>
+      conEsperaMaxima(_guardar(nombre, zona), espera);
+
+  Future<Perfil> _guardar(String nombre, ZonaDelPerfil? zona) async {
     // El backend borra los opcionales que se omiten: se reenvían los del
-    // último perfil leído (D-06).
+    // último perfil leído (D-06). Con una zona nueva, su colonia y su código
+    // postal van juntos: no se mezcla el código postal anterior (spec 017,
+    // R-06).
     final base = _ultimo ?? await obtener();
+    final colonia = zona?.colonia ?? base.colonia;
+    final codigoPostal = zona == null ? base.codigoPostal : zona.codigoPostal;
     final respuesta = await enviarJson(
       transporte,
       url,
@@ -44,8 +56,9 @@ class PerfilRepositoryApi implements PerfilRepository {
       cuerpo: {
         'nombre': nombre.trim(),
         if (base.fotoUrl != null) 'fotoUrl': base.fotoUrl,
-        if (base.colonia != null) 'colonia': base.colonia,
-        if (base.codigoPostal != null) 'codigoPostal': base.codigoPostal,
+        'colonia': ?colonia,
+        if (codigoPostal != null && codigoPostal.isNotEmpty)
+          'codigoPostal': codigoPostal,
       },
     );
     return _ultimo = PerfilMapper.desdeContrato(respuesta.json);
