@@ -442,7 +442,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           bT('Casa · ${maq.user.addr}'),
-                          sMut('${maq.user.col}, Tula de Allende'),
+                          sMut(maq.user.col),
                         ],
                       ),
                     ),

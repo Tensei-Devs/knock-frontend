@@ -1,26 +1,23 @@
 import 'dart:math' as math;
 
 import 'package:app/core/tema/colores_mapa.dart';
-import 'package:app/features/previa/demo/datos_de_ejemplo.dart';
 import 'package:app/features/previa/domain/vista_mapa.dart';
 import 'package:app/features/previa/presentation/mapa/controlador_mapa.dart';
 import 'package:app/features/previa/presentation/mapa/lienzo_mapa.dart';
-import 'package:app/features/previa/presentation/mapa/pin_experto.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Mapa de la previa a pantalla completa (spec 027, R-12 y R-18, decisión
 /// D-12): el mundo de la maqueta dibujado por la app (sin SDK de mapas, sin
 /// ubicación y sin permisos), que se arrastra y se acerca con los dedos, con
-/// el punto «Tú estás aquí» y los pines de ejemplo.
+/// el punto «Tú estás aquí». No dibuja expertos: sin sesión no hay datos
+/// reales que mostrar.
 ///
-/// Los pines y el punto viven en coordenadas del mundo pero se dibujan como
+/// El punto y los marcadores viven en coordenadas del mundo pero se dibujan como
 /// widgets encima, así mantienen su tamaño al hacer zoom.
 class MapaPrevia extends StatefulWidget {
   const MapaPrevia({
     required this.controlador,
-    required this.expertos,
-    required this.alTocarExperto,
     this.extras = const [],
     this.alTocarFondo,
     super.key,
@@ -30,12 +27,10 @@ class MapaPrevia extends StatefulWidget {
   /// unidades del mundo; el widget queda con su punta en ese punto.
   final List<(double, double, Widget)> extras;
 
-  /// Se llama al tocar el mapa (no un pin).
+  /// Se llama al tocar el mapa (no un marcador).
   final VoidCallback? alTocarFondo;
 
   final ControladorMapa controlador;
-  final List<ExpertoDeEjemplo> expertos;
-  final ValueChanged<ExpertoDeEjemplo> alTocarExperto;
 
   @override
   State<MapaPrevia> createState() => _MapaPreviaState();
@@ -93,8 +88,6 @@ class _MapaPreviaState extends State<MapaPrevia> {
                         : _Capas(
                             vista: vista,
                             caja: restricciones.biggest,
-                            expertos: widget.expertos,
-                            alTocarExperto: widget.alTocarExperto,
                             extras: widget.extras,
                           ),
                   ),
@@ -109,19 +102,11 @@ class _MapaPreviaState extends State<MapaPrevia> {
 }
 
 class _Capas extends StatelessWidget {
-  const _Capas({
-    required this.vista,
-    required this.caja,
-    required this.expertos,
-    required this.alTocarExperto,
-    required this.extras,
-  });
+  const _Capas({required this.vista, required this.caja, required this.extras});
 
   final List<(double, double, Widget)> extras;
   final VistaMapa vista;
   final Size caja;
-  final List<ExpertoDeEjemplo> expertos;
-  final ValueChanged<ExpertoDeEjemplo> alTocarExperto;
 
   static const _margen = 80.0;
 
@@ -153,18 +138,6 @@ class _Capas extends StatelessWidget {
               left: vista.pantallaDe(e.$1, e.$2).x - 40,
               top: vista.pantallaDe(e.$1, e.$2).y - 44,
               child: SizedBox(width: 80, child: Center(child: e.$3)),
-            ),
-        for (final experto in expertos)
-          if (_visible(vista.pantallaDe(experto.x, experto.y)))
-            Positioned(
-              left:
-                  vista.pantallaDe(experto.x, experto.y).x -
-                  PinExperto.ancho / 2,
-              top: vista.pantallaDe(experto.x, experto.y).y - PinExperto.alto,
-              child: PinExperto(
-                experto: experto,
-                alTocar: () => alTocarExperto(experto),
-              ),
             ),
       ],
     );

@@ -243,13 +243,16 @@ void main() {
     expect(api.peticiones, hasLength(antes));
   });
 
-  testWidgets('CA_017_04 fuera de cobertura se dice la ciudad que manda el '
-      'servidor', (tester) async {
+  testWidgets('CA_017_04 un código sin colonias se dice sin nombrar una '
+      'ciudad', (tester) async {
     await _abrir(
       tester,
       _api(zona: () => jsonOk(_zonaJson(enCobertura: false))),
     );
-    expect(find.text('Por ahora solo atendemos Ciudad Prueba'), findsOneWidget);
+    expect(
+      find.text('Aún no tenemos ese código postal. Revisa los 5 números.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('CA_017_10 si las colonias no cargan se puede reintentar con '

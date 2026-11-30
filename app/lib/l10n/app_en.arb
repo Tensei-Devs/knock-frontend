@@ -123,7 +123,7 @@
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
   },
-  "inicioZonaFuera": "We do not cover your area yet.",
+  "inicioZonaFuera": "We couldn’t find your neighborhood from your location. Enter your postal code.",
   "@inicioZonaFuera": {
     "description": "La ubicación está fuera de la cobertura."
   },
@@ -447,51 +447,13 @@
   "@previaExplorarDetalle": {
     "description": "Detalle de la tarjeta Explorar servicios y trabajos."
   },
-  "previaDatosDeEjemplo": "Sample data",
-  "@previaDatosDeEjemplo": {
-    "description": "Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar."
-  },
   "previaVerLista": "See list",
   "@previaVerLista": {
     "description": "Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta)."
   },
-  "previaMapaSemantica": "Sample map with experts. Sample data.",
+  "previaMapaSemantica": "Illustrative map.",
   "@previaMapaSemantica": {
     "description": "Etiqueta de lectura de pantalla del mapa dibujado de la previa."
-  },
-  "previaExpertosCerca": "{cantidad, plural, one{{cantidad} expert near you} other{{cantidad} experts near you}}",
-  "@previaExpertosCerca": {
-    "description": "Encabezado del panel de demostración con el número de expertos de ejemplo.",
-    "placeholders": {
-      "cantidad": {
-        "type": "int",
-        "description": "Número de expertos de ejemplo"
-      }
-    }
-  },
-  "previaPinSemantica": "Sample expert: {nombre}. Sample data. Tap to sign in.",
-  "@previaPinSemantica": {
-    "description": "Etiqueta de lectura de pantalla de un pin del mapa de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      }
-    }
-  },
-  "previaTarjetaSemantica": "{nombre}, {oficio}. Sample data. Tap to sign in.",
-  "@previaTarjetaSemantica": {
-    "description": "Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      },
-      "oficio": {
-        "type": "String",
-        "description": "Oficio del experto de ejemplo"
-      }
-    }
   },
   "previaYoAqui": "You are here",
   "@previaYoAqui": {
@@ -513,19 +475,9 @@
   "@previaVerMapa": {
     "description": "Experts panel button: lowers the panel to show the map."
   },
-  "previaPanelEtiqueta": "Panel of experts near you",
+  "previaPanelEtiqueta": "Pros and trades panel",
   "@previaPanelEtiqueta": {
     "description": "Screen reader label of the bottom panel of the preview."
-  },
-  "previaDistanciaKm": "{km} km away",
-  "@previaDistanciaKm": {
-    "description": "Distance of a sample expert on their card.",
-    "placeholders": {
-      "km": {
-        "type": "String",
-        "description": "Distance with one decimal"
-      }
-    }
   },
   "actividadPedirCotizacion": "Request your first quote",
   "solicitudTitulo": "Request a quote",
@@ -1701,7 +1653,6 @@
   "zonaConfirmar": "Confirm",
   "zonaCambiar": "Change",
   "zonaAhoraNo": "Not now",
-  "zonaFueraDeCobertura": "For now we only serve {ciudad}",
   "zonaCodigoPostalAviso": "Postal code to notify you",
   "zonaMunicipio": "Municipality (optional)",
   "zonaMunicipioInvalido": "Check the municipality: letters, spaces, periods, hyphens or apostrophes only",
@@ -1723,5 +1674,21 @@
   "avisoCotizacionVencidaCuerpo": "The client did not choose in time.",
   "avisoMensajeNuevoTitulo": "You have a new message",
   "avisoMensajeNuevoCuerpo": "Open it in Knock.",
-  "avisoVer": "View"
+  "avisoVer": "View",
+  "zonaSinColonias": "We don’t have that postal code yet. Check the 5 digits.",
+  "@zonaSinColonias": {
+    "description": "Zona: el código postal escrito no tiene colonias."
+  },
+  "zonaAtribucion": "Postal codes and neighborhoods: GeoNames (CC BY 4.0)",
+  "@zonaAtribucion": {
+    "description": "Atribución obligatoria de los datos de colonias."
+  },
+  "tecnicosSinZona": "There are no pros in your area yet",
+  "@tecnicosSinZona": {
+    "description": "Listado sin filtros y sin técnicos."
+  },
+  "previaSinTecnicos": "There are no pros in your area yet",
+  "@previaSinTecnicos": {
+    "description": "Previa sin sesión: estado vacío del panel."
+  }
 }

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/busqueda/busqueda.dart';
-import 'package:app/features/maqueta/cobertura.dart';
+import 'package:app/features/cuenta/presentation/perfil_controller.dart';
+import 'package:app/features/inicio/presentation/zona/hoja_de_zona.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/nav.dart';
@@ -74,10 +75,11 @@ class _BusquedaRealState extends ConsumerState<BusquedaReal> {
   }
 
   Future<void> _elegirZona() async {
-    final zona = await elegirZonaDisponible(context);
-    if (zona == null || !mounted) return;
-    maq.user.col = zona.colonia;
-    maq.user.cp = zona.cp;
+    await elegirZonaEnHoja(context);
+    if (!mounted) return;
+    final perfil = perfilCargado(ref.read(perfilControllerProvider));
+    maq.user.col = perfil?.colonia ?? maq.user.col;
+    maq.user.cp = perfil?.codigoPostal ?? maq.user.cp;
     maq.refresh();
     setState(() => _coloniaId = null);
     await _resolverZona();

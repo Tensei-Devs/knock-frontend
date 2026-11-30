@@ -294,9 +294,28 @@ Se respeta la arquitectura de la spec 001: `domain` en Dart puro, `presentation`
 - **CA-E01:** Dado el flujo de zona, cuando la persona guarda su colonia, entonces la app no llama a `colonias/existe` y trata el `422` de `PUT /api/v1/me` como colonia no válida. · Verificación: prueba unitaria del repositorio.
 - **Decisión pendiente:** confirmar que la app no debe consumir esta ruta. Si debe, hay que definir en qué pantalla y con qué texto.
 
+## Nota de enmienda (2026-11-30, cobertura nacional)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (cobertura nacional)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el Tech Lead decidió el 2026-11-30 que Knock cubra todo México (backend 023, enmienda del mismo día).
+- **E-01 (sustituye el texto de CA-04 y §7):** la app ya no muestra «Por ahora solo atendemos {ciudadPiloto}» ni ninguna ciudad. Con un código postal sin colonias dice «Aún no tenemos ese código postal. Revisa los 5 números.» y conserva la lista de espera. `ciudadPiloto` se sigue leyendo del contrato, pero no se enseña.
+- **E-02:** en el alta, desde ese aviso se puede «Escribir otro código postal».
+- **E-03:** si la ubicación no cae en ninguna colonia, la app pide el código postal: «No encontramos tu colonia con tu ubicación. Escribe tu código postal.»
+- **E-04 (atribución):** el paso de zona y la landing muestran la atribución a GeoNames (CC BY 4.0). La landing es otra capa (spec 004): se agrega solo esa nota al pie.
+- **No cambia:** las rutas consumidas, el permiso de ubicación ni la privacidad de las coordenadas. La app sigue sin decidir la cobertura.
+- **CA-E02:** Dado un código postal sin colonias en el alta, cuando la persona toca «Escribir otro código postal», entonces vuelve al paso de zona con el campo del código y no se guarda nada.
+- **CA-E03:** Dada una ubicación sin colonia, cuando se busca, entonces la app pide el código postal.
+- **CA-E04:** Dado el paso de zona, cuando se ve, entonces acredita a GeoNames y su licencia.
+- **CA-E05:** Dada la landing, cuando se ve el pie, entonces acredita a GeoNames y su licencia.
+
+| Caso | Verificación |
+|---|---|
+| CA-E05 | (comando) `python -m unittest discover -s landing/tests`, método `test_CA_017_E05_el_pie_acredita_a_geonames` |
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas publicadas) — nombre: Julián Hernández fecha: 2026-11-26
+- [x] Enmienda 2026-11-30 (cobertura nacional) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

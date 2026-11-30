@@ -1,16 +1,18 @@
-// Spec 027, decisión D-12: la previa es un mapa a pantalla completa con
-// expertos de ejemplo siempre visibles y rotulados, y un panel plegable.
+// Spec 027, decisión D-12 y enmienda del 2026-11-30: la previa es un mapa
+// ilustrativo a pantalla completa con un panel plegable, sin expertos
+// inventados.
 import 'dart:io';
 
 import 'package:app/core/router/rutas.dart';
-import 'package:app/features/previa/demo/datos_de_ejemplo.dart';
+import 'package:app/features/previa/domain/vista_mapa.dart';
 import 'package:app/features/previa/presentation/mapa/mapa_previa.dart';
-import 'package:app/features/previa/presentation/mapa/pin_experto.dart';
 import 'package:app/features/previa/presentation/panel_expertos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/montar_previa.dart';
+
+const _vacio = 'Aún no hay técnicos en tu zona';
 
 Future<PreviaMontada> _montar(
   WidgetTester tester, {
@@ -25,233 +27,120 @@ Future<PreviaMontada> _montar(
   tamano: tamano,
 );
 
-final _pines = find.byType(PinExperto);
+VistaMapa _vista(WidgetTester tester) =>
+    tester.widget<MapaPrevia>(find.byType(MapaPrevia)).controlador.vista.value!;
 
-Finder _pinDe(String nombre) => find.byWidgetPredicate(
-  (w) => w is PinExperto && w.experto.nombre == nombre,
-);
+List<File> _fuentes(String ruta) =>
+    Directory(ruta)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .toList();
 
 void main() {
-  testWidgets(
-    'CA_027_26 la previa trae el mapa, tu punto, los pines y el panel',
-    (tester) async {
-      final semantica = tester.ensureSemantics();
-      await _montar(tester);
-      expect(find.byType(MapaPrevia), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          'Mapa de ejemplo con expertos. Datos de ejemplo.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.bySemanticsLabel('Tú estás aquí'), findsOneWidget);
-      expect(_pines, findsNWidgets(expertosDeEjemplo.length));
-      for (final e in expertosDeEjemplo) {
-        expect(
-          find.descendant(
-            of: _pinDe(e.nombre),
-            matching: find.text(e.calificacion),
-          ),
-          findsOneWidget,
-        );
-        expect(find.text(e.nombre), findsOneWidget, reason: e.nombre);
-      }
-      expect(find.text('6 expertos cerca de ti'), findsOneWidget);
-      expect(find.text(coloniaDeEjemplo), findsOneWidget);
-      expect(find.text('Ver lista'), findsOneWidget);
-      expect(find.text('Explorar servicios y trabajos'), findsOneWidget);
-      expect(find.byType(PanelExpertos), findsOneWidget);
-      semantica.dispose();
-    },
-  );
-
-  testWidgets('CA_027_26 los pines son del color de su oficio', (tester) async {
+  testWidgets('CA_027_26 la previa trae el mapa, tu punto y el panel', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
     await _montar(tester);
-    Color colorDe(String nombre) {
-      final caja = find.descendant(
-        of: _pinDe(nombre),
-        matching: find.byType(DecoratedBox),
-      );
-      final deco = tester.widget<DecoratedBox>(caja.first).decoration;
-      return (deco as BoxDecoration).color!;
-    }
-
-    expect(colorDe('Beto Muestra Lara'), colorDeOficio('mec'));
-    expect(colorDe('Tania Muestra Cruz'), colorDeOficio('plo'));
-    expect(colorDe('Elena Muestra Ríos'), colorDeOficio('ele'));
-    expect({
-      colorDeOficio('mec'),
-      colorDeOficio('plo'),
-      colorDeOficio('ele'),
-    }, hasLength(3));
+    expect(find.byType(MapaPrevia), findsOneWidget);
+    expect(find.bySemanticsLabel('Mapa ilustrativo.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tú estás aquí'), findsOneWidget);
+    expect(find.text(_vacio), findsOneWidget);
+    expect(find.text('Ver lista'), findsOneWidget);
+    expect(find.text('Explorar servicios y trabajos'), findsOneWidget);
+    expect(find.byType(PanelExpertos), findsOneWidget);
+    semantica.dispose();
   });
 
-  testWidgets(
-    'CA_027_25 los ejemplos salen siempre con el rótulo y sin «Muy pronto»',
-    (tester) async {
-      await _montar(tester);
-      // Uno sobre el mapa y otro en el panel.
-      expect(find.text('Datos de ejemplo'), findsNWidgets(2));
-      expect(find.textContaining('Muy pronto'), findsNothing);
-    },
-  );
+  testWidgets('CA_027_E01 (sustituye CA_027_25 y CA_027_29) sin sesión no hay expertos de ejemplo ni rótulo: dice que aún '
+      'no hay técnicos', (tester) async {
+    await _montar(tester);
+    expect(find.text(_vacio), findsOneWidget);
+    expect(find.textContaining('Muestra'), findsNothing);
+    expect(find.textContaining('Datos de ejemplo'), findsNothing);
+    expect(find.textContaining('expertos cerca de ti'), findsNothing);
+    expect(find.textContaining('Muy pronto'), findsNothing);
+  });
 
-  test(
-    'CA_027_25 los ejemplos no dependen de ninguna bandera de compilación',
-    () {
-      List<File> fuentes(String ruta) =>
-          Directory(ruta)
-              .listSync(recursive: true)
-              .whereType<File>()
-              .where((f) => f.path.endsWith('.dart'))
-              .toList();
-      final bandera = RegExp(
-        r'KNOCK_DEMO_DATOS|demoDatosActivo|demoActivo|PanelProximamente',
+  test('CA_027_E02 el código de la previa no trae expertos ni lugares', () {
+    final prohibido = RegExp(
+      r'expertosDeEjemplo|ExpertoDeEjemplo|Muestra |Tula|Tepeji|Malinche|'
+      r'KNOCK_DEMO_DATOS|kReleaseMode',
+    );
+    for (final archivo in _fuentes('lib/features/previa')) {
+      expect(
+        archivo.readAsStringSync(),
+        isNot(contains(prohibido)),
+        reason: archivo.path,
       );
-      for (final archivo in fuentes('lib')) {
-        expect(
-          archivo.readAsStringSync(),
-          isNot(contains(bandera)),
-          reason: archivo.path,
-        );
-      }
-      for (final archivo in fuentes('lib/features/previa')) {
-        expect(
-          archivo.readAsStringSync(),
-          isNot(contains('kReleaseMode')),
-          reason: archivo.path,
-        );
-      }
-    },
-  );
+    }
+  });
 
-  testWidgets('CA_027_32 en inglés el rótulo y el panel salen del ARB inglés', (
+  testWidgets('CA_027_32 en inglés el panel sale del ARB inglés', (
     tester,
   ) async {
     await _montar(tester, idioma: const Locale('en'));
-    expect(find.text('Sample data'), findsNWidgets(2));
-    expect(find.text('Datos de ejemplo'), findsNothing);
-    expect(find.text('6 experts near you'), findsOneWidget);
+    expect(find.text('There are no pros in your area yet'), findsOneWidget);
+    expect(find.text(_vacio), findsNothing);
     expect(find.text('See list'), findsOneWidget);
-    expect(find.text('1.2 km away'), findsNothing);
-    expect(find.textContaining('km away'), findsWidgets);
+  });
+
+  testWidgets('CA_027_35 elegir un oficio filtra el catálogo y no inventa '
+      'expertos', (tester) async {
+    await _montar(tester);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Mecánica'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Mecánica'));
+    await tester.pumpAndSettle();
+    expect(find.text(_vacio), findsOneWidget);
+    expect(find.textContaining('Muestra'), findsNothing);
   });
 
   group('zoom y desplazamiento', () {
-    double separacion(WidgetTester tester) =>
-        (tester.getCenter(_pinDe('Tania Muestra Cruz')) -
-                tester.getCenter(_pinDe('Taller Muestra Centro')))
-            .distance;
-
-    testWidgets('CA_027_27 acercar separa los pines y alejar los junta', (
-      tester,
-    ) async {
+    testWidgets('CA_027_27 acercar y alejar cambian la escala', (tester) async {
       await _montar(tester);
-      final base = separacion(tester);
+      final base = _vista(tester).k;
       await tester.tap(find.byTooltip('Acercar'));
       await tester.pump();
-      final cerca = separacion(tester);
+      final cerca = _vista(tester).k;
       expect(cerca, greaterThan(base));
       await tester.tap(find.byTooltip('Alejar'));
       await tester.pump();
-      expect(separacion(tester), lessThan(cerca));
+      expect(_vista(tester).k, lessThan(cerca));
     });
 
     testWidgets(
       'CA_027_27 «Volver a mi ubicación» regresa a la vista inicial',
       (tester) async {
         await _montar(tester);
-        final inicio = tester.getCenter(_pinDe('Tania Muestra Cruz'));
+        final inicio = _vista(tester);
         await tester.tap(find.byTooltip('Acercar'));
         await tester.tap(find.byTooltip('Acercar'));
         await tester.pump();
-        expect(tester.getCenter(_pinDe('Tania Muestra Cruz')), isNot(inicio));
+        expect(_vista(tester).k, isNot(inicio.k));
         await tester.tap(find.byTooltip('Volver a mi ubicación'));
         await tester.pump();
-        final vuelta = tester.getCenter(_pinDe('Tania Muestra Cruz'));
-        expect(vuelta.dx, closeTo(inicio.dx, 0.01));
-        expect(vuelta.dy, closeTo(inicio.dy, 0.01));
+        expect(_vista(tester).k, closeTo(inicio.k, 0.0001));
+        expect(_vista(tester).x, closeTo(inicio.x, 0.01));
+        expect(_vista(tester).y, closeTo(inicio.y, 0.01));
       },
     );
 
-    testWidgets('CA_027_27 arrastrar el mapa mueve los pines con él', (
-      tester,
-    ) async {
+    testWidgets('CA_027_27 arrastrar el mapa lo mueve', (tester) async {
       await _montar(tester);
-      final antes = tester.getCenter(_pinDe('Tania Muestra Cruz'));
+      final antes = _vista(tester);
       await tester.dragFrom(const Offset(200, 330), const Offset(-60, 0));
       await tester.pump();
-      final despues = tester.getCenter(_pinDe('Tania Muestra Cruz'));
-      expect(despues.dx, lessThan(antes.dx - 30));
-      expect(despues.dy, closeTo(antes.dy, 1));
-    });
-
-    testWidgets('CA_027_27 los pines no cambian de tamaño con el zoom', (
-      tester,
-    ) async {
-      await _montar(tester);
-      final antes = tester.getSize(_pinDe('Tania Muestra Cruz'));
-      await tester.tap(find.byTooltip('Acercar'));
-      await tester.pump();
-      expect(tester.getSize(_pinDe('Tania Muestra Cruz')), antes);
+      expect(_vista(tester).x, lessThan(antes.x - 30));
+      expect(_vista(tester).y, closeTo(antes.y, 1));
     });
   });
 
-  group('pedir cuenta', () {
-    testWidgets('CA_027_28 tocar un pin pide cuenta con el destino válido', (
-      tester,
-    ) async {
-      final previa = await _montar(tester);
-      await tester.tap(_pinDe('Beto Muestra Lara'));
-      await tester.pumpAndSettle();
-      expect(previa.ubicacion, Rutas.entrar);
-      expect(previa.consulta[Rutas.parametroVolver], Rutas.explorar);
-      expect(find.textContaining(RegExp(r'\d{8,}')), findsNothing);
-    });
-
-    testWidgets(
-      'CA_027_28 tocar una tarjeta pide cuenta y no muestra contacto',
-      (tester) async {
-        final previa = await _montar(tester);
-        await tester.ensureVisible(find.text('Tania Muestra Cruz'));
-        await tester.tap(find.text('Tania Muestra Cruz'));
-        await tester.pumpAndSettle();
-        expect(previa.ubicacion, Rutas.entrar);
-        expect(find.text(textoEntrar), findsOneWidget);
-        expect(find.textContaining(RegExp(r'\d{8,}')), findsNothing);
-      },
-    );
-
-    testWidgets('CA_027_28 «Ver lista» no pide cuenta', (tester) async {
-      final previa = await _montar(tester);
-      await tester.tap(find.text('Ver lista'));
-      await tester.pumpAndSettle();
-      expect(previa.ubicacion, Rutas.previa);
-    });
-  });
-
-  group('chips', () {
-    testWidgets('CA_027_35 elegir un oficio deja solo sus pines y tarjetas', (
-      tester,
-    ) async {
-      await _montar(tester);
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Mecánica'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Mecánica'));
-      await tester.pumpAndSettle();
-      final mecanica = expertosDeEjemplo.where((e) => e.claveOficio == 'mec');
-      expect(_pines, findsNWidgets(mecanica.length));
-      expect(
-        find.text('${mecanica.length} expertos cerca de ti'),
-        findsOneWidget,
-      );
-      expect(find.text('Tania Muestra Cruz'), findsNothing);
-      expect(find.text('Beto Muestra Lara'), findsOneWidget);
-
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Todos'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
-      await tester.pumpAndSettle();
-      expect(_pines, findsNWidgets(expertosDeEjemplo.length));
-    });
+  testWidgets('CA_027_28 «Ver lista» no pide cuenta', (tester) async {
+    final previa = await _montar(tester);
+    await tester.tap(find.text('Ver lista'));
+    await tester.pumpAndSettle();
+    expect(previa.ubicacion, Rutas.previa);
   });
 
   group('panel plegable', () {
@@ -290,42 +179,18 @@ void main() {
     ) async {
       await _montar(tester);
       final mitad = cima(tester);
-      await tester.drag(
-        find.text('6 expertos cerca de ti'),
-        const Offset(0, 900),
-      );
+      await tester.drag(find.text(_vacio), const Offset(0, 900));
       await tester.pumpAndSettle();
       expect(cima(tester), greaterThan(mitad + 100));
-      expect(find.text('6 expertos cerca de ti'), findsOneWidget);
+      expect(find.text(_vacio), findsOneWidget);
     });
   });
 
   group('accesibilidad', () {
-    testWidgets('CA_027_29 el lector de pantalla anuncia «Datos de ejemplo»', (
-      tester,
-    ) async {
-      final semantica = tester.ensureSemantics();
-      await _montar(tester);
-      for (final e in expertosDeEjemplo) {
-        expect(
-          find.bySemanticsLabel(RegExp('${e.nombre}.*Datos de ejemplo')),
-          findsWidgets,
-          reason: e.nombre,
-        );
-      }
-      expect(find.bySemanticsLabel('Datos de ejemplo'), findsWidgets);
-      semantica.dispose();
-    });
-
-    testWidgets('CA_027_06 pines y botones del mapa miden al menos 48 dp', (
+    testWidgets('CA_027_06 los botones del mapa miden al menos 48 dp', (
       tester,
     ) async {
       await _montar(tester);
-      for (final e in expertosDeEjemplo) {
-        final t = tester.getSize(_pinDe(e.nombre));
-        expect(t.width, greaterThanOrEqualTo(48), reason: e.nombre);
-        expect(t.height, greaterThanOrEqualTo(48), reason: e.nombre);
-      }
       for (final etiqueta in ['Acercar', 'Alejar', 'Volver a mi ubicación']) {
         final t = tester.getSize(find.byTooltip(etiqueta));
         expect(t.width, greaterThanOrEqualTo(48), reason: etiqueta);
@@ -341,34 +206,6 @@ void main() {
       await tester.tap(find.text('Ver lista'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(
-        find.text(expertosDeEjemplo.last.nombre),
-        200,
-        scrollable: find.descendant(
-          of: find.byType(PanelExpertos),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      expect(tester.takeException(), isNull);
     });
-  });
-
-  test('CA_027_33 los datos de ejemplo no traen celular ni dirección', () {
-    final campos = [
-      coloniaDeEjemplo,
-      for (final e in expertosDeEjemplo) ...[e.nombre, e.oficio],
-    ].join(' ');
-    expect(campos, isNot(matches(RegExp(r'\d{7,}'))));
-    expect(campos.toLowerCase(), isNot(contains('calle')));
-    expect(campos.toLowerCase(), isNot(contains('@')));
-    for (final e in expertosDeEjemplo) {
-      expect(
-        e.nombre,
-        contains('Muestra'),
-        reason: 'nombre claramente ficticio',
-      );
-      expect(e.x, inInclusiveRange(0, 1200), reason: 'punto del dibujo');
-      expect(e.y, inInclusiveRange(0, 1600));
-    }
   });
 }
