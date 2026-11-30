@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/direcciones/direcciones.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -58,53 +59,56 @@ class DireccionesReales extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return stack([
-      labT(l.direccionesTitulo),
-      _estados(
-        context,
-        ref,
-        datos: (lista) => stack([
-          if (lista.isEmpty) sMut(l.direccionesVacio),
-          for (final d in lista)
-            CardK(
-              child: stack([
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(child: bT(d.colonia)),
-                    if (d.principal)
-                      Pill(l.direccionesPrincipal, kind: 'amber'),
-                  ],
-                ),
-                sMut(_resumen(l, d)),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    BtnK(
-                      l.direccionesEditar,
-                      () => editarDireccion(context, d),
-                      kind: Bk.sec,
-                      auto: true,
-                    ),
-                    BtnK(
-                      l.direccionesEliminar,
-                      () => _confirmarEliminar(context, d),
-                      kind: Bk.ghost,
-                      auto: true,
-                    ),
-                  ],
-                ),
-              ], gap: 8),
+    // Domicilio exacto: ventana segura (spec 048, §7).
+    return PantallaSensible(
+      child: stack([
+        labT(l.direccionesTitulo),
+        _estados(
+          context,
+          ref,
+          datos: (lista) => stack([
+            if (lista.isEmpty) sMut(l.direccionesVacio),
+            for (final d in lista)
+              CardK(
+                child: stack([
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: bT(d.colonia)),
+                      if (d.principal)
+                        Pill(l.direccionesPrincipal, kind: 'amber'),
+                    ],
+                  ),
+                  sMut(_resumen(l, d)),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      BtnK(
+                        l.direccionesEditar,
+                        () => editarDireccion(context, d),
+                        kind: Bk.sec,
+                        auto: true,
+                      ),
+                      BtnK(
+                        l.direccionesEliminar,
+                        () => _confirmarEliminar(context, d),
+                        kind: Bk.ghost,
+                        auto: true,
+                      ),
+                    ],
+                  ),
+                ], gap: 8),
+              ),
+            BtnK(
+              l.direccionesAgregar,
+              () => editarDireccion(context, null),
+              kind: Bk.sec,
             ),
-          BtnK(
-            l.direccionesAgregar,
-            () => editarDireccion(context, null),
-            kind: Bk.sec,
-          ),
-        ], gap: 10),
-      ),
-    ], gap: 8);
+          ], gap: 10),
+        ),
+      ], gap: 8),
+    );
   }
 }
 
@@ -117,26 +121,29 @@ class DireccionAlPedirReal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final elegida = ref.watch(direccionParaPedirProvider);
-    return _estados(
-      context,
-      ref,
-      datos: (lista) => stack([
-        if (lista.isEmpty) sMut(l.direccionesVacio),
-        for (final d in lista)
-          ChoiceK(
-            on: d.id == elegida?.id,
-            minH: 64,
-            onTap: () =>
-                ref.read(direccionElegidaProvider.notifier).elegir(d.id),
-            title: d.colonia,
-            sub: _resumen(l, d),
+    // Domicilio exacto: ventana segura (spec 048, §7).
+    return PantallaSensible(
+      child: _estados(
+        context,
+        ref,
+        datos: (lista) => stack([
+          if (lista.isEmpty) sMut(l.direccionesVacio),
+          for (final d in lista)
+            ChoiceK(
+              on: d.id == elegida?.id,
+              minH: 64,
+              onTap: () =>
+                  ref.read(direccionElegidaProvider.notifier).elegir(d.id),
+              title: d.colonia,
+              sub: _resumen(l, d),
+            ),
+          BtnK(
+            l.direccionesAgregar,
+            () => editarDireccion(context, null),
+            kind: Bk.sec,
           ),
-        BtnK(
-          l.direccionesAgregar,
-          () => editarDireccion(context, null),
-          kind: Bk.sec,
-        ),
-      ], gap: 8),
+        ], gap: 8),
+      ),
     );
   }
 }
@@ -144,7 +151,11 @@ class DireccionAlPedirReal extends ConsumerWidget {
 /// Abre el formulario de [actual], o el de una dirección nueva si es `null`.
 void editarDireccion(BuildContext context, Direccion? actual) {
   unawaited(
-    hoja<void>(context, (_, _) => _FormularioDireccion(actual: actual)),
+    hoja<void>(
+      context,
+      (_, _) => _FormularioDireccion(actual: actual),
+      sensible: true,
+    ),
   );
 }
 

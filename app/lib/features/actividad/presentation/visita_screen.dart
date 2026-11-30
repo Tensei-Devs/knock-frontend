@@ -7,6 +7,7 @@ import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/enlaces/enlaces.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/widgets/estado_knock.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/actividad/actividad_providers.dart';
 import 'package:app/features/actividad/domain/fotos_permitidas.dart';
 import 'package:app/features/actividad/domain/visita.dart';
@@ -62,34 +63,37 @@ class _VisitaScreenState extends ConsumerState<VisitaScreen>
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     final vista = ref.watch(visitaProvider(widget.id));
-    return Scaffold(
-      appBar: AppBar(title: Text(textos.visitaTitulo)),
-      body: switch (vista) {
-        AsyncData(value: VisitaEnLinea(:final visita)) => _VisitaEnLinea(
-          visita: visita,
-        ),
-        AsyncData(value: VisitaSinConexion(:final guardada)) => _VisitaGuardada(
-          guardada: guardada,
-        ),
-        AsyncError(:final error) => EstadoKnock(
-          icono: error is NoEncontradoFailure
-              ? Icons.search_off_outlined
-              : Icons.cloud_off_outlined,
-          titulo: error is NoEncontradoFailure
-              ? textos.visitaNoDisponible
-              : mensajeDeError(textos, error),
-          accion: error is NoEncontradoFailure
-              ? FilledButton(
-                  onPressed: () => context.go(Rutas.actividad),
-                  child: Text(textos.solicitudVolverActividad),
-                )
-              : FilledButton(
-                  onPressed: () => ref.invalidate(visitaProvider(widget.id)),
-                  child: Text(textos.inicioReintentar),
-                ),
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+    // Spec 048 y enmienda de la 016 (CA-E01): ventana segura mientras se ve
+    // el código; convive con la miniatura apagada de R-18.
+    return PantallaSensible(
+      child: Scaffold(
+        appBar: AppBar(title: Text(textos.visitaTitulo)),
+        body: switch (vista) {
+          AsyncData(value: VisitaEnLinea(:final visita)) => _VisitaEnLinea(
+            visita: visita,
+          ),
+          AsyncData(value: VisitaSinConexion(:final guardada)) =>
+            _VisitaGuardada(guardada: guardada),
+          AsyncError(:final error) => EstadoKnock(
+            icono: error is NoEncontradoFailure
+                ? Icons.search_off_outlined
+                : Icons.cloud_off_outlined,
+            titulo: error is NoEncontradoFailure
+                ? textos.visitaNoDisponible
+                : mensajeDeError(textos, error),
+            accion: error is NoEncontradoFailure
+                ? FilledButton(
+                    onPressed: () => context.go(Rutas.actividad),
+                    child: Text(textos.solicitudVolverActividad),
+                  )
+                : FilledButton(
+                    onPressed: () => ref.invalidate(visitaProvider(widget.id)),
+                    child: Text(textos.inicioReintentar),
+                  ),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ),
     );
   }
 }
