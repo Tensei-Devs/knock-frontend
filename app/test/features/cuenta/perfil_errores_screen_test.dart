@@ -33,7 +33,7 @@ class _RepoFalso implements PerfilRepository {
   }
 
   @override
-  Future<Perfil> guardarNombre(String nombre) async {
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
     guardados++;
     final f = falla;
     if (f != null) throw f;

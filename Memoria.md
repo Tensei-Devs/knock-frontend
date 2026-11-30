@@ -1153,6 +1153,11 @@
 - **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
 - **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
 
+## 2026-11-29 — La colonia confirmada se guarda en el perfil (KNOCK-266, spec 017)
+- **Avance:** la entrada manda en `PUT /me` la colonia y el código postal confirmados junto al nombre y la foto vigentes (R-06, CA-07); antes solo quedaban en memoria. Un 422 vuelve a pedir la colonia (CA-E01); con el servicio caído se puede reintentar o entrar sin guardarla. La tarjeta de Inicio muestra la zona del perfil. Las consultas y el guardado de zona fallan a los 15 s, el 429 dice cuánto esperar y la lista de espera usa los textos de §7.
+- **Decisión:** una zona de «Explorar de todos modos» es de ejemplo y no se guarda como la colonia de la persona.
+- **Pendiente:** caché de 10 minutos bajo `catalogo/zonas/` (CA-09; hoy se revalida con `ETag` en cada consulta), `knock.zona` y `borrarZonaLocal()` (R-10, R-16, CA-13), tarjeta «Elige tu zona» (CA-06), cambiar la zona desde Inicio con el selector real (D-09: la hoja usa colonias fijas y no guarda), textos distintos para sin conexión y 5xx, y el paso de zona en `completar_perfil_screen`.
+- **A evitar:** mandar `maq.user.col` en el `PUT`: arranca con una colonia de ejemplo.
 ## 2026-11-29 — Enmiendas 029 CA-08 y 036 CA-10: 401 en rutas sin token (KNOCK-266)
 - **Avance:** notas sin firma que limitan el cierre de sesión por 401 a las peticiones enviadas con token.
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
