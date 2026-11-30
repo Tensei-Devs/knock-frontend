@@ -218,21 +218,20 @@ void main() {
   });
 
   group('R-05 los registros no incluyen datos personales', () {
-    test(
-      'R-05 el código de la app no escribe en la consola ni en registros',
-      () {
-        final prohibido = RegExp(
-          r'\b(print|debugPrint|debugPrintStack)\s*\(|dart:developer|\blog\s*\(|package:logging',
+    test('R-05 CA_019_16 CA_025_17 el código no escribe registros ni reporta datos personales', () {
+      final prohibido = RegExp(
+        r'\b(print|debugPrint|debugPrintStack)\s*\(|dart:developer|'
+        r'\blog\s*\(|package:logging|FlutterError\.report|recordError\(|'
+        r'package:(firebase_crashlytics|sentry)',
+      );
+      for (final archivo in _archivos(['lib'], {'.dart'})) {
+        expect(
+          prohibido.hasMatch(archivo.readAsStringSync()),
+          isFalse,
+          reason: archivo.path,
         );
-        for (final archivo in _archivos(['lib'], {'.dart'})) {
-          expect(
-            prohibido.hasMatch(archivo.readAsStringSync()),
-            isFalse,
-            reason: archivo.path,
-          );
-        }
-      },
-    );
+      }
+    });
 
     // La app no tiene ningún registro propio ni reporte de errores: así ningún
     // dato de la persona puede llegar a ellos. Agregar uno obliga a revisar

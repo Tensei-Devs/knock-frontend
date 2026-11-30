@@ -1576,7 +1576,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trabajoProximasVisitas => 'Upcoming visits';
 
   @override
-  String get trabajoPendiente => 'Finished jobs aren’t shown here yet.';
+  String get trabajoErrorServidor =>
+      'Something went wrong on our side. Try again.';
+
+  @override
+  String get trabajoSinConexion => 'You’re offline. Pull down to try again.';
+
+  @override
+  String trabajoEspera(int segundos) {
+    return 'Too many attempts. Wait $segundos seconds.';
+  }
+
+  @override
+  String get trabajoVerificacionPendiente =>
+      'Verify your profile to complete your technician information.';
+
+  @override
+  String get trabajoVisitasVacio =>
+      'Your visits will appear here once a customer chooses you.';
+
+  @override
+  String get trabajoEnviadasVacio => 'Quotes you send will appear here.';
+
+  @override
+  String get trabajoCanceladaPorCliente => 'Cancelled by the customer';
+
+  @override
+  String get trabajoTerminadasTitulo => 'Completed';
+
+  @override
+  String get trabajoTerminadasVacio => 'Your completed jobs will appear here.';
+
+  @override
+  String get trabajoResumenTitulo => 'Summary';
+
+  @override
+  String get trabajoCargarMas => 'Load more';
+
+  @override
+  String get trabajoCargandoMas => 'Loading more jobs…';
+
+  @override
+  String get trabajoYaLlegue => 'I’m here';
+
+  @override
+  String trabajoTrabajosTerminados(int total) {
+    return 'Completed jobs: $total';
+  }
+
+  @override
+  String trabajoCalificacion(double nota) {
+    final intl.NumberFormat notaNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String notaString = notaNumberFormat.format(nota);
+
+    return 'Rating: $notaString';
+  }
 
   @override
   String get trabajoVerificacion => 'My verification';

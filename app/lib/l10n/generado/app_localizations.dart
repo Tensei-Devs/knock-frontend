@@ -2756,11 +2756,95 @@ abstract class AppLocalizations {
   /// **'Próximas visitas'**
   String get trabajoProximasVisitas;
 
-  /// No description provided for @trabajoPendiente.
+  /// No description provided for @trabajoErrorServidor.
   ///
   /// In es, this message translates to:
-  /// **'Los trabajos terminados todavía no se muestran aquí.'**
-  String get trabajoPendiente;
+  /// **'Algo salió mal de nuestro lado. Intenta de nuevo.'**
+  String get trabajoErrorServidor;
+
+  /// No description provided for @trabajoSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Desliza hacia abajo para intentar de nuevo.'**
+  String get trabajoSinConexion;
+
+  /// No description provided for @trabajoEspera.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos. Espera {segundos} segundos.'**
+  String trabajoEspera(int segundos);
+
+  /// No description provided for @trabajoVerificacionPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu perfil para completar tu información de técnico.'**
+  String get trabajoVerificacionPendiente;
+
+  /// No description provided for @trabajoVisitasVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando te elijan, tus visitas aparecerán aquí'**
+  String get trabajoVisitasVacio;
+
+  /// No description provided for @trabajoEnviadasVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás las cotizaciones que envíes'**
+  String get trabajoEnviadasVacio;
+
+  /// No description provided for @trabajoCanceladaPorCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada por el cliente'**
+  String get trabajoCanceladaPorCliente;
+
+  /// No description provided for @trabajoTerminadasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminadas'**
+  String get trabajoTerminadasTitulo;
+
+  /// No description provided for @trabajoTerminadasVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás tus trabajos terminados'**
+  String get trabajoTerminadasVacio;
+
+  /// No description provided for @trabajoResumenTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get trabajoResumenTitulo;
+
+  /// No description provided for @trabajoCargarMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get trabajoCargarMas;
+
+  /// No description provided for @trabajoCargandoMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando más trabajos…'**
+  String get trabajoCargandoMas;
+
+  /// No description provided for @trabajoYaLlegue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya llegué'**
+  String get trabajoYaLlegue;
+
+  /// No description provided for @trabajoTrabajosTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos terminados: {total}'**
+  String trabajoTrabajosTerminados(int total);
+
+  /// No description provided for @trabajoCalificacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificación: {nota}'**
+  String trabajoCalificacion(double nota);
 
   /// No description provided for @trabajoVerificacion.
   ///

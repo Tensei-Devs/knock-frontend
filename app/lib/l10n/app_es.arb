@@ -1695,7 +1695,30 @@
     }
   },
   "trabajoProximasVisitas": "Próximas visitas",
-  "trabajoPendiente": "Los trabajos terminados todavía no se muestran aquí.",
+  "trabajoErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "trabajoSinConexion": "Sin conexión. Desliza hacia abajo para intentar de nuevo.",
+  "trabajoEspera": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@trabajoEspera": {
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "trabajoVerificacionPendiente": "Verifica tu perfil para completar tu información de técnico.",
+  "trabajoVisitasVacio": "Cuando te elijan, tus visitas aparecerán aquí",
+  "trabajoEnviadasVacio": "Aquí verás las cotizaciones que envíes",
+  "trabajoCanceladaPorCliente": "Cancelada por el cliente",
+  "trabajoTerminadasTitulo": "Terminadas",
+  "trabajoTerminadasVacio": "Aquí verás tus trabajos terminados",
+  "trabajoResumenTitulo": "Resumen",
+  "trabajoCargarMas": "Cargar más",
+  "trabajoCargandoMas": "Cargando más trabajos…",
+  "trabajoYaLlegue": "Ya llegué",
+  "trabajoTrabajosTerminados": "Trabajos terminados: {total}",
+  "trabajoCalificacion": "Calificación: {nota}",
+  "@trabajoTrabajosTerminados": {"placeholders": {"total": {"type": "int"}}},
+  "@trabajoCalificacion": {"placeholders": {"nota": {"type": "double", "format": "decimalPattern"}}},
   "trabajoVerificacion": "Mi verificación",
   "trabajoReputacion": "Mi reputación",
   "trabajoDisponibleHoy": "Disponible hoy",

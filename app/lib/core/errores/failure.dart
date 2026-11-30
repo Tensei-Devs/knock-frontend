@@ -18,7 +18,9 @@ final class DatosInvalidosFailure extends Failure {
 
 /// No se pudo obtener la información (sin conexión o servicio no disponible).
 final class ServicioNoDisponibleFailure extends Failure {
-  const ServicioNoDisponibleFailure();
+  const ServicioNoDisponibleFailure({this.respuestaServidor = false});
+
+  final bool respuestaServidor;
 }
 
 /// La app se compiló sin `--dart-define=KNOCK_API_URL=...` (spec 006).
