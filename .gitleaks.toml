@@ -1,6 +1,6 @@
 # Gitleaks: reglas por defecto + reglas de Knock. Sin listas blancas globales: un falso positivo se
 # registra en security/exceptions.yaml y se marca en la línea con «gitleaks:allow EXC-NNN».
-# Única excepción por ruta: el manifiesto del cliente generado (JSON, no admite comentarios en la línea): EXC-003.
+# Únicas excepciones por ruta: los manifiestos de los clientes generados (JSON, no admiten comentarios en la línea): EXC-003 y EXC-007.
 title = "knock-frontend"
 
 [extend]
@@ -37,3 +37,11 @@ description = "EXC-003: SHA-256 del manifiesto del cliente generado (no son secr
 condition = "AND"
 targetRules = ["generic-api-key"]
 paths = ['''^app/packages/knock_api/\.knock-manifest\.json$''']
+
+# EXC-007: el manifiesto del cliente TypeScript generado del panel guarda SHA-256 de los archivos generados (mismo falso positivo que EXC-003).
+# Ruta exacta y una sola regla.
+[[allowlists]]
+description = "EXC-007: SHA-256 del manifiesto del cliente generado del panel (no son secretos)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^panel/src/app/api/\.knock-manifest\.json$''']
