@@ -17,6 +17,9 @@ import check_links  # noqa: E402
 from test_landing import LANDING, analizar, enlaces_externos, leer  # noqa: E402
 
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
+# Versión vigente de cada texto legal. El aviso de privacidad sube junto con
+# `versionDelAvisoBiometrico` (app) y `Consentimientos:*` / `Verificacion:AvisoVersion` (backend).
+VERSIONES = {"privacidad/index.html": "1.1", "eliminar-cuenta/index.html": "1.1"}
 CORREO = "soporte@tdevs.com.mx"
 RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Aviación", "42506", "Actopan", "Hidalgo")
 
@@ -48,7 +51,7 @@ class PaginasLegales(unittest.TestCase):
             html = pagina.de("html")[0]
             self.assertEqual(html.get("lang"), "es-MX", nombre)
             self.assertEqual(html.get("data-estado"), "vigente", nombre)
-            self.assertEqual(html.get("data-version"), "1.0", nombre)
+            self.assertEqual(html.get("data-version"), VERSIONES[nombre], nombre)
             self.assertNotIn({"name": "robots", "content": "noindex"}, pagina.de("meta"), nombre)
             texto = pagina.texto_visible()
             for ausente in ("Borrador por revisar", "Texto provisional", "(borrador)"):
@@ -106,6 +109,31 @@ class PaginasLegales(unittest.TestCase):
         for prohibida in ("anonimiz", "contraseña", "garantiz", "vendemos", "publicidad"):
             self.assertNotIn(prohibida, texto.lower())
 
+    def test_el_aviso_declara_curp_chat_asistente_foto_y_comprobacion_de_integridad(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        for esperado in (
+            "CURP",
+            "huella calculada con una llave secreta",
+            "tampoco se borra al eliminar la cuenta",
+            "Mensajes del chat",
+            "180 días",
+            "Eliminar tu cuenta no borra hoy los mensajes",
+            "Azure AI Content Safety",
+            "Asistente Knock",
+            "Azure OpenAI",
+            "no reconoce nombres de personas",
+            "Azure AI Vision",
+            "Firebase App Check",
+            "Play Integrity",
+            "Hoy no está activa",
+        ):
+            self.assertIn(esperado, texto)
+
+    def test_el_aviso_no_promete_un_aviso_de_cambios_que_la_app_no_hace(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        self.assertNotIn("te lo avisamos dentro de la aplicación", texto)
+        self.assertIn("no te muestra un aviso automático del cambio", texto)
+
     def test_eliminar_cuenta_no_recoge_datos(self):
         pagina = analizar(leer("eliminar-cuenta/index.html"))
         self.assertEqual(pagina.de("form") + pagina.de("input"), [])
@@ -115,3 +143,26 @@ class PaginasLegales(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RevisionLegal(unittest.TestCase):
+    """Contenido mínimo del aviso (LFPDPPP 2025, art. 15) y de la página de eliminación (Google Play)."""
+
+    def test_el_aviso_nombra_la_ley_vigente_y_la_autoridad_actual(self):
+        texto = analizar(leer("privacidad/index.html")).texto_visible()
+        self.assertIn("20 de marzo de 2025", texto)
+        self.assertIn("Secretaría Anticorrupción y Buen Gobierno", texto)
+        self.assertNotIn("INAI", texto)
+        self.assertIn("datos sensibles", texto)
+
+    def test_la_pagina_de_eliminacion_nombra_la_aplicacion_y_el_motivo_de_lo_que_se_conserva(self):
+        texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
+        self.assertIn("aplicación Knock", texto)
+        self.assertIn("motivos de seguridad", texto)
+
+    def test_los_plazos_que_dependen_de_una_actualizacion_estan_separados_y_dicen_su_estado(self):
+        texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
+        self.assertIn("todavía no funcionan en el servicio publicado", texto)
+        for plazo in ("180 días", "730 días", "365 días"):
+            self.assertIn(plazo, texto)
+        self.assertIn("plazos-pendientes", leer("privacidad/index.html"))

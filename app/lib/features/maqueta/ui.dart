@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/carga_k.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/en_dict.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +26,8 @@ const _extraEn = <String, String>{
   'Zonas disponibles': 'Available areas',
   'Knock está disponible en estas colonias de Tula de Allende. Elige una para explorar expertos de ejemplo.': 'Knock is available in these neighborhoods of Tula de Allende. Pick one to explore sample pros.',
   'Mostrar más o menos la lista': 'Show more or less of the list',
+  'Escribirle en la app': 'Message in the app',
+  'Avisar a alguien o reportar': 'Tell someone or report',
 };
 
 String tr(String s) {
@@ -770,13 +774,15 @@ class ChipK extends StatelessWidget {
                 spacing: 6,
                 children: [
                   if (icon != null) Icon(icn(icon!), size: 18, color: fg),
-                  Text(
-                    tr(label),
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: fg,
+                  Flexible(
+                    child: Text(
+                      tr(label),
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: fg,
+                      ),
                     ),
                   ),
                 ],
@@ -1645,6 +1651,8 @@ Future<R?> hoja<R>(
   BuildContext context,
   Widget Function(BuildContext, StateSetter) build, {
   bool scroll = true,
+  // Hoja de la lista de la spec 048, §7: marca la ventana como segura.
+  bool sensible = false,
 }) {
   final k = kc(context);
   return showModalBottomSheet<R>(
@@ -1656,37 +1664,40 @@ Future<R?> hoja<R>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    builder: (ctx) => ListenableBuilder(
-      listenable: maq,
-      builder: (ctx, _) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              10,
-              20,
-              22 + MediaQuery.of(ctx).padding.bottom,
+    builder: (ctx) => _hojaSensible(
+      sensible: sensible,
+      child: ListenableBuilder(
+        listenable: maq,
+        builder: (ctx, _) => StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: k.line,
-                      borderRadius: BorderRadius.circular(3),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                20,
+                22 + MediaQuery.of(ctx).padding.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: k.line,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                ),
-                build(ctx, set),
-              ],
+                  build(ctx, set),
+                ],
+              ),
             ),
           ),
         ),
@@ -1695,22 +1706,33 @@ Future<R?> hoja<R>(
   );
 }
 
+Widget _hojaSensible({required bool sensible, required Widget child}) =>
+    sensible ? PantallaSensible(child: child) : child;
+
 Widget sheetH(BuildContext c, String title, {bool big = false}) => Row(
   crossAxisAlignment: CrossAxisAlignment.start,
   spacing: 10,
   children: [
     Expanded(child: big ? h1(title) : h2(title)),
-    InkWell(
-      customBorder: const CircleBorder(),
-      onTap: () => Navigator.of(c).pop(),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: kc(c).surface2,
-          shape: BoxShape.circle,
+    Semantics(
+      button: true,
+      label: Localizations.of<AppLocalizations>(
+        c,
+        AppLocalizations,
+      )?.avisoCerrar,
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.of(c).pop(),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: kc(c).surface2,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.close, color: kc(c).ink),
         ),
-        child: Icon(Icons.close, color: kc(c).ink),
       ),
     ),
   ],

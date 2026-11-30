@@ -250,7 +250,7 @@ void main() {
       'CA_045_12 sin solicitudes sale el vacío, no datos de ejemplo',
       (tester) async {
         await _abrir(tester, _Solicitudes([<Solicitud>[]]));
-        expect(find.text('Aún no tienes actividad'), findsOneWidget);
+        expect(find.text('Aún no tienes servicios'), findsOneWidget);
         expect(find.text('El boiler no enciende'), findsNothing);
       },
     );
@@ -263,7 +263,7 @@ void main() {
       ]);
       await _abrir(tester, repo);
       expect(find.text('No pudimos cargar tus solicitudes.'), findsOneWidget);
-      expect(find.text('Aún no tienes actividad'), findsNothing);
+      expect(find.text('Aún no tienes servicios'), findsNothing);
       expect(find.text('Plomería'), findsNothing);
       await tester.tap(find.text('Reintentar'));
       await asentarMaqueta(tester);
@@ -305,7 +305,8 @@ void main() {
       );
       expect(find.text('Visita confirmada'), findsOneWidget);
       expect(find.text('Terminado'), findsOneWidget);
-      expect(find.text('Cancelado'), findsNWidgets(2));
+      expect(find.text('Cancelada'), findsOneWidget);
+      expect(find.text('Vencida'), findsOneWidget);
       expect(
         find.text('Esta solicitud venció sin que eligieras una cotización.'),
         findsOneWidget,

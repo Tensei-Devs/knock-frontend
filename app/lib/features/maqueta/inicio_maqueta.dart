@@ -2,8 +2,12 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
+import 'package:app/core/sesion/sesion_provider.dart'
+    show sesionIniciadaProvider;
+import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
+import 'package:app/features/inicio/presentation/zona/hoja_de_zona.dart';
 import 'package:app/features/inicio/inicio.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
@@ -233,6 +237,51 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     curve: Curves.easeOut,
   );
 
+  /// La zona guardada en el perfil que ya se llevó a la tarjeta.
+  (String, String?)? _zonaDelPerfil;
+
+  /// La tarjeta muestra la colonia y el código postal guardados (spec 017,
+  /// CA-07). Se toma una vez por cada zona distinta del perfil, para no pisar
+  /// lo que la persona elija después en esta pantalla.
+  void _tomarZonaDelPerfil() {
+    if (!widget.conCuenta || !ref.watch(sesionIniciadaProvider)) return;
+    final perfil = perfilCargado(ref.watch(perfilControllerProvider));
+    ref.watch(zonaRevisionProvider);
+    // Sin zona en el perfil (o sin conexión) vale la guardada en el teléfono
+    // (`knock.zona`, R-10).
+    final local = ref.watch(zonaLocalRepositoryProvider).leer();
+    final colonia = perfil?.colonia;
+    final (String, String?) zona;
+    if (colonia != null && colonia.isNotEmpty) {
+      zona = (colonia, perfil?.codigoPostal);
+    } else if (local != null) {
+      zona = (local.nombre, local.cp);
+    } else {
+      return;
+    }
+    if (zona == _zonaDelPerfil) return;
+    _zonaDelPerfil = zona;
+    maq.user.col = zona.$1;
+    maq.user.cp = zona.$2 ?? '';
+  }
+
+  /// Con cuenta y datos reales, la colonia se cambia con el selector de la app
+  /// y se guarda (spec 017, D-09). La demostración conserva su lista de
+  /// ejemplo, que no se guarda.
+  bool get _zonaReal =>
+      widget.conCuenta &&
+      ref.read(sesionIniciadaProvider) &&
+      ref.read(solicitudesRealesActivasProvider);
+
+  Future<void> _cambiarZonaReal() async {
+    await elegirZonaEnHoja(context);
+    // Se vuelve a tomar la zona guardada, aunque sea la misma de antes.
+    if (mounted) setState(() => _zonaDelPerfil = null);
+  }
+
+  String _zonaVisible() =>
+      maq.user.cp.isEmpty ? maq.user.col : '${maq.user.col} · ${maq.user.cp}';
+
   void _colonia() {
     if (_fuera) {
       unawaited(
@@ -243,6 +292,10 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
           }
         }),
       );
+      return;
+    }
+    if (_zonaReal) {
+      unawaited(_cambiarZonaReal());
       return;
     }
     unawaited(
@@ -277,6 +330,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
   Widget build(BuildContext context) {
     final esTecnico = ref.watch(esTecnicoProvider);
     final datosReales = ref.watch(solicitudesRealesActivasProvider);
+    _tomarZonaDelPerfil();
     if (_pendienteUbic != null && TickerMode.valuesOf(context).enabled) {
       final p = _pendienteUbic!;
       _pendienteUbic = null;
@@ -566,7 +620,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                                             ? tr(
                                                                 'Ver zonas disponibles ▾',
                                                               )
-                                                            : '${maq.user.col} ▾',
+                                                            : '${_zonaVisible()} ▾',
                                                         size: 14,
                                                         w: FontWeight.w800,
                                                         color: k.navy,

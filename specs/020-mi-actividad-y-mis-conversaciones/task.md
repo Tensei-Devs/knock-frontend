@@ -5,12 +5,12 @@
 
 | Tarea | Qué se hace | Cubre | Depende de | Bloquea | Paralelo con | Responsable sugerido | Estado |
 |---|---|---|---|---|---|---|---|
-| T-01 | Vendorizar `GET /solicitudes` y regenerar el cliente | §4 | Backend 020 publicado en OpenAPI | T-03 | T-02 | Erick Trejo Reséndiz | pendiente |
-| T-02 | Dominio: `ServicioDeActividad`, `AccionPrincipal`, `Conversacion` y `ContadorDeNoLeidos` | R-02, R-04 · CA-01, CA-03 | — | T-03, T-04, T-05, T-07 | T-01 | Erick Trejo Reséndiz | pendiente |
-| T-03 | Datos: lista con cursor (`limit=20`) y `visitaId` por la comparación | R-01, R-08 · CA-06, CA-07 | T-01, T-02 | T-06 | T-07 | Erick Trejo Reséndiz | pendiente |
+| T-01 | Vendorizar `GET /solicitudes` y regenerar el cliente | §4 | Backend 020 publicado en OpenAPI | T-03 | T-02 | Erick Trejo Reséndiz | hecha (contrato ya vendorizado; `actividad_repository_api_test.dart`) |
+| T-02 | Dominio: `ServicioDeActividad`, `AccionPrincipal`, `Conversacion` y `ContadorDeNoLeidos` | R-02, R-04 · CA-01, CA-03 | — | T-03, T-04, T-05, T-07 | T-01 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `orden_actividad_test.dart`) |
+| T-03 | Datos: lista con cursor (`limit=20`) y `visitaId` por la comparación | R-01, R-08 · CA-06, CA-07 | T-01, T-02 | T-06 | T-07 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `actividad_repository_api_test.dart`, `actividad_screen_test.dart`) |
 | T-04 | Datos: conversaciones y marca de lectura sobre el contrato de backend 030 | R-04, R-05 · CA-09, CA-10 | T-02 y backend 030 publicado | T-08 | T-05 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `conversaciones_repository_api_test.dart`) |
 | T-05 | Canal en vivo (hub de backend 026) con reconexión acotada | R-03, R-07 · CA-13, CA-14 | T-02 y backend 026 | T-08 | T-04 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `canal_mensajes_test.dart`, `conversaciones_controller_test.dart`, `conversaciones_estados_test.dart`) |
-| T-06 | Pantalla Actividad con secciones, tarjetas, último mensaje y mensajes de §7 | R-01, R-02, R-09–R-11 · CA-02, CA-04, CA-05, CA-15 | T-03 | T-08 | T-07 | Erick Trejo Reséndiz | pendiente |
+| T-06 | Pantalla Actividad con secciones, tarjetas, último mensaje y mensajes de §7 | R-01, R-02, R-09–R-11 · CA-02, CA-04, CA-05, CA-15 | T-03 | T-08 | T-07 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `tarjeta_actividad_test.dart`, `actividad_screen_test.dart`, `actividad_estados_test.dart`) |
 | T-07 | Globo en el `AppShell` y lista de conversaciones con sus estados | R-03, R-12 · CA-08, CA-11, CA-12 | T-02 | T-08 | T-03, T-06 | Erick Trejo Reséndiz | hecha (pruebas nombradas: `conversaciones_screen_test.dart`, `globo_conversaciones_test.dart`) |
 | T-08 | Limpieza al cerrar sesión, privacidad del texto y accesibilidad | R-06 · CA-16–CA-18 | T-04, T-05, T-06, T-07 | T-09 | — | Erick Trejo Reséndiz | hecha (pruebas nombradas: `conversaciones_controller_test.dart`, `conversaciones_estados_test.dart`, `conversaciones_screen_test.dart` y otras) |
 | T-09 | Integración con API y hub simulados, recorrido, ARB, `Memoria.md` y PR | §11 | T-08 | — | — | Erick Trejo Reséndiz | pendiente |

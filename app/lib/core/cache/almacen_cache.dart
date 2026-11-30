@@ -43,6 +43,10 @@ abstract interface class AlmacenCache {
 
   /// Borra toda la caché (R-05, cierre de sesión).
   Future<void> borrarTodo();
+
+  /// Borra solo las claves que empiezan con [prefijo] (por ejemplo
+  /// `catalogo/zonas/`, spec 017, R-10).
+  Future<void> borrarPrefijo(String prefijo);
 }
 
 /// Caché sin persistencia: valor por defecto del proveedor y de las pruebas.
@@ -60,6 +64,10 @@ class AlmacenCacheEnMemoria implements AlmacenCache {
 
   @override
   Future<void> borrarTodo() async => _entradas.clear();
+
+  @override
+  Future<void> borrarPrefijo(String prefijo) async =>
+      _entradas.removeWhere((clave, _) => clave.startsWith(prefijo));
 }
 
 /// Caché que sobrevive al cierre de la app, sobre `shared_preferences`
@@ -112,6 +120,14 @@ class AlmacenCacheShared implements AlmacenCache {
   Future<void> borrarTodo() async {
     for (final clave in _preferencias.getKeys().toList()) {
       if (clave.startsWith(prefijo)) await _preferencias.remove(clave);
+    }
+  }
+
+  @override
+  Future<void> borrarPrefijo(String prefijoDeClave) async {
+    final completo = '$prefijo$prefijoDeClave';
+    for (final clave in _preferencias.getKeys().toList()) {
+      if (clave.startsWith(completo)) await _preferencias.remove(clave);
     }
   }
 }

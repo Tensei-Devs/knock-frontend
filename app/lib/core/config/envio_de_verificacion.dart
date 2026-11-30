@@ -6,8 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Apagado, la app no llama a `POST /me/verificacion` ni abre la cámara y lo
 /// dice en pantalla. Se enciende al compilar con
-/// `--dart-define=ENVIO_DE_VERIFICACION=true`. Encenderlo no basta mientras no
-/// exista la subida de las fotos (spec 018, §13).
+/// `--dart-define=ENVIO_DE_VERIFICACION=true`.
 const bool envioDeVerificacionDeCompilacion = bool.fromEnvironment(
   'ENVIO_DE_VERIFICACION',
 );

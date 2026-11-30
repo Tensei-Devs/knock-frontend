@@ -2,6 +2,7 @@ package app.knock.mobile
 
 import android.app.UiModeManager
 import android.os.Build
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +19,24 @@ class MainActivity : FlutterActivity() {
                         val permitir = llamada.arguments as? Boolean ?: true
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             setRecentsScreenshotEnabled(permitir)
+                        }
+                        resultado.success(null)
+                    }
+                    // Spec 048, parte A: las pantallas sensibles marcan la
+                    // ventana como segura (sin capturas, grabaciones ni vista
+                    // previa en recientes). Dart lleva la cuenta de pantallas y
+                    // solo manda `true` al entrar a la primera y `false` al
+                    // salir de la última.
+                    "ventanaSegura" -> {
+                        val segura = llamada.arguments as? Boolean
+                        if (segura == null) {
+                            resultado.error("argumento", "se esperaba un booleano", null)
+                            return@setMethodCallHandler
+                        }
+                        if (segura) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
                         resultado.success(null)
                     }

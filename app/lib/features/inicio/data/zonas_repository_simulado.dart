@@ -10,6 +10,7 @@ class ZonasRepositorySimulado implements ZonasRepository {
   const ZonasRepositorySimulado();
 
   static const cpDeEjemplo = '42800';
+  static const ciudadDeEjemplo = 'Ciudad de ejemplo';
 
   @override
   Future<ResultadoZona> porCodigoPostal(String cp) async =>
@@ -17,7 +18,7 @@ class ZonasRepositorySimulado implements ZonasRepository {
         cp == cpDeEjemplo
             ? const {
                 'enCobertura': true,
-                'ciudadPiloto': true,
+                'ciudadPiloto': ciudadDeEjemplo,
                 'colonias': [
                   {
                     'id': '00000000-0000-4000-8000-000000000001',
@@ -29,7 +30,7 @@ class ZonasRepositorySimulado implements ZonasRepository {
               }
             : const {
                 'enCobertura': false,
-                'ciudadPiloto': false,
+                'ciudadPiloto': ciudadDeEjemplo,
                 'colonias': <Object?>[],
               },
       );

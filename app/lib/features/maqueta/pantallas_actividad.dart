@@ -5,6 +5,7 @@ import 'package:app/features/maqueta/datos.dart';
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
+import 'package:app/features/maqueta/actividad_real.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/carga_k.dart';
@@ -13,13 +14,13 @@ import 'package:app/features/maqueta/pantalla_segun_sesion.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/opiniones_reales.dart';
-import 'package:app/features/maqueta/permiso_fotos_real.dart';
 import 'package:app/features/maqueta/pantallas_buscar.dart';
 import 'package:app/features/maqueta/pantallas_solicitud.dart';
 import 'package:app/features/maqueta/precio_de_visita_real.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/visita_acciones_reales.dart';
+import 'package:app/features/maqueta/visita_contacto_real.dart';
 import 'package:app/features/maqueta/visita_real.dart';
 import 'package:app/core/widgets/globo_conversaciones.dart';
 import 'package:app/features/maqueta/globo_real.dart';
@@ -168,87 +169,95 @@ class PgTab extends StatelessWidget {
 
 // ------------------------------------------------------------ actividad
 
-class ActividadMaqueta extends StatelessWidget {
+class ActividadMaqueta extends ConsumerWidget {
   const ActividadMaqueta({super.key});
 
   @override
-  Widget build(BuildContext context) => MaqBuilder((context) {
-    final jobs = [
-      ...maq.jobs.where(
-        (j) => j.status != 'terminado' && j.status != 'cancelado',
-      ),
-      ...maq.jobs.where(
-        (j) => j.status == 'terminado' || j.status == 'cancelado',
-      ),
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conServidor = ref.watch(act.solicitudesRealesActivasProvider);
+    return MaqBuilder((context) => _pantalla(context, real: conServidor));
+  }
+
+  Widget _pantalla(BuildContext context, {required bool real}) {
+    final grupos = act.agruparActividad(
+      maq.jobs,
+      (j) => j.status == 'terminado' || j.status == 'cancelado',
+    );
+    final jobs = [...grupos.enCurso, ...grupos.terminados];
     var firstPri = true;
-    final cards = <Widget>[];
-    for (final j in jobs) {
-      cards.add(jobCard(context, j, firstPri));
+    Widget tarjeta(Job j) {
+      final card = j.real
+          ? tarjetaReal(context, j, principal: firstPri)
+          : jobCard(context, j, firstPri);
       if (j.status == 'cotizando') firstPri = false;
+      return card;
     }
+
     // Solicitudes reales (spec 045, enmienda 1): cargando, error con
     // Reintentar y vacío (CA-12). Sin sesión o sin API no cambia nada.
     final carga = maq.solicitudesReales;
     final error = carga == CargaReal.error;
     final cargando = carga == CargaReal.cargando && jobs.isEmpty;
-    return PgTab(
-      title: 'Actividad',
-      top: const AvisoCanalCaido(),
-      fab: msgFab(context),
-      body: cargando
-          ? const EsqueletoLista(n: 3)
-          : jobs.isNotEmpty || error
-          ? stack([
-              if (error) _errorDeSolicitudes(context),
-              if (jobs.isNotEmpty)
-                CargaInicial(
-                  clave: 'actividad',
-                  esqueleto: const EsqueletoLista(n: 3),
-                  child: stack(escalona(cards), gap: 12),
-                ),
-            ], gap: 12)
-          : SizedBox(
-              height: 420,
-              child: emptyK(
-                'jobs',
-                'Aún no tienes actividad',
-                'Cuando pidas una cotización, aquí verás en qué va cada una.',
-                BtnK(
-                  'Pedir una cotización',
-                  () => context.go('/inicio'),
-                  auto: true,
-                ),
+    final t = AppLocalizations.of(context);
+    // Con datos del servidor las dos secciones se titulan (spec 020, §7).
+    final cards = [
+      for (final (titulo, lista) in [
+        (t.actividadEnCurso, grupos.enCurso),
+        (t.actividadTerminados, grupos.terminados),
+      ])
+        if (lista.isNotEmpty) ...[
+          if (real) labT(titulo),
+          for (final j in lista) tarjeta(j),
+        ],
+    ];
+    return AlLlegarAlFinal(
+      child: PgTab(
+        title: 'Actividad',
+        top: const AvisoCanalCaido(),
+        fab: msgFab(context),
+        body: cargando
+            ? const EsqueletoLista(n: 3)
+            : jobs.isNotEmpty || error
+            ? stack([
+                if (error) const ErrorDeSolicitudes(),
+                if (real && jobs.isNotEmpty) const AvisoDeMensajes(),
+                if (jobs.isNotEmpty)
+                  CargaInicial(
+                    clave: 'actividad',
+                    esqueleto: const EsqueletoLista(n: 3),
+                    child: stack(escalona(cards), gap: 12),
+                  ),
+                if (real) const PieDeActividad(),
+              ], gap: 12)
+            : SizedBox(
+                height: 420,
+                child: real
+                    ? _sinServicios(context, t)
+                    : _sinActividad(context),
               ),
-            ),
+      ),
     );
-  });
-}
+  }
 
-/// Aviso de que no se pudieron cargar las solicitudes, con Reintentar. No
-/// muestra solicitudes de ejemplo.
-Widget _errorDeSolicitudes(BuildContext context) => CardK(
-  child: Row(
-    spacing: 12,
-    children: [
-      Expanded(
-        child: T(
-          'No pudimos cargar tus solicitudes.',
-          size: 14,
-          w: FontWeight.w800,
-          color: kc(context).red,
-        ),
-      ),
-      BtnK(
-        'Reintentar',
-        () => maq.reintentarSolicitudes?.call(),
-        kind: Bk.sec,
-        sm: true,
-        auto: true,
-      ),
-    ],
-  ),
-);
+  /// Sin servicios en el servidor: invita a pedir la primera cotización (spec
+  /// 020, CA-05).
+  Widget _sinServicios(BuildContext context, AppLocalizations t) => emptyK(
+    'jobs',
+    t.actividadVaciaServiciosTitulo,
+    t.actividadVaciaDetalle,
+    BtnK(t.actividadPedirPrimera, () {
+      maq.startReq();
+      unawaited(context.push(RM.solicitar));
+    }, auto: true),
+  );
+
+  Widget _sinActividad(BuildContext context) => emptyK(
+    'jobs',
+    'Aún no tienes actividad',
+    'Cuando pidas una cotización, aquí verás en qué va cada una.',
+    BtnK('Pedir una cotización', () => context.go('/inicio'), auto: true),
+  );
+}
 
 /// Globo de ejemplo (abajo a la derecha, con contador). Con sesión y API lo
 /// reemplaza el globo real de todas las pestañas (`GloboReal`).
@@ -278,7 +287,6 @@ Widget msgFab(BuildContext context) {
 
 Widget jobCard(BuildContext context, Job j, bool pri) {
   final k = kc(context);
-  final c = cats[j.cat]!;
   final o = j.pid != null ? provs[j.pid] : null;
   Widget pill = const SizedBox();
   Widget det = const SizedBox();
@@ -303,64 +311,31 @@ Widget jobCard(BuildContext context, Job j, bool pri) {
         kind: 'amber',
         icon: 'bell',
       );
-      det = j.real
-          ? sMut(j.pref)
-          : Row(
-              children: [
-                for (var i = 0; i < j.quotes.length; i++)
-                  Transform.translate(
-                    offset: Offset(-10.0 * i, 0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: Av.prov(
-                        provs[j.quotes[i].pid]!,
-                        size: 34,
-                        verified: false,
-                      ),
-                    ),
-                  ),
-              ],
-            );
+      det = Row(
+        children: [
+          for (var i = 0; i < j.quotes.length; i++)
+            Transform.translate(
+              offset: Offset(-10.0 * i, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Av.prov(
+                  provs[j.quotes[i].pid]!,
+                  size: 34,
+                  verified: false,
+                ),
+              ),
+            ),
+        ],
+      );
       action = BtnK(
         'Ver y elegir',
         () => context.push(RM.comparar(j.id)),
         kind: pri ? Bk.pri : Bk.sec,
         sm: true,
       );
-    case 'visita' || 'cita' when j.real:
-      // Una visita real no trae al técnico hasta abrirla: la tarjeta no
-      // inventa nada y manda a ver la visita o la cita.
-      pill = Pill(
-        j.status == 'cita' ? 'Cita confirmada' : 'Visita confirmada',
-        kind: 'green',
-        icon: 'check',
-      );
-      det = sMut('Toca para ver los detalles.');
-      action = BtnK(
-        j.status == 'cita' ? 'Ver cita y cómo llegar' : 'Ver visita y código',
-        () =>
-            context.push(j.status == 'cita' ? RM.cita(j.id) : RM.visita(j.id)),
-        kind: Bk.sec,
-        sm: true,
-      );
-    case 'terminado' when j.real:
-      pill = const Pill('Terminado', kind: 'gray');
-      if (j.visitaId case final visitaId?) {
-        action = stack([
-          if (j.porCalificar)
-            BtnK(
-              AppLocalizations.of(context).opinionesCalificarBoton,
-              () => context.push(RM.calificar(j.id)),
-              kind: Bk.sec,
-              sm: true,
-            ),
-          BotonNoTerminadoReal(visitaId: visitaId),
-          BotonPermisoFotosReal(visitaId: visitaId),
-        ], gap: 10);
-      }
     case 'visita':
       pill = Pill(
         j.diag ? 'Visita para cotizar' : 'Visita confirmada',
@@ -393,14 +368,6 @@ Widget jobCard(BuildContext context, Job j, bool pri) {
             ? 'Cancelado al pedir eliminar la cuenta.'
             : j.cancelNote,
       );
-      if (j.real) {
-        action = BtnK(
-          'Ver solicitud',
-          () => context.push(RM.comparar(j.id)),
-          kind: Bk.sec,
-          sm: true,
-        );
-      }
     case 'terminado':
       final age = j.doneAt != null
           ? DateTime.now().difference(j.doneAt!)
@@ -468,6 +435,26 @@ Widget jobCard(BuildContext context, Job j, bool pri) {
         ],
       ], gap: 10);
   }
+  return marcoDeTarjeta(
+    context,
+    j,
+    pill: pill,
+    det: det,
+    chat: jobChat(context, j),
+    action: action,
+  );
+}
+
+/// Marco común de la tarjeta de un servicio.
+Widget marcoDeTarjeta(
+  BuildContext context,
+  Job j, {
+  required Widget pill,
+  required Widget det,
+  required Widget chat,
+  required Widget action,
+}) {
+  final c = cats[j.cat]!;
   return CardK(
     child: stack([
       Row(
@@ -500,7 +487,7 @@ Widget jobCard(BuildContext context, Job j, bool pri) {
       ),
       Align(alignment: Alignment.centerLeft, child: pill),
       det,
-      jobChat(context, j),
+      chat,
       action,
     ], gap: 10),
   );
@@ -1553,8 +1540,9 @@ class VisitaMaqueta extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     h3(pr.name),
-                    Row(
+                    Wrap(
                       spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [sMut(cats[pr.cat]!.short), rateW(pr)],
                     ),
                     T(
@@ -1637,7 +1625,9 @@ class VisitaMaqueta extends StatelessWidget {
       FoldK(
         k: 'vo-${j.id}',
         title: 'Más opciones',
-        summary: 'Avisar a alguien, conversación o reportar',
+        summary: j.real
+            ? 'Avisar a alguien o reportar'
+            : 'Avisar a alguien, conversación o reportar',
         icon: 'more',
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -1650,14 +1640,17 @@ class VisitaMaqueta extends StatelessWidget {
                 sub: 'Quién va a tu casa y a qué hora',
                 onTap: () => context.push(RM.compartir(j.id)),
               ),
-              LiK(
-                'chat',
-                'Ver la conversación',
-                onTap: () {
-                  maq.openChat(j.pid!);
-                  unawaited(context.push(RM.chat(j.pid!)));
-                },
-              ),
+              // Una visita real conversa desde el botón de abajo: aquí no se
+              // abre el chat de ejemplo.
+              if (!j.real)
+                LiK(
+                  'chat',
+                  'Ver la conversación',
+                  onTap: () {
+                    maq.openChat(j.pid!);
+                    unawaited(context.push(RM.chat(j.pid!)));
+                  },
+                ),
               liDanger(
                 context,
                 'flag',
@@ -1685,9 +1678,10 @@ class VisitaMaqueta extends StatelessWidget {
           'house',
           '**Esta visita es para ver el trabajo.** Después, $first te enviará la cotización final aquí para que la apruebes. Si la contratas, la visita se descuenta; si no, pagas solo la visita.',
         ),
-      if (j.real && j.visitaId != null)
-        AccionesVisitaReal(visitaId: j.visitaId!)
-      else ...[
+      if (j.real && j.visitaId != null) ...[
+        ContactoDeVisitaReal(visitaId: j.visitaId!),
+        AccionesVisitaReal(visitaId: j.visitaId!),
+      ] else ...[
         reprogBlock(context, j, first),
         cancelBlock(context, j),
       ],
@@ -1700,17 +1694,19 @@ class VisitaMaqueta extends StatelessWidget {
     return Pg(
       title: 'Tu visita',
       body: stack(b),
-      cta: ctaCol([
-        BtnK('Escribirle en la app', () {
-          maq.openChat(j.pid!);
-          unawaited(context.push(RM.chat(j.pid!)));
-        }, icon: 'chat'),
-        BtnK(
-          'Continuar por WhatsApp',
-          () => maq.toast('Abriendo WhatsApp con $first…'),
-          kind: Bk.ghost,
-        ),
-      ]),
+      cta: j.real
+          ? ChatDeVisitaReal(solicitudId: j.id)
+          : ctaCol([
+              BtnK('Escribirle en la app', () {
+                maq.openChat(j.pid!);
+                unawaited(context.push(RM.chat(j.pid!)));
+              }, icon: 'chat'),
+              BtnK(
+                'Continuar por WhatsApp',
+                () => maq.toast('Abriendo WhatsApp con $first…'),
+                kind: Bk.ghost,
+              ),
+            ]),
     );
   }
 }
@@ -1872,20 +1868,26 @@ class CitaScreen extends StatelessWidget {
           'help',
           '${j.price.isEmpty ? 'Diagnóstico desde \$200' : j.price}. El costo final lo acuerdas en el taller antes de cualquier reparación.',
         ),
+        if (j.real) ...[
+          ChatDeVisitaReal(solicitudId: j.id),
+          if (j.visitaId != null) ContactoDeVisitaReal(visitaId: j.visitaId!),
+        ],
         GroupK([
-          LiK(
-            'chat',
-            'Escribirle en la app',
-            onTap: () {
-              maq.openChat(pr.id);
-              unawaited(context.push(RM.chat(pr.id)));
-            },
-          ),
-          LiK(
-            'phone',
-            'Continuar por WhatsApp',
-            onTap: () => maq.toast('Abriendo WhatsApp con el taller…'),
-          ),
+          if (!j.real) ...[
+            LiK(
+              'chat',
+              'Escribirle en la app',
+              onTap: () {
+                maq.openChat(pr.id);
+                unawaited(context.push(RM.chat(pr.id)));
+              },
+            ),
+            LiK(
+              'phone',
+              'Continuar por WhatsApp',
+              onTap: () => maq.toast('Abriendo WhatsApp con el taller…'),
+            ),
+          ],
           liDanger(
             context,
             'flag',
@@ -1905,11 +1907,13 @@ class CitaScreen extends StatelessWidget {
           'Cuando el taller termine te avisamos aquí y podrás calificarlo. Si algo no queda bien, podrás reportarlo hasta 7 días después.',
         ),
       ]),
-      cta: BtnK(
-        'Cómo llegar',
-        () => maq.toast('Abriendo el mapa con la ruta…'),
-        icon: 'route',
-      ),
+      cta: j.real && j.visitaId != null
+          ? ComoLlegarReal(visitaId: j.visitaId!)
+          : BtnK(
+              'Cómo llegar',
+              () => maq.toast('Abriendo el mapa con la ruta…'),
+              icon: 'route',
+            ),
     );
   }
 }

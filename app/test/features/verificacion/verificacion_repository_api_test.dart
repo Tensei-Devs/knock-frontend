@@ -37,7 +37,7 @@ void main() {
     expect(p.json, {
       'nivel': 'basica',
       'aceptaBiometria': true,
-      'versionAviso': '1.0',
+      'versionAviso': '1.1',
       'curp': curpFicticia,
     });
     expect(p.cabeceras.keys, isNot(contains('idempotency-key')));

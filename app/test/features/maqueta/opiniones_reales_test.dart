@@ -205,6 +205,22 @@ void main() {
     });
   }
 
+  testWidgets('CA_040_34 calificar sin conexión conserva lo escrito y se '
+      'puede reintentar', (tester) async {
+    var estado = 503;
+    final api = ApiFalsa((_) => jsonOk(creadaJson, estado: estado));
+    await _montar(tester, api, _calificar);
+    await _tocar(tester, find.bySemanticsLabel('5 de 5 estrellas'));
+    await tester.enterText(find.byType(TextField), 'Mi comentario');
+    await _tocar(tester, find.text('Publicar opinión'));
+    expect(find.textContaining('No pudimos conectar'), findsOneWidget);
+    expect(find.text('Mi comentario'), findsOneWidget);
+    estado = 201;
+    await _tocar(tester, find.text('Publicar opinión'));
+    expect(find.text('En actividad'), findsOneWidget);
+    expect(api.peticiones, hasLength(2));
+  });
+
   testWidgets('CA_041_17 estrellas accesibles con texto al 200 %', (
     tester,
   ) async {

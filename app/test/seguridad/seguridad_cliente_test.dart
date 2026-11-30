@@ -218,18 +218,54 @@ void main() {
   });
 
   group('R-05 los registros no incluyen datos personales', () {
+    test('R-05 CA_019_16 CA_025_17 el código no escribe registros ni reporta datos personales', () {
+      final prohibido = RegExp(
+        r'\b(print|debugPrint|debugPrintStack)\s*\(|dart:developer|'
+        r'\blog\s*\(|package:logging|FlutterError\.report|recordError\(|'
+        r'package:(firebase_crashlytics|sentry)',
+      );
+      for (final archivo in _archivos(['lib'], {'.dart'})) {
+        expect(
+          prohibido.hasMatch(archivo.readAsStringSync()),
+          isFalse,
+          reason: archivo.path,
+        );
+      }
+    });
+
+    // La app no tiene ningún registro propio ni reporte de errores: así ningún
+    // dato de la persona puede llegar a ellos. Agregar uno obliga a revisar
+    // cada uno de estos criterios.
     test(
-      'R-05 el código de la app no escribe en la consola ni en registros',
+      'CA_019_16 CA_024_16 CA_025_17 CA_029_34 CA_031_19 CA_032_15 CA_034_20 '
+      'CA_035_11 CA_036_60 CA_037_19 CA_038_17 CA_039_21 CA_040_37 CA_041_18 '
+      'CA_042_28 la app no tiene consola, registros ni reportes de errores',
       () {
         final prohibido = RegExp(
-          r'\b(print|debugPrint|debugPrintStack)\s*\(|dart:developer|\blog\s*\(|package:logging',
+          r'\b(print|debugPrint|debugPrintStack|log)\s*\(|dart:developer|'
+          r'package:logging|\bLogger\s*\(|\b(stdout|stderr)\b|'
+          r'FlutterError\.(report|dumpErrorToConsole)|recordError|'
+          r'crashlytics|sentry',
+          caseSensitive: false,
         );
+        var cuantos = 0;
         for (final archivo in _archivos(['lib'], {'.dart'})) {
+          cuantos++;
           expect(
             prohibido.hasMatch(archivo.readAsStringSync()),
             isFalse,
             reason: archivo.path,
           );
+        }
+        expect(cuantos, greaterThan(100));
+        final pubspec = File('pubspec.yaml').readAsStringSync();
+        for (final paquete in [
+          'logging:',
+          'logger:',
+          'sentry',
+          'crashlytics',
+        ]) {
+          expect(pubspec, isNot(contains(paquete)));
         }
       },
     );

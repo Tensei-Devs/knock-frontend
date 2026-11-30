@@ -287,6 +287,18 @@
   "@inicioZonaSinPedir": {
     "description": "Texto inicial de la tarjeta de colonia en Inicio."
   },
+  "inicioTuZonaSinElegir": "Elige tu zona para ver expertos cerca",
+  "@inicioTuZonaSinElegir": {
+    "description": "Tarjeta de zona de Inicio cuando la persona aún no eligió su zona (spec 017, CA-06)."
+  },
+  "zonaSinConexion": "Sin conexión. Intenta de nuevo cuando tengas señal.",
+  "@zonaSinConexion": {
+    "description": "Error de zona: la petición no llegó al servidor (spec 017, CA-10)."
+  },
+  "zonaError": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "@zonaError": {
+    "description": "Error de zona: el servidor respondió con un fallo 5xx (spec 017, CA-10)."
+  },
   "inicioZonaBuscando": "Buscando tu colonia…",
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
@@ -1619,6 +1631,52 @@
   "@opinionesTitulo": {
     "description": "Opiniones (spec 041)."
   },
+  "actividadEnCurso": "En curso",
+  "actividadTerminados": "Terminados",
+  "actividadCotizacionesListas": "{total, plural, =1{1 cotización lista} other{{total} cotizaciones listas}}",
+  "@actividadCotizacionesListas": {"placeholders": {"total": {"type": "int"}}},
+  "actividadVerYElegir": "Ver y elegir",
+  "actividadVerVisita": "Ver visita",
+  "actividadVerDetalle": "Ver detalle",
+  "actividadCalificada": "Calificada",
+  "actividadVaciaServiciosTitulo": "Aún no tienes servicios",
+  "actividadPedirPrimera": "Pedir mi primera cotización",
+  "actividadCargarMas": "Cargar más",
+  "actividadErrorLimite": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@actividadErrorLimite": {"placeholders": {"segundos": {"type": "int"}}},
+  "actividadErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "actividadSesionVencida": "Tu sesión venció. Entra de nuevo.",
+  "actividadDatosInvalidos": "Recibimos datos que no entendimos.",
+  "actividadMensajesError": "No pudimos cargar tus mensajes.",
+  "actividadMensajesReintentar": "Reintentar mensajes",
+  "solicitudVolverAPedir": "Volver a pedir",
+  "avisosBandejaNoDisponible": "Ese aviso ya no está disponible.",
+  "avisosBandejaCargando": "Cargando tus avisos…",
+  "avisosBandejaError": "No pudimos cargar tus avisos.",
+  "avisosBandejaVacia": "Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.",
+  "avisosBandejaMarcarLeidos": "Marcar leídos",
+  "avisosBandejaNuevo": "Nuevo",
+  "avisosPreferenciasCargando": "Cargando tus preferencias…",
+  "avisosPreferenciasError": "No pudimos cargar tus preferencias.",
+  "avisosSiempreActivo": "Siempre activo",
+  "avisosTipoCotizaciones": "Nuevas cotizaciones",
+  "avisosTipoCotizacionesDetalle": "Cuando un experto responde tu solicitud",
+  "avisosTipoMensajes": "Mensajes",
+  "avisosTipoMensajesDetalle": "De las personas con las que hablas",
+  "avisosTipoVisitas": "Visitas y citas",
+  "avisosTipoVisitasDetalle": "Confirmaciones, cambios y llegada",
+  "avisosTipoSolicitudes": "Solicitudes",
+  "avisosTipoSolicitudesDetalle": "Solicitudes nuevas y sus cambios",
+  "avisosTipoOpiniones": "Opiniones y respuestas",
+  "avisosTipoOpinionesDetalle": "Cuando opinan o responden",
+  "avisosTipoVerificaciones": "Verificación",
+  "avisosTipoVerificacionesDetalle": "El estado de tu verificación",
+  "avisosTipoSeguridad": "Seguridad",
+  "avisosTipoSeguridadDetalle": "Avisos de tu cuenta",
+  "avisosTipoPromociones": "Promociones y novedades",
+  "avisosTipoPromocionesDetalle": "Ofertas y noticias de Knock",
+  "avisosTipoOtros": "Otros avisos",
+  "avisosTipoOtrosDetalle": "Avisos de Knock",
   "conversacionesSinConexion": "Sin conexión",
   "conversacionesGlobo": "Mensajes",
   "conversacionesGloboConTotal": "Mensajes, {total}",
@@ -1695,7 +1753,30 @@
     }
   },
   "trabajoProximasVisitas": "Próximas visitas",
-  "trabajoPendiente": "Los trabajos terminados todavía no se muestran aquí.",
+  "trabajoErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "trabajoSinConexion": "Sin conexión. Desliza hacia abajo para intentar de nuevo.",
+  "trabajoEspera": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@trabajoEspera": {
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "trabajoVerificacionPendiente": "Verifica tu perfil para completar tu información de técnico.",
+  "trabajoVisitasVacio": "Cuando te elijan, tus visitas aparecerán aquí",
+  "trabajoEnviadasVacio": "Aquí verás las cotizaciones que envíes",
+  "trabajoCanceladaPorCliente": "Cancelada por el cliente",
+  "trabajoTerminadasTitulo": "Terminadas",
+  "trabajoTerminadasVacio": "Aquí verás tus trabajos terminados",
+  "trabajoResumenTitulo": "Resumen",
+  "trabajoCargarMas": "Cargar más",
+  "trabajoCargandoMas": "Cargando más trabajos…",
+  "trabajoYaLlegue": "Ya llegué",
+  "trabajoTrabajosTerminados": "Trabajos terminados: {total}",
+  "trabajoCalificacion": "Calificación: {nota}",
+  "@trabajoTrabajosTerminados": {"placeholders": {"total": {"type": "int"}}},
+  "@trabajoCalificacion": {"placeholders": {"nota": {"type": "double", "format": "decimalPattern"}}},
   "trabajoVerificacion": "Mi verificación",
   "trabajoReputacion": "Mi reputación",
   "trabajoDisponibleHoy": "Disponible hoy",
@@ -3232,5 +3313,43 @@
         "type": "int"
       }
     }
-  }
+  },
+  "zonaTitulo": "¿Dónde buscas expertos?",
+  "@zonaTitulo": {"description": "Zona (spec 017): ¿Dónde buscas expertos?"},
+  "zonaDetalle": "Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.",
+  "@zonaDetalle": {"description": "Zona (spec 017): Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta."},
+  "zonaBuscar": "Buscar",
+  "@zonaBuscar": {"description": "Zona (spec 017): Buscar"},
+  "zonaColonias": "Elige tu colonia",
+  "@zonaColonias": {"description": "Zona (spec 017): Elige tu colonia"},
+  "zonaCodigoPostalCorto": "C.P. {cp}",
+  "@zonaCodigoPostalCorto": {"description": "Zona (spec 017): C.P. {cp}", "placeholders": {"cp": {"type": "String"}}},
+  "zonaResumen": "{colonia}, C.P. {cp}",
+  "@zonaResumen": {"description": "Zona (spec 017): {colonia}, C.P. {cp}", "placeholders": {"colonia": {"type": "String"}, "cp": {"type": "String"}}},
+  "zonaConfirmar": "Confirmar",
+  "@zonaConfirmar": {"description": "Zona (spec 017): Confirmar"},
+  "zonaCambiar": "Cambiar",
+  "@zonaCambiar": {"description": "Zona (spec 017): Cambiar"},
+  "zonaAhoraNo": "Ahora no",
+  "@zonaAhoraNo": {"description": "Zona (spec 017): Ahora no"},
+  "zonaFueraDeCobertura": "Por ahora solo atendemos {ciudad}",
+  "@zonaFueraDeCobertura": {"description": "Zona (spec 017): Por ahora solo atendemos {ciudad}", "placeholders": {"ciudad": {"type": "String"}}},
+  "zonaCodigoPostalAviso": "Código postal para avisarte",
+  "@zonaCodigoPostalAviso": {"description": "Zona (spec 017): Código postal para avisarte"},
+  "zonaMunicipio": "Municipio (opcional)",
+  "@zonaMunicipio": {"description": "Zona (spec 017): Municipio (opcional)"},
+  "zonaMunicipioInvalido": "Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo",
+  "@zonaMunicipioInvalido": {"description": "Zona (spec 017): Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo"},
+  "zonaAvisame": "Avísame cuando lleguen",
+  "@zonaAvisame": {"description": "Zona (spec 017): Avísame cuando lleguen"},
+  "zonaListaRegistrado": "¡Listo! Te avisaremos cuando lleguemos a tu zona.",
+  "@zonaListaRegistrado": {"description": "Zona (spec 017): ¡Listo! Te avisaremos cuando lleguemos a tu zona."},
+  "zonaListaYaEstaba": "Ya estabas en la lista. Te avisaremos.",
+  "@zonaListaYaEstaba": {"description": "Zona (spec 017): Ya estabas en la lista. Te avisaremos."},
+  "zonaDemasiadosIntentos": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@zonaDemasiadosIntentos": {"description": "Zona (spec 017): Hiciste muchos intentos. Espera {segundos} segundos.", "placeholders": {"segundos": {"type": "int"}}},
+  "zonaNoGuardada": "No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».",
+  "@zonaNoGuardada": {"description": "Zona (spec 017): No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no»."},
+  "inicioTuZonaCambiar": "Cambiar zona",
+  "@inicioTuZonaCambiar": {"description": "Zona (spec 017): Cambiar zona"}
 }

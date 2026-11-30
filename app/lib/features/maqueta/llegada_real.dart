@@ -145,7 +145,9 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
     unawaited(
       controlador.confirmar(
         _codigo.text.trim(),
-        alConfirmar: () => contenedor.invalidate(agendaControllerProvider),
+        alConfirmar: () => contenedor
+          ..invalidate(agendaControllerProvider)
+          ..invalidate(resumenTrabajoProvider),
       ),
     );
   }

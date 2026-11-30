@@ -33,7 +33,7 @@ class _RepoFalso implements PerfilRepository {
   }
 
   @override
-  Future<Perfil> guardarNombre(String nombre) async {
+  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
     guardados++;
     final f = falla;
     if (f != null) throw f;
@@ -106,6 +106,8 @@ void main() {
 
           await tester.enterText(find.byType(TextFormField), 'Ana López');
           await tester.tap(find.text('Continuar'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Ahora no'));
           await tester.pumpAndSettle();
 
           expect(find.text(texto), findsOneWidget);

@@ -60,7 +60,7 @@ Future<RespuestaJson> enviarJson(
   } on Failure {
     rethrow;
   } on Exception {
-    throw const ServicioNoDisponibleFailure();
+    throw const ServicioNoDisponibleFailure(sinConexion: true);
   }
   final estado = respuesta.statusCode;
   if (aceptar.contains(estado)) {

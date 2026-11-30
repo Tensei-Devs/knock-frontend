@@ -111,6 +111,7 @@ final class Cotizacion {
     this.precioMax,
     this.nota,
     this.etiquetas = const {},
+    this.elegida = false,
   });
 
   final String id;
@@ -134,6 +135,10 @@ final class Cotizacion {
   final String cubre;
   final Set<EtiquetaCotizacion> etiquetas;
   final TecnicoResumen tecnico;
+
+  /// El cliente ya la eligió (`estado` «aceptada», backend 021). Dice con qué
+  /// técnico es la conversación de la visita (spec 047, D-04).
+  final bool elegida;
 }
 
 /// La comparación que devuelve el servidor, en su orden (R-08).

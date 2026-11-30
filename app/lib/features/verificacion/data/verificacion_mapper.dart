@@ -65,5 +65,11 @@ Subida _subida(Object? json) {
     tipo: _tipo(m['tipo']),
     url: url,
     venceEn: fechaHoraObligatoria(m['venceEn']),
+    encabezados: {
+      for (final MapEntry(:key, :value) in objetoDelContrato(
+        m['encabezados'],
+      ).entries)
+        '$key': textoObligatorio(value),
+    },
   );
 }

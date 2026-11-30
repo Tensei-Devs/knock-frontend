@@ -1,9 +1,13 @@
 // Spec 017 (R-04, R-05, R-08, R-11, R-15): zona por código postal y lista de
 // espera contra `GET /api/v1/zonas/cp/{cp}` y `POST /api/v1/zonas/lista-espera`.
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/colonias_repository_http.dart';
+import 'package:app/features/inicio/data/lista_espera_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,12 +15,13 @@ import 'package:http/testing.dart';
 const _base = 'https://api.ejemplo.invalid';
 
 const _enCobertura =
-    '{"enCobertura":true,"ciudadPiloto":true,"colonias":['
+    '{"enCobertura":true,"ciudadPiloto":"Tula de Allende","colonias":['
     '{"id":"1","nombre":"Centro","cp":"42800","municipio":"Tula de Allende"},'
     '{"id":"2","nombre":"La Malinche","cp":"42800","municipio":"Tula de Allende"}'
     ']}';
 
-const _fuera = '{"enCobertura":false,"ciudadPiloto":false,"colonias":[]}';
+const _fuera =
+    '{"enCobertura":false,"ciudadPiloto":"Tula de Allende","colonias":[]}';
 
 http.Response _json(String cuerpo, [int estado = 200]) => http.Response(
   cuerpo,
@@ -24,13 +29,60 @@ http.Response _json(String cuerpo, [int estado = 200]) => http.Response(
   headers: {'content-type': 'application/json'},
 );
 
-ZonasRepositoryHttp _zonas(MockClient cliente) =>
-    ZonasRepositoryHttp(transporte: cliente, url: _base);
+ZonaRepositoryApi _zonas(MockClient cliente) => ZonaRepositoryApi(
+  transporte: cliente,
+  url: _base,
+  almacen: AlmacenCacheEnMemoria(),
+);
 
 ListaEsperaRepositoryHttp _espera(MockClient cliente) =>
     ListaEsperaRepositoryHttp(transporte: cliente, url: _base);
 
 void main() {
+  group('CA_017_10 una consulta sin respuesta no se queda colgada', () {
+    final sinRespuesta = MockClient((_) => Completer<http.Response>().future);
+    const espera = Duration(milliseconds: 20);
+    final falla = throwsA(isA<ServicioNoDisponibleFailure>());
+
+    test('CA_017_10 por código postal', () async {
+      await expectLater(
+        ZonaRepositoryApi(
+          transporte: sinRespuesta,
+          url: _base,
+          almacen: AlmacenCacheEnMemoria(),
+          espera: espera,
+        ).porCodigoPostal('42800'),
+        falla,
+      );
+    });
+
+    test('CA_017_10 por defecto la espera es de 15 segundos', () {
+      expect(_zonas(sinRespuesta).espera, const Duration(seconds: 15));
+    });
+
+    test('CA_017_10 en la lista de espera', () async {
+      await expectLater(
+        ListaEsperaRepositoryHttp(
+          transporte: sinRespuesta,
+          url: _base,
+          espera: espera,
+        ).registrar(cp: '99999'),
+        falla,
+      );
+    });
+
+    test('CA_017_10 por ubicación', () async {
+      await expectLater(
+        ColoniasRepositoryHttp(
+          transporte: sinRespuesta,
+          url: _base,
+          espera: espera,
+        ).enPunto(latitud: 20.05, longitud: -99.34),
+        falla,
+      );
+    });
+  });
+
   group('GET /zonas/cp/{cp}', () {
     test('CP_EnCobertura_DevuelveSusColoniasYElMunicipioDelServidor', () async {
       Uri? recibida;
@@ -45,7 +97,7 @@ void main() {
 
       expect(recibida!.path, '/api/v1/zonas/cp/42800');
       expect(zona.enCobertura, isTrue);
-      expect(zona.ciudadPiloto, isTrue);
+      expect(zona.ciudadPiloto, 'Tula de Allende');
       expect(zona.colonias.map((c) => c.nombre), ['Centro', 'La Malinche']);
       expect(zona.colonias.first.municipio, 'Tula de Allende');
     });
@@ -74,7 +126,7 @@ void main() {
       final repo = _zonas(
         MockClient(
           (_) async => _json(
-            '{"enCobertura":true,"ciudadPiloto":true,"colonias":'
+            '{"enCobertura":true,"ciudadPiloto":"Tula de Allende","colonias":'
             '[{"id":"1","nombre":"","cp":"42800","municipio":"Tula"}]}',
           ),
         ),

@@ -1,7 +1,8 @@
 // Spec 018: el envío completo contra la API falsa. La subida al almacenamiento
-// es un doble: la real no existe (§13). Solo datos ficticios.
+// es un doble (la real se prueba aparte). Solo datos ficticios.
 import 'dart:async';
 
+import 'package:app/core/config/envio_de_verificacion.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/verificacion/verificacion.dart';
@@ -386,8 +387,14 @@ void main() {
     () {
       for (final extra in [false, true]) {
         final api = apiDeEnvio();
-        // Sin sobrescribir la subida: la app no tiene ninguna.
-        final c = contenedorConApi(api);
+        // Sin subida o, con ella, con el interruptor apagado.
+        final c = contenedorConApi(
+          api,
+          extra: [
+            envioDeVerificacionActivoProvider.overrideWithValue(extra),
+            if (extra) subidaDeVerificacionProvider.overrideWithValue(null),
+          ],
+        );
         addTearDown(c.dispose);
         c.listen(envioDeVerificacionControllerProvider, (_, _) {});
         expect(
