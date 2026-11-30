@@ -50,6 +50,7 @@ Además: en `knock-backend`, la variable de Terraform `panel_origin` (`Cors:Pane
 
 ## Pantallas de negocio
 - **Revisión (spec 043):** `features/revision-de-verificaciones-y-reportes/` (`/revision/verificaciones` con `verification:review` y `/revision/reportes` con `reports:resolve`). **Las fotos no se muestran:** el enlace del backend entrega el archivo cifrado; el servicio lo descarta al recibirlo.
+- **Catálogo (spec 044):** `features/catalogo-de-oficios/` (`/catalogo`, `/catalogo/pedidos` y `/catalogo/espera`, con `catalog:manage`). Al editar, un parámetro vacío significa «no cambiar», así que no se puede borrar uno ya puesto.
 - **Piezas comunes (`shared/`):** `RequestState` (petición, fallo y espera por `Retry-After`), `CursorList` (páginas por cursor sin repetidos), `app-request-status` (carga, vacío, error, sin conexión y espera) y `confirmAction` (confirmación antes de cambiar estado).
 
 ## Lo que falta

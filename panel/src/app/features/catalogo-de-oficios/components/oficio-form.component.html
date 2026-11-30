@@ -1,0 +1,55 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ trade() ? t.catalogo.editar + ': ' + trade()!.nombre : t.catalogo.nuevo }}</h2>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.clave }}</mat-label>
+    <input matInput formControlName="clave" maxlength="16" />
+    <mat-hint>{{ t.catalogo.claveAyuda }}</mat-hint>
+    <mat-error>{{ t.catalogo.errores.claveInvalida }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.nombre }}</mat-label>
+    <input matInput formControlName="nombre" maxlength="40" />
+    <mat-error>{{ t.catalogo.errores.nombreInvalido }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.modalidad }}</mat-label>
+    <mat-select formControlName="modalidad">
+      @for (value of modalities; track value) {
+        <mat-option [value]="value">{{ t.catalogo.modalidades[value] }}</mat-option>
+      }
+    </mat-select>
+    <mat-error>{{ t.catalogo.errores.modalidadRequerida }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.frases }}</mat-label>
+    <textarea matInput formControlName="frases" rows="3"></textarea>
+    <mat-error>{{ t.catalogo.errores.frasesInvalidas }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.topePorcentaje }}</mat-label>
+    <input matInput type="number" min="0" max="100" formControlName="topePorcentaje" />
+    <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.topeFijoPorcentaje }}</mat-label>
+    <input matInput type="number" min="0" max="100" formControlName="topeFijoPorcentaje" />
+    <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.pisoAprobacion }}</mat-label>
+    <input matInput type="number" min="1" step="1" formControlName="pisoAprobacion" />
+    <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>{{ t.catalogo.visitaMaxima }}</mat-label>
+    <input matInput type="number" min="1" step="1" formControlName="visitaMaxima" />
+    <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
+  </mat-form-field>
+  <mat-checkbox formControlName="activo">{{ t.catalogo.activo }}</mat-checkbox>
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="disabled()">
+      {{ trade() ? t.catalogo.guardar : t.catalogo.crear }}
+    </button>
+    <button mat-button type="button" (click)="dismiss.emit()">{{ t.catalogo.cerrar }}</button>
+  </div>
+</form>

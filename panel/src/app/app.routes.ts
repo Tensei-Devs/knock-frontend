@@ -6,6 +6,8 @@ const revision = () =>
   import('./features/revision-de-verificaciones-y-reportes/revision.routes');
 
 /** Cada función del panel se carga bajo demanda; no se importa ninguna página de forma directa. */
+const catalogo = () => import('./features/catalogo-de-oficios/catalogo.routes');
+
 export const routes: Routes = [
   { path: 'acceso', loadChildren: () => acceso().then((module) => module.ACCESO_ROUTES) },
   { path: 'activar', loadChildren: () => acceso().then((module) => module.ACTIVACION_ROUTES) },
@@ -24,6 +26,12 @@ export const routes: Routes = [
     canActivate: [permisosGuard],
     data: { permiso: 'reports:resolve' },
     loadChildren: () => revision().then((module) => module.REPORTES_ROUTES),
+  },
+  {
+    path: 'catalogo',
+    canActivate: [permisosGuard],
+    data: { permiso: 'catalog:manage' },
+    loadChildren: () => catalogo().then((module) => module.CATALOGO_ROUTES),
   },
   {
     path: '',

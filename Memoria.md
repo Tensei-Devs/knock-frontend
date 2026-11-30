@@ -1272,3 +1272,8 @@
 - **Limitación del backend:** `GET /admin/verificaciones/{id}` entrega enlaces que devuelven el archivo **cifrado** (`ReadDecryptedAsync` no se usa), así que el panel no puede mostrar las fotos: lista el tipo y el vencimiento, lo dice en pantalla y descarta los enlaces. Verificar identidades sin ver las fotos no es posible en la práctica; falta la ruta que descifre en el servidor.
 - **Pendiente:** esa ruta de fotos, humo manual en el panel desplegado y E2E contra la API real.
 - **A evitar:** pintar o guardar `fotos[].url` mientras entregue el cifrado; reintentar solo una decisión.
+
+## 2026-11-30 — Panel: catálogo de oficios, oficios pedidos y lista de espera (KNOCK-266, spec 044)
+- **Qué cambió:** lista, alta y edición de oficios con confirmación, oficios pedidos y lista de espera por cursor (solo conteos). Reutiliza las piezas de `shared/` de la spec 043. Sin dependencias nuevas.
+- **Reglas tomadas del backend 045:** clave `[a-z0-9_-]{1,16}`, nombre hasta 40, hasta 10 frases de 60, porcentajes de 0 a 100 y montos enteros mayores que 0. El `PUT` es parcial: el panel manda `clave: null` y un parámetro vacío no se cambia.
+- **Pendiente:** humo manual en el panel desplegado y E2E contra la API real.

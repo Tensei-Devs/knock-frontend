@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T15:51:56Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T15:59:24Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -15,6 +15,7 @@
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
+| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 19 |
 | `config` | core | 12 | 2 | 5 |
 | `cuenta` | -, data, domain, presentation | 27 | 43 | 56 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
@@ -308,6 +309,37 @@
   - `conFecha()`:19, `esClaveCacheable()`:34, `leer()`:57, `guardar()`:60, `borrarTodo()`:66, `borrarPrefijo()`:69, `leer()`:86, `guardar()`:107, `borrarTodo()`:120, `borrarPrefijo()`:127
 - `app/lib/core/cache/revalidador_etag.dart` — enum `OrigenCache`, class `RespuestaCache`, class `RevalidadorEtag`
   - `leerGuardado()`:52
+
+### catalogo-de-oficios
+
+**-**
+
+- `panel/src/app/features/catalogo-de-oficios/catalogo.routes.ts` — —
+
+**components**
+
+- `panel/src/app/features/catalogo-de-oficios/components/catalogo-nav.component.ts` — class `CatalogoNavComponent`
+- `panel/src/app/features/catalogo-de-oficios/components/conteos.component.ts` — interface `Count`, class `ConteosComponent`
+  - `ngOnInit()`:42, `ngOnDestroy()`:46
+- `panel/src/app/features/catalogo-de-oficios/components/oficio-form.component.ts` — class `OficioFormComponent`
+  - `text()`:39, `ngOnInit()`:84, `submit()`:94
+
+**models**
+
+- `panel/src/app/features/catalogo-de-oficios/models/catalogo.ts` — type `Trade`, interface `RequestedTrade`, interface `WaitlistZone`, interface `TradeDraft`
+  - `phrasesOf()`:35, `arePhrasesValid()`:42
+
+**pages**
+
+- `panel/src/app/features/catalogo-de-oficios/pages/espera-page.ts` — class `EsperaPage`
+- `panel/src/app/features/catalogo-de-oficios/pages/oficios-page.ts` — interface `Editing`, class `OficiosPage`
+  - `ngOnDestroy()`:68, `load()`:73, `edit()`:80, `close()`:86, `save()`:91
+- `panel/src/app/features/catalogo-de-oficios/pages/pedidos-page.ts` — class `PedidosPage`
+
+**services**
+
+- `panel/src/app/features/catalogo-de-oficios/services/catalogo.service.ts` — class `CatalogoService`
+  - `trade()`:10, `fields()`:27, `list()`:47, `create()`:52, `update()`:58, `requested()`:65, `waitlist()`:73
 
 ### config
 
