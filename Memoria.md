@@ -1218,3 +1218,9 @@
 - **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
 - **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
 
+
+## 2026-11-30 — Evaluación de la app, el panel y la landing (KNOCK-298)
+- **Avance:** `docs/EVALUACION.md` actualizado sobre `sprint-05` (`317f4c32`) con la sección «Pendiente de `main`», 11 de 14 controles móviles, resultados del CI y de SonarCloud y la suite en teléfono.
+- **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
+- **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
+- **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
