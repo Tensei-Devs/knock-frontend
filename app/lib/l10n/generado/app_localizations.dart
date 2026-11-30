@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// La ubicación está fuera de la cobertura.
   ///
   /// In es, this message translates to:
-  /// **'Todavía no llegamos a tu zona.'**
+  /// **'No encontramos tu colonia con tu ubicación. Escribe tu código postal.'**
   String get inicioZonaFuera;
 
   /// Sin permiso de ubicación o servicio apagado.
@@ -1292,12 +1292,6 @@ abstract class AppLocalizations {
   /// **'Mira los oficios que hay en Knock sin crear una cuenta.'**
   String get previaExplorarDetalle;
 
-  /// Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos de ejemplo'**
-  String get previaDatosDeEjemplo;
-
   /// Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta).
   ///
   /// In es, this message translates to:
@@ -1307,26 +1301,8 @@ abstract class AppLocalizations {
   /// Etiqueta de lectura de pantalla del mapa dibujado de la previa.
   ///
   /// In es, this message translates to:
-  /// **'Mapa de ejemplo con expertos. Datos de ejemplo.'**
+  /// **'Mapa ilustrativo.'**
   String get previaMapaSemantica;
-
-  /// Encabezado del panel de la previa con el número de expertos de ejemplo.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, one{{cantidad} experto cerca de ti} other{{cantidad} expertos cerca de ti}}'**
-  String previaExpertosCerca(int cantidad);
-
-  /// Etiqueta de lectura de pantalla de un pin del mapa de demostración.
-  ///
-  /// In es, this message translates to:
-  /// **'Experto de ejemplo: {nombre}. Datos de ejemplo. Toca para entrar.'**
-  String previaPinSemantica(String nombre);
-
-  /// Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.
-  ///
-  /// In es, this message translates to:
-  /// **'{nombre}, {oficio}. Datos de ejemplo. Toca para entrar.'**
-  String previaTarjetaSemantica(String nombre, String oficio);
 
   /// Punto de ejemplo que marca dónde estás en el mapa dibujado de la previa; no usa ubicación real.
   ///
@@ -1361,14 +1337,8 @@ abstract class AppLocalizations {
   /// Etiqueta de lectura de pantalla del panel inferior de la previa.
   ///
   /// In es, this message translates to:
-  /// **'Panel de expertos cerca de ti'**
+  /// **'Panel de técnicos y oficios'**
   String get previaPanelEtiqueta;
-
-  /// Distancia de un experto de ejemplo en su tarjeta.
-  ///
-  /// In es, this message translates to:
-  /// **'a {km} km'**
-  String previaDistanciaKm(String km);
 
   /// Botón del estado vacío de Actividad que abre «Pedir cotización».
   ///
@@ -6350,12 +6320,6 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get zonaAhoraNo;
 
-  /// Zona (spec 017): Por ahora solo atendemos {ciudad}
-  ///
-  /// In es, this message translates to:
-  /// **'Por ahora solo atendemos {ciudad}'**
-  String zonaFueraDeCobertura(String ciudad);
-
   /// Zona (spec 017): Código postal para avisarte
   ///
   /// In es, this message translates to:
@@ -6487,6 +6451,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver'**
   String get avisoVer;
+
+  /// Zona: el código postal escrito no tiene colonias.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tenemos ese código postal. Revisa los 5 números.'**
+  String get zonaSinColonias;
+
+  /// Atribución obligatoria de los datos de colonias.
+  ///
+  /// In es, this message translates to:
+  /// **'Códigos postales y colonias: GeoNames (CC BY 4.0)'**
+  String get zonaAtribucion;
+
+  /// Listado sin filtros y sin técnicos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay técnicos en tu zona'**
+  String get tecnicosSinZona;
+
+  /// Previa sin sesión: estado vacío del panel.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay técnicos en tu zona'**
+  String get previaSinTecnicos;
 }
 
 class _AppLocalizationsDelegate

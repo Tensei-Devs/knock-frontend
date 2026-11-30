@@ -10,6 +10,7 @@ import '../../soporte/preparar_maqueta.dart';
 
 Future<void> _montar(
   WidgetTester tester, {
+  String? cp,
   VoidCallback? alAvisar,
   bool avisando = false,
   bool avisado = false,
@@ -22,7 +23,8 @@ Future<void> _montar(
             child: PantallaFueraDeCobertura(
               enHoja: false,
               alCerrar: () {},
-              alExplorar: () {},
+              cp: cp,
+              alEscribirCodigo: () {},
               alAvisar: alAvisar,
               avisando: avisando,
               avisado: avisado,
@@ -43,7 +45,7 @@ void main() {
   ) async {
     await _montar(tester);
     expect(find.text('Avisarme cuando lleguen'), findsNothing);
-    expect(find.text('Explorar de todos modos'), findsOneWidget);
+    expect(find.text('Escribir mi código postal'), findsOneWidget);
   });
 
   testWidgets('CA_045_10 con código postal se ofrece y registra al tocar', (

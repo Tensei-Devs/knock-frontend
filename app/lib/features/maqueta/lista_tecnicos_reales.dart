@@ -104,7 +104,12 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
             ], gap: 8),
             data: (vista) => stack([
               if (vista.copiaDel case final fecha?) sMut(t.tecnicoCopia(fecha)),
-              if (vista.datos.items.isEmpty) sMut(t.busquedaSinResultados),
+              if (vista.datos.items.isEmpty)
+                sMut(
+                  _verificados || _disponibles || radio != null
+                      ? t.busquedaSinResultados
+                      : t.tecnicosSinZona,
+                ),
               if (vista.copiaDel != null || vista.datos.items.isEmpty)
                 BtnK(
                   t.busquedaReintentar,

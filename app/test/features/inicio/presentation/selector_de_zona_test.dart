@@ -70,22 +70,33 @@ void main() {
     },
   );
 
-  testWidgets('CA_017_04 sin cobertura dice la ciudad del servidor y ofrece '
-      'avisar', (tester) async {
+  testWidgets('CA_017_E04 la zona acredita a GeoNames', (tester) async {
+    final p = PasoMontado();
+    await p.montar(tester);
+
+    expect(
+      find.text('Códigos postales y colonias: GeoNames (CC BY 4.0)'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('CA_017_04 sin colonias para el código lo dice sin nombrar una '
+      'ciudad y ofrece avisar', (tester) async {
     final p = PasoMontado()..zonas.fueraDeCobertura();
     await p.montar(tester);
 
     await p.buscar(tester, '99999');
 
     expect(
-      find.text('Por ahora solo atendemos Tula de Allende'),
+      find.text('Aún no tenemos ese código postal. Revisa los 5 números.'),
       findsOneWidget,
     );
+    expect(find.textContaining('Por ahora solo atendemos'), findsNothing);
     expect(find.text('Avísame cuando lleguen'), findsOneWidget);
   });
 
   testWidgets(
-    'CA_017_04 por ubicación sin cobertura pide el código postal para '
+    'CA_017_E03 por ubicación sin cobertura pide el código postal para '
     'avisar',
     (tester) async {
       final p = PasoMontado()
@@ -95,7 +106,13 @@ void main() {
       await tocar(tester, 'Usar mi ubicación');
       await tocar(tester, 'Continuar');
 
-      expect(find.text('Todavía no llegamos a tu zona.'), findsOneWidget);
+      expect(
+        find.text(
+          'No encontramos tu colonia con tu ubicación. Escribe tu código '
+          'postal.',
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Código postal para avisarte'),
         '99999',
