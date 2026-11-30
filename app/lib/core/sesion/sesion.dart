@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/preferencias/almacen_preferencias.dart';
+import 'package:app/core/preferencias/almacen_zona.dart';
 import 'package:app/core/preferencias/directorio_fotos_borrador.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/red/enviar_json.dart';
@@ -92,6 +95,8 @@ class SesionNotifier extends Notifier<TokensSesion?> {
     }
     // Spec 015, CA-19: no quedan textos ni fotos del borrador de la cuenta.
     await borrarBorradorDeSolicitud(ref);
+    // Spec 017, CA-13 y R-10: ni la zona ni su caché pasan a la cuenta nueva.
+    await _borrarZonaDeLaCuenta();
     // Spec 016, CA-16 y R-17: no quedan códigos de visita de la cuenta.
     await borrarDatosDeVisita(ref.read(almacenSeguroProvider));
     // Spec 012, enmienda 2026-11-27: el id del dispositivo en el servidor se
@@ -100,6 +105,18 @@ class SesionNotifier extends Notifier<TokensSesion?> {
     // Ya con todo borrado: lo que muestra datos locales de la cuenta se vuelve
     // a leer (spec 022, CA-13).
     ref.read(cierresDeSesionProvider.notifier).registrar();
+  }
+
+  /// Borra la zona guardada y su caché (spec 017, R-10). Nunca lanza.
+  Future<void> _borrarZonaDeLaCuenta() async {
+    try {
+      await borrarZonaYCatalogo(
+        ref.read(almacenPreferenciasProvider),
+        ref.read(almacenCacheProvider),
+      );
+    } on Object {
+      // Sin registro (spec 009, R-11): la zona es un dato de la persona.
+    }
   }
 
   /// Renueva el token que la API rechazó ([vencido]). Peticiones simultáneas

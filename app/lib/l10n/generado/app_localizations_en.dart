@@ -354,6 +354,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inicioZonaSinPedir => 'Find out if your area is covered.';
 
   @override
+  String get inicioTuZonaSinElegir =>
+      'Choose your area to see experts near you';
+
+  @override
+  String get zonaSinConexion =>
+      'No connection. Try again when you have signal.';
+
+  @override
+  String get zonaError => 'Something went wrong on our side. Try again.';
+
+  @override
   String get inicioZonaBuscando => 'Looking up your neighborhood…';
 
   @override

@@ -65,11 +65,26 @@ class ColoniaController extends Notifier<EstadoColonia> {
           .read(coloniasRepositoryProvider)
           .enPunto(latitud: ubicacion.latitud, longitud: ubicacion.longitud);
       final colonia = resultado.colonia;
-      state = resultado.enCobertura && colonia != null
-          ? ColoniaEncontrada(colonia)
-          : const ColoniaFueraDeCobertura();
+      if (resultado.enCobertura && colonia != null) {
+        // Solo la colonia y su código postal quedan en el teléfono (spec 017,
+        // R-10); las coordenadas se descartan aquí.
+        await _recordar(colonia);
+        state = ColoniaEncontrada(colonia);
+      } else {
+        state = const ColoniaFueraDeCobertura();
+      }
     } on Failure catch (falla) {
       state = ColoniaConError(falla);
+    }
+  }
+
+  /// Un fallo al guardar no impide mostrar la colonia (sin registro: es un
+  /// dato de la persona).
+  Future<void> _recordar(Colonia colonia) async {
+    try {
+      await ref.read(zonaLocalRepositoryProvider).guardar(colonia);
+    } on Object {
+      return;
     }
   }
 }

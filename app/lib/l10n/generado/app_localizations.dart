@@ -674,6 +674,24 @@ abstract class AppLocalizations {
   /// **'Descubre si tu zona tiene cobertura.'**
   String get inicioZonaSinPedir;
 
+  /// Tarjeta de zona de Inicio cuando la persona aún no eligió su zona (spec 017, CA-06).
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu zona para ver expertos cerca'**
+  String get inicioTuZonaSinElegir;
+
+  /// Error de zona: la petición no llegó al servidor (spec 017, CA-10).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Intenta de nuevo cuando tengas señal.'**
+  String get zonaSinConexion;
+
+  /// Error de zona: el servidor respondió con un fallo 5xx (spec 017, CA-10).
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal de nuestro lado. Intenta de nuevo.'**
+  String get zonaError;
+
   /// Estado cargando de la tarjeta de colonia.
   ///
   /// In es, this message translates to:

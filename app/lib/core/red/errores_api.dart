@@ -17,7 +17,9 @@ Failure mapearErrorApi(Object error) {
   // por 429): ese se conserva.
   final interno = error.innerException;
   if (interno is Failure) return interno;
-  if (interno != null) return const ServicioNoDisponibleFailure();
+  if (interno != null) {
+    return const ServicioNoDisponibleFailure(sinConexion: true);
+  }
   return switch (error.code) {
     401 => const NoAutorizadoFailure(),
     403 when _codigo(error.message) == 'account_suspended' =>

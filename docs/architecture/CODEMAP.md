@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T02:04:48Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-11-30T06:21:15Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -12,7 +12,7 @@
 | `asistente` | -, data, domain, presentation | 5 | 13 | 13 |
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 9 | 19 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
-| `cache` | core | 2 | 7 | 9 |
+| `cache` | core | 2 | 7 | 11 |
 | `config` | core | 10 | 0 | 1 |
 | `cuenta` | -, data, domain, presentation | 27 | 42 | 54 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
@@ -21,7 +21,7 @@
 | `errores` | core | 3 | 33 | 3 |
 | `explorar` | -, data, domain, presentation | 7 | 11 | 7 |
 | `home` | -, components, pages | 3 | 2 | 0 |
-| `inicio` | -, data, domain, presentation | 26 | 51 | 36 |
+| `inicio` | -, data, domain, presentation | 28 | 53 | 40 |
 | `l10n` | - | 3 | 4 | 231 |
 | `layout` | core | 1 | 1 | 0 |
 | `maqueta` | - | 72 | 343 | 634 |
@@ -33,7 +33,7 @@
 | `panel` | - | 3 | 1 | 0 |
 | `permisos` | core | 2 | 4 | 4 |
 | `plataforma` | core | 4 | 9 | 7 |
-| `preferencias` | core | 6 | 12 | 25 |
+| `preferencias` | core | 7 | 16 | 32 |
 | `previa` | -, domain, presentation | 16 | 32 | 48 |
 | `red` | core | 9 | 6 | 22 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
@@ -56,7 +56,7 @@
 - `EstadoDeEnvio`: `app/lib/features/mensajes/presentation/envio_mensajes_controller.dart:8`, `app/lib/features/verificacion/presentation/estado_de_envio.dart:11`
 - `Franja`: `app/lib/features/actividad/domain/franja.dart:5`, `app/lib/features/tecnico/domain/horarios.dart:18`
 - `Opinion`: `app/lib/features/maqueta/tecnico_estado.dart:173`, `app/lib/features/opiniones/domain/opinion.dart:35`
-- `SesionNotifier`: `app/lib/core/sesion/sesion.dart:63`, `app/lib/core/sesion/sesion_provider.dart:26`
+- `SesionNotifier`: `app/lib/core/sesion/sesion.dart:66`, `app/lib/core/sesion/sesion_provider.dart:26`
 - `Solicitud`: `app/lib/features/actividad/domain/solicitud.dart:30`, `app/lib/features/maqueta/estado.dart:165`
 - `TipoPrecio`: `app/lib/features/actividad/domain/cotizacion.dart:6`, `app/lib/features/trabajo/domain/cotizar.dart:85`
 - `Visita`: `app/lib/features/actividad/domain/visita.dart:100`, `app/lib/features/maqueta/tecnico_estado.dart:153`
@@ -256,7 +256,7 @@
 **core**
 
 - `app/lib/core/cache/almacen_cache.dart` — class `EntradaCache`, class `AlmacenCache`, class `AlmacenCacheEnMemoria`, class `AlmacenCacheShared`
-  - `conFecha()`:19, `esClaveCacheable()`:34, `leer()`:53, `guardar()`:56, `borrarTodo()`:62, `leer()`:78, `guardar()`:99, `borrarTodo()`:112
+  - `conFecha()`:19, `esClaveCacheable()`:34, `leer()`:57, `guardar()`:60, `borrarTodo()`:66, `borrarPrefijo()`:69, `leer()`:86, `guardar()`:107, `borrarTodo()`:120, `borrarPrefijo()`:127
 - `app/lib/core/cache/revalidador_etag.dart` — enum `OrigenCache`, class `RespuestaCache`, class `RevalidadorEtag`
   - `leerGuardado()`:52
 
@@ -466,8 +466,12 @@
   - `enPunto()`:11
 - `app/lib/features/inicio/data/ubicacion_geolocator_repository.dart` — class `UbicacionGeolocatorRepository`
   - `permisoConcedido()`:19, `obtenerUnaVez()`:30, `abrirAjustes()`:75
+- `app/lib/features/inicio/data/zona_local_repository.dart` — class `ZonaLocalRepository`
+  - `leer()`:17, `guardar()`:28, `borrarZonaLocal()`:36
 - `app/lib/features/inicio/data/zona_mapper.dart` — class `ZonaMapper`
   - `zonaDesdeContrato()`:8, `registroDesdeContrato()`:24
+- `app/lib/features/inicio/data/zona_repository_api.dart` — class `ZonaRepositoryApi`
+  - `porCodigoPostal()`:37
 - `app/lib/features/inicio/data/zonas_repository_http.dart` — class `ZonasRepositoryHttp`, class `ListaEsperaRepositoryHttp`
   - `porCodigoPostal()`:18, `registrar()`:37
 - `app/lib/features/inicio/data/zonas_repository_simulado.dart` — class `ZonasRepositorySimulado`, class `ListaEsperaRepositorySimulado`
@@ -492,7 +496,7 @@
 - `app/lib/features/inicio/presentation/colonia_controller.dart` — class `EstadoColonia`, class `ColoniaSinPedir`, class `ColoniaConsultando`, class `ColoniaEncontrada`, class `ColoniaFueraDeCobertura`, class `ColoniaSinUbicacion`, class `ColoniaConError`, class `ColoniaController`
   - `build()`:46
 - `app/lib/features/inicio/presentation/inicio_screen.dart` — class `InicioScreen`, class `_TarjetaColonia`, class `_BarraBusqueda`
-  - `build()`:24, `build()`:67, `consultar()`:70, `build()`:130
+  - `build()`:27, `build()`:70, `consultar()`:73, `build()`:153
 - `app/lib/features/inicio/presentation/mapa/boton_mi_ubicacion.dart` — class `BotonMiUbicacion`
   - `build()`:25, `FloatingActionButton()`:45
 - `app/lib/features/inicio/presentation/mapa/mapa_con_pines.dart` — class `MapaConPines`, class `_MapaConPinesState`, class `_CamaraGoogleMap`
@@ -513,11 +517,11 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:5873, `isSupported()`:5878, `shouldReload()`:5882, `lookupAppLocalizations()`:5885
+  - `of()`:70, `load()`:5891, `isSupported()`:5896, `shouldReload()`:5900, `lookupAppLocalizations()`:5903
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
-  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:544, `entradaCodigoEnviadoA()`:607, `entradaReenviarEn()`:621, `previaExpertosCerca()`:703, `previaPinSemantica()`:714, `previaTarjetaSemantica()`:719 …
+  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:555, `entradaCodigoEnviadoA()`:618, `entradaReenviarEn()`:632, `previaExpertosCerca()`:714, `previaPinSemantica()`:725, `previaTarjetaSemantica()`:730 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
-  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:232, `busquedaTotal()`:253, `busquedaEspera()`:271, `busquedaCalificacion()`:276, `busquedaDistancia()`:281, `busquedaVerificado()`:286, `entradaAceptoAviso()`:546, `entradaCodigoEnviadoA()`:611, `entradaReenviarEn()`:625, `previaExpertosCerca()`:709, `previaPinSemantica()`:720, `previaTarjetaSemantica()`:725 …
+  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:232, `busquedaTotal()`:253, `busquedaEspera()`:271, `busquedaCalificacion()`:276, `busquedaDistancia()`:281, `busquedaVerificado()`:286, `entradaAceptoAviso()`:556, `entradaCodigoEnviadoA()`:621, `entradaReenviarEn()`:635, `previaExpertosCerca()`:719, `previaPinSemantica()`:730, `previaTarjetaSemantica()`:735 …
 
 ### layout
 
@@ -865,7 +869,9 @@
 - `app/lib/core/preferencias/almacen_borrador_solicitud.dart` — class `AlmacenBorradorSolicitud`, mixin `BorradorSobreShared`, mixin `BorradorEnMemoria`
   - `leerBorrador()`:28, `guardarBorrador()`:40, `borrarBorrador()`:47, `leerBorrador()`:55, `guardarBorrador()`:58, `borrarBorrador()`:62
 - `app/lib/core/preferencias/almacen_preferencias.dart` — class `AlmacenPreferencias`, class `AlmacenPreferenciasShared`, class `AlmacenPreferenciasEnMemoria`
-  - `leerTema()`:53, `leerIdioma()`:56, `guardarTema()`:59, `guardarIdioma()`:63, `leerTema()`:79, `leerIdioma()`:82, `guardarTema()`:85, `guardarIdioma()`:88
+  - `leerTema()`:57, `leerIdioma()`:60, `guardarTema()`:63, `guardarIdioma()`:67, `leerTema()`:83, `leerIdioma()`:86, `guardarTema()`:89, `guardarIdioma()`:92
+- `app/lib/core/preferencias/almacen_zona.dart` — typedef `ZonaGuardada`, class `AlmacenZona`, mixin `ZonaSobreShared`, mixin `ZonaEnMemoria`
+  - `leerZona()`:38, `guardarZona()`:63, `borrarZona()`:74, `leerZona()`:81, `guardarZona()`:84, `borrarZona()`:87, `borrarZonaYCatalogo()`:93
 - `app/lib/core/preferencias/arranque.dart` — —
 - `app/lib/core/preferencias/directorio_fotos_borrador.dart` — —
   - `directorioFotosBorrador()`:14, `borrarBorradorDeSolicitud()`:30
@@ -1001,7 +1007,7 @@
 - `app/lib/core/sesion/servicio_entrada.dart` — class `ResultadoEntrada`, class `ServicioEntrada`, class `ServicioEntradaReal`
   - `enviarCodigo()`:48, `verificarCodigo()`:54
 - `app/lib/core/sesion/sesion.dart` — class `TokensSesion`, class `RenovadorSesion`, class `RenovadorNoDisponible`, class `SesionNotifier`, class `CierresDeSesion`
-  - `toString()`:35, `renovar()`:52, `build()`:67, `iniciar()`:70, `cerrar()`:84, `renovar()`:110, `build()`:199, `registrar()`:201
+  - `toString()`:38, `renovar()`:55, `build()`:70, `iniciar()`:73, `cerrar()`:87, `renovar()`:127, `build()`:216, `registrar()`:218
 - `app/lib/core/sesion/sesion_provider.dart` — class `SesionNotifier`
   - `build()`:28, `iniciar()`:31, `cerrar()`:34, `nombreDeDispositivo()`:53
 - `app/lib/core/sesion/verificador_celular.dart` — class `SolicitudCodigo`, class `VerificadorCelular`, class `VerificadorNoConfigurado`

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensajes_failure.dart';
 import 'package:app/core/permisos/explicacion_permiso.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
@@ -9,6 +10,8 @@ import 'package:app/core/widgets/fila_knock.dart';
 import 'package:app/core/widgets/pantalla_titulada.dart';
 import 'package:app/core/widgets/tarjeta_knock.dart';
 import 'package:app/features/cuenta/presentation/perfil_controller.dart';
+import 'package:app/features/inicio/domain/colonia.dart';
+import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/inicio/presentation/colonia_controller.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -72,11 +75,20 @@ class _TarjetaColonia extends ConsumerWidget {
           .read(coloniaControllerProvider.notifier)
           .consultar(explicar: avisoPrevioDe(context, PermisoApp.ubicacion)),
     );
+    // La zona que la persona ya eligió se ve aunque no haya conexión (R-10).
+    final guardada = ref.watch(zonaLocalRepositoryProvider).leer();
     final (String texto, String? boton) = switch (estado) {
-      ColoniaSinPedir() => (textos.inicioZonaSinPedir, textos.inicioVerColonia),
+      ColoniaSinPedir() when guardada != null => (
+        _descripcion(guardada),
+        textos.inicioActualizar,
+      ),
+      ColoniaSinPedir() => (
+        textos.inicioTuZonaSinElegir,
+        textos.inicioVerColonia,
+      ),
       ColoniaConsultando() => (textos.inicioZonaBuscando, null),
       ColoniaEncontrada(:final colonia) => (
-        '${colonia.nombre}, ${colonia.municipio} (C.P. ${colonia.cp})',
+        _descripcion(colonia),
         textos.inicioActualizar,
       ),
       ColoniaFueraDeCobertura() => (
@@ -88,7 +100,7 @@ class _TarjetaColonia extends ConsumerWidget {
         textos.inicioReintentar,
       ),
       ColoniaConError(:final falla) => (
-        mensajeDeFailure(falla),
+        _textoDeError(textos, falla),
         textos.inicioReintentar,
       ),
     };
@@ -113,6 +125,17 @@ class _TarjetaColonia extends ConsumerWidget {
     );
   }
 }
+
+String _descripcion(Colonia colonia) =>
+    '${colonia.nombre}, ${colonia.municipio} (C.P. ${colonia.cp})';
+
+/// Sin señal y fallo del servidor se dicen distinto (spec 017, CA-10); el
+/// resto de los errores conserva su mensaje común.
+String _textoDeError(AppLocalizations textos, Failure falla) => switch (falla) {
+  ServicioNoDisponibleFailure(sinConexion: true) => textos.zonaSinConexion,
+  ServicioNoDisponibleFailure() => textos.zonaError,
+  _ => mensajeDeFailure(falla),
+};
 
 /// Barra de búsqueda en Inicio que abre `/inicio/buscar` (spec 021, §7, R-11).
 class _BarraBusqueda extends StatelessWidget {

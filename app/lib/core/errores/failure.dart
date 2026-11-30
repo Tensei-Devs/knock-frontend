@@ -17,8 +17,15 @@ final class DatosInvalidosFailure extends Failure {
 }
 
 /// No se pudo obtener la información (sin conexión o servicio no disponible).
+///
+/// [sinConexion] es verdadero cuando la petición no llegó al servidor (sin
+/// señal, tiempo agotado, TLS) y falso cuando el servidor respondió con un
+/// error 5xx: la pantalla de la zona los dice con textos distintos (spec 017,
+/// CA-10).
 final class ServicioNoDisponibleFailure extends Failure {
-  const ServicioNoDisponibleFailure();
+  const ServicioNoDisponibleFailure({this.sinConexion = false});
+
+  final bool sinConexion;
 }
 
 /// La app se compiló sin `--dart-define=KNOCK_API_URL=...` (spec 006).
