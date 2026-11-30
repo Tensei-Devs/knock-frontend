@@ -250,6 +250,12 @@ class ApiClient {
           return CancelVisitBody.fromJson(value);
         case 'CancelVisitResponse':
           return CancelVisitResponse.fromJson(value);
+        case 'ChatBlockCreated':
+          return ChatBlockCreated.fromJson(value);
+        case 'ChatBlockedItem':
+          return ChatBlockedItem.fromJson(value);
+        case 'ChatBlockedPage':
+          return ChatBlockedPage.fromJson(value);
         case 'ChooseQuoteBody':
           return ChooseQuoteBody.fromJson(value);
         case 'ChosenTechnician':
@@ -262,6 +268,8 @@ class ApiClient {
           return ConsentResponse.fromJson(value);
         case 'Contraparte':
           return Contraparte.fromJson(value);
+        case 'ContraparteInterna':
+          return ContraparteInterna.fromJson(value);
         case 'ConversacionBody':
           return ConversacionBody.fromJson(value);
         case 'ConversacionExportada':
@@ -406,6 +414,8 @@ class ApiClient {
           return NoticeResponse.fromJson(value);
         case 'OficioResponse':
           return OficioResponse.fromJson(value);
+        case 'OficioSugeridoResponse':
+          return OficioSugeridoResponse.fromJson(value);
         case 'OpinionModeratedEventBody':
           return OpinionModeratedEventBody.fromJson(value);
         case 'PanelAccesoResponse':
@@ -526,6 +536,10 @@ class ApiClient {
           return SessionResponse.fromJson(value);
         case 'SubidaImagenResponse':
           return SubidaImagenResponse.fromJson(value);
+        case 'SugerenciaOficioBody':
+          return SugerenciaOficioBody.fromJson(value);
+        case 'SugerenciaOficioResponse':
+          return SugerenciaOficioResponse.fromJson(value);
         case 'Suggestion':
           return Suggestion.fromJson(value);
         case 'SuspensionAppealBody':
