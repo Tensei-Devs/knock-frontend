@@ -12,7 +12,7 @@ export const MENU: readonly MenuItem[] = [
   { permission: 'verification:review', label: 'verificaciones', path: '/revision/verificaciones' },
   { permission: 'reports:resolve', label: 'reportes', path: '/revision/reportes' },
   { permission: 'reviews:moderate', label: 'opiniones', path: null },
-  { permission: 'catalog:manage', label: 'catalogo', path: null },
+  { permission: 'catalog:manage', label: 'catalogo', path: '/catalogo' },
   { permission: 'metrics:read', label: 'metricas', path: null },
 ];
 
