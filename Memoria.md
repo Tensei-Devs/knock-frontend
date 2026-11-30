@@ -1266,3 +1266,9 @@
 - **Pendiente:** E2E con Firebase y la API reales; mutación con StrykerJS (spec 023, §8; no se agregó la dependencia); `test:architecture` no corre en `ci-pr` (el job llama a `ng test`), así que CA-10 y CA-11 solo se comprueban en local hasta que el líder lo agregue; `--check` del cliente TypeScript en el CI; la inactividad se mide por pestaña (una pestaña olvidada cierra la sesión compartida).
 - **Diferencia con el backend:** la herramienta de alta (backend 033) imprime `{origen}/activacion#token=` y la spec 023 dice `/activar`; el panel acepta las dos. Falta que una persona decida cuál queda.
 - **A evitar:** guardar la sesión de Firebase en IndexedDB (es su valor por omisión); importar el barril `src/app/api` (mete todos los servicios en el paquete inicial); poner el panel sin `KNOCK_API_URL` esperando que llame a la API.
+
+## 2026-11-30 — Panel: revisión de verificaciones y reportes (KNOCK-266, spec 043)
+- **Qué cambió:** colas de verificaciones y de reportes con filtros y cursor, detalle y decisión de una verificación, decisión de un reporte con gravedad, confirmación antes de enviar y estados de carga, vacío, error, sin conexión y espera. Piezas comunes nuevas en `panel/src/app/shared/` (ver `docs/arquitectura-panel.md`). Sin dependencias nuevas.
+- **Limitación del backend:** `GET /admin/verificaciones/{id}` entrega enlaces que devuelven el archivo **cifrado** (`ReadDecryptedAsync` no se usa), así que el panel no puede mostrar las fotos: lista el tipo y el vencimiento, lo dice en pantalla y descarta los enlaces. Verificar identidades sin ver las fotos no es posible en la práctica; falta la ruta que descifre en el servidor.
+- **Pendiente:** esa ruta de fotos, humo manual en el panel desplegado y E2E contra la API real.
+- **A evitar:** pintar o guardar `fotos[].url` mientras entregue el cifrado; reintentar solo una decisión.

@@ -33,3 +33,13 @@
   flex: 1 1 20rem;
   min-width: 0;
 }
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}

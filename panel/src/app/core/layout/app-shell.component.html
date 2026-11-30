@@ -12,19 +12,21 @@
       @if (items().length === 0) {
         <p>{{ t.panel.sinSecciones }}</p>
       } @else {
-        <mat-nav-list>
+        <ul>
           @for (item of items(); track item.permission) {
-            @if (item.path) {
-              <a mat-list-item [routerLink]="item.path" routerLinkActive="active">
-                {{ t.panel.menu[item.label] }}
-              </a>
-            } @else {
-              <span class="pending" [attr.title]="t.panel.pendiente">
-                {{ t.panel.menu[item.label] }}
-              </span>
-            }
+            <li>
+              @if (item.path) {
+                <a mat-button [routerLink]="item.path" routerLinkActive="active">
+                  {{ t.panel.menu[item.label] }}
+                </a>
+              } @else {
+                <span class="pending" [attr.title]="t.panel.pendiente">
+                  {{ t.panel.menu[item.label] }}
+                </span>
+              }
+            </li>
           }
-        </mat-nav-list>
+        </ul>
       }
     </nav>
   }
