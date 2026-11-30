@@ -1,5 +1,8 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — KNOCK-303 · Volver a pedir
+- Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
+
 ## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
 - **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
 - **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.

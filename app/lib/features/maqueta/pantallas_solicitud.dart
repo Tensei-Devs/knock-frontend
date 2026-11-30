@@ -18,6 +18,9 @@ import 'package:app/core/config/sugerencia_oficio.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart'
+    as act
+    show Franja, Solicitud;
+import 'package:app/features/actividad/actividad.dart'
     show
         EleccionEnCurso,
         EleccionFallida,
@@ -63,6 +66,35 @@ String _catIcon(String id) => id == 'mec'
     : 'bolt';
 
 // ------------------------------------------------------------ pedir cotización
+
+/// Abre el formulario únicamente si el detalle autoriza repetir la solicitud.
+bool volverAPedir(
+  BuildContext context,
+  WidgetRef ref,
+  act.Solicitud solicitud,
+) {
+  final clave = solicitud.oficioClave;
+  if (!solicitud.puedeVolverAPedir ||
+      (solicitud.estado != EstadoSolicitud.cancelada &&
+          solicitud.estado != EstadoSolicitud.vencida) ||
+      clave == null ||
+      !cats.containsKey(clave)) {
+    return false;
+  }
+
+  ref.invalidate(direccionElegidaProvider);
+  maq.startReq(cat: clave, desc: solicitud.descripcion);
+  maq.req!
+    ..day = -1
+    ..slot = switch (solicitud.franja) {
+      act.Franja.manana => 0,
+      act.Franja.tarde => 1,
+      act.Franja.noche => 2,
+    }
+    ..repetida = true;
+  unawaited(context.push(RM.solicitar));
+  return true;
+}
 
 class SolicitarScreen extends ConsumerStatefulWidget {
   const SolicitarScreen({super.key});
@@ -346,14 +378,20 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
     }
     if (r.step == 3) {
       final days0 = days;
-      final d = days0[r.day], s = slots[r.slot];
+      final d = r.day < 0 ? null : days0[r.day];
+      final s = slots[r.slot];
       final taller = c!.taller;
       // Con sesión y API, la dirección sale de las guardadas (spec 030).
       final conServidor = ref.watch(solicitudesRealesActivasProvider);
       final needAddr =
           !taller &&
           (conServidor
-              ? ref.watch(direccionParaPedirProvider) == null
+              ? ref.watch(
+                      r.repetida
+                          ? direccionParaSolicitudProvider(true)
+                          : direccionParaPedirProvider,
+                    ) ==
+                    null
               : maq.user.addr.isEmpty && r.addr.trim().length < 5);
       b.addAll([
         h1('¿Cuándo te queda bien?'),
@@ -430,7 +468,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
           stack([
             labT('¿Dónde?'),
             if (conServidor)
-              const DireccionAlPedirReal()
+              DireccionAlPedirReal(exigirEleccion: r.repetida)
             else if (maq.user.addr.isNotEmpty)
               CardK(
                 child: Row(
@@ -473,7 +511,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
             labT('Tu solicitud'),
             T('«${r.desc}»'),
             sMut(
-              '${c.name} · ${taller ? 'En taller' : 'A domicilio'} · ${r.day == 0 ? 'Hoy' : '${d.$3} ${d.$2}'}, ${s.$3}${r.photos.isNotEmpty ? ' · ${r.photos.length} foto${r.photos.length > 1 ? 's' : ''}' : ''}',
+              '${c.name} · ${taller ? 'En taller' : 'A domicilio'} · ${d == null ? 'Elige el día' : (r.day == 0 ? 'Hoy' : '${d.$3} ${d.$2}')}, ${s.$3}${r.photos.isNotEmpty ? ' · ${r.photos.length} foto${r.photos.length > 1 ? 's' : ''}' : ''}',
             ),
             if (pr != null)
               ChoiceK(
@@ -504,7 +542,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
         if (_errorEnvio != null) NoteK('red', 'help', _errorEnvio!),
         BtnK(
           _enviando ? 'Enviando…' : 'Enviar solicitud',
-          needAddr ? null : _enviar,
+          needAddr || d == null ? null : _enviar,
           icon: 'send',
           busy: _enviando,
         ),
@@ -1298,6 +1336,15 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                           : textos.solicitudVencidaDetalle,
                     ),
                   ],
+                  if (s.oficioClave case final clave?
+                      when s.puedeVolverAPedir &&
+                          (s.estado == EstadoSolicitud.cancelada ||
+                              s.estado == EstadoSolicitud.vencida) &&
+                          cats.containsKey(clave))
+                    BtnK(
+                      textos.solicitudVolverAPedir,
+                      () => volverAPedir(context, ref, s),
+                    ),
                   if (puedeCancelar && vence != null)
                     Text(switch (Vencimiento(
                       venceEn: vence,

@@ -177,6 +177,7 @@ class Solicitud {
   int day = 1, slot = 0;
   String addr = '';
   bool also = false;
+  bool repetida = false;
 }
 
 class AsisMsg {
