@@ -20,6 +20,9 @@ abstract interface class ServicioNotificaciones {
 
   /// Carga de la notificación que abrió la app cerrada, si la hubo.
   Future<Map<String, Object?>?> toqueInicial();
+
+  /// Cargas que llegan con la app en primer plano (spec 024, R-07).
+  Stream<Map<String, Object?>> get enPrimerPlano;
 }
 
 /// Servicio por defecto: sin notificaciones (no hay adaptador real todavía).
@@ -37,6 +40,9 @@ class ServicioNotificacionesNoDisponible implements ServicioNotificaciones {
 
   @override
   Future<Map<String, Object?>?> toqueInicial() async => null;
+
+  @override
+  Stream<Map<String, Object?>> get enPrimerPlano => const Stream.empty();
 }
 
 final servicioNotificacionesProvider = Provider<ServicioNotificaciones>(

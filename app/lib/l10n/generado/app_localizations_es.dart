@@ -3699,4 +3699,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioTuZonaCambiar => 'Cambiar zona';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'Tienes una solicitud nueva';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Revísala y cotiza antes de que venza.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'Recibiste una cotización';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Ábrela para compararla.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'Te eligieron para un trabajo';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo =>
+      'Revisa el día y la hora de la visita.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo =>
+      'Todavía no hay técnicos disponibles';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Tu solicitud sigue abierta. Revisa el detalle.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo =>
+      'Una solicitud que cotizaste venció';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo => 'El cliente no eligió a tiempo.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'Tienes un mensaje nuevo';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Ábrelo en Knock.';
+
+  @override
+  String get avisoVer => 'Ver';
 }

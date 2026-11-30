@@ -63,6 +63,16 @@ void main() {
       );
     });
 
+    test('R-07 pasa los mensajes recibidos en primer plano', () async {
+      final fuente = FuenteFcmFalsa();
+      final servicio = ServicioNotificacionesFcm(fuente);
+      final recibida = servicio.enPrimerPlano.first;
+
+      fuente.recibir({'tipo': 'mensajes'});
+
+      expect(await recibida, {'tipo': 'mensajes'});
+    });
+
     test('CA_012_02 borrar invalida el identificador en FCM', () async {
       final fuente = FuenteFcmFalsa();
       await ServicioNotificacionesFcm(fuente).borrarIdentificador();

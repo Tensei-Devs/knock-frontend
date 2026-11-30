@@ -3351,5 +3351,57 @@
   "zonaNoGuardada": "No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».",
   "@zonaNoGuardada": {"description": "Zona (spec 017): No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no»."},
   "inicioTuZonaCambiar": "Cambiar zona",
-  "@inicioTuZonaCambiar": {"description": "Zona (spec 017): Cambiar zona"}
+  "@inicioTuZonaCambiar": {"description": "Zona (spec 017): Cambiar zona"},
+  "avisoSolicitudNuevaTitulo": "Tienes una solicitud nueva",
+  "@avisoSolicitudNuevaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudNuevaCuerpo": "Revísala y cotiza antes de que venza.",
+  "@avisoSolicitudNuevaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionNuevaTitulo": "Recibiste una cotización",
+  "@avisoCotizacionNuevaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionNuevaCuerpo": "Ábrela para compararla.",
+  "@avisoCotizacionNuevaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionAceptadaTitulo": "Te eligieron para un trabajo",
+  "@avisoCotizacionAceptadaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionAceptadaCuerpo": "Revisa el día y la hora de la visita.",
+  "@avisoCotizacionAceptadaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudSinTecnicosTitulo": "Todavía no hay técnicos disponibles",
+  "@avisoSolicitudSinTecnicosTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudSinTecnicosCuerpo": "Tu solicitud sigue abierta. Revisa el detalle.",
+  "@avisoSolicitudSinTecnicosCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionVencidaTitulo": "Una solicitud que cotizaste venció",
+  "@avisoCotizacionVencidaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionVencidaCuerpo": "El cliente no eligió a tiempo.",
+  "@avisoCotizacionVencidaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoMensajeNuevoTitulo": "Tienes un mensaje nuevo",
+  "@avisoMensajeNuevoTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoMensajeNuevoCuerpo": "Ábrelo en Knock.",
+  "@avisoMensajeNuevoCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoVer": "Ver",
+  "@avisoVer": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  }
 }
