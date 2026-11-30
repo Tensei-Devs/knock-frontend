@@ -2123,6 +2123,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesVisitaNoDisponible => 'Esa visita ya no está disponible.';
 
   @override
+  String get opinionesResponder => 'Responder';
+
+  @override
+  String get opinionesRespuestaCampo => 'Tu respuesta';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publicar respuesta';
+
+  @override
+  String get opinionesRespuestaPublicada => 'Publicamos tu respuesta.';
+
+  @override
   String get cuentaPendientesCargando => 'Revisando lo que tienes pendiente…';
 
   @override

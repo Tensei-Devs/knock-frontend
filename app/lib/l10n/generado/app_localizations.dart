@@ -3638,6 +3638,30 @@ abstract class AppLocalizations {
   /// **'Esa visita ya no está disponible.'**
   String get opinionesVisitaNoDisponible;
 
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Responder'**
+  String get opinionesResponder;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta'**
+  String get opinionesRespuestaCampo;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar respuesta'**
+  String get opinionesRespuestaPublicar;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicamos tu respuesta.'**
+  String get opinionesRespuestaPublicada;
+
   /// No description provided for @cuentaPendientesCargando.
   ///
   /// In es, this message translates to:
