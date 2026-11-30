@@ -252,9 +252,14 @@ class _Resultados extends ConsumerWidget {
         .watch(busquedaControllerProvider(coloniaId))
         .when(
           loading: () => sMut(l.busquedaCargando),
-          // `colonia_not_found`: hay que elegir la zona otra vez (CA-17).
+          // `colonia_not_found`: se ofrece elegir la zona otra vez (CA-17).
+          // La colonia ya estaba elegida, así que además se dice que la
+          // búsqueda no salió: elegir la misma no basta si falla el servidor.
           error: (error, _) => error is OpcionNoDisponibleFailure
-              ? _SinZona(alElegirZona)
+              ? stack([
+                  _Error(l.busquedaNoDisponible, control.reintentar),
+                  _SinZona(alElegirZona),
+                ], gap: 12)
               : _Error(_textoDeFalla(l, error), control.reintentar),
           data: (pagina) => pagina == null
               ? sMut(l.busquedaCargando)
