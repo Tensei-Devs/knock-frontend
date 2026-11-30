@@ -4,6 +4,8 @@
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/fachada_maqueta.dart'
+    show PantallasMaqueta;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -45,19 +47,7 @@ Future<void> _cerrarConDatos(
 void main() {
   prepararPruebasDeMaqueta();
 
-  tearDown(() {
-    final inicial = UserData();
-    maq.user
-      ..name = inicial.name
-      ..first = inicial.first
-      ..col = inicial.col
-      ..cp = inicial.cp
-      ..addr = inicial.addr
-      ..photoPath = inicial.photoPath;
-    maq.pv.me
-      ..registered = false
-      ..name = '';
-  });
+  tearDown(PantallasMaqueta.olvidarCuenta);
 
   testWidgets('CA_026_26 al cerrar la sesión no quedan nombre, colonia ni '
       'registro de técnico de la cuenta', (tester) async {
