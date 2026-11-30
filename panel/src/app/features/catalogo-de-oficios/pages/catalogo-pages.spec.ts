@@ -1,7 +1,7 @@
 import { TEXTS } from '../../../core/i18n/texts';
 import { EN } from '../../../../locale/en';
 import { API, fail, http } from '../../../../testing/panel-testing';
-import { Screen } from '../../../../testing/screen';
+import { expectNoTraces, Screen } from '../../../../testing/screen';
 import { EsperaPage } from './espera-page';
 import { OficiosPage } from './oficios-page';
 import { PedidosPage } from './pedidos-page';
@@ -172,14 +172,7 @@ describe('catálogo de oficios', () => {
   });
 
   it('CA_044_23 no guarda ni registra nada en el navegador', async () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    const log = vi.spyOn(console, 'log');
-    await listed();
-
-    expect(setItem).not.toHaveBeenCalled();
-    expect(log).not.toHaveBeenCalled();
-    setItem.mockRestore();
-    log.mockRestore();
+    await expectNoTraces(listed);
   });
 });
 

@@ -5,8 +5,21 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router } from '@angular/router';
 import axe from 'axe-core';
+import { expect, vi } from 'vitest';
 import { Permission } from '../app/core/auth/permiso';
 import { openTestSession, panelTestProviders, settle } from './panel-testing';
+
+/** Comprueba que una tarea no deja nada en el almacenamiento del navegador ni en la consola. */
+export async function expectNoTraces(task: () => Promise<void>): Promise<void> {
+  const setItem = vi.spyOn(Storage.prototype, 'setItem');
+  const log = vi.spyOn(console, 'log');
+  await task();
+
+  expect(setItem).not.toHaveBeenCalled();
+  expect(log).not.toHaveBeenCalled();
+  setItem.mockRestore();
+  log.mockRestore();
+}
 
 export class Screen<T> {
   readonly navigate: string[] = [];
