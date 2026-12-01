@@ -1,5 +1,3 @@
-import 'package:app/core/validacion/formateadores.dart';
-
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -14,6 +12,7 @@ import 'package:app/features/maqueta/solicitudes_reales.dart'
     show coloniaIdDeLaPersona;
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
+import 'package:app/core/widgets/campo_de_busqueda.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -97,25 +96,18 @@ class _BusquedaRealState extends ConsumerState<BusquedaReal> {
     return Pg(
       title: l.busquedaTitulo,
       body: stack([
-        Semantics(
-          label: l.busquedaEtiqueta,
-          child: TextField(
-            controller: _texto,
-            autofocus: widget.enfocar,
-            maxLength: largoMaximoBusqueda,
-            inputFormatters: formateadoresDeTexto(largoMaximoBusqueda),
-            textInputAction: TextInputAction.search,
-            onChanged: (v) {
-              control.escribir(v);
-              setState(() {});
-            },
-            onSubmitted: control.buscarYa,
-            decoration: InputDecoration(
-              hintText: l.busquedaPlaceholder,
-              prefixIcon: const Icon(Icons.search),
-              counterText: l.busquedaContador(_texto.text.length),
-            ),
-          ),
+        CampoDeBusqueda(
+          controller: _texto,
+          largoMaximo: largoMaximoBusqueda,
+          etiqueta: l.busquedaEtiqueta,
+          ayuda: l.busquedaPlaceholder,
+          contador: l.busquedaContador(_texto.text.length),
+          enfocar: widget.enfocar,
+          alEscribir: (v) {
+            control.escribir(v);
+            setState(() {});
+          },
+          alEnviar: control.buscarYa,
         ),
         chipsWrap([
           ChipK(

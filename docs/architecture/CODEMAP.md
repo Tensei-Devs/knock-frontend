@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-01T17:54:14Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T18:05:31Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -54,7 +54,7 @@
 | `validacion` | core | 5 | 4 | 18 |
 | `verificacion` | -, data, domain, presentation | 17 | 33 | 28 |
 | `visita` | -, data, domain, presentation | 15 | 25 | 26 |
-| `widgets` | core | 7 | 8 | 10 |
+| `widgets` | core | 8 | 9 | 11 |
 
 ## Tipos con el mismo nombre en varios lugares
 
@@ -298,7 +298,7 @@
 - `app/lib/features/busqueda/presentation/busqueda_controller.dart` — class `ConsultaBusqueda`, class `ConsultaBusquedaNotifier`, class `BusquedaController`
   - `build()`:34, `escribir()`:42, `buscarYa()`:48, `filtrarOficio()`:59, `soloVerificados()`:65, `build()`:87, `reintentar()`:104, `cursorDe()`:107, `pedirPagina()`:110, `unirPaginas()`:119, `verMas()`:130
 - `app/lib/features/busqueda/presentation/busqueda_screen.dart` — class `BusquedaScreen`, class `_BusquedaScreenState`, class `_SinZona`, class `_ResultadosView`, class `_ErrorView`, class `_PaginaView`, class `_BotonVerMas`, class `_BotonVerMasState`
-  - `initState()`:31, `dispose()`:40, `build()`:56, `build()`:179, `build()`:211, `build()`:262, `build()`:301, `build()`:443
+  - `initState()`:31, `dispose()`:40, `build()`:56, `build()`:172, `build()`:204, `build()`:255, `build()`:294, `build()`:436
 - `app/lib/features/busqueda/presentation/tarjeta_experto.dart` — class `TarjetaExperto`
   - `build()`:20
 
@@ -672,7 +672,7 @@
 - `app/lib/features/maqueta/boton_conversacion.dart` — class `BotonConversacion`, class `_BotonConversacionState`
   - `build()`:83
 - `app/lib/features/maqueta/busqueda_real.dart` — class `BusquedaReal`, class `_BusquedaRealState`, class `_SinZona`, class `_Error`, class `_Sugerencias`, class `_Resultados`, class `_Experto`
-  - `initState()`:58, `dispose()`:64, `build()`:91, `stack()`:153, `build()`:172, `build()`:188, `build()`:206, `build()`:253, `stack()`:284, `build()`:356
+  - `initState()`:57, `dispose()`:63, `build()`:90, `stack()`:145, `build()`:164, `build()`:180, `build()`:198, `build()`:245, `stack()`:276, `build()`:348
 - `app/lib/features/maqueta/campo_buscar.dart` — class `CampoBuscarK`
   - `build()`:18
 - `app/lib/features/maqueta/carga_k.dart` — enum `TipoCarga`, class `CargaK`, class `MensajesRotativos`, class `_MensajesRotativosState`, class `ExitoK`, class `_ExitoKState`
@@ -1466,6 +1466,8 @@
 
 - `app/lib/core/widgets/aviso_en_app.dart` — —
   - `avisoEnApp()`:5
+- `app/lib/core/widgets/campo_de_busqueda.dart` — class `CampoDeBusqueda`
+  - `build()`:33
 - `app/lib/core/widgets/estado_knock.dart` — class `EstadoKnock`
   - `build()`:25
 - `app/lib/core/widgets/fila_knock.dart` — class `GrupoDeFilas`, class `FilaKnock`
