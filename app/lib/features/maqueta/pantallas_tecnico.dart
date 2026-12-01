@@ -1,3 +1,4 @@
+import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/validacion/limites.dart';
 import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/core/validacion/validadores.dart';
@@ -327,6 +328,10 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
   /// piden el celular ni los servicios (esta ruta no los recibe).
   bool get _real => ref.read(solicitudesRealesActivasProvider);
 
+  /// Hay `KNOCK_API_URL` válida: los números y códigos de demostración de la
+  /// maqueta dejan de actuar (KNOCK-288).
+  bool get _conApi => ref.read(apiConfiguradaProvider);
+
   Map<String, String> _errors() {
     final e = <String, String>{};
     final n = clean(name.text);
@@ -369,8 +374,8 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
     }
     final d = digits(phone.text);
     setState(() => sending = true);
-    // Errores de demostración de la maqueta (siempre, con o sin sesión).
-    if (d == '7710000000' || (d == '7719999999' && !failOnce)) {
+    // Errores de demostración de la maqueta: solo sin API configurada.
+    if (!_conApi && (d == '7710000000' || (d == '7719999999' && !failOnce))) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
       if (!mounted) return;
       setState(() {
@@ -421,7 +426,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
       setState(() => codeErr = 'Demasiados intentos. Pide un código nuevo.');
       return;
     }
-    if (c == '000000') {
+    if (!_conApi && c == '000000') {
       setState(() {
         tries++;
         codeErr = tries >= 3
@@ -441,7 +446,16 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
         return;
       }
     }
-    await _create();
+    // La verificación ya canjeó la sesión: con API se crea el técnico en el
+    // servidor (`POST /tecnicos`), el mismo camino que con sesión previa.
+    if (_real) {
+      // Si el alta falla, se vuelve al formulario: ya hay sesión y el botón
+      // reintenta el alta sin pedir otro código.
+      setState(() => step = 'form');
+      await _createReal();
+    } else {
+      await _create();
+    }
   }
 
   Future<void> _create() async {
@@ -584,7 +598,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
             maxLen: 6,
             center: true,
             err: codeErr.isEmpty ? null : codeErr,
-            help: 'En esta demostración sirve cualquier código de 6 números. El 000000 simula un código incorrecto.',
+            help: _conApi ? null : 'En esta demostración sirve cualquier código de 6 números. El 000000 simula un código incorrecto.',
             onChanged: (_) => setState(() {}),
             onSubmit: (_) => _verify(),
           ),
@@ -598,12 +612,24 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
                   serverErr = '';
                 }),
               ),
-              LinkK('Reenviar código', () {
+              LinkK('Reenviar código', () async {
                 code.clear();
                 setState(() {
                   codeErr = '';
                   tries = 0;
                 });
+                if (_conApi && !hayCuenta(context)) {
+                  final ok = await ref
+                      .read(entradaControllerProvider.notifier)
+                      .reenviar();
+                  if (!mounted) return;
+                  if (!ok) {
+                    setState(
+                      () => codeErr = 'No pudimos enviar el código por SMS. Revisa tu conexión e intenta de nuevo.',
+                    );
+                    return;
+                  }
+                }
                 maq.toast('Te mandamos un código nuevo');
               }),
             ],

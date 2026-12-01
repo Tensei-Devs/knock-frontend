@@ -14,6 +14,12 @@ import 'package:knock_api/api.dart';
 /// URL base cruda de la API. Las pruebas la reemplazan con `overrideWithValue`.
 final urlApiProvider = Provider<String>((ref) => urlApiDefinida);
 
+/// Si hay una `KNOCK_API_URL` válida (con o sin sesión). La maqueta la usa
+/// para no aceptar datos de demostración cuando hay servidor (KNOCK-288).
+final apiConfiguradaProvider = Provider<bool>(
+  (ref) => normalizarUrlApi(ref.watch(urlApiProvider)) != null,
+);
+
 /// La salida a la red, con App Check si está encendido (spec 050). Lo cierra
 /// [transporteHttpProvider].
 final clienteDeRedProvider = Provider<http.Client>(
