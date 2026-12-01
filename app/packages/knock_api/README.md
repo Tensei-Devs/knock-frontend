@@ -72,6 +72,7 @@ Class | Method | HTTP request | Description
 *AdminTradesApi* | [**apiVversionAdminOficiosPost**](doc//AdminTradesApi.md#apivversionadminoficiospost) | **POST** /api/v{version}/admin/oficios | Alta de un oficio (OFI-04): 201 con el oficio creado. La clave repetida responde 409 `trade_key_taken`; un cuerpo ilegible, 400; un valor inválido, 422. La auditoría del panel se escribe en la misma transacción que el oficio (bandeja de salida) y llega a Identidad después, con reintentos.
 *AdminVerificacionesApi* | [**apiVversionAdminVerificacionesGet**](doc//AdminVerificacionesApi.md#apivversionadminverificacionesget) | **GET** /api/v{version}/admin/verificaciones | VER-03: la cola, de la más antigua a la más reciente, con cursor. Sin fotos ni datos personales.
 *AdminVerificacionesApi* | [**apiVversionAdminVerificacionesIdDecisionPost**](doc//AdminVerificacionesApi.md#apivversionadminverificacionesiddecisionpost) | **POST** /api/v{version}/admin/verificaciones/{id}/decision | VER-05: aprueba o rechaza con motivo; destruye la llave de las fotos (identidad) o cambia el número (recuperación). 404, 409 `verification_already_decided`, 503 `audit_unavailable`.
+*AdminVerificacionesApi* | [**apiVversionAdminVerificacionesIdFotosTipoGet**](doc//AdminVerificacionesApi.md#apivversionadminverificacionesidfotostipoget) | **GET** /api/v{version}/admin/verificaciones/{id}/fotos/{tipo} | VER-06: una foto descifrada, con el enlace firmado de VER-04. Responde la imagen (`image/jpeg` o `image/png`) solo en memoria, sin caché ni cabeceras que la dejen en disco, y registra quién la vio antes de descifrarla. 403 `photo_link_invalid`; 404 `verification_not_found` o `photo_not_found`; 410 `photo_link_expired` o `photos_destroyed`; 503 `audit_unavailable` o `photos_unavailable`.
 *AdminVerificacionesApi* | [**apiVversionAdminVerificacionesIdGet**](doc//AdminVerificacionesApi.md#apivversionadminverificacionesidget) | **GET** /api/v{version}/admin/verificaciones/{id} | VER-04: abre una verificación; entrega enlaces de 5 minutos a las fotos y registra quién los abrió. 404 `verification_not_found`; 410 `photos_destroyed`.
 *AmpliarApi* | [**apiVversionSolicitudesIdAmpliarPost**](doc//AmpliarApi.md#apivversionsolicitudesidampliarpost) | **POST** /api/v{version}/solicitudes/{id}/ampliar | 
 *ArrivalApi* | [**apiVversionVisitasIdLlegadaPost**](doc//ArrivalApi.md#apivversionvisitasidllegadapost) | **POST** /api/v{version}/visitas/{id}/llegada | El técnico elegido confirma que llegó. Código incorrecto: 422 `wrong_code` con `intentosRestantes`; al tercero la visita queda bloqueada. Estados no válidos responden 409 con `outside_window`, `code_used`, `code_expired`, `visit_locked`, `visit_cancelled`, `visit_not_active` o `visit_without_code`.
@@ -87,6 +88,9 @@ Class | Method | HTTP request | Description
 *AvisosApi* | [**apiVversionAvisosLeidosPost**](doc//AvisosApi.md#apivversionavisosleidospost) | **POST** /api/v{version}/avisos/leidos | Marca como leídos todos los avisos de quien llama y solo los suyos.
 *AvisosApi* | [**apiVversionAvisosNoLeidosContadorGet**](doc//AvisosApi.md#apivversionavisosnoleidoscontadorget) | **GET** /api/v{version}/avisos/no-leidos/contador | Cantidad de avisos sin leer, hasta 99; no se cachea.
 *BandejaApi* | [**apiVversionTecnicosMeSolicitudesGet**](doc//BandejaApi.md#apivversiontecnicosmesolicitudesget) | **GET** /api/v{version}/tecnicos/me/solicitudes | 
+*BloqueosApi* | [**apiVversionMeBloqueosBloqueoIdDelete**](doc//BloqueosApi.md#apivversionmebloqueosbloqueoiddelete) | **DELETE** /api/v{version}/me/bloqueos/{bloqueoId} | Quita un bloqueo propio por su identificador opaco (spec 066).
+*BloqueosApi* | [**apiVversionMeBloqueosConversacionesConversacionIdPost**](doc//BloqueosApi.md#apivversionmebloqueosconversacionesconversacionidpost) | **POST** /api/v{version}/me/bloqueos/conversaciones/{conversacionId} | Crea un bloqueo para la contraparte de la conversación (spec 066).
+*BloqueosApi* | [**apiVversionMeBloqueosConversacionesGet**](doc//BloqueosApi.md#apivversionmebloqueosconversacionesget) | **GET** /api/v{version}/me/bloqueos/conversaciones | Lista los bloqueos de chat propios sin datos de la contraparte (spec 066).
 *BloqueosApi* | [**apiVversionMeBloqueosGet**](doc//BloqueosApi.md#apivversionmebloqueosget) | **GET** /api/v{version}/me/bloqueos | A quién tiene bloqueado quien llama, de lo más reciente a lo más antiguo, con paginación por cursor y solo con identificador, nombre público y fecha.
 *BloqueosApi* | [**apiVversionUsuariosIdBloqueoDelete**](doc//BloqueosApi.md#apivversionusuariosidbloqueodelete) | **DELETE** /api/v{version}/usuarios/{id}/bloqueo | Quita el bloqueo («Deshacer»). 204; 404 `block_not_found` si no había.
 *BloqueosApi* | [**apiVversionUsuariosIdBloqueoPost**](doc//BloqueosApi.md#apivversionusuariosidbloqueopost) | **POST** /api/v{version}/usuarios/{id}/bloqueo | Bloquea a la persona de la ruta. 201; 404 `user_not_found`; 409 `already_blocked`; 422 si es uno mismo o el identificador no es válido.
@@ -132,8 +136,11 @@ Class | Method | HTTP request | Description
 *InternalOpinionModeratedApi* | [**apiVversionInternoOpinionesModeradasPost**](doc//InternalOpinionModeratedApi.md#apivversioninternoopinionesmoderadaspost) | **POST** /api/v{version}/interno/opiniones-moderadas | 
 *InternalPanelPermissionApi* | [**apiVversionInternoPermisosDelPanelPost**](doc//InternalPanelPermissionApi.md#apivversioninternopermisosdelpanelpost) | **POST** /api/v{version}/interno/permisos-del-panel | 
 *InternalTechnicianHiddenApi* | [**apiVversionInternoTecnicosOcultadosPost**](doc//InternalTechnicianHiddenApi.md#apivversioninternotecnicosocultadospost) | **POST** /api/v{version}/interno/tecnicos-ocultados | 
+*InternalTechnicianRegisteredApi* | [**apiVversionInternoTecnicosRegistradosPost**](doc//InternalTechnicianRegisteredApi.md#apivversioninternotecnicosregistradospost) | **POST** /api/v{version}/interno/tecnicos-registrados | 
 *InternalTradeChangedApi* | [**apiVversionInternoCambiosDeOficioPost**](doc//InternalTradeChangedApi.md#apivversioninternocambiosdeoficiopost) | **POST** /api/v{version}/interno/cambios-de-oficio | 
 *InternoAvisosApi* | [**apiVversionInternoAvisosPost**](doc//InternoAvisosApi.md#apivversioninternoavisospost) | **POST** /api/v{version}/interno/avisos | Recibe el evento de un servicio emisor y responde 202, también si ya lo recibió. 401 con token inválido o vencido; 403 `service_not_allowed` si el emisor no tiene el tipo en `permisos`; 422 con un tipo o cuerpo fuera del catálogo.
+*InternoContraparteApi* | [**apiVversionInternoConversacionesConversacionIdContraparteGet**](doc//InternoContraparteApi.md#apivversioninternoconversacionesconversacionidcontraparteget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/contraparte | 
+*InternoTextoApi* | [**apiVversionInternoConversacionesConversacionIdTextoGet**](doc//InternoTextoApi.md#apivversioninternoconversacionesconversacionidtextoget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/texto | 200 con los mensajes; 401 sin credencial válida; 403 `service_not_allowed` si el emisor no es Mercado, falta el permiso o la persona; 404 uniforme.
 *KnockIdentityApiApi* | [**healthGet**](doc//KnockIdentityApiApi.md#healthget) | **GET** /health | 
 *LecturaApi* | [**apiVversionConversacionesIdLeidoPost**](doc//LecturaApi.md#apivversionconversacionesidleidopost) | **POST** /api/v{version}/conversaciones/{id}/leido | Marca como leído hasta `hasta` (acotado al último mensaje). Repetirlo o mandar una fecha anterior responde 204 sin cambios.
 *LecturaApi* | [**apiVversionConversacionesIdMensajesGet**](doc//LecturaApi.md#apivversionconversacionesidmensajesget) | **GET** /api/v{version}/conversaciones/{id}/mensajes | Los mensajes de la conversación del más reciente al más antiguo, con paginación por cursor (`limit` de 1 a 50, 30 por omisión).
@@ -186,6 +193,7 @@ Class | Method | HTTP request | Description
 *SolicitudesApi* | [**apiVversionSolicitudesGet**](doc//SolicitudesApi.md#apivversionsolicitudesget) | **GET** /api/v{version}/solicitudes | Solicitudes del `sub` del token, las activas primero y cada grupo de la más reciente a la más antigua, con paginación por cursor.
 *SolicitudesApi* | [**apiVversionSolicitudesIdGet**](doc//SolicitudesApi.md#apivversionsolicitudesidget) | **GET** /api/v{version}/solicitudes/{id} | Detalle: vista del cliente dueño, o vista acotada del técnico elegible o que ya cotizó. Cualquier otra persona recibe 404.
 *SolicitudesApi* | [**apiVversionSolicitudesPost**](doc//SolicitudesApi.md#apivversionsolicitudespost) | **POST** /api/v{version}/solicitudes | Crea la solicitud en estado `enviada` y con `venceEn` a 48 h.
+*SugerenciaOficioApi* | [**apiVversionAsistenteSugerenciaOficioPost**](doc//SugerenciaOficioApi.md#apivversionasistentesugerenciaoficiopost) | **POST** /api/v{version}/asistente/sugerencia-oficio | Hasta tres oficios sugeridos: `azure_vision` (modelo preentrenado de Azure más reglas) o `sinonimos` (reglas).
 *SuspensionAppealApi* | [**apiVversionSuspensionApelacionGet**](doc//SuspensionAppealApi.md#apivversionsuspensionapelacionget) | **GET** /api/v{version}/suspension/apelacion | Estado de la apelación (R-09). 200 con estado y fechas; 401; 404 uniforme; 429.
 *SuspensionAppealApi* | [**apiVversionSuspensionApelacionPost**](doc//SuspensionAppealApi.md#apivversionsuspensionapelacionpost) | **POST** /api/v{version}/suspension/apelacion | Presenta la apelación de la suspensión vigente (R-01 a R-05). 200 con el estado; 401, 404 uniforme, 409 `appeal_not_allowed`.
 *TecnicosApi* | [**apiVversionTecnicosAutocompletarGet**](doc//TecnicosApi.md#apivversiontecnicosautocompletarget) | **GET** /api/v{version}/tecnicos/autocompletar | Sugerencias de oficios y negocios mientras se escribe (TEC-03): hasta 8, públicas y sin registrar el texto.
@@ -258,12 +266,16 @@ Class | Method | HTTP request | Description
  - [CancelRequestResponse](doc//CancelRequestResponse.md)
  - [CancelVisitBody](doc//CancelVisitBody.md)
  - [CancelVisitResponse](doc//CancelVisitResponse.md)
+ - [ChatBlockCreated](doc//ChatBlockCreated.md)
+ - [ChatBlockedItem](doc//ChatBlockedItem.md)
+ - [ChatBlockedPage](doc//ChatBlockedPage.md)
  - [ChooseQuoteBody](doc//ChooseQuoteBody.md)
  - [ChosenTechnician](doc//ChosenTechnician.md)
  - [ClientAbsentResponse](doc//ClientAbsentResponse.md)
  - [ConfirmPhoneChangeRequest](doc//ConfirmPhoneChangeRequest.md)
  - [ConsentResponse](doc//ConsentResponse.md)
  - [Contraparte](doc//Contraparte.md)
+ - [ContraparteInterna](doc//ContraparteInterna.md)
  - [ConversacionBody](doc//ConversacionBody.md)
  - [ConversacionExportada](doc//ConversacionExportada.md)
  - [ConversacionItem](doc//ConversacionItem.md)
@@ -316,6 +328,7 @@ Class | Method | HTTP request | Description
  - [MapGroup](doc//MapGroup.md)
  - [MapResponse](doc//MapResponse.md)
  - [MarketReference](doc//MarketReference.md)
+ - [MensajeParaAsistente](doc//MensajeParaAsistente.md)
  - [MensajePropioExportado](doc//MensajePropioExportado.md)
  - [MensajeResponse](doc//MensajeResponse.md)
  - [MensajeView](doc//MensajeView.md)
@@ -336,6 +349,7 @@ Class | Method | HTTP request | Description
  - [NoticePreferencesResponse](doc//NoticePreferencesResponse.md)
  - [NoticeResponse](doc//NoticeResponse.md)
  - [OficioResponse](doc//OficioResponse.md)
+ - [OficioSugeridoResponse](doc//OficioSugeridoResponse.md)
  - [OpinionModeratedEventBody](doc//OpinionModeratedEventBody.md)
  - [PanelAccesoResponse](doc//PanelAccesoResponse.md)
  - [PanelActivacionRequest](doc//PanelActivacionRequest.md)
@@ -396,6 +410,8 @@ Class | Method | HTTP request | Description
  - [SessionListItemResponse](doc//SessionListItemResponse.md)
  - [SessionResponse](doc//SessionResponse.md)
  - [SubidaImagenResponse](doc//SubidaImagenResponse.md)
+ - [SugerenciaOficioBody](doc//SugerenciaOficioBody.md)
+ - [SugerenciaOficioResponse](doc//SugerenciaOficioResponse.md)
  - [Suggestion](doc//Suggestion.md)
  - [SuspensionAppealBody](doc//SuspensionAppealBody.md)
  - [SuspensionAppealView](doc//SuspensionAppealView.md)
@@ -405,10 +421,12 @@ Class | Method | HTTP request | Description
  - [TechnicianProfileBody](doc//TechnicianProfileBody.md)
  - [TechnicianProfileDetail](doc//TechnicianProfileDetail.md)
  - [TechnicianProfileResponse](doc//TechnicianProfileResponse.md)
+ - [TechnicianRegisteredEventBody](doc//TechnicianRegisteredEventBody.md)
  - [TechnicianResponse](doc//TechnicianResponse.md)
  - [TechnicianService](doc//TechnicianService.md)
  - [TechnicianServiceList](doc//TechnicianServiceList.md)
  - [TecnicoPublicoConversacion](doc//TecnicoPublicoConversacion.md)
+ - [TextoDeConversacionInterno](doc//TextoDeConversacionInterno.md)
  - [TimeRangeDto](doc//TimeRangeDto.md)
  - [TrabajoClient](doc//TrabajoClient.md)
  - [TrabajoFinishedItem](doc//TrabajoFinishedItem.md)
