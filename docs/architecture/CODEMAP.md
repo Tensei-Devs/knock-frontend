@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T23:10:36Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T04:22:05Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -30,7 +30,7 @@
 | `l10n` | - | 3 | 4 | 239 |
 | `layout` | core | 2 | 2 | 2 |
 | `locale` | - | 2 | 1 | 0 |
-| `maqueta` | - | 76 | 365 | 665 |
+| `maqueta` | - | 76 | 365 | 666 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 19 | 32 | 52 |
@@ -651,7 +651,7 @@
 **-**
 
 - `app/lib/features/maqueta/actividad_real.dart` — class `MensajeDeServicio`, class `AvisoDeMensajes`, class `ErrorDeSolicitudes`, class `PieDeActividad`, class `AlLlegarAlFinal`
-  - `tarjetaReal()`:25, `build()`:147, `build()`:205, `build()`:229, `build()`:265, `build()`:297
+  - `tarjetaReal()`:25, `build()`:164, `build()`:222, `build()`:246, `build()`:282, `build()`:314
 - `app/lib/features/maqueta/agenda_real.dart` — class `AgendaReal`
   - `build()`:23
 - `app/lib/features/maqueta/ampliar_real.dart` — class `AmpliarSolicitudReal`, enum `_Paso`, class `_AmpliarState`
@@ -695,7 +695,7 @@
 - `app/lib/features/maqueta/detalle_oficio_real.dart` — class `FrasesDelOficio`
   - `build()`:31, `pedirOficioNuevo()`:70
 - `app/lib/features/maqueta/direcciones_reales.dart` — class `DireccionesReales`, class `DireccionAlPedirReal`, class `_FormularioDireccion`, class `_FormularioState`, class `_Eliminar`, class `_EliminarState`
-  - `build()`:60, `build()`:121, `PantallaSensible()`:125, `editarDireccion()`:152, `dispose()`:184, `build()`:230, `build()`:306
+  - `build()`:60, `build()`:123, `PantallaSensible()`:129, `editarDireccion()`:156, `dispose()`:188, `build()`:234, `build()`:310
 - `app/lib/features/maqueta/disponible_hoy_real.dart` — class `DisponibleHoyReal`, class `_DisponibleHoyState`
   - `build()`:44
 - `app/lib/features/maqueta/eliminar_real.dart` — class `PendientesReales`, class `EliminarCuentaReal`, class `_EliminarCuentaRealState`, class `AvisoDeEliminacionReal`, class `EliminadaReal`
@@ -708,7 +708,7 @@
 - `app/lib/features/maqueta/envio_de_visita.dart` — mixin `EnvioDeVisita`, class `ErrorDeCargaDeVisita`
   - `build()`:60
 - `app/lib/features/maqueta/estado.dart` — class `Quote`, class `Adjust`, class `Resched`, class `Job`, enum `CargaReal`, class `Msg`, class `Notif`, class `Contacto`, class `Casa`, class `Solicitud`, class `AsisMsg`, class `Asis`, class `UserData`, class `MaquetaEstado`, class `AvisoToast`
-  - `qTope()`:47, `fijarOficios()`:255, `fijarSolicitudesReales()`:271, `refresh()`:279, `cargarTelefono()`:287, `guardarTelefono()`:293, `olvidarTelefono()`:299, `dispose()`:305, `after()`:312, `toast()`:323, `job()`:327, `notif()`:337, `results()`:347, `convIds()`:366, `accepted()`:370, `toggleSave()`:375, `openChat()`:380, `sendMsg()`:385, `block()`:408, `unblock()`:413, `startReq()`:419, `sendReq()`:438, `agregarSolicitudReal()`:479, `startClientQuotes()`:485, `reach()`:496 …
+  - `qTope()`:47, `fijarOficios()`:256, `fijarSolicitudesReales()`:272, `refresh()`:280, `cargarTelefono()`:288, `guardarTelefono()`:294, `olvidarTelefono()`:300, `dispose()`:306, `after()`:313, `toast()`:324, `job()`:328, `notif()`:338, `results()`:348, `convIds()`:367, `accepted()`:371, `toggleSave()`:376, `openChat()`:381, `sendMsg()`:386, `block()`:409, `unblock()`:414, `startReq()`:420, `sendReq()`:439, `agregarSolicitudReal()`:480, `startClientQuotes()`:486, `reach()`:497 …
 - `app/lib/features/maqueta/explorar_maqueta.dart` — class `ExplorarMaqueta`
   - `build()`:29
 - `app/lib/features/maqueta/explorar_real.dart` — class `ExplorarReal`, class `_SinTrabajos`, class `_Aviso`, class `_Seccion`, class `_Fila`, class `_Servicio`, class `_Fotos`, class `_Tecnico`
@@ -752,7 +752,7 @@
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
   - `hoja()`:46, `build()`:69, `MaqBuilder()`:81, `build()`:358, `editarDatos()`:364, `FieldK()`:432, `BtnK()`:464, `AlDesmontar()`:478, `cambiarNumero()`:500, `e()`:521, `phone()`:522, `build()`:863, `build()`:929, `Pg()`:952, `CardK()`:972, `build()`:1017, `build()`:1148, `build()`:1213, `build()`:1394, `build()`:1465, `build()`:1523, `MaqBuilder()`:1525, `build()`:1657, `dispose()`:1779, `build()`:1785 …
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
-  - `initState()`:92, `dispose()`:100, `build()`:157, `FieldK()`:454, `build()`:534, `step()`:540, `stateK0()`:657, `widenBlock()`:683, `initState()`:742, `dispose()`:767, `showModalBottomSheet()`:780, `TextButton()`:972, `FilledButton()`:977, `build()`:1568, `CardK()`:1602, `BtnK()`:1721
+  - `volverAPedir()`:71, `initState()`:124, `dispose()`:132, `build()`:189, `FieldK()`:492, `build()`:572, `step()`:578, `stateK0()`:695, `widenBlock()`:721, `initState()`:780, `dispose()`:805, `showModalBottomSheet()`:818, `TextButton()`:1010, `FilledButton()`:1015, `build()`:1615, `CardK()`:1649, `BtnK()`:1768
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
   - `registrarRutasTecnico()`:47, `dispose()`:165, `clean()`:244, `advErrors()`:246, `initState()`:295, `dispose()`:302, `build()`:538, `openVerif()`:913, `privacyCard()`:934, `BtnK()`:1115, `build()`:1140, `initState()`:1272, `dispose()`:1278, `build()`:1284, `build()`:1427, `build()`:1516, `visitCard()`:1610, `BtnK()`:1678, `reqCard()`:1835, `workFab()`:1886, `Positioned()`:1893, `build()`:1955, `verifRow()`:1967, `build()`:2270, `build()`:2370 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
