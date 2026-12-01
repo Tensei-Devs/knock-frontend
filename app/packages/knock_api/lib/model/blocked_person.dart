@@ -12,6 +12,7 @@ class BlockedPerson {
     required this.usuarioId,
     required this.nombre,
     required this.bloqueadoEn,
+    required this.bloqueoId,
   });
 
   String usuarioId;
@@ -20,26 +21,31 @@ class BlockedPerson {
 
   DateTime bloqueadoEn;
 
+  String bloqueoId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is BlockedPerson &&
     other.usuarioId == usuarioId &&
     other.nombre == nombre &&
-    other.bloqueadoEn == bloqueadoEn;
+    other.bloqueadoEn == bloqueadoEn &&
+    other.bloqueoId == bloqueoId;
 
   @override
   int get hashCode =>
     (usuarioId.hashCode) +
     (nombre.hashCode) +
-    (bloqueadoEn.hashCode);
+    (bloqueadoEn.hashCode) +
+    (bloqueoId.hashCode);
 
   @override
-  String toString() => 'BlockedPerson[usuarioId=$usuarioId, nombre=$nombre, bloqueadoEn=$bloqueadoEn]';
+  String toString() => 'BlockedPerson[usuarioId=$usuarioId, nombre=$nombre, bloqueadoEn=$bloqueadoEn, bloqueoId=$bloqueoId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'usuarioId'] = this.usuarioId;
       json[r'nombre'] = this.nombre;
       json[r'bloqueadoEn'] = this.bloqueadoEn.toUtc().toIso8601String();
+      json[r'bloqueoId'] = this.bloqueoId;
     return json;
   }
 
@@ -59,6 +65,8 @@ class BlockedPerson {
         assert(json[r'nombre'] != null, 'Required key "BlockedPerson[nombre]" has a null value in JSON.');
         assert(json.containsKey(r'bloqueadoEn'), 'Required key "BlockedPerson[bloqueadoEn]" is missing from JSON.');
         assert(json[r'bloqueadoEn'] != null, 'Required key "BlockedPerson[bloqueadoEn]" has a null value in JSON.');
+        assert(json.containsKey(r'bloqueoId'), 'Required key "BlockedPerson[bloqueoId]" is missing from JSON.');
+        assert(json[r'bloqueoId'] != null, 'Required key "BlockedPerson[bloqueoId]" has a null value in JSON.');
         return true;
       }());
 
@@ -66,6 +74,7 @@ class BlockedPerson {
         usuarioId: mapValueOfType<String>(json, r'usuarioId')!,
         nombre: mapValueOfType<String>(json, r'nombre')!,
         bloqueadoEn: mapDateTime(json, r'bloqueadoEn', r'')!,
+        bloqueoId: mapValueOfType<String>(json, r'bloqueoId')!,
       );
     }
     return null;
@@ -115,6 +124,7 @@ class BlockedPerson {
     'usuarioId',
     'nombre',
     'bloqueadoEn',
+    'bloqueoId',
   };
 }
 
