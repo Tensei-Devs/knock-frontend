@@ -3431,11 +3431,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sugerenciaOficioAvisoTitulo =>
-      '¿Enviar tu foto a un servicio de Azure?';
+      '¿Usar tu foto para sugerirte el oficio?';
 
   @override
   String get sugerenciaOficioAvisoTexto =>
-      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
+      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de inteligencia artificial de Microsoft (Azure) que la analiza fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
 
   @override
   String get sugerenciaOficioEnviar => 'Enviar la foto';
@@ -3445,7 +3445,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sugerenciaOficioRotuloAzure =>
-      'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.';
+      'Sugerencia automática a partir de tu foto, hecha con inteligencia artificial de Microsoft. Puede equivocarse; tú eliges.';
 
   @override
   String get sugerenciaOficioRotuloReglas =>

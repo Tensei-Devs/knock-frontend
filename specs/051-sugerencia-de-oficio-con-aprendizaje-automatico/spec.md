@@ -64,10 +64,10 @@ Nada nuevo se guarda en el teléfono. La sugerencia, el `archivoId` y el consent
 | Situación | Español | Inglés |
 |---|---|---|
 | Botón | Sugerir oficio con mi foto | Suggest a trade from my photo |
-| Título del aviso | ¿Enviar tu foto a un servicio de Azure? | Send your photo to an Azure service? |
-| Cuerpo del aviso | Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto. | To suggest a trade, Knock will send this photo to a Microsoft Azure image analysis service that processes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this. |
+| Título del aviso | ¿Usar tu foto para sugerirte el oficio? | Use your photo to suggest the trade? |
+| Cuerpo del aviso | Para sugerirte un oficio, Knock enviará esta foto a un servicio de inteligencia artificial de Microsoft (Azure) que la analiza fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto. | To suggest a trade, Knock will send this photo to a Microsoft (Azure) artificial intelligence service that analyzes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this. |
 | Acciones del aviso | Enviar la foto · No enviar | Send the photo · Don’t send |
-| Rótulo `azure_vision` | Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges. | Automatic suggestion from your photo, by an Azure artificial intelligence service. It can be wrong; you choose. |
+| Rótulo `azure_vision` | Sugerencia automática a partir de tu foto, hecha con inteligencia artificial de Microsoft. Puede equivocarse; tú eliges. | Automatic suggestion from your photo, made with Microsoft artificial intelligence. It can be wrong; you choose. |
 | Rótulo `sinonimos` | Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges. | Matches the words in your description. It is not an analysis of your photo. You choose. |
 | `sin_sugerencia` | No estamos seguros. Elige el oficio que mejor describa tu problema. | We’re not sure. Choose the trade that best describes your problem. |
 | `404 photo_not_found` | No pudimos usar esa foto. Prueba con otra o elige el oficio. | We couldn’t use that photo. Try another or choose the trade. |
@@ -118,8 +118,16 @@ CA-01 a CA-13 con pruebas en verde, CI en verde, revisión de una persona, backe
 - **E-02:** Mientras tanto `SUGERENCIA_OFICIO` sigue apagado por omisión (CA-01) y no hay paso «No sé cuál».
 - **Nota de hecho:** D-01 dice «sin ellas no se escribe código», y el código de la app ya existe con el interruptor apagado (Memoria, 2026-11-28). Quien aprueba lo acepta al firmar o lo pide retirar.
 
+## Nota de enmienda (2026-12-01, redacción del aviso de la foto)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-12-01 (redacción del aviso)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta.
+- **Motivo:** en pruebas con un teléfono real, el título «¿Enviar tu foto a un servicio de Azure?» no se entiende para quien no conoce el nombre del proveedor.
+- **Cambio:** el título, el cuerpo del aviso y el rótulo `azure_vision` (§ de textos) dicen «inteligencia artificial de Microsoft (Azure)» y explican para qué se usa la foto. Se conserva lo que exige el aviso de privacidad: se menciona al proveedor, el análisis ocurre fuera de México, solo se envía si la persona acepta y no se guarda para esto.
+- **Sin cambio:** botón, acciones, condiciones de envío, contrato y rótulos `sinonimos` y `sin_sugerencia`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (redacción del aviso) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
