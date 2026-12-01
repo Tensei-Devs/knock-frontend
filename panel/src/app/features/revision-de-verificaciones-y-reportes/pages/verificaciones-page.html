@@ -25,7 +25,9 @@
         <ng-container matColumnDef="estado">
           <th mat-header-cell *matHeaderCellDef>{{ t.revision.estado }}</th>
           <td mat-cell *matCellDef="let item">
-            {{ t.revision.valores[item.estado] || item.estado }}
+            <span class="chip" [attr.data-estado]="item.estado">{{
+              t.revision.valores[item.estado] || item.estado
+            }}</span>
           </td>
         </ng-container>
         <ng-container matColumnDef="id">

@@ -4,6 +4,10 @@ form {
   align-items: flex-start;
   gap: 0.5rem;
   max-width: 36rem;
+  padding: 1rem 1.25rem;
+  background: var(--k-card);
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius);
 }
 
 mat-form-field {
@@ -20,6 +24,6 @@ mat-radio-button {
   margin-right: 0.75rem;
 }
 
-.error {
-  color: var(--mat-sys-error);
+div[aria-live] {
+  width: 100%;
 }
