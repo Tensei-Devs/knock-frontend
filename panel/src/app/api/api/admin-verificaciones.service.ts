@@ -233,6 +233,95 @@ export class AdminVerificacionesService extends BaseService {
     }
 
     /**
+     * VER-06: una foto descifrada, con el enlace firmado de VER-04. Responde la imagen (&#x60;image/jpeg&#x60; o &#x60;image/png&#x60;) solo en memoria, sin caché ni cabeceras que la dejen en disco, y registra quién la vio antes de descifrarla. 403 &#x60;photo_link_invalid&#x60;; 404 &#x60;verification_not_found&#x60; o &#x60;photo_not_found&#x60;; 410 &#x60;photo_link_expired&#x60; o &#x60;photos_destroyed&#x60;; 503 &#x60;audit_unavailable&#x60; o &#x60;photos_unavailable&#x60;.
+     * @endpoint get /api/v{version}/admin/verificaciones/{id}/fotos/{tipo}
+     * @param id
+     * @param tipo ine_frente, ine_reverso or selfie, as listed by the verification.
+     * @param version
+     * @param vence Expiry of the link, in Unix seconds, as given by the verification.
+     * @param firma Signature of the link, as given by the verification.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public apiVversionAdminVerificacionesIdFotosTipoGet(id: string, tipo: string, version: string, vence?: number, firma?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg' | 'image/png' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
+    public apiVversionAdminVerificacionesIdFotosTipoGet(id: string, tipo: string, version: string, vence?: number, firma?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg' | 'image/png' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
+    public apiVversionAdminVerificacionesIdFotosTipoGet(id: string, tipo: string, version: string, vence?: number, firma?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg' | 'image/png' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public apiVversionAdminVerificacionesIdFotosTipoGet(id: string, tipo: string, version: string, vence?: number, firma?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'image/jpeg' | 'image/png' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling apiVversionAdminVerificacionesIdFotosTipoGet.');
+        }
+        if (tipo === null || tipo === undefined) {
+            throw new Error('Required parameter tipo was null or undefined when calling apiVversionAdminVerificacionesIdFotosTipoGet.');
+        }
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling apiVversionAdminVerificacionesIdFotosTipoGet.');
+        }
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'vence',
+            <any>vence,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'firma',
+            <any>firma,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'image/jpeg',
+            'image/png',
+            'application/problem+json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({name: "version", value: version, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/admin/verificaciones/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/fotos/${this.configuration.encodeParam({name: "tipo", value: tipo, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<string>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * VER-04: abre una verificación; entrega enlaces de 5 minutos a las fotos y registra quién los abrió. 404 &#x60;verification_not_found&#x60;; 410 &#x60;photos_destroyed&#x60;.
      * @endpoint get /api/v{version}/admin/verificaciones/{id}
      * @param id
