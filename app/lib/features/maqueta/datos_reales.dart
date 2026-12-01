@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -186,6 +188,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         if (actual != null) sMut(actual),
         FieldK(
           label: textos.zonaCodigoPostal,
+          tipo: TipoCampo.codigoPostal,
           c: _cp,
           keyboard: TextInputType.number,
           maxLen: 5,

@@ -3438,11 +3438,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sugerenciaOficioAvisoTitulo =>
-      '¿Enviar tu foto a un servicio de Azure?';
+      '¿Usar tu foto para sugerirte el oficio?';
 
   @override
   String get sugerenciaOficioAvisoTexto =>
-      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
+      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de inteligencia artificial de Microsoft (Azure) que la analiza fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
 
   @override
   String get sugerenciaOficioEnviar => 'Enviar la foto';
@@ -3452,7 +3452,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sugerenciaOficioRotuloAzure =>
-      'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.';
+      'Sugerencia automática a partir de tu foto, hecha con inteligencia artificial de Microsoft. Puede equivocarse; tú eliges.';
 
   @override
   String get sugerenciaOficioRotuloReglas =>
@@ -3782,4 +3782,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get previaSinTecnicos => 'Aún no hay técnicos en tu zona';
+
+  @override
+  String get validacionObligatorio =>
+      'Este dato es obligatorio. Escríbelo para continuar.';
+
+  @override
+  String validacionLimite(int max) {
+    return 'Máximo $max caracteres. Acorta el texto.';
+  }
+
+  @override
+  String validacionLimiteAlcanzado(int max) {
+    return 'Llegaste al máximo de $max caracteres.';
+  }
+
+  @override
+  String get validacionSoloNumeros =>
+      'Escribe solo números, sin letras ni símbolos.';
+
+  @override
+  String get validacionCelular =>
+      'Escribe los 10 números de tu celular, sin espacios ni letras.';
+
+  @override
+  String get validacionCodigo => 'Escribe los 6 números del código.';
+
+  @override
+  String get validacionCodigoPostal =>
+      'Escribe los 5 números de tu código postal.';
+
+  @override
+  String get validacionCorreo =>
+      'Escribe un correo válido, como nombre@correo.com.';
+
+  @override
+  String get validacionNombre =>
+      'Usa solo letras, espacios, apóstrofo, guion o punto.';
+
+  @override
+  String get validacionMonto => 'Escribe un monto mayor a cero, solo números.';
+
+  @override
+  String get validacionHora => 'Escribe la hora como 09:30 (de 00:00 a 23:59).';
+
+  @override
+  String get validacionCaracteres =>
+      'Quita los caracteres especiales que no se pueden usar.';
+
+  @override
+  String get validacionCompletaParaEnviar =>
+      'Completa los datos marcados para poder enviar.';
 }

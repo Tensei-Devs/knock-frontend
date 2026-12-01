@@ -1,3 +1,6 @@
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/formateadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/config/asistente_ia.dart';
@@ -156,7 +159,11 @@ Widget _campo(
   controller: c,
   minLines: lineas,
   maxLines: lineas == 1 ? 1 : 10,
-  maxLength: maximo,
+  maxLength: maximo ?? limiteTextoLargo,
+  inputFormatters: formateadoresDeTexto(
+    maximo ?? limiteTextoLargo,
+    multilinea: lineas > 1,
+  ),
   decoration: InputDecoration(
     labelText: etiqueta,
     border: const OutlineInputBorder(),

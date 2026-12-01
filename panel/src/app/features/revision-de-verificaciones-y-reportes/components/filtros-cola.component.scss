@@ -4,3 +4,8 @@ form {
   align-items: center;
   gap: 0.75rem;
 }
+
+.error {
+  color: var(--mat-sys-error);
+  margin: 0;
+}

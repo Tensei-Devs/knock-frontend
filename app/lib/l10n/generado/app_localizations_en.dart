@@ -3431,11 +3431,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sugerenciaOficioAvisoTitulo =>
-      'Send your photo to an Azure service?';
+      'Use your photo to suggest the trade?';
 
   @override
   String get sugerenciaOficioAvisoTexto =>
-      'To suggest a trade, Knock will send this photo to a Microsoft Azure image analysis service that processes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
+      'To suggest a trade, Knock will send this photo to a Microsoft (Azure) artificial intelligence service that analyzes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
 
   @override
   String get sugerenciaOficioEnviar => 'Send the photo';
@@ -3445,7 +3445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sugerenciaOficioRotuloAzure =>
-      'Automatic suggestion from your photo, by an Azure artificial intelligence service. It can be wrong; you choose.';
+      'Automatic suggestion from your photo, made with Microsoft artificial intelligence. It can be wrong; you choose.';
 
   @override
   String get sugerenciaOficioRotuloReglas =>
@@ -3775,4 +3775,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previaSinTecnicos => 'There are no pros in your area yet';
+
+  @override
+  String get validacionObligatorio =>
+      'This field is required. Fill it in to continue.';
+
+  @override
+  String validacionLimite(int max) {
+    return 'At most $max characters. Shorten the text.';
+  }
+
+  @override
+  String validacionLimiteAlcanzado(int max) {
+    return 'You reached the $max-character limit.';
+  }
+
+  @override
+  String get validacionSoloNumeros =>
+      'Type numbers only, no letters or symbols.';
+
+  @override
+  String get validacionCelular =>
+      'Enter your 10-digit phone number, with no spaces or letters.';
+
+  @override
+  String get validacionCodigo => 'Enter the 6-digit code.';
+
+  @override
+  String get validacionCodigoPostal => 'Enter your 5-digit postal code.';
+
+  @override
+  String get validacionCorreo => 'Enter a valid email, like name@mail.com.';
+
+  @override
+  String get validacionNombre =>
+      'Use only letters, spaces, apostrophe, hyphen or period.';
+
+  @override
+  String get validacionMonto =>
+      'Enter an amount greater than zero, numbers only.';
+
+  @override
+  String get validacionHora => 'Enter the time like 09:30 (00:00 to 23:59).';
+
+  @override
+  String get validacionCaracteres =>
+      'Remove the special characters that can\'t be used.';
+
+  @override
+  String get validacionCompletaParaEnviar =>
+      'Fill in the marked fields to be able to send.';
 }

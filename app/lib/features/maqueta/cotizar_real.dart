@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -263,6 +265,7 @@ class _EnvioState extends ConsumerState<_Envio> {
       if (_errores.contains(CampoCotizacion.dia)) sMut(t.cotizarErrorDia),
       FieldK(
         label: t.cotizarHora,
+        tipo: TipoCampo.hora,
         c: _hora,
         keyboard: TextInputType.datetime,
         maxLen: 5,
@@ -297,6 +300,7 @@ class _EnvioState extends ConsumerState<_Envio> {
   }) => FieldK(
     key: ValueKey(campo),
     label: etiqueta,
+    tipo: TipoCampo.monto,
     help: ayuda,
     c: c,
     keyboard: TextInputType.number,

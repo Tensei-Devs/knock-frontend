@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/actividad/actividad.dart'
@@ -422,6 +423,7 @@ void editarDatos(BuildContext context) {
         ),
         FieldK(
           label: 'Nombre',
+          tipo: TipoCampo.nombre,
           c: name,
           err: err && !okN ? 'Escribe tu nombre (solo letras)' : null,
           onChanged: (_) => set(() {}),
@@ -524,8 +526,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
             label: label,
             c: c,
             hint: hint,
-            keyboard: TextInputType.number,
-            maxLen: 12,
+            tipo: TipoCampo.celular,
             prefix: const PhoneCc(),
             err: e(),
             onChanged: (v) => set(() {}),
@@ -595,6 +596,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
             rich('Lo mandamos por SMS al **+52 $nphone**.', w: FontWeight.w400),
             FieldK(
               label: 'Código de 6 números',
+              tipo: TipoCampo.codigo,
               c: cCode,
               hint: '••••••',
               keyboard: TextInputType.number,
@@ -1800,6 +1802,7 @@ class _Eliminar2State extends ConsumerState<Eliminar2Screen> {
         if (sent)
           FieldK(
             label: 'Escribe el código que te enviamos por SMS',
+            tipo: TipoCampo.codigo,
             c: _c,
             hint: '••••••',
             keyboard: TextInputType.number,
