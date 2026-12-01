@@ -3431,11 +3431,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sugerenciaOficioAvisoTitulo =>
-      'Send your photo to an Azure service?';
+      'Use your photo to suggest the trade?';
 
   @override
   String get sugerenciaOficioAvisoTexto =>
-      'To suggest a trade, Knock will send this photo to a Microsoft Azure image analysis service that processes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
+      'To suggest a trade, Knock will send this photo to a Microsoft (Azure) artificial intelligence service that analyzes it outside Mexico. It is only sent if you accept now and Knock doesn’t keep it for this.';
 
   @override
   String get sugerenciaOficioEnviar => 'Send the photo';
@@ -3445,7 +3445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sugerenciaOficioRotuloAzure =>
-      'Automatic suggestion from your photo, by an Azure artificial intelligence service. It can be wrong; you choose.';
+      'Automatic suggestion from your photo, made with Microsoft artificial intelligence. It can be wrong; you choose.';
 
   @override
   String get sugerenciaOficioRotuloReglas =>

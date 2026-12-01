@@ -5945,13 +5945,13 @@ abstract class AppLocalizations {
   /// No description provided for @sugerenciaOficioAvisoTitulo.
   ///
   /// In es, this message translates to:
-  /// **'¿Enviar tu foto a un servicio de Azure?'**
+  /// **'¿Usar tu foto para sugerirte el oficio?'**
   String get sugerenciaOficioAvisoTitulo;
 
   /// No description provided for @sugerenciaOficioAvisoTexto.
   ///
   /// In es, this message translates to:
-  /// **'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.'**
+  /// **'Para sugerirte un oficio, Knock enviará esta foto a un servicio de inteligencia artificial de Microsoft (Azure) que la analiza fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.'**
   String get sugerenciaOficioAvisoTexto;
 
   /// No description provided for @sugerenciaOficioEnviar.
@@ -5969,7 +5969,7 @@ abstract class AppLocalizations {
   /// No description provided for @sugerenciaOficioRotuloAzure.
   ///
   /// In es, this message translates to:
-  /// **'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.'**
+  /// **'Sugerencia automática a partir de tu foto, hecha con inteligencia artificial de Microsoft. Puede equivocarse; tú eliges.'**
   String get sugerenciaOficioRotuloAzure;
 
   /// No description provided for @sugerenciaOficioRotuloReglas.
