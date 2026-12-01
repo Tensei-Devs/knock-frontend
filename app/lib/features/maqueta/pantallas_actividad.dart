@@ -32,12 +32,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 /// Logo de Knock (icono y letras).
 class Marca extends StatelessWidget {
   const Marca({super.key});
@@ -470,7 +464,7 @@ Widget marcoDeTarjeta(
               color: c.bg,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icn(_catIcon(c.id)), color: c.fg),
+            child: Icon(icn(iconoDeOficio(c.id)), color: c.fg),
           ),
           Expanded(
             child: Column(

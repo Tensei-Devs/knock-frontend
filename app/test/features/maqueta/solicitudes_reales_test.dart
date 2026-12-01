@@ -12,6 +12,7 @@ import 'package:app/features/actividad/domain/cotizacion.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/regla_cancelacion.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
+import 'package:app/features/maqueta/datos.dart' show cats, iconoDeOficio;
 import 'package:app/features/maqueta/estado.dart' show CargaReal, Job, maq;
 import 'package:app/features/maqueta/pantallas_actividad.dart'
     show VisitaMaqueta;
@@ -153,7 +154,7 @@ void main() {
             jobDeSolicitud(
               _solicitud(estado: e, oficio: oficio),
               catalogo: catalogo,
-            )!.status;
+            ).status;
         expect(estado(EstadoSolicitud.enviada), 'enviada');
         expect(estado(EstadoSolicitud.cotizando), 'cotizando');
         expect(estado(EstadoSolicitud.citaConfirmada), 'visita');
@@ -183,11 +184,16 @@ void main() {
       expect(job.pref, contains('en la tarde'));
     });
 
-    test('CA_045_10 un oficio que la maqueta no sabe dibujar se omite', () {
-      expect(
-        jobDeSolicitud(_solicitud(oficio: 'Jardinería'), catalogo: const {}),
-        isNull,
+    test('CA_045_E04 un oficio que la maqueta no dibuja se muestra con el '
+        'nombre del servidor y el icono por defecto', () {
+      addTearDown(cats.limpiarDinamicos);
+      final job = jobDeSolicitud(
+        _solicitud(oficio: 'Jardinería'),
+        catalogo: const {},
       );
+      expect(job.title, 'Jardinería');
+      expect(cats[job.cat]!.short, 'Jardinería');
+      expect(iconoDeOficio(job.cat), 'wrench');
     });
 
     test('CA_045_10 la clave del detalle manda sobre el nombre', () {
@@ -195,7 +201,7 @@ void main() {
         jobDeSolicitud(
           _solicitud(oficio: 'Fontanería', oficioClave: 'plo'),
           catalogo: const {},
-        )!.cat,
+        ).cat,
         'plo',
       );
     });

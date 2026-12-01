@@ -330,9 +330,7 @@ class ShellMaqueta extends ConsumerWidget {
     if (!real) return maq.pv.nuevasN;
     if (!ref.watch(esTecnicoProvider)) return 0;
     final pagina = ref.watch(solicitudesRecibidasProvider).value;
-    return pagina == null
-        ? 0
-        : pagina.items.where((s) => !s.yaCotizo).length;
+    return pagina == null ? 0 : pagina.items.where((s) => !s.yaCotizo).length;
   }
 
   @override
@@ -442,8 +440,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     );
   }
 
-  /// Convierte las solicitudes en [Job] reales; las de un oficio que la
-  /// maqueta no sabe dibujar se omiten.
+  /// Convierte las solicitudes en [Job] reales, de cualquier oficio.
   void _aplicarSolicitudes(AsyncValue<List<act.Solicitud>> estado) {
     final catalogo = {
       for (final o
@@ -453,7 +450,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     final List<Job>? reales = estado.hasValue
         ? [
             for (final s in estado.requireValue)
-              ?jobDeSolicitud(s, catalogo: catalogo),
+              jobDeSolicitud(s, catalogo: catalogo),
           ]
         : null;
     final error = estado.hasError && !estado.hasValue;
@@ -471,7 +468,13 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     final ids = estado.hasValue
         ? [
             for (final o in estado.requireValue)
-              if (cats.containsKey(o.clave)) o.clave,
+              cats
+                  .registrar(
+                    o.clave,
+                    o.nombre,
+                    taller: o.modalidad == Modalidad.taller,
+                  )
+                  .id,
           ]
         : null;
     final error = estado.hasError && !estado.hasValue;

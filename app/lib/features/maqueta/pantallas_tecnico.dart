@@ -42,12 +42,6 @@ TecEstado get pv => maq.pv;
 /// `true` mientras la pantalla «Estamos revisando» está abierta.
 bool pendienteAbierta = false;
 
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 void registrarRutasTecnico(GoRouter router) {
   pv.irChat = (cid, rid) => router.push(RT.chat(cid, rid));
   pv.irA = (d) => router.go(d == 'reputacion' ? '/cuenta' : '/trabajo');
@@ -125,7 +119,7 @@ Widget tradesBlock(
             minH: 62,
             onTap: () => toggle(k),
             title: cats[k]!.name,
-            leading: Icon(icn(_catIcon(k))),
+            leading: Icon(icn(iconoDeOficio(k))),
           ),
       ], gap: 8),
     ),
@@ -2381,7 +2375,7 @@ class AgendaEnMapaBloque extends StatelessWidget {
         GroupK([
           for (final r in nuevas)
             LiK(
-              _catIcon(r.cat),
+              iconoDeOficio(r.cat),
               r.titulo,
               sub: '${r.zona} · ${r.hace}',
               onTap: () {

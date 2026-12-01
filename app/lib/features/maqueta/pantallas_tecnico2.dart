@@ -20,12 +20,6 @@ import 'package:app/features/maqueta/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 // ------------------------------------------------------------ cotización con IA
 
 class CotizarScreen extends StatefulWidget {
@@ -143,7 +137,7 @@ class _CotizarState extends State<CotizarScreen> {
             Row(
               spacing: 6,
               children: [
-                Pill(cats[r.cat]!.short, icon: _catIcon(r.cat)),
+                Pill(cats[r.cat]!.short, icon: iconoDeOficio(r.cat)),
                 Pill(
                   pv.me.how == 'taller' ? 'En tu taller' : 'A domicilio',
                   kind: 'gray',
