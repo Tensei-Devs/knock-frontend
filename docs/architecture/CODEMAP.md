@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-01T07:09:41Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T16:59:42Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -624,7 +624,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:6521, `isSupported()`:6526, `shouldReload()`:6530, `lookupAppLocalizations()`:6533
+  - `of()`:70, `load()`:6533, `isSupported()`:6538, `shouldReload()`:6542, `lookupAppLocalizations()`:6545
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:108, `citaTope()`:113, `solicitudVenceEnHoras()`:169, `solicitudVenceEl()`:180, `busquedaContador()`:200, `busquedaBuscamos()`:217, `busquedaSinResultadosOficio()`:234, `busquedaTotal()`:255, `busquedaEspera()`:273, `busquedaCalificacion()`:278, `busquedaDistancia()`:283, `busquedaVerificado()`:288, `entradaAceptoAviso()`:559, `entradaCodigoEnviadoA()`:622, `entradaReenviarEn()`:636, `solicitudPasoDeTotal()`:739, `solicitudFotos()`:772, `solicitudFotoEtiqueta()`:790 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -695,7 +695,7 @@
 - `app/lib/features/maqueta/detalle_oficio_real.dart` — class `FrasesDelOficio`
   - `build()`:31, `pedirOficioNuevo()`:70
 - `app/lib/features/maqueta/direcciones_reales.dart` — class `DireccionesReales`, class `DireccionAlPedirReal`, class `_FormularioDireccion`, class `_FormularioState`, class `_Eliminar`, class `_EliminarState`
-  - `build()`:60, `build()`:123, `PantallaSensible()`:129, `editarDireccion()`:156, `dispose()`:188, `build()`:234, `build()`:310
+  - `build()`:60, `build()`:123, `PantallaSensible()`:129, `editarDireccion()`:156, `dispose()`:192, `build()`:242, `build()`:326
 - `app/lib/features/maqueta/disponible_hoy_real.dart` — class `DisponibleHoyReal`, class `_DisponibleHoyState`
   - `build()`:44
 - `app/lib/features/maqueta/eliminar_real.dart` — class `PendientesReales`, class `EliminarCuentaReal`, class `_EliminarCuentaRealState`, class `AvisoDeEliminacionReal`, class `EliminadaReal`

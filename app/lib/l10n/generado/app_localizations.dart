@@ -4208,6 +4208,18 @@ abstract class AppLocalizations {
   /// **'Calle y número'**
   String get direccionesCalle;
 
+  /// No description provided for @direccionesColoniaCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Colonia'**
+  String get direccionesColoniaCampo;
+
+  /// No description provided for @direccionesColoniaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu colonia: sin ella no se puede guardar la dirección.'**
+  String get direccionesColoniaAyuda;
+
   /// No description provided for @direccionesReferencias.
   ///
   /// In es, this message translates to:
