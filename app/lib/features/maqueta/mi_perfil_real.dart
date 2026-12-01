@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/horarios_reales.dart';
+import 'package:app/features/maqueta/oficios_reales.dart';
 import 'package:app/features/maqueta/servicios_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/tecnico/tecnico.dart';
@@ -84,6 +86,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
     ..descripcion = _descripcion.text
     ..direccionTaller = _direccion.text;
 
+  void _alternarOficio(String clave) {
+    final oficios = _edicion.oficios;
+    _edicion.oficios = oficios.contains(clave)
+        ? [...oficios.where((o) => o != clave)]
+        : [...oficios, clave];
+  }
+
   Future<void> _guardar() async {
     setState(() => _intento = true);
     final edicion = _leida();
@@ -118,6 +127,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     }
 
     final p = widget.perfil;
+    final errorDeOficios = errores[CampoPerfil.oficios];
     return stack([
       FieldK(
         label: 'Tu nombre completo',
@@ -125,6 +135,20 @@ class _FormularioState extends ConsumerState<_Formulario> {
         maxLen: 80,
         err: errores[CampoPerfil.nombre],
         onChanged: alCambiar,
+      ),
+      MaqBuilder(
+        (context) => stack([
+          bT(AppLocalizations.of(context).tecnicosTusOficios),
+          if (maq.oficios.isEmpty) const EstadoDeOficios(),
+          for (final clave in maq.oficios)
+            ChoiceK(
+              on: _edicion.oficios.contains(clave),
+              check: true,
+              onTap: () => setState(() => _alternarOficio(clave)),
+              title: cats[clave]!.name,
+            ),
+          if (errorDeOficios != null) NoteK('red', 'help', errorDeOficios),
+        ], gap: 8),
       ),
       FieldK(
         label: 'Nombre de tu negocio',
@@ -176,10 +200,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         err: errores[CampoPerfil.descripcion],
         onChanged: alCambiar,
       ),
-      sMut(
-        'Tus oficios y tu foto se cambian después; aquí no se tocan.',
-        size: 13,
-      ),
+      sMut('Tu foto se cambia después; aquí no se toca.', size: 13),
       BtnK('Guardar cambios', () => unawaited(_guardar()), busy: _guardando),
     ], gap: 14);
   }

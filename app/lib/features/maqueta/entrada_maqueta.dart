@@ -50,14 +50,12 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
   // La colonia, el código postal y el municipio salen del servidor (spec 017,
   // R-05): la app no decide la cobertura. `opciones` son las colonias de ese
   // código postal, para cambiarla.
-  // `ejemplo` marca una zona de «Explorar de todos modos»: sirve para mirar,
-  // no es la colonia de la persona y no se guarda.
-  ({String col, String cp, String muni, bool out, bool approx, bool ejemplo})?
-  zone;
+  ({String col, String cp, String muni})? zone;
   List<String> opciones = const [];
+  List<Colonia> coloniasDeZona = const [];
 
   /// La colonia confirmada, que viaja en `PUT /me` (spec 017, R-06).
-  ZonaDelPerfil? confirmada;
+  Colonia? confirmada;
   bool zonaSinGuardar = false;
   bool zbusy = false, cpOpen = false;
   String zerr = '';
@@ -172,14 +170,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         }
         final c = r.colonias.first;
         opciones = [for (final x in r.colonias) x.nombre];
-        zone = (
-          col: c.nombre,
-          cp: c.cp,
-          muni: c.municipio,
-          out: false,
-          approx: false,
-          ejemplo: false,
-        );
+        coloniasDeZona = r.colonias;
+        zone = (col: c.nombre, cp: c.cp, muni: c.municipio);
       });
     } on Failure catch (e) {
       if (!mounted) return;
@@ -224,11 +216,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       zbusy = true;
     });
     double? lat, lng;
-    final sim = maq.ubicacionSimulada;
-    if (sim != null) {
-      lat = sim.lat;
-      lng = sim.lng;
-    } else {
+    {
       // Aviso previo y, con «Ahora no», se queda el código postal (R-06, R-07).
       final r = await ubicarConAviso(
         ref.read(ubicacionRepositoryProvider),
@@ -258,14 +246,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         final c = r.colonia;
         if (r.enCobertura && c != null) {
           opciones = [c.nombre];
-          zone = (
-            col: c.nombre,
-            cp: c.cp,
-            muni: c.municipio,
-            out: false,
-            approx: false,
-            ejemplo: false,
-          );
+          coloniasDeZona = [c];
+          zone = (col: c.nombre, cp: c.cp, muni: c.municipio);
         } else {
           // Por ubicación no hay código postal escrito: no se registra la
           // lista de espera (R-08); solo se ofrece escribirlo.
@@ -289,9 +271,11 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
     });
     final nm = _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     final zona = confirmada;
-    final err = await ref
-        .read(perfilControllerProvider.notifier)
-        .guardarNombre(nm, zona: zona);
+    // Con colonia confirmada también queda en `knock.zona` (R-10).
+    final perfil = ref.read(perfilControllerProvider.notifier);
+    final err = zona == null
+        ? await perfil.guardarNombre(nm)
+        : await perfil.guardarZonaElegida(nm, zona);
     if (!mounted) return;
     // Con colonia, un rechazo (422) es de la colonia (spec 017, CA-E01): se
     // vuelve a elegirla o se sigue con «Ahora no».
@@ -563,7 +547,10 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
     } else if (step == 'zone') {
       final cpOk = RegExp(r'^\d{5}$').hasMatch(digits(_cp.text));
       final z = zone;
-      body = [head('¿Dónde buscas expertos?')];
+      body = [
+        head('¿Dónde buscas expertos?'),
+        sMut(AppLocalizations.of(context).zonaAtribucion),
+      ];
       if (z != null) {
         body.addAll([
           CardK(
@@ -580,15 +567,6 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
                   ),
                 ],
               ),
-              if (z.out)
-                T(
-                  'Estás fuera de Tula de Allende. Por ahora la maqueta te muestra expertos de ejemplo de esta ciudad.',
-                  size: 14,
-                  w: FontWeight.w800,
-                  color: k.amberInk,
-                )
-              else if (z.approx)
-                sMut('Zona aproximada por tu código postal. Puedes ajustarla.'),
             ], gap: 6),
           ),
           stack([
@@ -598,16 +576,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
                 ChipK(
                   c,
                   on: z.col == c,
-                  onTap: () => setState(
-                    () => zone = (
-                      col: c,
-                      cp: z.cp,
-                      muni: z.muni,
-                      out: z.out,
-                      approx: z.approx,
-                      ejemplo: z.ejemplo,
-                    ),
-                  ),
+                  onTap: () =>
+                      setState(() => zone = (col: c, cp: z.cp, muni: z.muni)),
                 ),
             ]),
           ], gap: 8),
@@ -618,9 +588,9 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             maq.user.col = z.col;
             maq.user.cp = z.cp;
             setState(() {
-              confirmada = z.ejemplo
-                  ? null
-                  : (colonia: z.col, codigoPostal: z.cp);
+              confirmada = coloniasDeZona
+                  .where((c) => c.nombre == z.col)
+                  .firstOrNull;
               zonaSinGuardar = false;
               generalErr = null;
               step = 'photo';
@@ -651,7 +621,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             FieldK(
               label: 'Tu código postal',
               c: _cp,
-              hint: 'Ej.: 42800',
+              hint: '5 números',
               keyboard: TextInputType.number,
               maxLen: 5,
               err: zerr.isEmpty ? null : zerr,
@@ -700,23 +670,14 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           alAvisar: cpFuera == null || avisado ? null : _avisar,
           avisando: avisando,
           avisado: avisado,
-          alExplorar: () async {
-            final z = await elegirZonaDisponible(context);
-            if (z != null && mounted) {
-              setState(() {
-                opciones = [z.colonia];
-                zone = (
-                  col: z.colonia,
-                  cp: z.cp,
-                  muni: 'Tula de Allende',
-                  out: false,
-                  approx: false,
-                  ejemplo: true,
-                );
-                step = 'zone';
-              });
-            }
-          },
+          cp: cpFuera,
+          alEscribirCodigo: () => setState(() {
+            _cp.clear();
+            zone = null;
+            zerr = '';
+            cpOpen = true;
+            step = 'zone';
+          }),
         ),
       ];
     } else if (step == 'photo') {

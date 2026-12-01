@@ -5,6 +5,8 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
+  // Cliente generado desde el contrato (spec 006): no se edita ni se le aplica estilo.
+  { ignores: ['src/app/api/**'] },
   {
     files: ['**/*.ts'],
     extends: [
@@ -41,6 +43,7 @@ module.exports = defineConfig([
       'src/**/*.interceptor.ts',
       'src/app/app.config.ts',
       'src/**/*.spec.ts',
+      'src/testing/**',
     ],
     rules: {
       'no-restricted-imports': [

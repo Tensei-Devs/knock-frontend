@@ -249,13 +249,7 @@ final provs = <String, Prov>{
     today: true,
     rec: true,
     about: 'Plomero desde hace 12 años. Me especializo en boilers de gas, tinacos y fugas. Llego con herramienta y refacciones comunes para resolver en la primera visita.',
-    zone: [
-      'Col. La Malinche',
-      'Col. Centro',
-      'Col. Empleados Tolteca',
-      'Col. Cruz Azul',
-      '+4 más',
-    ],
+    zone: ['Col. Uno', 'Col. Dos', 'Col. Tres', 'Col. Cuatro', '+4 más'],
     radius: '8 km',
     hours: [
       ['Lunes a viernes', '8:00 a 19:00'],
@@ -309,7 +303,7 @@ final provs = <String, Prov>{
     resp: '~20 min',
     today: true,
     about: 'Atiendo fugas, drenajes tapados y cambio de llaves. Trabajo limpio y con garantía de 30 días en mano de obra.',
-    zone: ['Col. Centro', 'Col. Morelos', 'Col. Empleados Tolteca'],
+    zone: ['Col. Dos', 'Col. Morelos', 'Col. Tres'],
     radius: '6 km',
     hours: [
       ['Lunes a sábado', '8:00 a 18:00'],
@@ -349,7 +343,7 @@ final provs = <String, Prov>{
     resp: '~35 min',
     today: false,
     about: '20 años arreglando boilers y calentadores de paso y de depósito. Doy precio fijo antes de empezar.',
-    zone: ['Col. La Malinche', 'Col. Cruz Azul'],
+    zone: ['Col. Uno', 'Col. Cuatro'],
     radius: '5 km',
     hours: [
       ['Lunes a viernes', '9:00 a 18:00'],
@@ -390,8 +384,8 @@ final provs = <String, Prov>{
     today: true,
     rec: true,
     about: 'Taller familiar con escáner para diagnóstico por computadora. Trabajamos autos nacionales e importados. Te explicamos qué tiene tu auto antes de tocar cualquier pieza.',
-    addr: 'Av. Juárez 214, Col. Centro',
-    addr2: 'Tula de Allende, Hgo. · Entre calle Hidalgo y Morelos',
+    addr: 'Av. Juárez 214, Col. Dos',
+    addr2: 'Entre calle Hidalgo y Morelos',
     hours: [
       ['Lunes a viernes', '9:00 a 19:00'],
       ['Sábado', '9:00 a 14:00'],
@@ -468,8 +462,7 @@ final provs = <String, Prov>{
     resp: '~30 min',
     today: false,
     about: 'Servicio rápido de afinación, frenos y cambio de aceite. Citas en el mismo día cuando hay espacio.',
-    addr: 'Blvd. Colosio 88, Col. Centro',
-    addr2: 'Tula de Allende, Hgo.',
+    addr: 'Blvd. Colosio 88, Col. Dos',
     open: false,
     hours: [
       ['Lunes a sábado', '8:30 a 18:00'],
@@ -509,7 +502,7 @@ final provs = <String, Prov>{
     today: true,
     rec: true,
     about: 'Electricista certificada. Reviso la instalación antes de cambiar cualquier cosa y te explico qué encontré.',
-    zone: ['Col. La Malinche', 'Col. Centro', 'Col. Cruz Azul'],
+    zone: ['Col. Uno', 'Col. Dos', 'Col. Cuatro'],
     radius: '7 km',
     hours: [
       ['Lunes a viernes', '9:00 a 18:00'],
@@ -549,7 +542,7 @@ final provs = <String, Prov>{
     resp: '~25 min',
     today: false,
     about: 'Instalaciones eléctricas residenciales, lámparas y ventiladores de techo.',
-    zone: ['Col. La Malinche', 'Col. Morelos'],
+    zone: ['Col. Uno', 'Col. Morelos'],
     radius: '5 km',
     hours: [
       ['Lunes a sábado', '9:00 a 18:00'],
@@ -583,20 +576,6 @@ const mapPos = <String, (double, double)>{
   'hs': (590, 760),
   'lg': (380, 620),
   'fr': (730, 780),
-};
-
-const colores = [
-  'Col. La Malinche',
-  'Col. Centro',
-  'Col. Empleados Tolteca',
-  'Col. Cruz Azul',
-];
-
-const cpCol = {
-  '42800': 'Col. Centro',
-  '42833': 'Col. Empleados Tolteca',
-  '42809': 'Col. La Malinche',
-  '42846': 'Col. Cruz Azul',
 };
 
 const slots = [

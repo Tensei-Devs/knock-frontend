@@ -7,6 +7,7 @@ import 'package:app/features/maqueta/envio_de_visita.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/visita/visita.dart';
+import 'package:app/features/trabajo/trabajo.dart' show resumenTrabajoProvider;
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -176,7 +177,9 @@ void hojaClienteAusente(BuildContext context, String visitaId) {
         await ref
             .read(accionesVisitaRepositoryProvider)
             .clienteAusente(visitaId);
-        ref.invalidate(agendaControllerProvider);
+        ref
+          ..invalidate(agendaControllerProvider)
+          ..invalidate(resumenTrabajoProvider);
         return textos.visitaAusenteRegistrada;
       },
     ),

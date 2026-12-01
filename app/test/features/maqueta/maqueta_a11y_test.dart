@@ -56,11 +56,7 @@ void main() {
         expect(tema.brightness, Brightness.dark, reason: ruta);
         expect(find.textContaining(texto), findsWidgets, reason: ruta);
         // La franja «Datos de ejemplo» se retiró (spec 045, enmienda 2).
-        expect(
-          find.text(leerArb('es')['previaDatosDeEjemplo']!),
-          findsNothing,
-          reason: ruta,
-        );
+        expect(find.text('Datos de ejemplo'), findsNothing, reason: ruta);
       });
     }
   });
@@ -88,11 +84,7 @@ void main() {
         await asentarMaqueta(tester);
         expect(find.textContaining(ingles!), findsWidgets, reason: ruta);
         // La franja «Datos de ejemplo» se retiró (spec 045, enmienda 2).
-        expect(
-          find.text(leerArb('en')['previaDatosDeEjemplo']!),
-          findsNothing,
-          reason: ruta,
-        );
+        expect(find.text('Sample data'), findsNothing, reason: ruta);
       });
     }
   });

@@ -42,14 +42,32 @@ class NotaIaDeEjemplo extends ConsumerWidget {
   }
 }
 
+/// El límite diario de IA (backend 052, R-17) tiene su propio texto; otro 429
+/// usa el común.
 String _mensaje(AppLocalizations t, Object error) =>
-    error is DemasiadosIntentosFailure
+    error is DemasiadosIntentosFailure &&
+        error.codigo == 'ai_daily_limit_reached'
     ? t.asistenteLimite
     : mensajeDeError(t, error);
 
-/// Rutas del técnico para ASI-02 a ASI-06. Protegidas por omisión. Todavía no
-/// hay enlaces hacia ellas: el chat y los trabajos del técnico son de ejemplo y
-/// no tienen identificadores reales (KNOCK-266).
+/// Direcciones de las pantallas de [rutasAsistente].
+abstract final class RAsistente {
+  static const _base = '/m/tecnico/asistente';
+
+  static String resumen(String conversacionId) =>
+      '$_base/resumen/${Uri.encodeComponent(conversacionId)}';
+  static String borrador(String conversacionId) =>
+      '$_base/borrador/${Uri.encodeComponent(conversacionId)}';
+  static String rango(String oficio, String tipoTrabajo) =>
+      '$_base/rango/${Uri.encodeComponent(oficio)}/'
+      '${Uri.encodeComponent(tipoTrabajo)}';
+  static String bitacora(String solicitudId) =>
+      '$_base/bitacora/${Uri.encodeComponent(solicitudId)}';
+}
+
+/// Rutas del técnico para ASI-02 a ASI-06. Protegidas por omisión. Se llega
+/// desde su chat (resumen, borrador y bitácora), «Cotizar» (rango) e «Iniciar
+/// trabajo» (bitácora), solo con [asistenteDisponibleProvider].
 List<RouteBase> rutasAsistente() => [
   GoRoute(
     path: 'tecnico/asistente/resumen/:id',
@@ -95,6 +113,7 @@ class _Pantalla extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     return Pg(
       title: titulo(t),
+      backLabel: t.solicitudAtras,
       body: ref.watch(asistenteDisponibleProvider)
           ? cuerpo
           : NoteK('amber', 'help', t.asistenteNoDisponible),
@@ -143,6 +162,13 @@ Widget _campo(
   ),
 );
 
+/// Un estado sin datos: su texto y cómo volver a consultar (CA-21 a CA-25).
+Widget _vacio(AppLocalizations t, String texto, VoidCallback reintentar) =>
+    stack([
+      sMut(texto),
+      BtnK(t.asistenteReintentar, reintentar, kind: Bk.sec),
+    ], gap: 12);
+
 /// ASI-01. Lo escrito se conserva si la llamada falla.
 class AsistenteChatReal extends ConsumerStatefulWidget {
   const AsistenteChatReal({super.key, this.texto});
@@ -179,6 +205,7 @@ class _ChatState extends ConsumerState<AsistenteChatReal> {
     final turno = ref.watch(turnoControllerProvider);
     return Pg(
       title: t.asistenteTitulo,
+      backLabel: t.solicitudAtras,
       body: stack([
         _campo(_c, t.asistenteEscribe, lineas: 3, maximo: 1000),
         BtnK(t.asistenteEnviar, turno.isLoading ? null : _enviar),
@@ -222,7 +249,7 @@ class ResumenReal extends ConsumerWidget {
       ref.watch(p),
       reintentar: () => ref.invalidate(p),
       datos: (r) => r.vacio
-          ? sMut(t.asistenteResumenVacio)
+          ? _vacio(t, t.asistenteResumenVacio, () => ref.invalidate(p))
           : stack([
               _origen(t, deIa: r.deIa),
               _lista(t.asistenteSabe, r.sabe),
@@ -308,7 +335,7 @@ class RangoReal extends ConsumerWidget {
       ref.watch(p),
       reintentar: () => ref.invalidate(p),
       datos: (r) => r == null
-          ? sMut(t.asistenteRangoVacio)
+          ? _vacio(t, t.asistenteRangoVacio, () => ref.invalidate(p))
           : stack([
               if (r.copiaDel case final fecha?) ...[
                 NoteK(
@@ -406,11 +433,28 @@ class _BitacoraState extends ConsumerState<_BitacoraEditable> {
     });
   }
 
+  /// «Reintentar» solo mientras no hay nada escrito: recargar lo borraría.
+  Widget _sinBitacora(AppLocalizations t) {
+    final campos = [_sabe, _porConfirmar, _queLlevar];
+    return ListenableBuilder(
+      listenable: Listenable.merge(campos),
+      builder: (context, _) => campos.every((c) => c.text.isEmpty)
+          ? _vacio(
+              t,
+              t.asistenteBitacoraVacia,
+              () => ref.invalidate(
+                bitacoraControllerProvider(widget.solicitudId),
+              ),
+            )
+          : sMut(t.asistenteBitacoraVacia),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return stack([
-      if (widget.bitacora == null) sMut(t.asistenteBitacoraVacia),
+      if (widget.bitacora == null) _sinBitacora(t),
       sMut(t.asistenteUnoPorLinea),
       _campo(_sabe, t.asistenteSabe, lineas: 3),
       _campo(_porConfirmar, t.asistentePorConfirmar, lineas: 3),

@@ -20,10 +20,8 @@ html {
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+  // Tema claro u oscuro según el sistema (constitución §3).
+  color-scheme: light dark;
 
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
@@ -35,4 +33,23 @@ body {
   // Reset the user agent margin.
   margin: 0;
   height: 100%;
+}
+
+// Foco visible en todo lo operable con teclado (spec 023, §7).
+:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+// Pantallas de una sola tarjeta: acceso, activación, sin permiso y sin acceso.
+.public-page {
+  box-sizing: border-box;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+
+  mat-form-field,
+  button[type='submit'] {
+    width: 100%;
+  }
 }

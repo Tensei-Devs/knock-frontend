@@ -287,11 +287,23 @@
   "@inicioZonaSinPedir": {
     "description": "Texto inicial de la tarjeta de colonia en Inicio."
   },
+  "inicioTuZonaSinElegir": "Elige tu zona para ver expertos cerca",
+  "@inicioTuZonaSinElegir": {
+    "description": "Tarjeta de zona de Inicio cuando la persona aún no eligió su zona (spec 017, CA-06)."
+  },
+  "zonaSinConexion": "Sin conexión. Intenta de nuevo cuando tengas señal.",
+  "@zonaSinConexion": {
+    "description": "Error de zona: la petición no llegó al servidor (spec 017, CA-10)."
+  },
+  "zonaError": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "@zonaError": {
+    "description": "Error de zona: el servidor respondió con un fallo 5xx (spec 017, CA-10)."
+  },
   "inicioZonaBuscando": "Buscando tu colonia…",
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
   },
-  "inicioZonaFuera": "Todavía no llegamos a tu zona.",
+  "inicioZonaFuera": "No encontramos tu colonia con tu ubicación. Escribe tu código postal.",
   "@inicioZonaFuera": {
     "description": "La ubicación está fuera de la cobertura."
   },
@@ -705,51 +717,13 @@
   "@previaExplorarDetalle": {
     "description": "Detalle de la tarjeta Explorar servicios y trabajos."
   },
-  "previaDatosDeEjemplo": "Datos de ejemplo",
-  "@previaDatosDeEjemplo": {
-    "description": "Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar."
-  },
   "previaVerLista": "Ver lista",
   "@previaVerLista": {
     "description": "Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta)."
   },
-  "previaMapaSemantica": "Mapa de ejemplo con expertos. Datos de ejemplo.",
+  "previaMapaSemantica": "Mapa ilustrativo.",
   "@previaMapaSemantica": {
     "description": "Etiqueta de lectura de pantalla del mapa dibujado de la previa."
-  },
-  "previaExpertosCerca": "{cantidad, plural, one{{cantidad} experto cerca de ti} other{{cantidad} expertos cerca de ti}}",
-  "@previaExpertosCerca": {
-    "description": "Encabezado del panel de la previa con el número de expertos de ejemplo.",
-    "placeholders": {
-      "cantidad": {
-        "type": "int",
-        "description": "Número de expertos de ejemplo"
-      }
-    }
-  },
-  "previaPinSemantica": "Experto de ejemplo: {nombre}. Datos de ejemplo. Toca para entrar.",
-  "@previaPinSemantica": {
-    "description": "Etiqueta de lectura de pantalla de un pin del mapa de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      }
-    }
-  },
-  "previaTarjetaSemantica": "{nombre}, {oficio}. Datos de ejemplo. Toca para entrar.",
-  "@previaTarjetaSemantica": {
-    "description": "Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      },
-      "oficio": {
-        "type": "String",
-        "description": "Oficio del experto de ejemplo"
-      }
-    }
   },
   "previaYoAqui": "Tú estás aquí",
   "@previaYoAqui": {
@@ -771,19 +745,9 @@
   "@previaVerMapa": {
     "description": "Botón del panel de expertos: baja el panel para ver el mapa."
   },
-  "previaPanelEtiqueta": "Panel de expertos cerca de ti",
+  "previaPanelEtiqueta": "Panel de técnicos y oficios",
   "@previaPanelEtiqueta": {
     "description": "Etiqueta de lectura de pantalla del panel inferior de la previa."
-  },
-  "previaDistanciaKm": "a {km} km",
-  "@previaDistanciaKm": {
-    "description": "Distancia de un experto de ejemplo en su tarjeta.",
-    "placeholders": {
-      "km": {
-        "type": "String",
-        "description": "Distancia con un decimal"
-      }
-    }
   },
   "actividadPedirCotizacion": "Pide tu primera cotización",
   "@actividadPedirCotizacion": {
@@ -1619,6 +1583,52 @@
   "@opinionesTitulo": {
     "description": "Opiniones (spec 041)."
   },
+  "actividadEnCurso": "En curso",
+  "actividadTerminados": "Terminados",
+  "actividadCotizacionesListas": "{total, plural, =1{1 cotización lista} other{{total} cotizaciones listas}}",
+  "@actividadCotizacionesListas": {"placeholders": {"total": {"type": "int"}}},
+  "actividadVerYElegir": "Ver y elegir",
+  "actividadVerVisita": "Ver visita",
+  "actividadVerDetalle": "Ver detalle",
+  "actividadCalificada": "Calificada",
+  "actividadVaciaServiciosTitulo": "Aún no tienes servicios",
+  "actividadPedirPrimera": "Pedir mi primera cotización",
+  "actividadCargarMas": "Cargar más",
+  "actividadErrorLimite": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@actividadErrorLimite": {"placeholders": {"segundos": {"type": "int"}}},
+  "actividadErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "actividadSesionVencida": "Tu sesión venció. Entra de nuevo.",
+  "actividadDatosInvalidos": "Recibimos datos que no entendimos.",
+  "actividadMensajesError": "No pudimos cargar tus mensajes.",
+  "actividadMensajesReintentar": "Reintentar mensajes",
+  "solicitudVolverAPedir": "Volver a pedir",
+  "avisosBandejaNoDisponible": "Ese aviso ya no está disponible.",
+  "avisosBandejaCargando": "Cargando tus avisos…",
+  "avisosBandejaError": "No pudimos cargar tus avisos.",
+  "avisosBandejaVacia": "Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.",
+  "avisosBandejaMarcarLeidos": "Marcar leídos",
+  "avisosBandejaNuevo": "Nuevo",
+  "avisosPreferenciasCargando": "Cargando tus preferencias…",
+  "avisosPreferenciasError": "No pudimos cargar tus preferencias.",
+  "avisosSiempreActivo": "Siempre activo",
+  "avisosTipoCotizaciones": "Nuevas cotizaciones",
+  "avisosTipoCotizacionesDetalle": "Cuando un experto responde tu solicitud",
+  "avisosTipoMensajes": "Mensajes",
+  "avisosTipoMensajesDetalle": "De las personas con las que hablas",
+  "avisosTipoVisitas": "Visitas y citas",
+  "avisosTipoVisitasDetalle": "Confirmaciones, cambios y llegada",
+  "avisosTipoSolicitudes": "Solicitudes",
+  "avisosTipoSolicitudesDetalle": "Solicitudes nuevas y sus cambios",
+  "avisosTipoOpiniones": "Opiniones y respuestas",
+  "avisosTipoOpinionesDetalle": "Cuando opinan o responden",
+  "avisosTipoVerificaciones": "Verificación",
+  "avisosTipoVerificacionesDetalle": "El estado de tu verificación",
+  "avisosTipoSeguridad": "Seguridad",
+  "avisosTipoSeguridadDetalle": "Avisos de tu cuenta",
+  "avisosTipoPromociones": "Promociones y novedades",
+  "avisosTipoPromocionesDetalle": "Ofertas y noticias de Knock",
+  "avisosTipoOtros": "Otros avisos",
+  "avisosTipoOtrosDetalle": "Avisos de Knock",
   "conversacionesSinConexion": "Sin conexión",
   "conversacionesGlobo": "Mensajes",
   "conversacionesGloboConTotal": "Mensajes, {total}",
@@ -1695,7 +1705,30 @@
     }
   },
   "trabajoProximasVisitas": "Próximas visitas",
-  "trabajoPendiente": "Los trabajos terminados todavía no se muestran aquí.",
+  "trabajoErrorServidor": "Algo salió mal de nuestro lado. Intenta de nuevo.",
+  "trabajoSinConexion": "Sin conexión. Desliza hacia abajo para intentar de nuevo.",
+  "trabajoEspera": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@trabajoEspera": {
+    "placeholders": {
+      "segundos": {
+        "type": "int"
+      }
+    }
+  },
+  "trabajoVerificacionPendiente": "Verifica tu perfil para completar tu información de técnico.",
+  "trabajoVisitasVacio": "Cuando te elijan, tus visitas aparecerán aquí",
+  "trabajoEnviadasVacio": "Aquí verás las cotizaciones que envíes",
+  "trabajoCanceladaPorCliente": "Cancelada por el cliente",
+  "trabajoTerminadasTitulo": "Terminadas",
+  "trabajoTerminadasVacio": "Aquí verás tus trabajos terminados",
+  "trabajoResumenTitulo": "Resumen",
+  "trabajoCargarMas": "Cargar más",
+  "trabajoCargandoMas": "Cargando más trabajos…",
+  "trabajoYaLlegue": "Ya llegué",
+  "trabajoTrabajosTerminados": "Trabajos terminados: {total}",
+  "trabajoCalificacion": "Calificación: {nota}",
+  "@trabajoTrabajosTerminados": {"placeholders": {"total": {"type": "int"}}},
+  "@trabajoCalificacion": {"placeholders": {"nota": {"type": "double", "format": "decimalPattern"}}},
   "trabajoVerificacion": "Mi verificación",
   "trabajoReputacion": "Mi reputación",
   "trabajoDisponibleHoy": "Disponible hoy",
@@ -1955,6 +1988,22 @@
   "opinionesVisitaNoDisponible": "Esa visita ya no está disponible.",
   "@opinionesVisitaNoDisponible": {
     "description": "Opiniones (spec 041)."
+  },
+  "opinionesResponder": "Responder",
+  "@opinionesResponder": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaCampo": "Tu respuesta",
+  "@opinionesRespuestaCampo": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaPublicar": "Publicar respuesta",
+  "@opinionesRespuestaPublicar": {
+    "description": "Responder una opinión (spec 041)."
+  },
+  "opinionesRespuestaPublicada": "Publicamos tu respuesta.",
+  "@opinionesRespuestaPublicada": {
+    "description": "Responder una opinión (spec 041)."
   },
   "cuentaPendientesCargando": "Revisando lo que tienes pendiente…",
   "cuentaPendientesVacio": "No tienes citas ni cotizaciones abiertas.",
@@ -2493,6 +2542,13 @@
       }
     }
   },
+  "tecnicosSugerenciasCargando": "Buscando sugerencias…",
+  "tecnicosSinSugerencias": "No hay sugerencias para ese texto.",
+  "tecnicosReintentarSugerencias": "Reintentar sugerencias",
+  "tecnicosOficiosCargando": "Cargando los oficios…",
+  "tecnicosOficiosVacio": "Todavía no hay oficios disponibles.",
+  "tecnicosSinTrabajos": "Todavía no hay fotos de trabajos terminados.",
+  "tecnicosTusOficios": "Tus oficios",
   "tecnicosListadoTitulo": "Expertos",
   "asistenteNoDisponible": "El asistente de IA no está disponible. Puedes seguir sin él.",
   "@asistenteNoDisponible": {
@@ -3232,5 +3288,109 @@
         "type": "int"
       }
     }
+  },
+  "zonaTitulo": "¿Dónde buscas expertos?",
+  "@zonaTitulo": {"description": "Zona (spec 017): ¿Dónde buscas expertos?"},
+  "zonaDetalle": "Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.",
+  "@zonaDetalle": {"description": "Zona (spec 017): Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta."},
+  "zonaBuscar": "Buscar",
+  "@zonaBuscar": {"description": "Zona (spec 017): Buscar"},
+  "zonaColonias": "Elige tu colonia",
+  "@zonaColonias": {"description": "Zona (spec 017): Elige tu colonia"},
+  "zonaCodigoPostalCorto": "C.P. {cp}",
+  "@zonaCodigoPostalCorto": {"description": "Zona (spec 017): C.P. {cp}", "placeholders": {"cp": {"type": "String"}}},
+  "zonaResumen": "{colonia}, C.P. {cp}",
+  "@zonaResumen": {"description": "Zona (spec 017): {colonia}, C.P. {cp}", "placeholders": {"colonia": {"type": "String"}, "cp": {"type": "String"}}},
+  "zonaConfirmar": "Confirmar",
+  "@zonaConfirmar": {"description": "Zona (spec 017): Confirmar"},
+  "zonaCambiar": "Cambiar",
+  "@zonaCambiar": {"description": "Zona (spec 017): Cambiar"},
+  "zonaAhoraNo": "Ahora no",
+  "@zonaAhoraNo": {"description": "Zona (spec 017): Ahora no"},
+  "zonaCodigoPostalAviso": "Código postal para avisarte",
+  "@zonaCodigoPostalAviso": {"description": "Zona (spec 017): Código postal para avisarte"},
+  "zonaMunicipio": "Municipio (opcional)",
+  "@zonaMunicipio": {"description": "Zona (spec 017): Municipio (opcional)"},
+  "zonaMunicipioInvalido": "Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo",
+  "@zonaMunicipioInvalido": {"description": "Zona (spec 017): Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo"},
+  "zonaAvisame": "Avísame cuando lleguen",
+  "@zonaAvisame": {"description": "Zona (spec 017): Avísame cuando lleguen"},
+  "zonaListaRegistrado": "¡Listo! Te avisaremos cuando lleguemos a tu zona.",
+  "@zonaListaRegistrado": {"description": "Zona (spec 017): ¡Listo! Te avisaremos cuando lleguemos a tu zona."},
+  "zonaListaYaEstaba": "Ya estabas en la lista. Te avisaremos.",
+  "@zonaListaYaEstaba": {"description": "Zona (spec 017): Ya estabas en la lista. Te avisaremos."},
+  "zonaDemasiadosIntentos": "Hiciste muchos intentos. Espera {segundos} segundos.",
+  "@zonaDemasiadosIntentos": {"description": "Zona (spec 017): Hiciste muchos intentos. Espera {segundos} segundos.", "placeholders": {"segundos": {"type": "int"}}},
+  "zonaNoGuardada": "No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».",
+  "@zonaNoGuardada": {"description": "Zona (spec 017): No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no»."},
+  "inicioTuZonaCambiar": "Cambiar zona",
+  "@inicioTuZonaCambiar": {"description": "Zona (spec 017): Cambiar zona"},
+  "avisoSolicitudNuevaTitulo": "Tienes una solicitud nueva",
+  "@avisoSolicitudNuevaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudNuevaCuerpo": "Revísala y cotiza antes de que venza.",
+  "@avisoSolicitudNuevaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionNuevaTitulo": "Recibiste una cotización",
+  "@avisoCotizacionNuevaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionNuevaCuerpo": "Ábrela para compararla.",
+  "@avisoCotizacionNuevaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionAceptadaTitulo": "Te eligieron para un trabajo",
+  "@avisoCotizacionAceptadaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionAceptadaCuerpo": "Revisa el día y la hora de la visita.",
+  "@avisoCotizacionAceptadaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudSinTecnicosTitulo": "Todavía no hay técnicos disponibles",
+  "@avisoSolicitudSinTecnicosTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoSolicitudSinTecnicosCuerpo": "Tu solicitud sigue abierta. Revisa el detalle.",
+  "@avisoSolicitudSinTecnicosCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionVencidaTitulo": "Una solicitud que cotizaste venció",
+  "@avisoCotizacionVencidaTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoCotizacionVencidaCuerpo": "El cliente no eligió a tiempo.",
+  "@avisoCotizacionVencidaCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoMensajeNuevoTitulo": "Tienes un mensaje nuevo",
+  "@avisoMensajeNuevoTitulo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoMensajeNuevoCuerpo": "Ábrelo en Knock.",
+  "@avisoMensajeNuevoCuerpo": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoVer": "Ver",
+  "@avisoVer": {
+    "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "zonaSinColonias": "Aún no tenemos ese código postal. Revisa los 5 números.",
+  "@zonaSinColonias": {
+    "description": "Zona: el código postal escrito no tiene colonias."
+  },
+  "zonaAtribucion": "Códigos postales y colonias: GeoNames (CC BY 4.0)",
+  "@zonaAtribucion": {
+    "description": "Atribución obligatoria de los datos de colonias."
+  },
+  "tecnicosSinZona": "Aún no hay técnicos en tu zona",
+  "@tecnicosSinZona": {
+    "description": "Listado sin filtros y sin técnicos."
+  },
+  "previaSinTecnicos": "Aún no hay técnicos en tu zona",
+  "@previaSinTecnicos": {
+    "description": "Previa sin sesión: estado vacío del panel."
   }
 }

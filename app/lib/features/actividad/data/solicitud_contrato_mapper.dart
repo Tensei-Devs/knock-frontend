@@ -135,6 +135,7 @@ abstract final class SolicitudContratoMapper {
             EtiquetaCotizacion.desdeTexto(e)!,
       },
       tecnico: _tecnico(mapaDelContrato(m['tecnico'])),
+      elegida: m['estado'] == 'aceptada',
     );
   }
 

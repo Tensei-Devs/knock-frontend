@@ -6,7 +6,7 @@ import 'package:knock_api/api.dart';
 
 /// Convierte un error del cliente generado en un [Failure] tipado.
 ///
-/// Se lee solo `code` del ProblemDetails (403 y 409, spec 015 del backend);
+/// Se lee solo `code` del ProblemDetails (403, 409 y 429);
 /// el resto del cuerpo, que puede traer detalles técnicos, se descarta.
 Failure mapearErrorApi(Object error) {
   if (error is Failure) return error;
@@ -17,20 +17,23 @@ Failure mapearErrorApi(Object error) {
   // por 429): ese se conserva.
   final interno = error.innerException;
   if (interno is Failure) return interno;
-  if (interno != null) return const ServicioNoDisponibleFailure();
+  if (interno != null) {
+    return const ServicioNoDisponibleFailure(sinConexion: true);
+  }
   return switch (error.code) {
     401 => const NoAutorizadoFailure(),
-    403 when _codigo(error.message) == 'account_suspended' =>
+    403 when codigoDeProblema(error.message) == 'account_suspended' =>
       const CuentaSuspendidaFailure(),
     403 => const AccesoDenegadoFailure(),
     409 => const ConflictoFailure(),
     400 || 413 || 422 => const DatosRechazadosFailure(),
-    429 => const DemasiadosIntentosFailure(),
+    429 => DemasiadosIntentosFailure(codigo: codigoDeProblema(error.message)),
     _ => const ServicioNoDisponibleFailure(),
   };
 }
 
-String? _codigo(String? cuerpo) {
+/// El `code` de un ProblemDetails; `null` si el cuerpo no lo trae o no es JSON.
+String? codigoDeProblema(String? cuerpo) {
   if (cuerpo == null || cuerpo.isEmpty) return null;
   try {
     final json = jsonDecode(cuerpo);

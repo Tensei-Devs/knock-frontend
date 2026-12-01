@@ -1,1 +1,36 @@
-<router-outlet />
+@if (session(); as current) {
+  <mat-toolbar>
+    <span>{{ t.app.titulo }}</span>
+    <span class="spacer"></span>
+    <span class="name">{{ current.name }}</span>
+    <button mat-button type="button" (click)="logout()">{{ t.panel.salir }}</button>
+  </mat-toolbar>
+}
+<div class="layout">
+  @if (session()) {
+    <nav class="menu" [attr.aria-label]="t.panel.secciones">
+      @if (items().length === 0) {
+        <p>{{ t.panel.sinSecciones }}</p>
+      } @else {
+        <ul>
+          @for (item of items(); track item.permission) {
+            <li>
+              @if (item.path) {
+                <a mat-button [routerLink]="item.path" routerLinkActive="active">
+                  {{ t.panel.menu[item.label] }}
+                </a>
+              } @else {
+                <span class="pending" [attr.title]="t.panel.pendiente">
+                  {{ t.panel.menu[item.label] }}
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+  }
+  <div class="content">
+    <router-outlet />
+  </div>
+</div>

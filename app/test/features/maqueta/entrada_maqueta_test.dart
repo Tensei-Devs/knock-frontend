@@ -2,6 +2,8 @@
 // maqueta. El SMS, la sesión, el perfil y la zona usan sus repositorios (CA-05
 // y CA-10); cuando fallan se ve el error del servidor sin datos de ejemplo
 // (CA-12). Todo corre con repositorios sustituidos, sin red ni Firebase.
+import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
+import 'package:app/core/preferencias/almacen_preferencias.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
@@ -13,7 +15,6 @@ import 'package:app/features/inicio/domain/colonias_repository.dart';
 import 'package:app/features/inicio/domain/zona.dart';
 import 'package:app/features/inicio/domain/zonas_repository.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
-import 'package:app/features/maqueta/cobertura.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -44,7 +45,7 @@ const _otra = Colonia(
 class _ZonasFalsas implements ZonasRepository {
   ResultadoZona respuesta = const ResultadoZona(
     enCobertura: true,
-    ciudadPiloto: true,
+    ciudadPiloto: 'Tula de Allende',
     colonias: [_centro, _otra],
   );
   Failure? error;
@@ -179,6 +180,15 @@ Future<void> _abrirEnElNombre(
   await asentarMaqueta(tester);
 }
 
+/// Ubicación sin permiso hasta que [_conceder] la entrega: así Inicio no la
+/// consulta antes de que la prueba la pida.
+UbicacionFalsa _sinPermiso() =>
+    UbicacionFalsa(const Denegada(), permiso: false);
+
+void _conceder(UbicacionFalsa ubicacion) => ubicacion
+  ..resultado = const Concedida(latitud: 20.05, longitud: -99.34)
+  ..permiso = true;
+
 /// Ni las preferencias ni el almacén seguro del teléfono contienen [datos].
 Future<void> _sinGuardar(
   AlmacenSeguroEnMemoria almacen,
@@ -213,7 +223,7 @@ Future<void> _escribir(WidgetTester tester, String valor) async {
 Future<void> _hastaFueraDeCobertura(WidgetTester tester, _Entorno e) async {
   e.zonas.respuesta = const ResultadoZona(
     enCobertura: false,
-    ciudadPiloto: false,
+    ciudadPiloto: 'Tula de Allende',
   );
   await _abrirEnElNombre(tester, e);
   await _escribir(tester, 'Ana');
@@ -224,8 +234,7 @@ Future<void> _hastaFueraDeCobertura(WidgetTester tester, _Entorno e) async {
 }
 
 void main() {
-  // `resetAll` no borra la ubicación simulada: se quita al terminar cada prueba.
-  prepararPruebasDeMaqueta(alTerminar: () => maq.ubicacionSimulada = null);
+  prepararPruebasDeMaqueta();
 
   group('CA_045_05 celular y código con el servicio de entrada', () {
     testWidgets(
@@ -385,8 +394,13 @@ void main() {
       'CA_045_10 por ubicación solo se usa la colonia que dice el servidor',
       (tester) async {
         final e = _Entorno();
-        await _abrirEnElNombre(tester, e);
-        maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+        final ubicacion = _sinPermiso();
+        await _abrirEnElNombre(
+          tester,
+          e,
+          extra: [ubicacionRepositoryProvider.overrideWithValue(ubicacion)],
+        );
+        _conceder(ubicacion);
         await _escribir(tester, 'Ana');
         await _tocar(tester, 'Continuar');
         await _tocar(tester, 'Usar mi ubicación');
@@ -432,12 +446,16 @@ void main() {
         SharedPreferences.setMockInitialValues({});
         final almacen = AlmacenSeguroEnMemoria();
         final e = _Entorno();
+        final ubicacion = _sinPermiso();
         await _abrirEnElNombre(
           tester,
           e,
-          extra: [almacenSeguroProvider.overrideWithValue(almacen)],
+          extra: [
+            almacenSeguroProvider.overrideWithValue(almacen),
+            ubicacionRepositoryProvider.overrideWithValue(ubicacion),
+          ],
         );
-        maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+        _conceder(ubicacion);
         await _escribir(tester, 'Ana');
         await _tocar(tester, 'Continuar');
         await _tocar(tester, 'Usar mi ubicación');
@@ -599,14 +617,17 @@ void main() {
       tester,
     ) async {
       final e = _Entorno();
-      await _abrirEnElNombre(tester, e);
-      maq.ubicacionSimulada = (lat: 20.05, lng: -99.34);
+      final ubicacion = _sinPermiso();
+      await _abrirEnElNombre(
+        tester,
+        e,
+        extra: [ubicacionRepositoryProvider.overrideWithValue(ubicacion)],
+      );
+      _conceder(ubicacion);
       await _escribir(tester, 'Ana');
       await _tocar(tester, 'Continuar');
       await _tocar(tester, 'Usar mi ubicación');
       await _tocar(tester, 'Continuar');
-      // La ubicación de prueba solo hace falta para la zona.
-      maq.ubicacionSimulada = null;
       await _tocar(tester, 'Usar mis iniciales');
       expect(e.perfil.zonasGuardadas, [
         (colonia: 'Centro', codigoPostal: '42800'),
@@ -625,15 +646,14 @@ void main() {
     });
 
     testWidgets(
-      'CA_017_06 una zona de ejemplo de «explorar» no se guarda como la propia',
+      'CA_017_E02 sin colonias para el código se puede escribir otro',
       (tester) async {
         final e = _Entorno();
         await _hastaFueraDeCobertura(tester, e);
-        await _tocar(tester, 'Explorar de todos modos');
-        await _tocar(tester, zonasKnock.first.colonia);
-        await _tocar(tester, 'Continuar');
-        await _tocar(tester, 'Usar mis iniciales');
-        expect(e.perfil.zonasGuardadas, [null]);
+        await _tocar(tester, 'Escribir otro código postal');
+        expect(find.text('¿Dónde buscas expertos?'), findsOneWidget);
+        expect(find.text('Tu código postal'), findsOneWidget);
+        expect(e.perfil.zonasGuardadas, isEmpty);
       },
     );
 
@@ -731,5 +751,98 @@ void main() {
         expect(find.textContaining('San Marcos · 42800'), findsOneWidget);
       },
     );
+
+    testWidgets('CA_017_07 al confirmar en la entrada la zona queda también en '
+        'el teléfono', (tester) async {
+      final e = _Entorno();
+      final preferencias = AlmacenPreferenciasEnMemoria();
+      await _abrirEnElNombre(
+        tester,
+        e,
+        extra: [almacenPreferenciasProvider.overrideWithValue(preferencias)],
+      );
+      await _escribir(tester, 'Ana');
+      await _tocar(tester, 'Continuar');
+      await _tocar(tester, 'O escribir mi código postal');
+      await _escribir(tester, '42800');
+      await _tocar(tester, 'Continuar con mi código postal');
+      await _tocar(tester, 'San Marcos');
+      await _tocar(tester, 'Continuar');
+      expect(preferencias.leerZona(), isNull);
+      await _tocar(tester, 'Usar mis iniciales');
+
+      expect(preferencias.leerZona()!.coloniaId, 'col-2');
+    });
+
+    testWidgets('CA_017_07 sin zona en el perfil la tarjeta usa la guardada en '
+        'el teléfono', (tester) async {
+      final e = _Entorno();
+      e.perfil.actual = const Perfil(nombre: 'Ana', perfilCompleto: true);
+      final preferencias = AlmacenPreferenciasEnMemoria();
+      await preferencias.guardarZona((
+        coloniaId: 'col-2',
+        nombre: 'San Marcos',
+        cp: '42800',
+        municipio: 'Tula de Allende',
+      ));
+      fijarPantalla(tester, tamano: tamanoMovil);
+      await montarApp(
+        tester,
+        esTecnico: false,
+        maqueta: true,
+        servicioEntrada: e.servicio,
+        extra: [
+          almacenPreferenciasProvider.overrideWithValue(preferencias),
+          zonasRepositoryProvider.overrideWithValue(e.zonas),
+          coloniasRepositoryProvider.overrideWithValue(e.colonias),
+          perfilRepositoryProvider.overrideWithValue(e.perfil),
+        ],
+      );
+      await asentarMaqueta(tester);
+
+      expect(find.textContaining('San Marcos · 42800'), findsOneWidget);
+    });
+
+    testWidgets('CA_017_07 con datos reales, cambiar la zona desde Inicio la '
+        'guarda en el perfil y en el teléfono', (tester) async {
+      final e = _Entorno();
+      e.perfil.actual = const Perfil(
+        nombre: 'Ana',
+        colonia: 'Centro',
+        codigoPostal: '42800',
+        perfilCompleto: true,
+      );
+      final preferencias = AlmacenPreferenciasEnMemoria();
+      fijarPantalla(tester, tamano: tamanoMovil);
+      await montarApp(
+        tester,
+        esTecnico: false,
+        maqueta: true,
+        servicioEntrada: e.servicio,
+        extra: [
+          solicitudesRealesActivasProvider.overrideWithValue(true),
+          almacenPreferenciasProvider.overrideWithValue(preferencias),
+          zonasRepositoryProvider.overrideWithValue(e.zonas),
+          coloniasRepositoryProvider.overrideWithValue(e.colonias),
+          perfilRepositoryProvider.overrideWithValue(e.perfil),
+        ],
+      );
+      await asentarMaqueta(tester);
+
+      await _tocar(tester, 'Centro · 42800 ▾');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Código postal'),
+        '42800',
+      );
+      await _tocar(tester, 'Buscar');
+      await _tocar(tester, 'San Marcos');
+      await _tocar(tester, 'Confirmar');
+
+      expect(e.perfil.zonasGuardadas, [
+        (colonia: 'San Marcos', codigoPostal: '42800'),
+      ]);
+      expect(preferencias.leerZona()!.coloniaId, 'col-2');
+      expect(find.textContaining('San Marcos · 42800'), findsOneWidget);
+    });
   });
 }

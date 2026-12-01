@@ -206,6 +206,8 @@ void main() {
       await tester.enterText(find.byType(TextFormField), 'Ana');
       await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Ahora no'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Empezar'));
       await tester.pumpAndSettle();
 

@@ -111,3 +111,17 @@ excepciones:
     creada: 2026-11-29
     vence: 2027-01-25
     plan: acordar con backend si el envío pasa al FID (direct-send) y migrar a register()/onRegistered y unregister(); si sigue con el token, revisar antes de vencer si la versión vigente del paquete aún lo ofrece.
+  - id: EXC-007
+    herramienta: gitleaks
+    regla: generic-api-key
+    alcance: panel/src/app/api/.knock-manifest.json (ruta exacta, solo esta regla; allowlist estrecha en .gitleaks.toml)
+    justificacion: >-
+      Falso positivo, el mismo de EXC-003. El manifiesto del cliente TypeScript generado para el panel (specs 006 y 023, KNOCK-75) guarda el
+      SHA-256 del contrato y de cada archivo generado para detectar ediciones a mano. La regla genérica de Gitleaks confunde esas sumas con
+      llaves de API y el manifiesto es JSON, que no admite el comentario `gitleaks:allow` en la línea. Evidencia: 9 hallazgos `generic-api-key`
+      en el commit 84a4414d, todos en este archivo; cada valor es un SHA-256 de 64 caracteres hexadecimales.
+    responsable: José Julián Hernández Hernández
+    creada: 2026-11-30
+    vence: 2027-02-03
+    plan: revisarla junto con EXC-003; si el generador cambia el formato del manifiesto, quitar la allowlist y esta excepción.
+

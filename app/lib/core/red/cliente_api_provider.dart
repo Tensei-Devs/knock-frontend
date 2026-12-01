@@ -1,4 +1,6 @@
+import 'package:app/core/config/app_check.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/red/app_check.dart';
 import 'package:app/core/red/cache_respuestas.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/espera_por_limite.dart';
@@ -12,10 +14,21 @@ import 'package:knock_api/api.dart';
 /// URL base cruda de la API. Las pruebas la reemplazan con `overrideWithValue`.
 final urlApiProvider = Provider<String>((ref) => urlApiDefinida);
 
+/// La salida a la red, con App Check si está encendido (spec 050). Lo cierra
+/// [transporteHttpProvider].
+final clienteDeRedProvider = Provider<http.Client>(
+  (ref) => conAppCheck(
+    http.Client(),
+    activo: ref.watch(appCheckActivoProvider),
+    proveedor: ref.watch(proveedorDeAppCheckProvider),
+    urlBase: ref.watch(urlApiProvider),
+  ),
+);
+
 /// Cliente HTTP de red con espera por 429 (`Retry-After`, spec 009). Las pruebas
 /// lo reemplazan por un cliente que apunta a un servidor simulado.
 final transporteHttpProvider = Provider<http.Client>((ref) {
-  final cliente = ClienteConEspera(http.Client());
+  final cliente = ClienteConEspera(ref.watch(clienteDeRedProvider));
   ref.onDispose(cliente.close);
   return cliente;
 });

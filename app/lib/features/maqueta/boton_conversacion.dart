@@ -18,6 +18,7 @@ class BotonConversacion extends ConsumerStatefulWidget {
     required this.etiqueta,
     required this.solicitudId,
     this.tecnicoId,
+    this.buscarTecnico,
     this.kind = Bk.ghost,
     this.sm = false,
     this.auto = false,
@@ -28,6 +29,10 @@ class BotonConversacion extends ConsumerStatefulWidget {
 
   /// Lo manda el cliente; el técnico no.
   final String? tecnicoId;
+
+  /// Si el id del técnico aún no se conoce, se pide al tocar. Puede fallar con
+  /// un [Failure], que se explica igual que al abrir.
+  final Future<String> Function()? buscarTecnico;
   final Bk kind;
   final bool sm;
   final bool auto;
@@ -44,11 +49,13 @@ class _BotonConversacionState extends ConsumerState<BotonConversacion> {
     final avisos = ScaffoldMessenger.maybeOf(context);
     final textos = AppLocalizations.of(context);
     try {
+      final tecnicoId = widget.tecnicoId ?? await widget.buscarTecnico?.call();
+      if (!mounted) return;
       final id = await ref
           .read(lecturaDeConversacionProvider)
-          .abrir(solicitudId: widget.solicitudId, tecnicoId: widget.tecnicoId);
+          .abrir(solicitudId: widget.solicitudId, tecnicoId: tecnicoId);
       if (!mounted) return;
-      await context.push(Rutas.conversacion(id, tecnicoId: widget.tecnicoId));
+      await context.push(Rutas.conversacion(id, tecnicoId: tecnicoId));
       if (mounted) unawaited(ref.read(globoProvider.notifier).actualizar());
     } on Failure catch (falla) {
       avisos?.showSnackBar(

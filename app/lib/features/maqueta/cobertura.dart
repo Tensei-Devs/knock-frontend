@@ -1,69 +1,12 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
-import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 
-/// Zonas donde Knock está disponible (las de la maqueta: CP 42800, 42833,
-/// 42809 y 42846) y detección «fuera de cobertura» con la ubicación real.
-
-class ZonaKnock {
-  const ZonaKnock(this.colonia, this.cp, this.lat, this.lng);
-  final String colonia, cp;
-  final double lat, lng;
-}
-
-const zonasKnock = <ZonaKnock>[
-  ZonaKnock('Col. Centro', '42800', 20.0527, -99.3427),
-  ZonaKnock('Col. La Malinche', '42809', 20.0430, -99.3350),
-  ZonaKnock('Col. Empleados Tolteca', '42833', 20.0640, -99.3600),
-  ZonaKnock('Col. Cruz Azul', '42846', 20.0480, -99.3200),
-];
-
-/// Radio de cobertura alrededor de cada colonia (Tula de Allende y
-/// alrededores).
-const radioCoberturaKm = 10.0;
-
-/// Ubicaciones de prueba (Mi cuenta > Zona de pruebas).
-const actopanHidalgo = LatLng(20.2742, -98.9450);
-
-double distanciaKm(double lat1, double lng1, double lat2, double lng2) {
-  const r = 6371.0, d2r = math.pi / 180;
-  final dLa = (lat2 - lat1) * d2r, dLo = (lng2 - lng1) * d2r;
-  final x =
-      math.sin(dLa / 2) * math.sin(dLa / 2) +
-      math.cos(lat1 * d2r) *
-          math.cos(lat2 * d2r) *
-          math.sin(dLo / 2) *
-          math.sin(dLo / 2);
-  return 2 * r * math.asin(math.sqrt(x));
-}
-
-class ResultadoCobertura {
-  const ResultadoCobertura(this.zona, this.km);
-  final ZonaKnock zona;
-  final double km;
-  bool get dentro => km <= radioCoberturaKm;
-}
-
-/// La zona más cercana y si la ubicación cae dentro de la cobertura.
-ResultadoCobertura evaluarCobertura(double lat, double lng) {
-  ZonaKnock? mejor;
-  var d = double.infinity;
-  for (final z in zonasKnock) {
-    final x = distanciaKm(lat, lng, z.lat, z.lng);
-    if (x < d) {
-      d = x;
-      mejor = z;
-    }
-  }
-  return ResultadoCobertura(mejor!, d);
-}
-
+/// Hoja de «no reconocimos tu zona» (spec 045, enmienda del 2026-11-30). La
+/// cobertura la decide el servidor: aquí no hay zonas ni coordenadas fijas.
 const _redes = <(String, IconData, String)>[
   (
     'Instagram',
@@ -75,19 +18,24 @@ const _redes = <(String, IconData, String)>[
   ('Facebook', Icons.facebook, 'https://www.facebook.com/share/1C3PA8XoUb/'),
 ];
 
-/// Contenido de la hoja «¡Pronto estaremos cerca de ti!» (misma estética que
-/// las hojas de la maqueta). [alExplorar] se llama solo si la persona lo pide.
+/// Sin [cp], la ubicación no cayó en ninguna colonia y se pide el código
+/// postal. Con [cp], el servidor no tiene colonias para el código escrito y se
+/// ofrece la lista de espera (misma estética que las hojas de la maqueta).
 class PantallaFueraDeCobertura extends ConsumerWidget {
   const PantallaFueraDeCobertura({
     super.key,
     required this.alCerrar,
-    required this.alExplorar,
+    required this.alEscribirCodigo,
+    this.cp,
     this.enHoja = true,
     this.alAvisar,
     this.avisando = false,
     this.avisado = false,
   });
-  final VoidCallback alCerrar, alExplorar;
+  final VoidCallback alCerrar, alEscribirCodigo;
+
+  /// El código postal escrito por la persona, si lo hay.
+  final String? cp;
 
   /// Registra la zona en la lista de espera (spec 017, R-08). Si es `null`, no
   /// se ofrece el botón (por ejemplo, cuando la zona salió de la ubicación y no
@@ -103,11 +51,12 @@ class PantallaFueraDeCobertura extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final k = kc(context);
+    final sinCodigo = cp == null;
+    final titulo = sinCodigo
+        ? 'No encontramos tu colonia'
+        : '¡Pronto estaremos cerca de ti!';
     return stack([
-      if (enHoja)
-        sheetH(context, '¡Pronto estaremos cerca de ti!', big: true)
-      else
-        h1('¡Pronto estaremos cerca de ti!'),
+      if (enHoja) sheetH(context, titulo, big: true) else h1(titulo),
       Center(
         child: Container(
           width: 96,
@@ -117,8 +66,24 @@ class PantallaFueraDeCobertura extends ConsumerWidget {
         ),
       ),
       T(
-        'Por el momento, Knock todavía no está disponible en tu zona, pero estamos trabajando para llegar pronto. Si quieres estar al tanto de nuestra llegada y conocer las novedades, síguenos en nuestras redes sociales.',
+        sinCodigo
+            ? 'Con tu ubicación no reconocimos una colonia. Escribe tu código postal para encontrarla.'
+            : 'Todavía no tenemos colonias para ese código postal. Revísalo o, si quieres estar al tanto de nuestra llegada, déjanos tu aviso y síguenos en nuestras redes sociales.',
         color: k.ink2,
+      ),
+      if (alAvisar != null || avisado)
+        BtnK(
+          avisado
+              ? 'Ya estás en la lista de espera'
+              : avisando
+              ? 'Guardando…'
+              : 'Avisarme cuando lleguen',
+          avisado || avisando ? null : alAvisar,
+        ),
+      BtnK(
+        sinCodigo ? 'Escribir mi código postal' : 'Escribir otro código postal',
+        alEscribirCodigo,
+        kind: Bk.sec,
       ),
       Wrap(
         spacing: 10,
@@ -162,69 +127,29 @@ class PantallaFueraDeCobertura extends ConsumerWidget {
             ),
         ],
       ),
-      if (alAvisar != null || avisado)
-        BtnK(
-          avisado
-              ? 'Ya estás en la lista de espera'
-              : avisando
-              ? 'Guardando…'
-              : 'Avisarme cuando lleguen',
-          avisado || avisando ? null : alAvisar,
-        ),
-      BtnK('Explorar de todos modos', alExplorar, kind: Bk.sec),
       BtnK('Entendido', alCerrar, kind: Bk.ghost),
     ]);
   }
 }
 
-/// Selector explícito de una zona disponible (solo desde «Explorar de todos
-/// modos»). Devuelve la zona elegida o `null`.
-Future<ZonaKnock?> elegirZonaDisponible(BuildContext context) =>
-    hoja<ZonaKnock>(
-      context,
-      (ctx, _) => stack([
-        sheetH(ctx, 'Zonas disponibles'),
-        sMut(
-          'Knock está disponible en estas colonias de Tula de Allende. Elige una para explorar expertos de ejemplo.',
-        ),
-        stack([
-          for (final z in zonasKnock)
-            ChoiceK(
-              on: false,
-              title: z.colonia,
-              sub: 'Tula de Allende, Hgo. · CP ${z.cp}',
-              minH: 64,
-              onTap: () => Navigator.pop(ctx, z),
-            ),
-        ], gap: 8),
-      ]),
-    );
-
 bool _hojaAbierta = false;
 
-/// Muestra la hoja de fuera de cobertura. Si la persona elige explorar, pide
-/// una zona disponible y la devuelve (para mover el mapa).
-Future<ZonaKnock?> mostrarFueraDeCobertura(BuildContext context) async {
-  if (_hojaAbierta) return null;
+/// Muestra la hoja y devuelve `true` si la persona quiere escribir su código
+/// postal.
+Future<bool> mostrarFueraDeCobertura(BuildContext context) async {
+  if (_hojaAbierta) return false;
   _hojaAbierta = true;
-  var explorar = false;
+  var escribir = false;
   await hoja<void>(
     context,
     (ctx, _) => PantallaFueraDeCobertura(
       alCerrar: () => Navigator.pop(ctx),
-      alExplorar: () {
-        explorar = true;
+      alEscribirCodigo: () {
+        escribir = true;
         Navigator.pop(ctx);
       },
     ),
   );
   _hojaAbierta = false;
-  if (!explorar || !context.mounted) return null;
-  final z = await elegirZonaDisponible(context);
-  if (z != null) {
-    maq.user.col = z.colonia;
-    maq.user.cp = z.cp;
-    maq.refresh();
-  }
-  return z;
+  return escribir;
 }

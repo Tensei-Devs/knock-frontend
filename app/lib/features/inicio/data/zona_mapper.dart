@@ -10,13 +10,11 @@ abstract final class ZonaMapper {
     final enCobertura = json['enCobertura'];
     final ciudadPiloto = json['ciudadPiloto'];
     final colonias = json['colonias'];
-    if (enCobertura is! bool || ciudadPiloto is! bool) {
-      throw const DatosInvalidosFailure();
-    }
+    if (enCobertura is! bool) throw const DatosInvalidosFailure();
     if (colonias is! List<Object?>) throw const DatosInvalidosFailure();
     return ResultadoZona(
       enCobertura: enCobertura,
-      ciudadPiloto: ciudadPiloto,
+      ciudadPiloto: _texto(ciudadPiloto),
       colonias: [for (final c in colonias) _colonia(c)],
     );
   }

@@ -29,14 +29,37 @@ panel/src/app/
 - **No indexable:** `<meta name="robots" content="noindex, nofollow">`, `public/robots.txt` con `Disallow: /` y el encabezado `X-Robots-Tag`.
 - **Encabezados de seguridad:** `Content-Security-Policy` (sin scripts en línea; por eso el build desactiva `inlineCritical`), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - Probar en local: `docker build -t knock-panel panel && docker run --rm -p 8080:8080 knock-panel` y `curl -i http://localhost:8080/`.
-- Variable de Railway: `PORT` (la pone Railway).
+- Variables de Railway: `PORT` (la pone Railway) y las de «Configuración del despliegue».
 
-## Lo que esta etapa no incluye
-- **Acceso del personal autenticado (R-03, parte):** la spec deja fuera la autenticación del panel. Hoy el panel no tiene pantallas de negocio ni datos; antes de agregar la primera función con datos hace falta el inicio de sesión del panel y un guard que cierre por defecto.
-- No se guardan datos de verificación en el almacenamiento del navegador.
+## Acceso y sesión (spec 023)
+- **Entrada:** celular con Firebase (SMS y reCAPTCHA), ID token a `POST /api/v1/panel/sesion/celular` y TOTP en `/totp`. `/activar#token=…` (o `/activacion#token=…`, que es lo que imprime hoy el backend) da de alta el segundo factor; el token se borra de la URL antes de arrancar Angular.
+- **Sesión:** `core/auth/` guarda token y permisos solo en memoria; Firebase usa `inMemoryPersistence`. La renovación va con la cookie `HttpOnly` y se serializa entre pestañas con Web Locks; a los 15 minutos de inactividad se cierra.
+- **Rutas:** `sessionGuard` exige sesión; `permisosGuard` exige `data.permiso` y **deniega** la ruta que no lo declara. El menú (`core/layout/menu.ts`) solo muestra lo permitido; una pantalla nueva pone ahí su `path`.
+- **API:** los servicios usan el cliente generado en `src/app/api/` (`python panel/tool/generar_cliente_api.py`, Java 11+; `--check` compara). No se edita a mano: `test:architecture` verifica su manifiesto. Importa cada archivo directo (`api/api/…`, `api/model/…`), no el barril `api/index`, que mete todos los servicios en el paquete inicial.
+- **Textos:** `src/locale/es.ts` y `en.ts` (misma forma), inyectados con `TEXTS`.
+
+## Configuración del despliegue (la hace una persona)
+El panel lee `/config.json` al arrancar; `Caddyfile` lo arma con variables de Railway (ninguna es un secreto):
+
+| Variable | Valor |
+|---|---|
+| `KNOCK_API_URL` | Origen `https://…` del gateway, sin ruta |
+| `KNOCK_FIREBASE_API_KEY`, `KNOCK_FIREBASE_AUTH_DOMAIN`, `KNOCK_FIREBASE_PROJECT_ID`, `KNOCK_FIREBASE_APP_ID` | Configuración de la app **web** del mismo proyecto de Firebase que valida el backend (`Firebase:ProjectId`) |
+
+Además: en `knock-backend`, la variable de Terraform `panel_origin` (`Cors:Panel:Origen`) con el origen exacto del panel, y en Firebase el dominio del panel entre los dominios autorizados y el proveedor de teléfono activo.
+
+## Pantallas de negocio
+- **Revisión (spec 043):** `features/revision-de-verificaciones-y-reportes/` (`/revision/verificaciones` con `verification:review` y `/revision/reportes` con `reports:resolve`). **Las fotos no se muestran:** el enlace del backend entrega el archivo cifrado; el servicio lo descarta al recibirlo.
+- **Catálogo (spec 044):** `features/catalogo-de-oficios/` (`/catalogo`, `/catalogo/pedidos` y `/catalogo/espera`, con `catalog:manage`). Al editar, un parámetro vacío significa «no cambiar», así que no se puede borrar uno ya puesto.
+- **Piezas comunes (`shared/`):** `RequestState` (petición, fallo y espera por `Retry-After`), `CursorList` (páginas por cursor sin repetidos), `app-request-status` (carga, vacío, error, sin conexión y espera) y `confirmAction` (confirmación antes de cambiar estado).
+
+## Lo que falta
+- Pantallas de opiniones y métricas; ver las fotos de verificación (falta un paso de descifrado en el backend).
+- E2E con Firebase y la API reales (cuenta de semilla con TOTP), mutación con StrykerJS y comprobación de los encabezados en el entorno desplegado.
 
 ## Comandos
 ```bash
 cd panel && npm ci && npm run lint && npm test && npm run build
+cd panel && npx playwright install chromium && npm run e2e
 ```
 `npm test` corre las pruebas de Angular (Vitest) y las de las reglas de lint (`node --test`).

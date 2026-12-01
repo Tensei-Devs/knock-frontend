@@ -8,6 +8,7 @@ import 'package:app/features/maqueta/carga_k.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/horarios_reales.dart';
 import 'package:app/features/maqueta/pantalla_segun_sesion.dart';
+import 'package:app/features/maqueta/opiniones_reales.dart';
 import 'package:app/features/maqueta/reputacion_real.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantallas_tecnico.dart';
@@ -267,7 +268,7 @@ class _CotizarState extends State<CotizarScreen> {
               ],
             ),
             rich(
-              'Por trabajos parecidos ${mk.what}, otros técnicos de Tula de Allende cotizan entre **${money(mk.lo)} y ${money(mk.hi)}**. Lo más común es cerca de **${money(mk.med)}**.',
+              'Por trabajos parecidos ${mk.what}, otros técnicos de tu zona cotizan entre **${money(mk.lo)} y ${money(mk.hi)}**. Lo más común es cerca de **${money(mk.med)}**.',
               w: FontWeight.w400,
             ),
             sMut(
@@ -1203,7 +1204,7 @@ class _ReputacionState extends State<ReputacionScreen> {
   @override
   Widget build(BuildContext context) => PantallaSegunSesion(
     titulo: 'Mi reputación',
-    real: const ReputacionReal(),
+    real: stack(const [ReputacionReal(), MisOpinionesReales()]),
     ejemplo: _ejemplo,
   );
 

@@ -107,11 +107,23 @@
   "@inicioZonaSinPedir": {
     "description": "Texto inicial de la tarjeta de colonia en Inicio."
   },
+  "inicioTuZonaSinElegir": "Choose your area to see experts near you",
+  "@inicioTuZonaSinElegir": {
+    "description": "Home area card when the person has not chosen an area yet (spec 017, CA-06)."
+  },
+  "zonaSinConexion": "No connection. Try again when you have signal.",
+  "@zonaSinConexion": {
+    "description": "Area error: the request did not reach the server (spec 017, CA-10)."
+  },
+  "zonaError": "Something went wrong on our side. Try again.",
+  "@zonaError": {
+    "description": "Area error: the server answered with a 5xx failure (spec 017, CA-10)."
+  },
   "inicioZonaBuscando": "Looking up your neighborhood…",
   "@inicioZonaBuscando": {
     "description": "Estado cargando de la tarjeta de colonia."
   },
-  "inicioZonaFuera": "We do not cover your area yet.",
+  "inicioZonaFuera": "We couldn’t find your neighborhood from your location. Enter your postal code.",
   "@inicioZonaFuera": {
     "description": "La ubicación está fuera de la cobertura."
   },
@@ -435,51 +447,13 @@
   "@previaExplorarDetalle": {
     "description": "Detalle de la tarjeta Explorar servicios y trabajos."
   },
-  "previaDatosDeEjemplo": "Sample data",
-  "@previaDatosDeEjemplo": {
-    "description": "Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar."
-  },
   "previaVerLista": "See list",
   "@previaVerLista": {
     "description": "Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta)."
   },
-  "previaMapaSemantica": "Sample map with experts. Sample data.",
+  "previaMapaSemantica": "Illustrative map.",
   "@previaMapaSemantica": {
     "description": "Etiqueta de lectura de pantalla del mapa dibujado de la previa."
-  },
-  "previaExpertosCerca": "{cantidad, plural, one{{cantidad} expert near you} other{{cantidad} experts near you}}",
-  "@previaExpertosCerca": {
-    "description": "Encabezado del panel de demostración con el número de expertos de ejemplo.",
-    "placeholders": {
-      "cantidad": {
-        "type": "int",
-        "description": "Número de expertos de ejemplo"
-      }
-    }
-  },
-  "previaPinSemantica": "Sample expert: {nombre}. Sample data. Tap to sign in.",
-  "@previaPinSemantica": {
-    "description": "Etiqueta de lectura de pantalla de un pin del mapa de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      }
-    }
-  },
-  "previaTarjetaSemantica": "{nombre}, {oficio}. Sample data. Tap to sign in.",
-  "@previaTarjetaSemantica": {
-    "description": "Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.",
-    "placeholders": {
-      "nombre": {
-        "type": "String",
-        "description": "Nombre ficticio del experto"
-      },
-      "oficio": {
-        "type": "String",
-        "description": "Oficio del experto de ejemplo"
-      }
-    }
   },
   "previaYoAqui": "You are here",
   "@previaYoAqui": {
@@ -501,19 +475,9 @@
   "@previaVerMapa": {
     "description": "Experts panel button: lowers the panel to show the map."
   },
-  "previaPanelEtiqueta": "Panel of experts near you",
+  "previaPanelEtiqueta": "Pros and trades panel",
   "@previaPanelEtiqueta": {
     "description": "Screen reader label of the bottom panel of the preview."
-  },
-  "previaDistanciaKm": "{km} km away",
-  "@previaDistanciaKm": {
-    "description": "Distance of a sample expert on their card.",
-    "placeholders": {
-      "km": {
-        "type": "String",
-        "description": "Distance with one decimal"
-      }
-    }
   },
   "actividadPedirCotizacion": "Request your first quote",
   "solicitudTitulo": "Request a quote",
@@ -930,6 +894,50 @@
   "cuentaConsentimientoObligatorio": "Required: it cannot be turned off",
   "cuentaConsentimientoRegistro": "Version {version} · {fecha}",
   "opinionesTitulo": "Reviews",
+  "actividadEnCurso": "In progress",
+  "actividadTerminados": "Finished",
+  "actividadCotizacionesListas": "{total, plural, =1{1 quote ready} other{{total} quotes ready}}",
+  "actividadVerYElegir": "View and choose",
+  "actividadVerVisita": "View visit",
+  "actividadVerDetalle": "View details",
+  "actividadCalificada": "Rated",
+  "actividadVaciaServiciosTitulo": "You have no services yet",
+  "actividadPedirPrimera": "Request my first quote",
+  "actividadCargarMas": "Load more",
+  "actividadErrorLimite": "Too many attempts. Wait {segundos} seconds.",
+  "actividadErrorServidor": "Something went wrong on our side. Try again.",
+  "actividadSesionVencida": "Your session expired. Sign in again.",
+  "actividadDatosInvalidos": "We received data we could not read.",
+  "actividadMensajesError": "We couldn't load your messages.",
+  "actividadMensajesReintentar": "Retry messages",
+  "solicitudVolverAPedir": "Request again",
+  "avisosBandejaNoDisponible": "That notice is no longer available.",
+  "avisosBandejaCargando": "Loading your notices…",
+  "avisosBandejaError": "We could not load your notices.",
+  "avisosBandejaVacia": "No notices for now. You will see here when quotes arrive or a visit is confirmed.",
+  "avisosBandejaMarcarLeidos": "Mark as read",
+  "avisosBandejaNuevo": "New",
+  "avisosPreferenciasCargando": "Loading your preferences…",
+  "avisosPreferenciasError": "We could not load your preferences.",
+  "avisosSiempreActivo": "Always on",
+  "avisosTipoCotizaciones": "New quotes",
+  "avisosTipoCotizacionesDetalle": "When an expert answers your request",
+  "avisosTipoMensajes": "Messages",
+  "avisosTipoMensajesDetalle": "From the people you talk to",
+  "avisosTipoVisitas": "Visits and appointments",
+  "avisosTipoVisitasDetalle": "Confirmations, changes and arrival",
+  "avisosTipoSolicitudes": "Requests",
+  "avisosTipoSolicitudesDetalle": "New requests and their changes",
+  "avisosTipoOpiniones": "Reviews and replies",
+  "avisosTipoOpinionesDetalle": "When someone reviews or replies",
+  "avisosTipoVerificaciones": "Verification",
+  "avisosTipoVerificacionesDetalle": "The status of your verification",
+  "avisosTipoSeguridad": "Security",
+  "avisosTipoSeguridadDetalle": "Notices about your account",
+  "avisosTipoPromociones": "Promotions and news",
+  "avisosTipoPromocionesDetalle": "Offers and news from Knock",
+  "avisosTipoOtros": "Other notices",
+  "avisosTipoOtrosDetalle": "Notices from Knock",
   "conversacionesSinConexion": "Offline",
   "conversacionesGlobo": "Messages",
   "conversacionesGloboConTotal": "Messages, {total}",
@@ -983,7 +991,21 @@
   "reputacionConfiable": "Trusted",
   "reputacionDestacado": "Outstanding",
   "trabajoProximasVisitas": "Upcoming visits",
-  "trabajoPendiente": "Finished jobs aren’t shown here yet.",
+  "trabajoErrorServidor": "Something went wrong on our side. Try again.",
+  "trabajoSinConexion": "You’re offline. Pull down to try again.",
+  "trabajoEspera": "Too many attempts. Wait {segundos} seconds.",
+  "trabajoVerificacionPendiente": "Verify your profile to complete your technician information.",
+  "trabajoVisitasVacio": "Your visits will appear here once a customer chooses you.",
+  "trabajoEnviadasVacio": "Quotes you send will appear here.",
+  "trabajoCanceladaPorCliente": "Cancelled by the customer",
+  "trabajoTerminadasTitulo": "Completed",
+  "trabajoTerminadasVacio": "Your completed jobs will appear here.",
+  "trabajoResumenTitulo": "Summary",
+  "trabajoCargarMas": "Load more",
+  "trabajoCargandoMas": "Loading more jobs…",
+  "trabajoYaLlegue": "I’m here",
+  "trabajoTrabajosTerminados": "Completed jobs: {total}",
+  "trabajoCalificacion": "Rating: {nota}",
   "trabajoVerificacion": "My verification",
   "trabajoReputacion": "My reputation",
   "trabajoDisponibleHoy": "Available today",
@@ -1090,6 +1112,10 @@
   "opinionesErrorNoPermitida": "This visit can no longer be rated: you already reviewed it or 30 days have passed.",
   "opinionesErrorYaRespondida": "This review already has a reply.",
   "opinionesVisitaNoDisponible": "That visit is no longer available.",
+  "opinionesResponder": "Reply",
+  "opinionesRespuestaCampo": "Your reply",
+  "opinionesRespuestaPublicar": "Publish reply",
+  "opinionesRespuestaPublicada": "We published your reply.",
   "cuentaPendientesCargando": "Checking what you have pending…",
   "cuentaPendientesVacio": "You have no open appointments or quotes.",
   "cuentaPendientesTitulo": "What you have pending",
@@ -1367,6 +1393,13 @@
       }
     }
   },
+  "tecnicosSugerenciasCargando": "Looking for suggestions…",
+  "tecnicosSinSugerencias": "No suggestions for that text.",
+  "tecnicosReintentarSugerencias": "Retry suggestions",
+  "tecnicosOficiosCargando": "Loading trades…",
+  "tecnicosOficiosVacio": "There are no trades available yet.",
+  "tecnicosSinTrabajos": "There are no photos of finished jobs yet.",
+  "tecnicosTusOficios": "Your trades",
   "tecnicosListadoTitulo": "Experts",
   "asistenteNoDisponible": "The AI assistant is not available. You can continue without it.",
   "asistenteEjemplo": "This is an example: it was not generated by AI.",
@@ -1610,5 +1643,52 @@
   "verificacionErrorServidor": "Something went wrong on our side. Try again.",
   "verificacionErrorSinConexion": "No connection. Try again when you have signal.",
   "verificacionErrorNoEncontrada": "We could not find that capture. Take the photos again.",
-  "verificacionEspera": "You made too many attempts. Wait {segundos} seconds."
+  "verificacionEspera": "You made too many attempts. Wait {segundos} seconds.",
+  "zonaTitulo": "Where are you looking for experts?",
+  "zonaDetalle": "We only save your neighborhood and postal code, never your exact location.",
+  "zonaBuscar": "Search",
+  "zonaColonias": "Choose your neighborhood",
+  "zonaCodigoPostalCorto": "Postal code {cp}",
+  "zonaResumen": "{colonia}, postal code {cp}",
+  "zonaConfirmar": "Confirm",
+  "zonaCambiar": "Change",
+  "zonaAhoraNo": "Not now",
+  "zonaCodigoPostalAviso": "Postal code to notify you",
+  "zonaMunicipio": "Municipality (optional)",
+  "zonaMunicipioInvalido": "Check the municipality: letters, spaces, periods, hyphens or apostrophes only",
+  "zonaAvisame": "Let me know when you arrive",
+  "zonaListaRegistrado": "Done! We will let you know when we reach your area.",
+  "zonaListaYaEstaba": "You were already on the list. We will let you know.",
+  "zonaDemasiadosIntentos": "Too many attempts. Wait {segundos} seconds.",
+  "zonaNoGuardada": "We could not save that neighborhood. Choose it again or tap “Not now”.",
+  "inicioTuZonaCambiar": "Change area",
+  "avisoSolicitudNuevaTitulo": "You have a new request",
+  "avisoSolicitudNuevaCuerpo": "Check it and send a quote before it expires.",
+  "avisoCotizacionNuevaTitulo": "You got a quote",
+  "avisoCotizacionNuevaCuerpo": "Open it to compare.",
+  "avisoCotizacionAceptadaTitulo": "You were chosen for a job",
+  "avisoCotizacionAceptadaCuerpo": "Check the visit day and time.",
+  "avisoSolicitudSinTecnicosTitulo": "No pros available yet",
+  "avisoSolicitudSinTecnicosCuerpo": "Your request is still open. Check the details.",
+  "avisoCotizacionVencidaTitulo": "A request you quoted expired",
+  "avisoCotizacionVencidaCuerpo": "The client did not choose in time.",
+  "avisoMensajeNuevoTitulo": "You have a new message",
+  "avisoMensajeNuevoCuerpo": "Open it in Knock.",
+  "avisoVer": "View",
+  "zonaSinColonias": "We don’t have that postal code yet. Check the 5 digits.",
+  "@zonaSinColonias": {
+    "description": "Zona: el código postal escrito no tiene colonias."
+  },
+  "zonaAtribucion": "Postal codes and neighborhoods: GeoNames (CC BY 4.0)",
+  "@zonaAtribucion": {
+    "description": "Atribución obligatoria de los datos de colonias."
+  },
+  "tecnicosSinZona": "There are no pros in your area yet",
+  "@tecnicosSinZona": {
+    "description": "Listado sin filtros y sin técnicos."
+  },
+  "previaSinTecnicos": "There are no pros in your area yet",
+  "@previaSinTecnicos": {
+    "description": "Previa sin sesión: estado vacío del panel."
+  }
 }

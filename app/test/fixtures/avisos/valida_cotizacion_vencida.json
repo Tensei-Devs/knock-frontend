@@ -1,0 +1,7 @@
+{
+  "v": "1",
+  "tipo": "cotizaciones",
+  "evento": "cotizacion_vencida",
+  "recurso": "555555555555555555555555",
+  "aviso": "00000000-0000-4000-8000-000000000005"
+}

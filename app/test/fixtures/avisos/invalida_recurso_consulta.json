@@ -1,0 +1,8 @@
+{
+  "v": "1",
+  "tipo": "cotizaciones",
+  "evento": "cotizacion_nueva",
+  "recurso": "aaaaaaaaaaaaaaaaaaaa?x=1",
+  "aviso": "00000000-0000-4000-8000-000000000003",
+  "destino": "configuracion"
+}

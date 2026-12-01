@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// El detalle de una solicitud para el técnico y el envío de su cotización
 /// (spec 046). Todo vive en memoria: nada se guarda ni se registra.
@@ -159,7 +163,8 @@ class _EnvioState extends ConsumerState<_Envio> {
 
   void _refrescarListas(ProviderContainer contenedor) => contenedor
     ..invalidate(solicitudesRecibidasProvider)
-    ..invalidate(cotizacionesEnviadasProvider);
+    ..invalidate(cotizacionesEnviadasProvider)
+    ..invalidate(resumenTrabajoProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +214,19 @@ class _EnvioState extends ConsumerState<_Envio> {
           oficio: widget.solicitud.oficioClave,
           tipo: _tipo,
           alUsarRango: _usarRango,
+        ),
+      // ASI-04 (spec 042): el rango del oficio y del tipo de precio elegido.
+      if (widget.solicitud.oficioClave.isNotEmpty &&
+          ref.watch(asistenteDisponibleProvider))
+        BtnK(
+          t.asistenteRangoTitulo,
+          () => unawaited(
+            context.push(
+              RAsistente.rango(widget.solicitud.oficioClave, _tipo.name),
+            ),
+          ),
+          kind: Bk.sec,
+          icon: 'sparkle',
         ),
       if (!rango)
         _monto(
