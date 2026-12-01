@@ -51,10 +51,12 @@ SubidaDeFotosApi _subida(
   ApiFalsa almacen, {
   Future<ResultadoFoto> Function(Uint8List)? preparar,
   Future<Uint8List> Function(String)? leer,
+  String proposito = 'solicitud',
 }) => SubidaDeFotosApi(
   transporte: api.cliente,
   url: urlApiPrueba,
   almacenamiento: almacen.cliente,
+  proposito: proposito,
   leer: leer ?? (_) async => Uint8List.fromList([9, 9]),
   preparar: preparar ?? (_) async => _preparada,
 );
@@ -218,4 +220,45 @@ void main() {
       );
     },
   );
+
+  group('KNOCK-302 la foto pública del perfil', () {
+    const publica = 'https://cdn.knock.test/perfil/abc123.webp';
+
+    Future<String> subirPerfil(Map<String, Object?> confirmacion) => _subida(
+      _api(alConfirmar: jsonOk(confirmacion)),
+      ApiFalsa((_) => http.Response('', 201)),
+      proposito: 'perfil',
+    ).subirPublica('/privado/foto.jpg');
+
+    test('CA_036_30 pide el enlace como «perfil» y devuelve la dirección '
+        'https de la confirmación', () async {
+      final api = _api(
+        alConfirmar: jsonOk({'url': publica, 'ancho': 4, 'alto': 4}),
+      );
+      final url = await _subida(
+        api,
+        ApiFalsa((_) => http.Response('', 201)),
+        proposito: 'perfil',
+      ).subirPublica('/privado/foto.jpg');
+
+      expect(url, publica);
+      expect(api.peticiones.first.json['proposito'], 'perfil');
+      expect(api.llamadas.last, 'POST imagenes/subidas/$_id/confirmar');
+    });
+
+    test('una confirmación sin dirección https se rechaza', () async {
+      for (final confirmacion in [
+        {'id': _id},
+        {'url': 'http://cdn.knock.test/perfil/abc.webp'},
+        {'url': 'no es una dirección'},
+        {'url': 7},
+      ]) {
+        await expectLater(
+          subirPerfil(confirmacion),
+          throwsA(isA<DatosInvalidosFailure>()),
+          reason: '$confirmacion',
+        );
+      }
+    });
+  });
 }
