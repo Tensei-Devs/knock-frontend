@@ -10,7 +10,7 @@
 
 
 /**
- * Enlace de 5 minutos a una foto (R-17). Nunca se guarda, se cachea ni se registra.
+ * Enlace de 5 minutos a una foto (R-17): ruta firmada de `GET /admin/verificaciones/{id}/fotos/{tipo}`. Nunca se guarda, se cachea ni se registra.
  */
 export interface VerificationPhotoLink {
     tipo: string;

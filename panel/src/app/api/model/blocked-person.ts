@@ -16,4 +16,5 @@ export interface BlockedPerson {
     usuarioId: string;
     nombre: string;
     bloqueadoEn: string;
+    bloqueoId: string;
 }
