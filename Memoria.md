@@ -1228,6 +1228,12 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+
+## 2026-11-30 — Enmienda propuesta 034: estados del contador (KNOCK-105)
+- **Avance:** nota de enmienda sin firma en la spec 034 que reemplaza CA-14, CA-15 y CA-16 por un criterio por pantalla (el contador sin datos, cargando o con falla no muestra número ni error); carga, vacío, falla, sin conexión y «Reintentar» quedan solo en «Avisos» (CA-13). No cambia código ni contrato.
+- **Porqué:** «Mi cuenta», «Inicio» y «Configuración» solo alojan el contador de la campana y no tienen contenido que reintentar.
+- **Pendiente:** revisión y firma de José; después, las pruebas de widget por estado del contador. La línea no está en el manifiesto de pendientes hasta que se apruebe.
+- **A evitar:** implementar la enmienda o cambiar CA-14/15/16 antes de la firma.
 ## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
 - **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
 - **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
@@ -1300,3 +1306,8 @@
 - **Dependencias nuevas (versión fija):** `firebase_app_check` 0.5.2, `firebase_app_check_platform_interface` 0.5.2+4 y `firebase_app_check_web` 0.3.2+4, las tres BSD-3-Clause (LICENSE leído en la versión de `pubspec.lock`). Entran a EXC-002 (autorizado por José Julián Hernández Hernández); `ci-pr.yml` necesita sus tres `pkg:pub/...` en `allow-dependencies-licenses` (archivo protegido, lo agrega quien tiene permiso).
 - **Pendiente:** registrar la app en App Check en la consola de Firebase y vincular Play Integrity (sin «Aplicar»), registrar el token de depuración, CA-09 en el teléfono con microG y D-02 (aviso de privacidad). No probado en teléfono.
 - **A evitar:** poner un `debugToken` en el código o el CI; encender `APP_CHECK` en la publicada antes de CA-09 y del aviso; activar «Aplicar» en cualquier producto.
+## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
+- **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
+- **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
+- **Contrato:** solo se vendorizó la ruta nueva y el texto de `VerificationPhotoLink`; el resto de las rutas nuevas del backend las trae el PR automático del contrato.
+- **A evitar:** guardar la imagen o la firma en almacenamiento, consola o reportes de errores; pedir las tres fotos al abrir (cada una es una auditoría y cuenta contra el límite de 30 por minuto); cambiar la política de contenido (`img-src`) sin decisión de José.

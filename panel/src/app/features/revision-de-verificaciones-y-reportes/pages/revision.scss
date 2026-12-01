@@ -27,3 +27,9 @@ dd {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.photo {
+  display: block;
+  max-width: min(100%, 32rem);
+  height: auto;
+}
