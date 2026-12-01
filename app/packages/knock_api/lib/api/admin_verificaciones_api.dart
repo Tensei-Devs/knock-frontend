@@ -176,6 +176,89 @@ class AdminVerificacionesApi {
     return null;
   }
 
+  /// VER-06: una foto descifrada, con el enlace firmado de VER-04. Responde la imagen (`image/jpeg` o `image/png`) solo en memoria, sin caché ni cabeceras que la dejen en disco, y registra quién la vio antes de descifrarla. 403 `photo_link_invalid`; 404 `verification_not_found` o `photo_not_found`; 410 `photo_link_expired` o `photos_destroyed`; 503 `audit_unavailable` o `photos_unavailable`.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] tipo (required):
+  ///   ine_frente, ine_reverso or selfie, as listed by the verification.
+  ///
+  /// * [String] version (required):
+  ///
+  /// * [int] vence:
+  ///   Expiry of the link, in Unix seconds, as given by the verification.
+  ///
+  /// * [String] firma:
+  ///   Signature of the link, as given by the verification.
+  Future<Response> apiVversionAdminVerificacionesIdFotosTipoGetWithHttpInfo(String id, String tipo, String version, { int? vence, String? firma, Future<void>? abortTrigger, }) async {
+    final path = r'/api/v{version}/admin/verificaciones/{id}/fotos/{tipo}'
+      .replaceAll('{id}', id)
+      .replaceAll('{tipo}', tipo)
+      .replaceAll('{version}', version);
+
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (vence != null) {
+      queryParams.addAll(_queryParams('', 'vence', vence));
+    }
+    if (firma != null) {
+      queryParams.addAll(_queryParams('', 'firma', firma));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// VER-06: una foto descifrada, con el enlace firmado de VER-04. Responde la imagen (`image/jpeg` o `image/png`) solo en memoria, sin caché ni cabeceras que la dejen en disco, y registra quién la vio antes de descifrarla. 403 `photo_link_invalid`; 404 `verification_not_found` o `photo_not_found`; 410 `photo_link_expired` o `photos_destroyed`; 503 `audit_unavailable` o `photos_unavailable`.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] tipo (required):
+  ///   ine_frente, ine_reverso or selfie, as listed by the verification.
+  ///
+  /// * [String] version (required):
+  ///
+  /// * [int] vence:
+  ///   Expiry of the link, in Unix seconds, as given by the verification.
+  ///
+  /// * [String] firma:
+  ///   Signature of the link, as given by the verification.
+  Future<String?> apiVversionAdminVerificacionesIdFotosTipoGet(String id, String tipo, String version, { int? vence, String? firma, Future<void>? abortTrigger, }) async {
+    final response = await apiVversionAdminVerificacionesIdFotosTipoGetWithHttpInfo(id, tipo, version, vence: vence, firma: firma, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
+    
+    }
+    return null;
+  }
+
   /// VER-04: abre una verificación; entrega enlaces de 5 minutos a las fotos y registra quién los abrió. 404 `verification_not_found`; 410 `photos_destroyed`.
   ///
   /// Note: This method returns the HTTP [Response].

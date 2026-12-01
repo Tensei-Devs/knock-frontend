@@ -374,6 +374,8 @@ class ApiClient {
           return MapResponse.fromJson(value);
         case 'MarketReference':
           return MarketReference.fromJson(value);
+        case 'MensajeParaAsistente':
+          return MensajeParaAsistente.fromJson(value);
         case 'MensajePropioExportado':
           return MensajePropioExportado.fromJson(value);
         case 'MensajeResponse':
@@ -558,6 +560,8 @@ class ApiClient {
           return TechnicianProfileDetail.fromJson(value);
         case 'TechnicianProfileResponse':
           return TechnicianProfileResponse.fromJson(value);
+        case 'TechnicianRegisteredEventBody':
+          return TechnicianRegisteredEventBody.fromJson(value);
         case 'TechnicianResponse':
           return TechnicianResponse.fromJson(value);
         case 'TechnicianService':
@@ -566,6 +570,8 @@ class ApiClient {
           return TechnicianServiceList.fromJson(value);
         case 'TecnicoPublicoConversacion':
           return TecnicoPublicoConversacion.fromJson(value);
+        case 'TextoDeConversacionInterno':
+          return TextoDeConversacionInterno.fromJson(value);
         case 'TimeRangeDto':
           return TimeRangeDto.fromJson(value);
         case 'TrabajoClient':
