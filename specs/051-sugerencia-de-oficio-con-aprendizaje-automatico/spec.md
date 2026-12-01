@@ -129,5 +129,5 @@ CA-01 a CA-13 con pruebas en verde, CI en verde, revisión de una persona, backe
 - [x] Revisor 1 — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (redacción del aviso) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (redacción del aviso) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
