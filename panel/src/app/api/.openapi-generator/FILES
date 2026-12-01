@@ -40,8 +40,11 @@ api/internal-not-finished-reports.service.ts
 api/internal-opinion-moderated.service.ts
 api/internal-panel-permission.service.ts
 api/internal-technician-hidden.service.ts
+api/internal-technician-registered.service.ts
 api/internal-trade-changed.service.ts
 api/interno-avisos.service.ts
+api/interno-contraparte.service.ts
+api/interno-texto.service.ts
 api/knock-identity-api.service.ts
 api/lectura.service.ts
 api/lista-espera.service.ts
@@ -70,6 +73,7 @@ api/refresh.service.ts
 api/reportes.service.ts
 api/servicios.service.ts
 api/solicitudes.service.ts
+api/sugerencia-oficio.service.ts
 api/suspension-appeal.service.ts
 api/tecnicos-me.service.ts
 api/tecnicos.service.ts
@@ -120,11 +124,15 @@ model/cancel-request-body.ts
 model/cancel-request-response.ts
 model/cancel-visit-body.ts
 model/cancel-visit-response.ts
+model/chat-block-created.ts
+model/chat-blocked-item.ts
+model/chat-blocked-page.ts
 model/choose-quote-body.ts
 model/chosen-technician.ts
 model/client-absent-response.ts
 model/confirm-phone-change-request.ts
 model/consent-response.ts
+model/contraparte-interna.ts
 model/contraparte.ts
 model/conversacion-body.ts
 model/conversacion-exportada.ts
@@ -178,6 +186,7 @@ model/leido-body.ts
 model/map-group.ts
 model/map-response.ts
 model/market-reference.ts
+model/mensaje-para-asistente.ts
 model/mensaje-propio-exportado.ts
 model/mensaje-response.ts
 model/mensaje-view.ts
@@ -199,6 +208,7 @@ model/notice-preference-response.ts
 model/notice-preferences-response.ts
 model/notice-response.ts
 model/oficio-response.ts
+model/oficio-sugerido-response.ts
 model/opinion-moderated-event-body.ts
 model/panel-acceso-response.ts
 model/panel-activacion-request.ts
@@ -259,6 +269,8 @@ model/schedule-body.ts
 model/session-list-item-response.ts
 model/session-response.ts
 model/subida-imagen-response.ts
+model/sugerencia-oficio-body.ts
+model/sugerencia-oficio-response.ts
 model/suggestion.ts
 model/suspension-appeal-body.ts
 model/suspension-appeal-view.ts
@@ -268,10 +280,12 @@ model/technician-list-response.ts
 model/technician-profile-body.ts
 model/technician-profile-detail.ts
 model/technician-profile-response.ts
+model/technician-registered-event-body.ts
 model/technician-response.ts
 model/technician-service-list.ts
 model/technician-service.ts
 model/tecnico-publico-conversacion.ts
+model/texto-de-conversacion-interno.ts
 model/time-range-dto.ts
 model/trabajo-client.ts
 model/trabajo-finished-item.ts

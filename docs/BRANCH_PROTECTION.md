@@ -3,7 +3,7 @@
 Los agentes y el CI no pueden activar esto: lo hace una persona con rol **Admin** en cada repositorio
 (`knock-backend` y `knock-frontend`). Sin esto, los checks son solo informativos.
 
-**Estado actual (2026-11-26):** está activo el ruleset `proteger-main` sobre `main` (sin borrado, sin force push y check requerido `gate`; el rol de administrador puede saltarlo). Lo que sigue es la configuración objetivo.
+**Estado actual (2026-11-30):** está activo el ruleset `proteger-main` sobre la rama por defecto (sin borrado, sin force push y check requerido `gate`; el rol de administrador puede saltarlo). **No** exige aprobación ni revisión de Copilot. Lo que sigue es la configuración objetivo.
 
 ## 1. Ruleset para ramas fijas
 **Settings → Rules → Rulesets → New branch ruleset** · Nombre: `ramas-fijas` · Enforcement: **Active**
@@ -52,3 +52,19 @@ Activar:
 
 ## 6. Comprobación
 Abre un PR de prueba desde una rama mal nombrada (`prueba`) hacia `sprint-00`: con la variable `ENFORCE_BRANCH_RULES=true`, el check `gate` debe fallar en `pr-meta` y el botón de merge debe quedar bloqueado.
+
+## 7. Estado real frente a esta configuración (2026-11-30)
+
+Consulta a la API de GitHub (`repos/Tensei-Devs/knock-frontend/rulesets`, id 27811752):
+
+| Regla de esta configuración | Activa hoy | Efecto |
+|---|---|---|
+| Restrict deletions | Sí, solo en la rama por defecto | `main` no se borra. |
+| Block force pushes | Sí, solo en la rama por defecto | Sin force push en `main`. |
+| Require status checks (`gate`) | Sí | El merge espera `gate` (integración 15368). |
+| Require a pull request (1 aprobación) | **No** | No se exige aprobación para fusionar. |
+| Revisión automática de Copilot | **No** | No hay revisión de Copilot. |
+| Ramas `release`, `develop` y `sprint-*` | **No** | No tienen ruleset. |
+| Bypass vacío | **No** | El rol de administrador puede saltarse las reglas. |
+
+La sección 1 describe la configuración objetivo; no debe leerse como el estado actual. Lo que promete `.github/rulesets/main.json` (aprobación y Copilot) no está aplicado. Este documento no cambia los rulesets: es zona protegida y la importación o ampliación la hace una persona con rol de administrador.
