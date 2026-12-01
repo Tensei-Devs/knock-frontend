@@ -6,6 +6,7 @@ import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/asistente/asistente.dart';
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -194,8 +195,15 @@ class _ChatState extends ConsumerState<AsistenteChatReal> {
     unawaited(ref.read(turnoControllerProvider.notifier).enviar(mensaje));
   }
 
-  void _armar() {
-    maq.startReq(desc: _c.text.trim(), photos: const [], step: 2);
+  /// Con el oficio que la IA clasificó sigue al paso «Qué pasa»; sin uno
+  /// válido, empieza por elegirlo (el paso 2 necesita un oficio).
+  void _armar(String categoria) {
+    final conOficio = cats.containsKey(categoria);
+    maq.startReq(
+      cat: conOficio ? categoria : null,
+      desc: _c.text.trim(),
+      photos: const [],
+    );
     unawaited(context.push(RM.solicitar));
   }
 
@@ -221,7 +229,11 @@ class _ChatState extends ConsumerState<AsistenteChatReal> {
                     NoteK('red', 'flag', aviso),
                   CardK(child: Text(r.mensaje)),
                   if (r.pideFoto) sMut(t.asistentePideFoto),
-                  BtnK(t.asistenteArmarSolicitud, _armar, kind: Bk.sec),
+                  BtnK(
+                    t.asistenteArmarSolicitud,
+                    () => _armar(r.categoria),
+                    kind: Bk.sec,
+                  ),
                 ], gap: 10),
         ),
       ], gap: 12),
