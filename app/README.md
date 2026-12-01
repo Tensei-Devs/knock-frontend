@@ -60,7 +60,7 @@ flutter pub get
 flutter devices                            # copia el id del teléfono
 flutter test integration_test -d <id>
 ```
-Debe terminar con `All tests passed!`: 7 pruebas aprobadas y 1 omitida (`~1`), la medición de fluidez del mapa, que solo corre con `flutter drive --profile` (ver «Spike de Google Maps»). No agregues `--dart-define`: cada recorrido fija lo que necesita. Cada archivo se compila e instala por separado, así que la corrida tarda varios minutos.
+Debe terminar con `All tests passed!`: 7 pruebas aprobadas y 2 omitidas (`~2`): la medición de fluidez del mapa, que solo corre con `flutter drive --profile` (ver «Spike de Google Maps»), y el recorrido real (ver más abajo). No agregues `--dart-define`: cada recorrido fija lo que necesita. Cada archivo se compila e instala por separado, así que la corrida tarda varios minutos.
 
 **Aviso:** la suite borra la sesión y las preferencias de Knock en ese dispositivo, y al terminar `flutter test` puede desinstalar la app (`app.knock.mobile`). No toca otras apps ni ajustes.
 
@@ -72,8 +72,31 @@ Debe terminar con `All tests passed!`: 7 pruebas aprobadas y 1 omitida (`~1`), l
 | `tabs_navigation_test.dart` | App normal (sin maqueta): las pestañas, también la de técnico |
 | `configuracion_test.dart` | App normal: idioma y tema guardados en el dispositivo |
 | `mapa_rendimiento_test.dart` | Omitida con `flutter test` |
+| `recorrido_real_test.dart` | Opcional, contra el backend de desarrollo: omitida sin sus `--dart-define` |
 
 La API falsa (`test/soporte/api_falsa.dart`) y la entrada ficticia sustituyen a la red de la app y a Firebase Phone Auth: la suite no escribe en dev. No prueba el SMS real, el backend desplegado, la cámara, la ubicación ni las notificaciones.
+
+## Recorrido real contra el backend de desarrollo (KNOCK-100)
+
+`integration_test/recorrido_real_test.dart` recorre la app en un teléfono contra el backend de **desarrollo**, sin reemplazos: cliente entra, edita su perfil, explora y busca, usa el asistente; el técnico entra, se registra si falta y enciende «Disponible hoy»; el cliente crea una solicitud con foto (en ese orden, porque el reparto solo llega a quien ya está disponible); el técnico la ve, chatea y cotiza; el cliente elige, ve el código, contesta el chat; el técnico confirma la llegada y termina; el cliente califica y se cancela lo que quede abierto.
+
+Es **opcional**: sin los cuatro `E2E_*` se omite (así queda en el CI) y se niega a correr si los números no son del rango ficticio `55555550..`, si la URL no es la de desarrollo o con `MODO_MAQUETA=false`.
+
+**Requisitos**
+- Los de «Suite en un teléfono físico» y `app/android/app/google-services.json` (no se versiona).
+- Dos números de prueba de Firebase Phone Auth (`+52` y 10 dígitos del rango ficticio), uno para el cliente y otro para el técnico. `appVerificationDisabledForTesting` solo se activa en el arnés de la prueba.
+- Un archivo JSON **fuera del repositorio** con `KNOCK_API_URL`, `E2E_CLIENTE_NUMERO`, `E2E_CLIENTE_CODIGO`, `E2E_TECNICO_NUMERO`, `E2E_TECNICO_CODIGO` y, si se quieren probar, `SUBIDA_DE_FOTOS`, `SUGERENCIA_OFICIO`, `ASISTENTE_IA` en `"true"`. `E2E_CP` (por omisión `42800`) es el código postal de ambas cuentas. No actives `NOTIFICACIONES_PUSH`: el diálogo de permiso del sistema detiene la prueba.
+
+```powershell
+cd app
+flutter test integration_test/recorrido_real_test.dart -d <id> --dart-define-from-file=<ruta>\e2e.json
+```
+
+Corre de día (la visita se pide y se confirma para el mismo día), con la pantalla encendida y sin conceder el permiso de ubicación. Al final se imprime el resumen `E2E [OK|FALLO|OMITIDO|DATO]` por paso; un paso se omite si falta lo que debía dejar otro. No se guardan capturas ni se imprimen números o códigos.
+
+**Deja en desarrollo:** el nombre y la colonia de las dos cuentas, una dirección ficticia, el perfil de técnico y, según hasta dónde llegue, la solicitud (con la marca «[prueba automatizada]»), mensajes, cotización, visita y opinión. Una visita en curso o terminada ya no se puede cancelar.
+
+**No automatiza:** el SMS real y reCAPTCHA/Play Integrity, la cámara y el selector de fotos del sistema (se entrega una imagen generada; la subida sí es real), los permisos del sistema, ubicación y mapa, notificaciones push, abrir mapas, teléfono o WhatsApp y la verificación de identidad.
 
 ## API y cliente generado (spec 006)
 - El contrato vive en `../contracts/openapi.v1.json` (copiado de knock-backend) y el cliente Dart en `packages/knock_api/`. **Ninguno se edita a mano.**

@@ -11,6 +11,7 @@ export 'package:app/features/actividad/actividad_providers.dart'
         ampliarSolicitudApiProvider,
         coloniaGuardadaProvider,
         solicitudesRealesRepositoryProvider,
+        subidaDeFotoDePerfilProvider,
         subidaDeFotoDeTrabajoProvider,
         sugerenciaOficioRepositoryProvider;
 export 'package:app/features/actividad/domain/franja.dart' show Franja;

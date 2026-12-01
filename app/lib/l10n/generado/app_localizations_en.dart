@@ -92,6 +92,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tecnicoFotoEtiqueta => 'Photo of a finished job';
 
   @override
+  String get tecnicoFotoDePerfil => 'Technician\'s photo';
+
+  @override
   String get tecnicoVerMasFotos => 'See more photos';
 
   @override

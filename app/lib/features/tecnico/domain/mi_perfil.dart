@@ -16,6 +16,7 @@ final class MiPerfilTecnico {
     this.descripcion,
     this.anios,
     this.direccionTaller,
+    this.fotoUrl,
   });
 
   /// Identificador de técnico: solo en memoria (servicios y opiniones).
@@ -32,6 +33,10 @@ final class MiPerfilTecnico {
   final String? descripcion;
   final int? anios;
   final String? direccionTaller;
+
+  /// La foto pública (`https`, del almacenamiento de Knock). Se cambia aparte
+  /// del formulario: al subirla se guarda sola (KNOCK-302).
+  final String? fotoUrl;
 
   bool get atiendeEnTaller => atencion == 'taller' || atencion == 'ambos';
   bool get vaADomicilio => atencion == 'domicilio' || atencion == 'ambos';

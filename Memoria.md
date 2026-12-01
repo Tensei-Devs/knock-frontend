@@ -1,5 +1,26 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Al cerrar sesión no quedan datos de la cuenta anterior en la interfaz (specs 002 y 026, KNOCK-100)
+- **Qué cambió:** al cerrarse la sesión con servidor, el router pide a la maqueta olvidar nombre, colonia, código postal, dirección, foto y registro de técnico que tenía en memoria (`PantallasMaqueta.olvidarCuenta`), por cualquier camino de cierre.
+- **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
+- **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
+- **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
+## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
+- **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
+- **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
+- **A evitar:** leer `esTecnicoProvider` justo al abrir la app: se llena cuando responde el servidor.
+- **Pendiente:** no se ha vuelto a correr en teléfono. La corrección de la app que conserva la pestaña Trabajo (KNOCK-48) ya está en sprint-05 y los pasos de Trabajo dependen de ella.
+
+## 2026-11-30 — Recorrido automático en teléfono contra desarrollo (KNOCK-100)
+- **Qué cambió:** `app/integration_test/recorrido_real_test.dart` recorre cliente y técnico contra el backend de desarrollo con números de prueba de Firebase; es opcional y se omite sin los `E2E_*` (ver `app/README.md`). No cambia código de la app. Dependencia de desarrollo declarada: `image_picker_platform_interface` 2.11.2 (equipo de Flutter, BSD-3-Clause; ya entraba como transitiva y en EXC-002), para sustituir el selector de fotos del sistema.
+- **Decisión:** la entrada usa `appVerificationDisabledForTesting` solo en el arnés y solo con números del rango ficticio; los datos llegan por `--dart-define-from-file` desde un archivo fuera del repositorio.
+- **A evitar:** dar el recorrido por probado: no se ha ejecutado en teléfono ni contra el backend.
+- **Pendiente:** primera corrida en un teléfono con las cuentas de prueba y ajustar lo que falle.
+## 2026-11-30 — Foto del perfil público del técnico (spec 036, KNOCK-302)
+- **Qué cambió:** en «Tu perfil público» (datos reales), «Subir foto» / «Cambiar foto» elige una foto, la sube con `SubidaDeFotosApi` como `perfil` (backend 032; sin metadatos), toma la `url` https de la confirmación (`subirPublica`) y la guarda con un `PUT tecnicos/me` que lleva solo `fotoUrl`. El perfil público (`PerfilPublicoReal`) muestra la foto con su etiqueta accesible, y `Av` acepta una foto remota (`photoUrl`) encima de las iniciales.
+- **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.
+- **A evitar:** guardar en `fotoUrl` una dirección que no venga de la confirmación (el backend solo acepta su host de imágenes); probarlo contra el entorno desplegado sin el interruptor encendido.
+
 ## 2026-11-30 — KNOCK-303 · Volver a pedir
 - Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
 ## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)
@@ -1309,6 +1330,11 @@
 - **Excepciones:** EXC-002 se amplió con los seis paquetes (licencia leída). Falta, y no se tocó `.github/workflows/ci-pr.yml`, agregar esos seis a `allow-dependencies-licenses` (ver el PR).
 - **Pendiente:** versión pública para la pantalla de bloqueo (el plugin no la ofrece; enmienda de la 024 sin firmar); probar en un teléfono con `google-services.json`, Android 13 o más y un envío real (entrega con la app cerrada, fabricantes con ahorro de batería); ícono definitivo; `integration_test/avisos_test.dart` (T-11); deduplicar por `aviso` entre procesos si el backend lo necesita.
 - **A evitar:** mostrar texto que venga en la carga o en el bloque `notification`; registrar `recurso`, `aviso` o `conversacion`; subir a la 23.x sin subir antes `compileSdk` y AGP.
+## 2026-11-30 — App Check en la app: proveedores y dependencia (KNOCK-266, spec 050)
+- **Qué cambió:** `firebase_app_check` 0.5.2 (BSD-3-Clause, plugin oficial de Firebase; trae Play Integrity, sin cambios a mano en el manifiesto ni en Gradle) con `ProveedorDeAppCheckFirebase` e `iniciarAppCheck` en `core/red/app_check_firebase.dart`. Con `APP_CHECK=true`, en un teléfono y con Firebase listo, `arrancar` activa App Check (Play Integrity en publicación; proveedor de depuración solo con `kDebugMode`, sin token en el repositorio) y el transporte común manda `X-Firebase-AppCheck` solo a `/api/` de la URL base. Apagado o sin Firebase, no se activa ni se pide nada.
+- **Dependencias nuevas (versión fija):** `firebase_app_check` 0.5.2, `firebase_app_check_platform_interface` 0.5.2+4 y `firebase_app_check_web` 0.3.2+4, las tres BSD-3-Clause (LICENSE leído en la versión de `pubspec.lock`). Entran a EXC-002 (autorizado por José Julián Hernández Hernández); `ci-pr.yml` necesita sus tres `pkg:pub/...` en `allow-dependencies-licenses` (archivo protegido, lo agrega quien tiene permiso).
+- **Pendiente:** registrar la app en App Check en la consola de Firebase y vincular Play Integrity (sin «Aplicar»), registrar el token de depuración, CA-09 en el teléfono con microG y D-02 (aviso de privacidad). No probado en teléfono.
+- **A evitar:** poner un `debugToken` en el código o el CI; encender `APP_CHECK` en la publicada antes de CA-09 y del aviso; activar «Aplicar» en cualquier producto.
 ## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
 - **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
 - **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
