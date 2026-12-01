@@ -132,9 +132,20 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **E-02:** el reintento y el texto de cada estado se mantienen solo en «Avisos» (CA-13).
 - **Efecto:** no cambia código ni contrato.
 
+## Nota de enmienda (2026-12-01, opinión nueva)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (opinión nueva)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B5); el backend agrega el aviso `opinion_nueva` (spec 051 del backend, enmienda del mismo día).
+- **AVI-A1:** la bandeja muestra el tipo `opinion_nueva` con el texto que manda el servidor y el icono de opiniones. Al tocarlo, el técnico abre su reputación («Reputación» en Trabajo). La notificación push del mismo tipo lleva al mismo lugar.
+- **AVI-A2:** la preferencia de la categoría `visitas` también rige este aviso; no se agrega ningún interruptor nuevo.
+- **CA-E01:** Dado un aviso `opinion_nueva`, cuando el técnico lo toca en la bandeja o en la notificación, entonces se abre su reputación y el aviso queda leído.
+- **CA-E02:** Dado un tipo de aviso desconocido, cuando llega, entonces se muestra con su texto y sin destino, como hoy.
+- **No cambia:** los demás tipos ni el contador.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-30 (estados del contador) — nombre: Julián Hernández fecha: 2026-11-30
+- [x] Enmienda 2026-12-01 (opinión nueva) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

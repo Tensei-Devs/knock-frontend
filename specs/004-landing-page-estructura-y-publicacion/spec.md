@@ -65,7 +65,37 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - «Sin scroll» se mide con las seis pantallas de CA-04; en una pantalla más baja o con el texto ampliado, la página puede hacer scroll antes que recortar contenido.
 - Ninguna otra duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-12-01, página de términos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (página de términos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: los términos tienen una página propia en la landing y la app abre esa versión publicada (spec 028, enmienda del mismo día). Hoy la landing no tiene `/terminos/` (el README lo dice) y la app muestra un texto fijo de la maqueta.
+- **TER-01:** ruta nueva `/terminos/` (archivo `landing/terminos/index.html`) con los términos y condiciones vigentes, versión 1.0, la misma que Identidad registra en el consentimiento de términos (spec 015 del backend). Usa la estructura y el estilo de `/privacidad/`, con `data-estado` y `data-version`.
+- **TER-02:** el texto lo entrega y aprueba José. El texto de términos que hoy tiene la app es solo el punto de partida y no se publica sin su aprobación. Mientras no esté aprobado, la página no se publica (sin borradores en producción) y queda marcado «pendiente de revisión legal», como el aviso.
+- **TER-03:** el pie de todas las páginas enlaza a `/terminos/`. El `Dockerfile` copia la carpeta. Las pruebas de enlaces y de contenido legal cubren la ruta nueva. La CSP y las cabeceras no cambian.
+- **CA-E01:** Dada la landing publicada, cuando se abre `/terminos/`, entonces responde 200 con la versión 1.0 y el estado vigente, y el pie de `/`, `/privacidad/` y `/eliminar-cuenta/` la enlaza.
+- **CA-E02:** Dada la prueba de contenido legal, cuando corre, entonces falla si `/terminos/` contiene marcadores de borrador.
+- **No cambia:** las demás rutas, el diseño ni las cabeceras.
+
+## Nota de enmienda (2026-12-01, Google Analytics 4)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (Google Analytics 4)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José fijó la integración de Google Analytics 4 en la landing como requisito de publicación. Hoy está prohibida por R-01 (sin JavaScript innecesario), por R-03 (CSP `default-src 'none'`, sin scripts), por la prueba de cabeceras exactas y por el aviso («no usa cookies ni analítica»).
+- **GA-01 (precisa R-01):** se permite **un** script propio del mismo origen (`/js/analitica.js`), sin código en línea, solo para el consentimiento y la medición.
+- **GA-02 (precisa R-03):** la CSP agrega solo `script-src 'self' https://www.googletagmanager.com`, `connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com` e `img-src` con esos dominios. Sin `unsafe-inline`. La prueba de cabeceras se actualiza a la política nueva.
+- **GA-03 · Consentimiento previo:** por omisión todo va denegado (modo de consentimiento v2: `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied`). `gtag.js` se carga solo después de que la persona acepta en un aviso con «Aceptar» y «Rechazar» del mismo peso. Sin elección no se envía nada. La elección se guarda en el navegador.
+- **GA-04 · Identificador por configuración:** el ID de medición llega por la variable `GA_MEASUREMENT_ID` del servicio de Railway en la construcción. Vacía, no se carga el script ni el aviso. El ID nunca se escribe en el repositorio.
+- **GA-05 · Datos:** se mide `page_view` y los eventos `descarga_play` (parámetro `boton`: `tienda` o `beta_web`), `clic_red_social` (`red`), `ver_privacidad`, `ver_terminos` y `ver_eliminar_cuenta`. `page_location` va sin consulta ni fragmento; sin User-ID, sin señales de Google y sin personalización de anuncios. Nunca se envía teléfono, nombre, correo, token ni dato personal. La landing no tiene registro, inicio de sesión ni contacto; si se agregan, cada uno trae su evento en su propia enmienda.
+- **GA-06 · Aviso:** se publica un «Aviso de privacidad del sitio web» (sección o página propia con versión propia) que describe la analítica (proveedor, datos, finalidad, consentimiento, cómo retirarlo y plazo de retención). El aviso de la app (versión 1.1) no cambia, para no obligar a cambiar la versión en Identidad ni en la app. La frase «no usa cookies ni analítica» se corrige antes de activar el ID.
+- **CA-E01:** Dado un ID vacío, cuando se abre cualquier página, entonces no hay aviso de consentimiento ni peticiones a dominios de Google.
+- **CA-E02:** Dado un ID configurado y sin elección, cuando se navega, entonces no hay peticiones a `googletagmanager.com` ni a `google-analytics.com` ni cookies de Google.
+- **CA-E03:** Dado que la persona acepta, cuando toca un botón de Google Play, entonces se envía `descarga_play` con su `boton` y ningún dato personal; tras rechazar o retirar, no se envía nada.
+- **CA-E04:** Dada la CSP nueva, cuando corren las pruebas de la landing y el DAST, entonces pasan sin `unsafe-inline` y el peso de la página sigue dentro del tope.
+- **Decisiones tomadas sin consulta:** (1) aviso del sitio web separado del aviso de la app (alternativa: versión 1.2 única en landing, Identidad y app); (2) consentimiento previo para cualquier medición (alternativa: medición sin cookies antes de aceptar). Lo que exige la ley para la analítica debe confirmarlo la revisión legal pendiente.
+- **No cambia:** el diseño, las rutas existentes ni el resto de cabeceras.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (página de términos) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (Google Analytics 4) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

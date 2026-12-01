@@ -132,7 +132,18 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 ## 13. Riesgos y dudas abiertas
 - Sin dudas abiertas: todas las decisiones de esta spec quedaron resueltas en el cierre del 2026-11-13.
 
+## Nota de enmienda (2026-12-01, reportar respuestas)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (reportar respuestas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: la política de Google Play sobre contenido generado por IA pide poder reportarlo desde la app. Reutiliza `POST /api/v1/reportes` con la referencia `respuesta_asistente` (spec 043 del backend, enmienda del 2026-12-01).
+- **IA-R1:** cada respuesta del asistente del cliente y cada resultado del asistente del técnico (resumen, borrador, rango y bitácora) y la sugerencia de oficio tienen la acción «Reportar respuesta». Abre una hoja con los motivos (`ofensiva`, `peligrosa`, `incorrecta`, `otro`) y un comentario opcional, y envía el texto que se mostró y la función.
+- **IA-R2:** tras enviarlo muestra «Gracias, lo revisaremos» y no cambia la conversación. Los errores 401, 422 y 429 se tratan como en el resto de los reportes (spec 033 de la app).
+- **CA-E01:** Dada una respuesta del asistente, cuando la persona la reporta, entonces la app envía `referencia { tipo: "respuesta_asistente", texto, funcion }` sin `reportadoId` y muestra la confirmación.
+- **CA-E02:** Dada la hoja de reporte, cuando se evalúa, entonces cumple el área táctil, la lectura de pantalla y el texto al 200 % como el resto de la app.
+- **No cambia:** el asistente, sus límites ni sus interruptores.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (reportar respuestas) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
