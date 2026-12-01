@@ -55,6 +55,9 @@ doc/CancelVisitBody.md
 doc/CancelVisitResponse.md
 doc/CancelacionApi.md
 doc/CasaYAutoApi.md
+doc/ChatBlockCreated.md
+doc/ChatBlockedItem.md
+doc/ChatBlockedPage.md
 doc/ChooseQuoteApi.md
 doc/ChooseQuoteBody.md
 doc/ChosenTechnician.md
@@ -64,6 +67,7 @@ doc/ColoniasApi.md
 doc/ConfirmPhoneChangeRequest.md
 doc/ConsentResponse.md
 doc/Contraparte.md
+doc/ContraparteInterna.md
 doc/ConversacionBody.md
 doc/ConversacionExportada.md
 doc/ConversacionItem.md
@@ -129,8 +133,11 @@ doc/InternalNotFinishedReportsApi.md
 doc/InternalOpinionModeratedApi.md
 doc/InternalPanelPermissionApi.md
 doc/InternalTechnicianHiddenApi.md
+doc/InternalTechnicianRegisteredApi.md
 doc/InternalTradeChangedApi.md
 doc/InternoAvisosApi.md
+doc/InternoContraparteApi.md
+doc/InternoTextoApi.md
 doc/ItemResponse.md
 doc/KnockIdentityApiApi.md
 doc/LatestExportResponse.md
@@ -153,6 +160,7 @@ doc/MePendientesApi.md
 doc/MePreferenciasAvisosApi.md
 doc/MeSesionesApi.md
 doc/MeVerificacionApi.md
+doc/MensajeParaAsistente.md
 doc/MensajePropioExportado.md
 doc/MensajeResponse.md
 doc/MensajeView.md
@@ -175,6 +183,7 @@ doc/NoticePreferenceResponse.md
 doc/NoticePreferencesResponse.md
 doc/NoticeResponse.md
 doc/OficioResponse.md
+doc/OficioSugeridoResponse.md
 doc/OficiosApi.md
 doc/OpinionModeratedEventBody.md
 doc/OpinionesApi.md
@@ -245,6 +254,9 @@ doc/SessionListItemResponse.md
 doc/SessionResponse.md
 doc/SolicitudesApi.md
 doc/SubidaImagenResponse.md
+doc/SugerenciaOficioApi.md
+doc/SugerenciaOficioBody.md
+doc/SugerenciaOficioResponse.md
 doc/Suggestion.md
 doc/SuspensionAppealApi.md
 doc/SuspensionAppealBody.md
@@ -255,12 +267,14 @@ doc/TechnicianListResponse.md
 doc/TechnicianProfileBody.md
 doc/TechnicianProfileDetail.md
 doc/TechnicianProfileResponse.md
+doc/TechnicianRegisteredEventBody.md
 doc/TechnicianResponse.md
 doc/TechnicianService.md
 doc/TechnicianServiceList.md
 doc/TecnicoPublicoConversacion.md
 doc/TecnicosApi.md
 doc/TecnicosMeApi.md
+doc/TextoDeConversacionInterno.md
 doc/TimeRangeDto.md
 doc/TrabajoApi.md
 doc/TrabajoClient.md
@@ -364,8 +378,11 @@ lib/api/internal_not_finished_reports_api.dart
 lib/api/internal_opinion_moderated_api.dart
 lib/api/internal_panel_permission_api.dart
 lib/api/internal_technician_hidden_api.dart
+lib/api/internal_technician_registered_api.dart
 lib/api/internal_trade_changed_api.dart
 lib/api/interno_avisos_api.dart
+lib/api/interno_contraparte_api.dart
+lib/api/interno_texto_api.dart
 lib/api/knock_identity_api_api.dart
 lib/api/lectura_api.dart
 lib/api/lista_espera_api.dart
@@ -394,6 +411,7 @@ lib/api/refresh_api.dart
 lib/api/reportes_api.dart
 lib/api/servicios_api.dart
 lib/api/solicitudes_api.dart
+lib/api/sugerencia_oficio_api.dart
 lib/api/suspension_appeal_api.dart
 lib/api/tecnicos_api.dart
 lib/api/tecnicos_me_api.dart
@@ -449,12 +467,16 @@ lib/model/cancel_request_body.dart
 lib/model/cancel_request_response.dart
 lib/model/cancel_visit_body.dart
 lib/model/cancel_visit_response.dart
+lib/model/chat_block_created.dart
+lib/model/chat_blocked_item.dart
+lib/model/chat_blocked_page.dart
 lib/model/choose_quote_body.dart
 lib/model/chosen_technician.dart
 lib/model/client_absent_response.dart
 lib/model/confirm_phone_change_request.dart
 lib/model/consent_response.dart
 lib/model/contraparte.dart
+lib/model/contraparte_interna.dart
 lib/model/conversacion_body.dart
 lib/model/conversacion_exportada.dart
 lib/model/conversacion_item.dart
@@ -507,6 +529,7 @@ lib/model/leido_body.dart
 lib/model/map_group.dart
 lib/model/map_response.dart
 lib/model/market_reference.dart
+lib/model/mensaje_para_asistente.dart
 lib/model/mensaje_propio_exportado.dart
 lib/model/mensaje_response.dart
 lib/model/mensaje_view.dart
@@ -527,6 +550,7 @@ lib/model/notice_preference_response.dart
 lib/model/notice_preferences_response.dart
 lib/model/notice_response.dart
 lib/model/oficio_response.dart
+lib/model/oficio_sugerido_response.dart
 lib/model/opinion_moderated_event_body.dart
 lib/model/panel_acceso_response.dart
 lib/model/panel_activacion_request.dart
@@ -587,6 +611,8 @@ lib/model/schedule_body.dart
 lib/model/session_list_item_response.dart
 lib/model/session_response.dart
 lib/model/subida_imagen_response.dart
+lib/model/sugerencia_oficio_body.dart
+lib/model/sugerencia_oficio_response.dart
 lib/model/suggestion.dart
 lib/model/suspension_appeal_body.dart
 lib/model/suspension_appeal_view.dart
@@ -596,10 +622,12 @@ lib/model/technician_list_response.dart
 lib/model/technician_profile_body.dart
 lib/model/technician_profile_detail.dart
 lib/model/technician_profile_response.dart
+lib/model/technician_registered_event_body.dart
 lib/model/technician_response.dart
 lib/model/technician_service.dart
 lib/model/technician_service_list.dart
 lib/model/tecnico_publico_conversacion.dart
+lib/model/texto_de_conversacion_interno.dart
 lib/model/time_range_dto.dart
 lib/model/trabajo_client.dart
 lib/model/trabajo_finished_item.dart
