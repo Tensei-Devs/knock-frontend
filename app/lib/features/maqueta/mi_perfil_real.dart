@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
-import 'package:app/features/maqueta/datos.dart' show cats;
+import 'package:app/features/actividad/actividad.dart'
+    show subidaDeFotoDePerfilProvider;
+import 'package:app/features/maqueta/datos.dart' show cats, initials;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/horarios_reales.dart';
+import 'package:app/features/maqueta/nav.dart' show elegirFotos;
 import 'package:app/features/maqueta/oficios_reales.dart';
 import 'package:app/features/maqueta/servicios_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -12,6 +16,13 @@ import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Cómo se elige la foto del perfil: la galería o la cámara del sistema. Las
+/// pruebas lo sustituyen.
+final elegirFotoDePerfilProvider = Provider<Future<List<String>> Function()>(
+  (ref) =>
+      () => elegirFotos(varias: false),
+);
 
 /// «Tu perfil público» con datos reales (spec 036, enmienda 2026-11-27): la
 /// edición abre con lo guardado en `GET /tecnicos/me` y el `PUT` lleva solo
@@ -68,8 +79,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
   late final _anios = TextEditingController(text: _edicion.anios);
   late final _descripcion = TextEditingController(text: _edicion.descripcion);
   late final _direccion = TextEditingController(text: _edicion.direccionTaller);
+  late String? _foto = widget.perfil.fotoUrl;
   bool _intento = false;
   bool _guardando = false;
+  bool _subiendoFoto = false;
 
   @override
   void dispose() {
@@ -117,6 +130,61 @@ class _FormularioState extends ConsumerState<_Formulario> {
     }
   }
 
+  /// KNOCK-302: sube la foto elegida (sin metadatos, por la subida de la spec
+  /// 015) y guarda su dirección en el perfil con un `PUT` aparte, sin tocar
+  /// lo que la persona esté escribiendo en el formulario.
+  Future<void> _cambiarFoto() async {
+    final elegidas = await ref.read(elegirFotoDePerfilProvider)();
+    if (elegidas.isEmpty || !mounted) return;
+    setState(() => _subiendoFoto = true);
+    try {
+      final url = await ref.read(subidaDeFotoDePerfilProvider)(elegidas.first);
+      await ref.read(miPerfilRepositoryProvider).guardar({'fotoUrl': url});
+      if (mounted) setState(() => _foto = url);
+      maq.toast('Guardamos tu foto.');
+    } on Failure catch (falla) {
+      if (mounted) {
+        maq.toast(mensajeDeError(AppLocalizations.of(context), falla));
+      }
+    } finally {
+      if (mounted) setState(() => _subiendoFoto = false);
+    }
+  }
+
+  Widget _seccionDeFoto() {
+    if (!ref.watch(subidaDeFotosActivaProvider)) {
+      return sMut('Tu foto se cambia después; aquí no se toca.', size: 13);
+    }
+    return CardK(
+      child: Row(
+        spacing: 14,
+        children: [
+          Av(
+            ini: initials(widget.perfil.nombre),
+            color: const Color(0xFF2A5568),
+            size: 72,
+            photoUrl: _foto,
+          ),
+          Expanded(
+            child: stack([
+              bT('Tu foto'),
+              BtnK(
+                _foto != null ? 'Cambiar foto' : 'Subir foto',
+                () => unawaited(_cambiarFoto()),
+                kind: Bk.sec,
+                sm: true,
+                auto: true,
+                icon: 'camera',
+                busy: _subiendoFoto,
+              ),
+              sMut('Se ve en tu perfil, en tus cotizaciones y en el chat.'),
+            ], gap: 8),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final errores = _intento
@@ -129,6 +197,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final p = widget.perfil;
     final errorDeOficios = errores[CampoPerfil.oficios];
     return stack([
+      _seccionDeFoto(),
       FieldK(
         label: 'Tu nombre completo',
         c: _nombre,
@@ -200,7 +269,6 @@ class _FormularioState extends ConsumerState<_Formulario> {
         err: errores[CampoPerfil.descripcion],
         onChanged: alCambiar,
       ),
-      sMut('Tu foto se cambia después; aquí no se toca.', size: 13),
       BtnK('Guardar cambios', () => unawaited(_guardar()), busy: _guardando),
     ], gap: 14);
   }

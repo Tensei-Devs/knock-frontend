@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Foto del perfil público del técnico (spec 036, KNOCK-302)
+- **Qué cambió:** en «Tu perfil público» (datos reales), «Subir foto» / «Cambiar foto» elige una foto, la sube con `SubidaDeFotosApi` como `perfil` (backend 032; sin metadatos), toma la `url` https de la confirmación (`subirPublica`) y la guarda con un `PUT tecnicos/me` que lleva solo `fotoUrl`. El perfil público (`PerfilPublicoReal`) muestra la foto con su etiqueta accesible, y `Av` acepta una foto remota (`photoUrl`) encima de las iniciales.
+- **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.
+- **A evitar:** guardar en `fotoUrl` una dirección que no venga de la confirmación (el backend solo acepta su host de imágenes); probarlo contra el entorno desplegado sin el interruptor encendido.
+
 ## 2026-11-30 — KNOCK-303 · Volver a pedir
 - Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
 ## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)

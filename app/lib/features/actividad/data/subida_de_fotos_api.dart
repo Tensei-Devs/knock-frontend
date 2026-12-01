@@ -37,16 +37,31 @@ class SubidaDeFotosApi {
   final Future<Uint8List> Function(String ruta) leer;
   final Future<ResultadoFoto> Function(Uint8List bytes) preparar;
 
-  /// `solicitud` o `trabajo` (las fotos del trabajo terminado, backend 050).
+  /// `solicitud`, `trabajo` (las fotos del trabajo terminado, backend 050) o
+  /// `perfil` (la foto pública del técnico, backend 032).
   final String proposito;
 
   /// Sube la foto de [rutaLocal] y devuelve su `archivoId`.
-  Future<String> subir(String rutaLocal) async {
+  Future<String> subir(String rutaLocal) async => (await _subir(rutaLocal)).id;
+
+  /// Sube una foto pública (`perfil`) y devuelve la dirección `https` que
+  /// entrega la confirmación (backend 032), la que se guarda en el perfil.
+  Future<String> subirPublica(String rutaLocal) async {
+    final json = (await _subir(rutaLocal)).confirmacion;
+    final direccion = json is Map<Object?, Object?> ? json['url'] : null;
+    if (direccion is! String) throw const DatosInvalidosFailure();
+    final destino = Uri.tryParse(direccion);
+    if (destino == null || !destino.isScheme('https') || destino.host.isEmpty) {
+      throw const DatosInvalidosFailure();
+    }
+    return direccion;
+  }
+
+  Future<({String id, Object? confirmacion})> _subir(String rutaLocal) async {
     final foto = await _preparada(rutaLocal);
     final enlace = await _pedirEnlace(foto);
     await _enviarBytes(enlace, foto.bytes);
-    await _confirmar(enlace.id);
-    return enlace.id;
+    return (id: enlace.id, confirmacion: await _confirmar(enlace.id));
   }
 
   Future<FotoLista> _preparada(String ruta) async {
@@ -99,7 +114,7 @@ class SubidaDeFotosApi {
     }
   }
 
-  Future<void> _confirmar(String id) async {
+  Future<Object?> _confirmar(String id) async {
     final r = await enviarJson(
       transporte,
       url,
@@ -109,6 +124,7 @@ class SubidaDeFotosApi {
     );
     if (r.estado == 422) throw const FotoNoValidaFailure();
     if (r.estado == 503) throw _noDisponible(r);
+    return r.json;
   }
 
   static Failure _noDisponible(RespuestaJson r) {

@@ -1,5 +1,10 @@
 // Spec 036, enmienda 2026-11-27: «Tu perfil público» con datos reales
-// (`GET` y `PUT /api/v1/tecnicos/me`). Solo datos ficticios.
+// (`GET` y `PUT /api/v1/tecnicos/me`) y, con KNOCK-302, la foto del perfil.
+// Solo datos ficticios.
+import 'package:app/core/config/subida_de_fotos.dart';
+import 'package:app/core/errores/failure.dart';
+import 'package:app/features/actividad/actividad.dart'
+    show subidaDeFotoDePerfilProvider;
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart' show maq;
@@ -11,6 +16,7 @@ import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -35,6 +41,7 @@ Future<void> _montar(
   WidgetTester tester,
   ApiFalsa api, {
   List<String> oficios = const ['plo'],
+  List<Override> extra = const [],
 }) async {
   fijarPantalla(tester, tamano: tamanoMovil);
   maq.fijarOficios(oficios, error: false);
@@ -52,6 +59,7 @@ Future<void> _montar(
         serviciosRepositoryProvider.overrideWithValue(
           ServiciosRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
         ),
+        ...extra,
       ],
       child: const MaterialApp(
         locale: Locale('es'),
@@ -259,5 +267,115 @@ void main() {
 
     expect(find.text('Calle Ficticia 1, Centro'), findsOneWidget);
     expect(find.text('Hasta dónde vas'), findsNothing);
+  });
+
+  group('KNOCK-302 la foto del perfil', () {
+    const ruta = '/privado/foto-perfil.jpg';
+    const subida = 'https://cdn.knock.test/perfil/abc123.webp';
+
+    /// La subida encendida, el selector que devuelve [elegidas] y una subida
+    /// falsa que anota la ruta y responde con [subir].
+    List<Override> foto(
+      List<String> subidas, {
+      List<String> elegidas = const [ruta],
+      Future<String> Function()? subir,
+    }) => [
+      subidaDeFotosActivaProvider.overrideWithValue(true),
+      elegirFotoDePerfilProvider.overrideWithValue(() async => elegidas),
+      subidaDeFotoDePerfilProvider.overrideWithValue((r) async {
+        subidas.add(r);
+        return subir == null ? subida : subir();
+      }),
+    ];
+
+    Future<void> tocar(WidgetTester tester, String texto) async {
+      await tester.ensureVisible(find.text(texto));
+      await tester.tap(find.text(texto));
+      await asentarMaqueta(tester);
+    }
+
+    List<PeticionApi> puts(ApiFalsa api) =>
+        api.peticiones.where((p) => p.metodo == 'PUT').toList();
+
+    testWidgets('con la subida apagada no se ofrece', (tester) async {
+      final api = _api();
+      await _montar(tester, api);
+
+      expect(find.text('Subir foto'), findsNothing);
+      expect(
+        find.text('Tu foto se cambia después; aquí no se toca.'),
+        findsOne,
+      );
+    });
+
+    testWidgets('CA_036_30 sube la foto elegida y guarda solo su dirección, '
+        'sin tocar lo escrito', (tester) async {
+      final api = _api();
+      final subidas = <String>[];
+      await _montar(tester, api, extra: foto(subidas));
+
+      await tester.enterText(_texto('Nombre de tu negocio'), 'Sin guardar');
+      await tocar(tester, 'Subir foto');
+
+      expect(subidas, [ruta]);
+      expect(puts(api).single.json, {'fotoUrl': subida});
+      expect(find.text('Cambiar foto'), findsOneWidget);
+      expect(find.text('Sin guardar'), findsOneWidget);
+    });
+
+    testWidgets('con foto guardada ofrece cambiarla', (tester) async {
+      final api = _api(
+        perfil: (_) => jsonOk({...miPerfilJson(), 'fotoUrl': subida}),
+      );
+      await _montar(tester, api, extra: foto([]));
+
+      expect(find.text('Cambiar foto'), findsOneWidget);
+      expect(find.text('Subir foto'), findsNothing);
+    });
+
+    testWidgets('si no se elige ninguna, no sube ni guarda nada', (
+      tester,
+    ) async {
+      final api = _api();
+      final subidas = <String>[];
+      await _montar(tester, api, extra: foto(subidas, elegidas: const []));
+
+      await tocar(tester, 'Subir foto');
+
+      expect(subidas, isEmpty);
+      expect(puts(api), isEmpty);
+    });
+
+    testWidgets('CA_036_32 si la subida falla no se guarda el perfil', (
+      tester,
+    ) async {
+      final api = _api();
+      await _montar(
+        tester,
+        api,
+        extra: foto([], subir: () => throw const FotoNoValidaFailure()),
+      );
+
+      await tocar(tester, 'Subir foto');
+
+      expect(puts(api), isEmpty);
+      expect(find.text('Subir foto'), findsOneWidget);
+    });
+
+    testWidgets('CA_036_32 un 422 al guardar la foto la deja como estaba', (
+      tester,
+    ) async {
+      final api = _api(
+        perfil: (p) => p.metodo == 'PUT'
+            ? jsonOk({'code': 'validation_failed'}, estado: 422)
+            : jsonOk(miPerfilJson()),
+      );
+      await _montar(tester, api, extra: foto([]));
+
+      await tocar(tester, 'Subir foto');
+
+      expect(puts(api), hasLength(1));
+      expect(find.text('Subir foto'), findsOneWidget);
+    });
   });
 }
