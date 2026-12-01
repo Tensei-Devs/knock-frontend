@@ -734,5 +734,12 @@ class Landing(unittest.TestCase):
         )
 
 
+class AtribucionDeDatos(unittest.TestCase):
+    def test_CA_017_E05_el_pie_acredita_a_geonames(self):
+        html = (LANDING / "index.html").read_text(encoding="utf-8")
+        pie = html[html.index("<footer>"):html.index("</footer>")]
+        self.assertIn("GeoNames (geonames.org), CC BY 4.0", pie)
+
+
 if __name__ == "__main__":
     unittest.main()

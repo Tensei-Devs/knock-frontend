@@ -1,0 +1,93 @@
+<main class="screen">
+  <app-catalogo-nav />
+  <h1>{{ t.catalogo.oficios }}</h1>
+  <div role="status">
+    @if (saved()) {
+      <p>{{ saved() }}</p>
+    }
+  </div>
+
+  @for (target of editing(); track target.id) {
+    <app-oficio-form
+      [trade]="target.trade"
+      [disabled]="saving.busy() || saving.wait.active()"
+      (save)="save(target.trade, $event)"
+      (dismiss)="close()"
+    />
+    <app-request-status [state]="saving" [codes]="codes" [retryable]="false" />
+  }
+  @if (editing().length === 0 && trades() !== null) {
+    <button mat-flat-button type="button" (click)="edit(null)">{{ t.catalogo.nuevo }}</button>
+  }
+
+  <app-request-status
+    [state]="loading"
+    [empty]="trades()?.length === 0"
+    [emptyText]="t.catalogo.sinOficios"
+    (retry)="load()"
+  />
+
+  @if (trades()?.length) {
+    <div class="scroll">
+      <table mat-table [dataSource]="$any(trades())">
+        <ng-container matColumnDef="clave">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.clave }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.clave }}</td>
+        </ng-container>
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.nombre }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="modalidad">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.modalidad }}</th>
+          <td mat-cell *matCellDef="let item">
+            {{ t.catalogo.modalidades[item.modalidad] || item.modalidad }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="frases">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.frases }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.frasesSugeridas.join(', ') }}</td>
+        </ng-container>
+        <ng-container matColumnDef="topePorcentaje">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.topePorcentaje }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.topePorcentaje ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="topeFijoPorcentaje">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.topeFijoPorcentaje }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.topeFijoPorcentaje ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="pisoAprobacion">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.pisoAprobacion }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.pisoAprobacion ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="visitaMaxima">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.visitaMaxima }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.visitaMaxima ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.estado }}</th>
+          <td mat-cell *matCellDef="let item">
+            {{ item.activo ? t.catalogo.activo : t.catalogo.inactivo }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="editar">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="cdk-visually-hidden">{{ t.catalogo.editar }}</span>
+          </th>
+          <td mat-cell *matCellDef="let item">
+            <button
+              mat-button
+              type="button"
+              [attr.aria-label]="t.catalogo.editar + ' ' + item.nombre"
+              (click)="edit(item)"
+            >
+              {{ t.catalogo.editar }}
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+  }
+</main>

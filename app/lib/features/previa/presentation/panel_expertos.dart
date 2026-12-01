@@ -1,11 +1,7 @@
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/tema/colores.dart';
-import 'package:app/core/tema/colores_mapa.dart';
 import 'package:app/core/tema/tokens.dart';
 import 'package:app/core/widgets/tarjeta_knock.dart';
-import 'package:app/features/previa/demo/datos_de_ejemplo.dart';
-import 'package:app/features/previa/presentation/mapa/pin_experto.dart';
-import 'package:app/features/previa/presentation/rotulo_ejemplo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -18,29 +14,21 @@ abstract final class TamanosPanel {
   static const completo = .88;
 }
 
-/// Panel inferior plegable «N expertos cerca de ti» de la previa (spec 027,
-/// R-10 y R-12): colonia de ejemplo, «Ver lista» / «Ver mapa», «Explorar
-/// servicios y trabajos», las tarjetas de los expertos de ejemplo y el
-/// catálogo real de oficios ([catalogo]).
+/// Panel inferior plegable de la previa (spec 027, R-10): el aviso «Aún no hay
+/// técnicos en tu zona», «Ver lista» / «Ver mapa», «Explorar servicios y
+/// trabajos» y el catálogo real de oficios ([catalogo]).
 ///
-/// Se arrastra entre asomado, mitad y completo. Los datos de expertos son de
-/// ejemplo y llevan siempre el rótulo «Datos de ejemplo». Tocar una tarjeta
-/// pide cuenta y nunca muestra contacto ni dirección; no pide ubicación ni
-/// permisos.
+/// Se arrastra entre asomado, mitad y completo. No muestra expertos inventados,
+/// no pide ubicación ni permisos.
 class PanelExpertos extends StatefulWidget {
   const PanelExpertos({
-    required this.expertos,
     required this.catalogo,
-    required this.alTocarExperto,
     this.alCambiarExtension,
     super.key,
   });
 
-  final List<ExpertoDeEjemplo> expertos;
-
-  /// Catálogo de oficios (título y lista), debajo de los expertos.
+  /// Catálogo de oficios (título y lista).
   final Widget catalogo;
-  final ValueChanged<ExpertoDeEjemplo> alTocarExperto;
 
   /// Avisa la fracción de altura que ocupa el panel (para acomodar los
   /// botones del mapa encima).
@@ -110,21 +98,10 @@ class _PanelExpertosState extends State<PanelExpertos> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const _Asa(),
-                  _Encabezado(
-                    cantidad: widget.expertos.length,
-                    completo: _completo,
-                    alAlternar: _alternar,
-                  ),
+                  _Encabezado(completo: _completo, alAlternar: _alternar),
                   const SizedBox(height: Espaciado.fila),
                   const _TarjetaExplorar(),
                   const SizedBox(height: Espaciado.fila),
-                  for (final experto in widget.expertos) ...[
-                    _TarjetaExperto(
-                      experto: experto,
-                      alTocar: () => widget.alTocarExperto(experto),
-                    ),
-                    const SizedBox(height: Espaciado.bloqueChico),
-                  ],
                   const SizedBox(height: Espaciado.bloqueChico),
                   Semantics(
                     header: true,
@@ -169,13 +146,8 @@ class _Asa extends StatelessWidget {
 }
 
 class _Encabezado extends StatelessWidget {
-  const _Encabezado({
-    required this.cantidad,
-    required this.completo,
-    required this.alAlternar,
-  });
+  const _Encabezado({required this.completo, required this.alAlternar});
 
-  final int cantidad;
   final bool completo;
   final VoidCallback alAlternar;
 
@@ -196,27 +168,10 @@ class _Encabezado extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                textos.previaExpertosCerca(cantidad),
+                textos.previaSinTecnicos,
                 style: tema.textTheme.titleLarge,
               ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const ExcludeSemantics(
-                  child: Icon(Icons.place_outlined, size: 16),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    coloniaDeEjemplo,
-                    style: tema.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Espaciado.bloqueChico),
-            const RotuloDeEjemplo(),
           ],
         ),
         OutlinedButton.icon(
@@ -282,68 +237,6 @@ class _TarjetaExplorar extends StatelessWidget {
                   ),
                 ),
                 const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Tarjeta de un experto de ejemplo (`.lrow` de la maqueta): avatar con
-/// iniciales, nombre, oficio y distancia, y calificación.
-class _TarjetaExperto extends StatelessWidget {
-  const _TarjetaExperto({required this.experto, required this.alTocar});
-
-  final ExpertoDeEjemplo experto;
-  final VoidCallback alTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = AppLocalizations.of(context);
-    final tema = Theme.of(context);
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      label: textos.previaTarjetaSemantica(experto.nombre, experto.oficio),
-      onTap: alTocar,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radios.grande),
-        onTap: alTocar,
-        child: TarjetaKnock(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Alturas.areaTactil),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 23,
-                  backgroundColor: colorDeOficio(experto.claveOficio),
-                  child: Text(
-                    experto.iniciales,
-                    style: const TextStyle(
-                      color: ColoresMapa.sobrePin,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Espaciado.fila),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(experto.nombre, style: tema.textTheme.titleMedium),
-                      Text(
-                        '${experto.oficio} · '
-                        '${textos.previaDistanciaKm(experto.distanciaKm.toStringAsFixed(1))}',
-                        style: tema.textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.star_rounded, size: 20),
-                const SizedBox(width: 4),
-                Text(experto.calificacion, style: tema.textTheme.titleSmall),
               ],
             ),
           ),

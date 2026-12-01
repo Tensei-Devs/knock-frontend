@@ -5,6 +5,8 @@ import 'package:app/features/actividad/actividad.dart'
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/numero_real.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
+import 'package:app/core/config/bloqueo_en_chat.dart';
+import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/confianza_real.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
@@ -17,8 +19,8 @@ import 'dart:async';
 import 'package:app/core/preferencias/preferencias_provider.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
-import 'package:app/features/maqueta/cobertura.dart';
 import 'package:app/features/maqueta/datos.dart';
+import 'package:app/features/maqueta/datos_reales.dart';
 import 'package:app/features/maqueta/direcciones_reales.dart';
 import 'package:app/features/maqueta/casa_y_auto_real.dart';
 import 'package:app/features/maqueta/estado.dart';
@@ -118,7 +120,7 @@ class CuentaMaqueta extends ConsumerWidget {
                     children: [
                       h3(u.name.isEmpty ? '—' : u.name),
                       if (u.phone.isNotEmpty) sMut('+52 ${u.phone}'),
-                      sMut('${u.col}, Tula de Allende'),
+                      if (u.col.isNotEmpty) sMut(u.col),
                     ],
                   ),
                 ),
@@ -220,55 +222,21 @@ class CuentaMaqueta extends ConsumerWidget {
           if (ref.watch(interruptorDePruebaProvider)) ...[
             const _Gl('Zona de pruebas'),
             GroupK([
-              LiK(
-                'user',
-                'Cliente con historial de ejemplo',
-                sub: 'Carga trabajos, chats y guardados de la maqueta',
-                onTap: () {
-                  maq.loadDemo();
-                  maq.toast('Historial de ejemplo cargado');
-                },
-              ),
+              if (maq.conEjemplos)
+                LiK(
+                  'user',
+                  'Cliente con historial de ejemplo',
+                  sub: 'Carga trabajos, chats y guardados de la maqueta',
+                  onTap: () {
+                    maq.loadDemo();
+                    maq.toast('Historial de ejemplo cargado');
+                  },
+                ),
               LiK(
                 'user',
                 'Ver pasos de registro (nombre, zona, foto)',
                 sub: 'No guarda nada',
                 onTap: () => context.push('/m/entrada-prueba'),
-              ),
-              LiK(
-                'pin',
-                'Simular ubicación fuera de cobertura (Actopan)',
-                sub: 'Muestra «¡Pronto estaremos cerca de ti!»',
-                onTap: () {
-                  maq.ubicacionSimulada = (
-                    lat: actopanHidalgo.latitude,
-                    lng: actopanHidalgo.longitude,
-                  );
-                  maq.refresh();
-                  maq.toast('Ubicación simulada: Actopan, Hgo.');
-                },
-              ),
-              LiK(
-                'pin',
-                'Simular ubicación dentro de cobertura',
-                sub: 'Col. Centro, Tula de Allende',
-                onTap: () {
-                  maq.ubicacionSimulada = (
-                    lat: zonasKnock.first.lat,
-                    lng: zonasKnock.first.lng,
-                  );
-                  maq.refresh();
-                  maq.toast('Ubicación simulada: Tula de Allende');
-                },
-              ),
-              LiK(
-                'locate',
-                'Usar mi ubicación real',
-                onTap: () {
-                  maq.ubicacionSimulada = null;
-                  maq.refresh();
-                  maq.toast('Ubicación real');
-                },
               ),
               LiK(
                 'wifi',
@@ -395,14 +363,14 @@ class _Gl extends StatelessWidget {
 
 void editarDatos(BuildContext context) {
   final u = maq.user;
-  // Con sesión y API, las direcciones son las del servidor (spec 030).
+  // Con sesión y API, las direcciones son las del servidor (spec 030) y el
+  // nombre y la colonia se guardan con `PUT /me` (spec 017).
   final conServidor = ProviderScope.containerOf(
     context,
     listen: false,
   ).read(solicitudesRealesActivasProvider);
   final name = TextEditingController(text: u.name);
   final addr = TextEditingController(text: u.addr);
-  var col = u.col;
   String? photo = u.photoPath;
   var err = false;
   unawaited(
@@ -411,8 +379,11 @@ void editarDatos(BuildContext context) {
       final okN =
           nm.length >= 2 &&
           RegExp(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]+$").hasMatch(nm);
-      final okA = addr.text.trim().isEmpty || addr.text.trim().length >= 5;
-      return stack([
+      final okA =
+          conServidor ||
+          addr.text.trim().isEmpty ||
+          addr.text.trim().length >= 5;
+      final contenido = stack([
         sheetH(ctx, 'Mis datos', big: true),
         Row(
           spacing: 12,
@@ -467,13 +438,6 @@ void editarDatos(BuildContext context) {
             help: 'Se pide al pedir un servicio a domicilio. Solo la ve el experto que elijas.',
             onChanged: (_) => set(() {}),
           ),
-        stack([
-          labT('Colonia'),
-          chipsWrap([
-            for (final c in colores)
-              ChipK(c, on: col == c, onTap: () => set(() => col = c)),
-          ]),
-        ], gap: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -484,28 +448,41 @@ void editarDatos(BuildContext context) {
             }),
           ],
         ),
-        BtnK('Guardar cambios', () {
-          if (!okN || !okA) {
-            set(() => err = true);
-            return;
-          }
-          u.name = nm;
-          u.first = nm.split(' ').first;
-          // Con servidor la dirección vive en `me/direcciones` (spec 030).
-          if (!conServidor) {
+        if (conServidor)
+          ColoniaYGuardarReal(
+            nombre: nm,
+            nombreValido: okN,
+            alNombreInvalido: () => set(() => err = true),
+            alGuardar: () {
+              u.photoPath = photo;
+              Navigator.pop(ctx);
+              maq.refresh();
+              maq.toast('Datos actualizados');
+            },
+          )
+        else
+          BtnK('Guardar cambios', () {
+            if (!okN || !okA) {
+              set(() => err = true);
+              return;
+            }
+            u.name = nm;
+            u.first = nm.split(' ').first;
             u.addr = addr.text.trim().replaceAll(RegExp(r'\s+'), ' ');
-          }
-          u.col = col;
-          u.photoPath = photo;
-          Navigator.pop(ctx);
-          maq.refresh();
-          maq.toast('Datos actualizados');
-        }),
+            u.photoPath = photo;
+            Navigator.pop(ctx);
+            maq.refresh();
+            maq.toast('Datos actualizados');
+          }),
       ]);
-    }).whenComplete(() {
-      name.dispose();
-      addr.dispose();
-    }),
+      return AlDesmontar(
+        liberar: () {
+          name.dispose();
+          addr.dispose();
+        },
+        child: contenido,
+      );
+    }, sensible: true),
   );
 }
 
@@ -523,7 +500,11 @@ bool _numeroConServidor(BuildContext context, {required bool recuperar}) {
 void cambiarNumero(BuildContext context, {required bool recuperar}) {
   if (_numeroConServidor(context, recuperar: recuperar)) {
     unawaited(
-      hoja<void>(context, (_, _) => HojaDeNumeroReal(recuperar: recuperar)),
+      hoja<void>(
+        context,
+        (_, _) => HojaDeNumeroReal(recuperar: recuperar),
+        sensible: true,
+      ),
     );
     return;
   }
@@ -844,7 +825,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
             ],
           ]);
       }
-    }).whenComplete(() {
+    }, sensible: true).whenComplete(() {
       cOld.dispose();
       cNew.dispose();
       cCode.dispose();
@@ -914,7 +895,11 @@ class MiCasaScreen extends StatelessWidget {
                 ],
               ),
               BtnK('Pedir cotización', () {
-                maq.startReq(cat: 'mec', pid: 'tr', desc: 'Cambio de aceite');
+                maq.startReq(
+                  cat: 'mec',
+                  pid: maq.conEjemplos ? 'tr' : null,
+                  desc: 'Cambio de aceite',
+                );
                 unawaited(context.push(RM.solicitar));
               }),
               BtnK(
@@ -2000,6 +1985,14 @@ class _AyudaState extends State<AyudaScreen> {
           builder: (context, ref, _) =>
               ref.watch(solicitudesRealesActivasProvider)
               ? const PersonasBloqueadasReales()
+              : const SizedBox.shrink(),
+        ),
+        // «Bloqueadas desde un chat» con `BLOQUEO_EN_CHAT` (spec 052, CA-09).
+        Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(solicitudesRealesActivasProvider) &&
+                  ref.watch(bloqueoEnChatActivoProvider)
+              ? const BloqueadosDesdeChatReales()
               : const SizedBox.shrink(),
         ),
         sMut('¿No encontraste tu respuesta?', a: TextAlign.center),

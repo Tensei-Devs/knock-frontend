@@ -6,6 +6,7 @@ import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/core/router/destino_de_regreso_provider.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/features/entrada/entrada.dart';
 import 'package:app/features/entrada/presentation/entrada_controller.dart';
@@ -49,8 +50,13 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
   // La colonia, el código postal y el municipio salen del servidor (spec 017,
   // R-05): la app no decide la cobertura. `opciones` son las colonias de ese
   // código postal, para cambiarla.
-  ({String col, String cp, String muni, bool out, bool approx})? zone;
+  ({String col, String cp, String muni})? zone;
   List<String> opciones = const [];
+  List<Colonia> coloniasDeZona = const [];
+
+  /// La colonia confirmada, que viaja en `PUT /me` (spec 017, R-06).
+  Colonia? confirmada;
+  bool zonaSinGuardar = false;
   bool zbusy = false, cpOpen = false;
   String zerr = '';
 
@@ -133,6 +139,9 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
   // zona ---------------------------------------------------------------
   /// Texto del error de la zona, sin códigos HTTP ni URL (spec 017, R-11).
   String _errZona(Failure e) => switch (e) {
+    DemasiadosIntentosFailure(:final espera?) =>
+      'Hiciste muchos intentos. Espera '
+          '${(espera.inMilliseconds / 1000).ceil()} segundos.',
     NoAutorizadoFailure() => 'Tu sesión venció. Entra de nuevo.',
     ServicioNoDisponibleFailure() =>
       'No pudimos consultar tu zona. Revisa tu conexión e inténtalo de nuevo.',
@@ -161,13 +170,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         }
         final c = r.colonias.first;
         opciones = [for (final x in r.colonias) x.nombre];
-        zone = (
-          col: c.nombre,
-          cp: c.cp,
-          muni: c.municipio,
-          out: false,
-          approx: false,
-        );
+        coloniasDeZona = r.colonias;
+        zone = (col: c.nombre, cp: c.cp, muni: c.municipio);
       });
     } on Failure catch (e) {
       if (!mounted) return;
@@ -196,8 +200,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       });
       maq.toast(
         r.yaRegistrado
-            ? 'Ya estabas en la lista de espera'
-            : 'Listo, te avisaremos cuando lleguemos',
+            ? 'Ya estabas en la lista. Te avisaremos.'
+            : '¡Listo! Te avisaremos cuando lleguemos a tu zona.',
       );
     } on Failure catch (e) {
       if (!mounted) return;
@@ -212,11 +216,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       zbusy = true;
     });
     double? lat, lng;
-    final sim = maq.ubicacionSimulada;
-    if (sim != null) {
-      lat = sim.lat;
-      lng = sim.lng;
-    } else {
+    {
       // Aviso previo y, con «Ahora no», se queda el código postal (R-06, R-07).
       final r = await ubicarConAviso(
         ref.read(ubicacionRepositoryProvider),
@@ -246,13 +246,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         final c = r.colonia;
         if (r.enCobertura && c != null) {
           opciones = [c.nombre];
-          zone = (
-            col: c.nombre,
-            cp: c.cp,
-            muni: c.municipio,
-            out: false,
-            approx: false,
-          );
+          coloniasDeZona = [c];
+          zone = (col: c.nombre, cp: c.cp, muni: c.municipio);
         } else {
           // Por ubicación no hay código postal escrito: no se registra la
           // lista de espera (R-08); solo se ofrece escribirlo.
@@ -275,13 +270,29 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       generalErr = null;
     });
     final nm = _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
-    final err = await ref
-        .read(perfilControllerProvider.notifier)
-        .guardarNombre(nm);
+    final zona = confirmada;
+    // Con colonia confirmada también queda en `knock.zona` (R-10).
+    final perfil = ref.read(perfilControllerProvider.notifier);
+    final err = zona == null
+        ? await perfil.guardarNombre(nm)
+        : await perfil.guardarZonaElegida(nm, zona);
     if (!mounted) return;
+    // Con colonia, un rechazo (422) es de la colonia (spec 017, CA-E01): se
+    // vuelve a elegirla o se sigue con «Ahora no».
+    if (zona != null && err is DatosRechazadosFailure) {
+      setState(() {
+        saving = false;
+        confirmada = null;
+        zone = null;
+        zerr = 'No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».';
+        step = 'zone';
+      });
+      return;
+    }
     if (err != null) {
       setState(() {
         saving = false;
+        zonaSinGuardar = zona != null && err is ServicioNoDisponibleFailure;
         generalErr = err is Failure
             ? mensajeDeErrorDeEntrada(AppLocalizations.of(context), err)
             : 'No pudimos guardar tu nombre. Inténtalo de nuevo.';
@@ -446,7 +457,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
       ];
     } else if (step == 'code') {
       body = [
-        head('Escribe el código'),
+        // Código de SMS: ventana segura mientras se ve (spec 048, §7).
+        PantallaSensible(child: head('Escribe el código')),
         rich(
           'Lo mandamos por SMS al **+52 ${fmtPhone(celular)}**.',
           w: FontWeight.w400,
@@ -535,7 +547,10 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
     } else if (step == 'zone') {
       final cpOk = RegExp(r'^\d{5}$').hasMatch(digits(_cp.text));
       final z = zone;
-      body = [head('¿Dónde buscas expertos?')];
+      body = [
+        head('¿Dónde buscas expertos?'),
+        sMut(AppLocalizations.of(context).zonaAtribucion),
+      ];
       if (z != null) {
         body.addAll([
           CardK(
@@ -552,15 +567,6 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
                   ),
                 ],
               ),
-              if (z.out)
-                T(
-                  'Estás fuera de Tula de Allende. Por ahora la maqueta te muestra expertos de ejemplo de esta ciudad.',
-                  size: 14,
-                  w: FontWeight.w800,
-                  color: k.amberInk,
-                )
-              else if (z.approx)
-                sMut('Zona aproximada por tu código postal. Puedes ajustarla.'),
             ], gap: 6),
           ),
           stack([
@@ -570,15 +576,8 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
                 ChipK(
                   c,
                   on: z.col == c,
-                  onTap: () => setState(
-                    () => zone = (
-                      col: c,
-                      cp: z.cp,
-                      muni: z.muni,
-                      out: z.out,
-                      approx: z.approx,
-                    ),
-                  ),
+                  onTap: () =>
+                      setState(() => zone = (col: c, cp: z.cp, muni: z.muni)),
                 ),
             ]),
           ], gap: 8),
@@ -588,7 +587,14 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           BtnK('Continuar', () {
             maq.user.col = z.col;
             maq.user.cp = z.cp;
-            setState(() => step = 'photo');
+            setState(() {
+              confirmada = coloniasDeZona
+                  .where((c) => c.nombre == z.col)
+                  .firstOrNull;
+              zonaSinGuardar = false;
+              generalErr = null;
+              step = 'photo';
+            });
           }),
           BtnK(
             'Usar otra opción',
@@ -615,7 +621,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             FieldK(
               label: 'Tu código postal',
               c: _cp,
-              hint: 'Ej.: 42800',
+              hint: '5 números',
               keyboard: TextInputType.number,
               maxLen: 5,
               err: zerr.isEmpty ? null : zerr,
@@ -645,7 +651,12 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             ),
           BtnK(
             'Ahora no',
-            () => setState(() => step = 'photo'),
+            () => setState(() {
+              confirmada = null;
+              zonaSinGuardar = false;
+              generalErr = null;
+              step = 'photo';
+            }),
             kind: Bk.ghost,
           ),
         ]);
@@ -659,22 +670,14 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           alAvisar: cpFuera == null || avisado ? null : _avisar,
           avisando: avisando,
           avisado: avisado,
-          alExplorar: () async {
-            final z = await elegirZonaDisponible(context);
-            if (z != null && mounted) {
-              setState(() {
-                opciones = [z.colonia];
-                zone = (
-                  col: z.colonia,
-                  cp: z.cp,
-                  muni: 'Tula de Allende',
-                  out: false,
-                  approx: false,
-                );
-                step = 'zone';
-              });
-            }
-          },
+          cp: cpFuera,
+          alEscribirCodigo: () => setState(() {
+            _cp.clear();
+            zone = null;
+            zerr = '';
+            cpOpen = true;
+            step = 'zone';
+          }),
         ),
       ];
     } else if (step == 'photo') {
@@ -729,6 +732,14 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           saving ? null : _finish,
           kind: photo != null ? Bk.pri : Bk.sec,
         ),
+        if (zonaSinGuardar && !saving)
+          BtnK('Seguir sin guardar mi colonia', () {
+            setState(() {
+              confirmada = null;
+              zonaSinGuardar = false;
+            });
+            unawaited(_finish());
+          }, kind: Bk.ghost),
       ];
     } else {
       body = [

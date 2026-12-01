@@ -215,7 +215,27 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 - **Dependencia:** el registro de dispositivos (spec 037 del backend) y las notificaciones siguen simulados.
 - No se verificó la clave de Jira ni el contrato OpenAPI desplegado del gateway en esta etapa; se tomó de las specs del backend.
 
+## Nota de enmienda (2026-11-29, contrato vendorizado)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (contrato vendorizado)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** §4 («Cliente») y D-01 dicen que `contracts/openapi.v1.json` y `knock_api` solo traen `POST /auth/firebase`. Era cierto al redactarla; hoy ya no.
+- **Estado verificado el 2026-11-29 en `sprint-05`:** `contracts/openapi.v1.json` trae `GET` y `PUT /me`, `GET /me/sesiones`, `POST /auth/refresh`, `POST /auth/logout` y `GET /colonias/en-punto`; `app/packages/knock_api` ya tiene clientes generados para `me`, `me/sesiones` y `refresh`.
+- **E-01** (sustituye la justificación de D-01 y el párrafo «Cliente» de §4): las llamadas escritas a mano que siguen en `core/red/` y `features/*/data/` ya no se justifican por falta de contrato; quedan cubiertas solo por la excepción temporal de ADR-007 (vence el 2026-12-15) y sus condiciones.
+- **No cambia:** las rutas, los errores, el almacén de tokens ni ningún criterio de aceptación.
+- **Pendiente:** sustituir esas llamadas por el cliente generado antes del 2026-12-15. · Responsable: José Julián Hernández Hernández (quien aprueba).
+
+## Nota de enmienda (2026-11-30, rol de técnico)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma una línea «Enmienda 2026-11-30 (rol de técnico)» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** esta spec dice que con la API real el rol de técnico sale de `esTecnico` de `GET /me`. Hasta ahora el backend nunca lo ponía en verdadero al registrar al técnico, así que la app quitaba la pestaña Trabajo justo después del alta (recorrido real del 2026-11-30, KNOCK-100 y KNOCK-48).
+- **E-02:** el rol sigue saliendo de `GET /me`. Mientras `esTecnico` venga en falso, la app confirma con `GET /api/v1/tecnicos/me` antes de quitar la pestaña Trabajo: 200 deja el rol, 404 lo quita y cualquier otro error no lo cambia. El rol se olvida al abrir o cerrar sesión. Es una consulta de transición.
+- **E-03:** el backend marca `usuarios.esTecnico` al registrar al técnico (spec 046 del backend, enmienda propuesta del 2026-11-30, R-59 a R-61). Cuando ese cambio y el script de corrección de las cuentas anteriores estén aplicados en todos los ambientes, E-02 se retira.
+- **No cambia:** ningún criterio de aceptación de esta spec ni las rutas que ya usa.
+- **Pendiente:** retirar E-02 tras aplicar el backend. · Responsable: José Julián Hernández Hernández (quien aprueba).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-10
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (contrato vendorizado) — nombre: Julián Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-30 (rol de técnico) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

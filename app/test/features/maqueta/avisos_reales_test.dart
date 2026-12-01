@@ -1,16 +1,21 @@
 // Spec 034 y 045: «Avisos» y «Qué avisos recibir» con datos reales. Solo datos
 // ficticios.
+import 'package:app/core/config/notificaciones_push.dart';
+import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/bandeja_avisos/data/bandeja_avisos_repository_api.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import '../../soporte/api_falsa.dart';
+import '../../soporte/fakes_notificaciones.dart';
+import '../../soporte/montar_app.dart';
 import '../../soporte/montar_cuerpo_real.dart';
 import '../../soporte/preparar_maqueta.dart';
 
@@ -42,8 +47,108 @@ Future<void> _montar(WidgetTester tester, ApiFalsa api, Widget hijo) =>
       hijo,
     );
 
+/// Monta [hijo] en [idioma] con la API falsa y, opcionalmente, otro tamaño.
+Future<void> _montarEn(
+  WidgetTester tester,
+  ApiFalsa api,
+  Widget hijo, {
+  required String idioma,
+  double escala = 1,
+}) async {
+  tester.view.physicalSize = const Size(320, 640);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = escala;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        conSesion(),
+        bandejaAvisosRepositoryProvider.overrideWithValue(
+          BandejaAvisosRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        locale: Locale(idioma),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SingleChildScrollView(child: hijo)),
+      ),
+    ),
+  );
+  await asentarMaqueta(tester);
+}
+
 void main() {
   prepararPruebasDeMaqueta();
+
+  testWidgets('CA_034_18 la bandeja y las preferencias salen en inglés del '
+      'ARB', (tester) async {
+    final api = ApiFalsa(
+      (_) => jsonOk({
+        'items': [_aviso('1')],
+        'siguienteCursor': 'c1',
+      }),
+    );
+    await _montarEn(tester, api, const AvisosReales(), idioma: 'en');
+    expect(find.text('Mark as read'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    expect(find.text('See more'), findsOneWidget);
+    expect(find.text('Marcar leídos'), findsNothing);
+    expect(find.text('Nuevo'), findsNothing);
+
+    final prefs = ApiFalsa((_) => jsonOk(_preferencias()));
+    await _montarEn(
+      tester,
+      prefs,
+      const PreferenciasDeAvisosReales(),
+      idioma: 'en',
+    );
+    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('Always on'), findsNWidgets(2));
+    expect(find.text('Promotions and news'), findsOneWidget);
+    expect(find.text('Siempre activo'), findsNothing);
+  });
+
+  testWidgets('CA_034_18 el error y el vacío salen en inglés', (tester) async {
+    await _montarEn(
+      tester,
+      ApiFalsa((_) => http.Response('', 503)),
+      const AvisosReales(),
+      idioma: 'en',
+    );
+    expect(find.text('We could not load your notices.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('CA_034_19 la bandeja y las preferencias caben al 200 % y miden '
+      '48 dp', (tester) async {
+    final semantica = tester.ensureSemantics();
+    final api = ApiFalsa(
+      (_) => jsonOk({
+        'items': [_aviso('1')],
+        'siguienteCursor': 'c1',
+      }),
+    );
+    await _montarEn(tester, api, const AvisosReales(), idioma: 'es', escala: 2);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+
+    await _montarEn(
+      tester,
+      ApiFalsa((_) => jsonOk(_preferencias())),
+      const PreferenciasDeAvisosReales(),
+      idioma: 'es',
+      escala: 2,
+    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+    semantica.dispose();
+  });
 
   testWidgets('CA_034_13 error con Reintentar y después vacío', (tester) async {
     var falla = true;
@@ -141,6 +246,51 @@ void main() {
         {'tipo': 'promociones', 'activo': true},
       ],
     });
+  });
+
+  Future<void> montarPreferencias(
+    WidgetTester tester, {
+    required bool push,
+  }) async {
+    final api = ApiFalsa((p) => jsonOk(_preferencias()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          conSesion(),
+          bandejaAvisosRepositoryProvider.overrideWithValue(
+            BandejaAvisosRepositoryApi(
+              transporte: api.cliente,
+              url: urlApiPrueba,
+            ),
+          ),
+          notificacionesPushActivasProvider.overrideWithValue(push),
+          gestorPermisosProvider.overrideWithValue(GestorPermisosFalso()),
+        ],
+        child: const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(child: PreferenciasDeAvisosReales()),
+          ),
+        ),
+      ),
+    );
+    await asentarMaqueta(tester);
+  }
+
+  testWidgets('KNOCK-60 con NOTIFICACIONES_PUSH apagado no se ofrece el '
+      'permiso del teléfono', (tester) async {
+    await montarPreferencias(tester, push: false);
+    expect(find.text('Seguridad'), findsOneWidget);
+    expect(find.text('Activar notificaciones'), findsNothing);
+  });
+
+  testWidgets('KNOCK-60 con NOTIFICACIONES_PUSH encendido se ofrece el '
+      'permiso junto a las preferencias', (tester) async {
+    await montarPreferencias(tester, push: true);
+    expect(find.text('Seguridad'), findsOneWidget);
+    expect(find.text('Activar notificaciones'), findsOneWidget);
   });
 
   Future<void> montarContador(

@@ -24,7 +24,9 @@ void main() {
     expect(vistas.hasMatch(queries!.group(1)!), isTrue);
   });
 
-  test('CA_028_09 no agrega permisos nuevos al teléfono', () {
+  // Lista fijada por la enmienda del 2026-11-29 (CA-E02): `POST_NOTIFICATIONS`
+  // lo agrega el adaptador real de la spec 012.
+  test('CA_028_09 solo declara los permisos acordados', () {
     final permisos = RegExp(r'<uses-permission\s+android:name="([^"]+)"')
         .allMatches(manifiesto)
         .map((m) => m.group(1))
@@ -33,6 +35,53 @@ void main() {
     expect(permisos, {
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
     });
+  });
+
+  // CA-E02 sustituye la lista fija de CA-E01: se admite además
+  // `USE_BIOMETRIC` (spec 048, parte B) y ningún otro.
+  test('CA_028_E02 mantiene la consulta de https y solo permisos de la '
+      'lista', () {
+    final declarados = RegExp(r'<uses-permission[^>]*android:name="([^"]+)"')
+        .allMatches(manifiesto)
+        .map((m) => m.group(1))
+        .toList();
+    expect(declarados, isNotEmpty);
+    expect(const [
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.INTERNET',
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.POST_NOTIFICATIONS',
+    ], containsAll(declarados));
+    final queries = RegExp(
+      r'<queries>(.*?)</queries>',
+      dotAll: true,
+    ).firstMatch(manifiesto)!.group(1)!;
+    expect(queries, contains('android:scheme="https"'));
+  });
+
+  test('CA_024_18 sin enlaces hacia la app y solo la actividad principal '
+      'queda exportada', () {
+    final filtros = RegExp(
+      r'<intent-filter\b[^>]*>(.*?)</intent-filter>',
+      dotAll: true,
+    ).allMatches(manifiesto).map((m) => m.group(1)!).toList();
+    // El único filtro es el de abrir la app: ni App Links ni esquema propio.
+    // Lo de <queries> es lo que la app consulta, no lo que ella recibe.
+    expect(filtros, hasLength(1));
+    expect(filtros.single, contains('android.intent.action.MAIN'));
+    expect(filtros.single, isNot(contains('<data')));
+    expect(manifiesto, isNot(contains('android:autoVerify')));
+
+    expect('android:exported="true"'.allMatches(manifiesto), hasLength(1));
+    final componentes = RegExp(
+      r'<(activity|activity-alias|service|receiver|provider)\b([^>]*)>',
+    ).allMatches(manifiesto).toList();
+    expect(componentes, hasLength(1));
+    expect(
+      componentes.single.group(2),
+      contains('android:name=".MainActivity"'),
+    );
   });
 }

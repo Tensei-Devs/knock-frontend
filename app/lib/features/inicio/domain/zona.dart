@@ -13,8 +13,9 @@ final class ResultadoZona {
 
   final bool enCobertura;
 
-  /// Si el código postal es de la ciudad piloto.
-  final bool ciudadPiloto;
+  /// Nombre de la ciudad piloto que atiende Knock, tal como lo manda el
+  /// servidor.
+  final String ciudadPiloto;
 
   /// Colonias de ese código postal; vacío fuera de cobertura.
   final List<Colonia> colonias;
@@ -33,3 +34,12 @@ final class RegistroListaEspera {
 /// Código postal de cinco dígitos ASCII exactos.
 bool esCodigoPostalValido(String texto) =>
     texto.length == 5 && RegExp(r'^[0-9]{5}$').hasMatch(texto);
+
+/// Municipio opcional de la lista de espera (spec 017, R-08): de 1 a 100
+/// letras, espacios, punto, guion o apóstrofo.
+bool esMunicipioValido(String texto) {
+  final limpio = texto.trim();
+  return limpio.isNotEmpty &&
+      limpio.length <= 100 &&
+      RegExp(r"^[\p{L}\p{M} .'’-]+$", unicode: true).hasMatch(limpio);
+}

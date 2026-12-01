@@ -76,6 +76,18 @@ void main() {
     expect(peticiones.last.queryParameters['soloVerificados'], 'true');
   });
 
+  testWidgets('CA_045_E07 sin filtros y sin técnicos dice que aún no hay en la '
+      'zona', (tester) async {
+    await _montar(
+      tester,
+      MockClient(
+        (r) async => http.Response('{"tecnicos":[],"nextCursor":null}', 200),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no hay técnicos en tu zona'), findsOneWidget);
+  });
+
   testWidgets('reintenta el error y carga la página siguiente', (tester) async {
     var falla = true;
     final cliente = MockClient((r) async {

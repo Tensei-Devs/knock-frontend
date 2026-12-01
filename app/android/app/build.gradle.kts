@@ -28,6 +28,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (spec 024, D-02) lo exige aunque no se
+        // programe nada.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -67,6 +70,11 @@ android {
 
     buildTypes {
         release {
+            // Ofuscación y recorte del código nativo (Kotlin/Java) con R8, declarados a propósito (Sonar kotlin:S7204).
+            // El plugin de Flutter ya los activa por omisión; así quedan escritos y con reglas propias.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (rutaLlave != null) {
                 signingConfigs.getByName("subida")
             } else {
@@ -84,6 +92,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Requerido por flutter_local_notifications (spec 024, D-02).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 // Firebase (KNOCK-228). La configuración del proyecto de Firebase la entrega el

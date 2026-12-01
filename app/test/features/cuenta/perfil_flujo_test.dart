@@ -73,6 +73,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Ana López');
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Ahora no'));
+    await tester.pumpAndSettle();
     // TC-HU-002-05: termina con «¡Listo, ya entraste!».
     expect(find.text('¡Listo, ya entraste!'), findsOneWidget);
     expect(find.text('AL'), findsOneWidget);

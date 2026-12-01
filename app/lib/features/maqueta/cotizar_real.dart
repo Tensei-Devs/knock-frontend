@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// El detalle de una solicitud para el técnico y el envío de su cotización
 /// (spec 046). Todo vive en memoria: nada se guarda ni se registra.
@@ -149,9 +153,18 @@ class _EnvioState extends ConsumerState<_Envio> {
     }
   }
 
+  /// «Usar este rango»: cambia el formulario a rango con esos montos. No
+  /// envía nada (spec 038, enmienda 2026-11-27).
+  void _usarRango(int minimo, int maximo) => setState(() {
+    _tipo = TipoPrecio.rango;
+    _minimo.text = '$minimo';
+    _maximo.text = '$maximo';
+  });
+
   void _refrescarListas(ProviderContainer contenedor) => contenedor
     ..invalidate(solicitudesRecibidasProvider)
-    ..invalidate(cotizacionesEnviadasProvider);
+    ..invalidate(cotizacionesEnviadasProvider)
+    ..invalidate(resumenTrabajoProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +209,25 @@ class _EnvioState extends ConsumerState<_Envio> {
         for (final tipo in TipoPrecio.values)
           (t.cotizarTipo(tipo.name), _tipo == tipo, () => _tipo = tipo),
       ]),
+      if (widget.solicitud.oficioClave.isNotEmpty)
+        _ReferenciaDeMercado(
+          oficio: widget.solicitud.oficioClave,
+          tipo: _tipo,
+          alUsarRango: _usarRango,
+        ),
+      // ASI-04 (spec 042): el rango del oficio y del tipo de precio elegido.
+      if (widget.solicitud.oficioClave.isNotEmpty &&
+          ref.watch(asistenteDisponibleProvider))
+        BtnK(
+          t.asistenteRangoTitulo,
+          () => unawaited(
+            context.push(
+              RAsistente.rango(widget.solicitud.oficioClave, _tipo.name),
+            ),
+          ),
+          kind: Bk.sec,
+          icon: 'sparkle',
+        ),
       if (!rango)
         _monto(
           visita ? t.cotizarPrecioVisita : t.cotizarPrecio,
@@ -271,4 +303,70 @@ class _EnvioState extends ConsumerState<_Envio> {
     maxLen: 6,
     err: _errores.contains(campo) ? error : null,
   );
+}
+
+/// La tarjeta de referencia de mercado dentro del formulario (spec 038, D-03).
+/// Una falla nunca impide cotizar: solo se muestra el mensaje (CA-F02).
+class _ReferenciaDeMercado extends ConsumerWidget {
+  const _ReferenciaDeMercado({
+    required this.oficio,
+    required this.tipo,
+    required this.alUsarRango,
+  });
+
+  final String oficio;
+  final TipoPrecio tipo;
+  final void Function(int minimo, int maximo) alUsarRango;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final proveedor = referenciaDeMercadoProvider((oficio: oficio, tipo: tipo));
+    final contenido = ref
+        .watch(proveedor)
+        .when(
+          loading: () => <Widget>[],
+          // CA-13: con una falla o sin conexión se puede volver a pedir. Un
+          // 403 o un 404 no cambian al repetir, así que ahí no se ofrece.
+          error: (e, _) => [
+            sMut(mensajeDeError(t, e)),
+            if (e is! AccesoDenegadoFailure && e is! NoEncontradoFailure)
+              BtnK(
+                t.bloqueosReintentar,
+                () => ref.invalidate(proveedor),
+                kind: Bk.sec,
+                sm: true,
+                auto: true,
+              ),
+          ],
+          data: (r) => _textos(t, r),
+        );
+    if (contenido.isEmpty) return const SizedBox.shrink();
+    return CardK(
+      child: stack([labT(t.cotizarReferenciaTitulo), ...contenido], gap: 6),
+    );
+  }
+
+  List<Widget> _textos(AppLocalizations t, ReferenciaDeMercado r) {
+    final p25 = r.p25, mediana = r.mediana, p75 = r.p75;
+    if (r.origen == OrigenReferencia.sinDatos ||
+        p25 == null ||
+        mediana == null ||
+        p75 == null) {
+      return [T(t.cotizarReferenciaSinDatos)];
+    }
+    return [
+      if (r.origen == OrigenReferencia.categoria)
+        sMut(t.cotizarReferenciaCategoria),
+      T(t.cotizarReferenciaRango(p25, p75, mediana)),
+      if (r.tieneRango)
+        BtnK(
+          t.cotizarReferenciaUsarRango,
+          () => alUsarRango(p25, p75),
+          kind: Bk.sec,
+          sm: true,
+          auto: true,
+        ),
+    ];
+  }
 }

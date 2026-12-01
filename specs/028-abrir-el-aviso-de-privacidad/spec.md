@@ -101,7 +101,25 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - La página de la landing debe seguir disponible; si cambia de dirección hay que publicar una versión nueva o compilar con la variable.
 - Algunos teléfonos sin navegador instalado no podrán abrirla; por eso existe el mensaje de R-03.
 
+## Nota de enmienda (2026-11-28, lista de permisos del manifiesto)
+
+- **Estado de esta enmienda:** FIRMADA (2026-11-28) en la línea «Enmienda 2026-11-28 (permiso de huella)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Origen:** spec 048 (Aprobada), parte B (bloqueo local con `local_auth`).
+- **Qué cambia:** R-07 y CA-09 dicen que esta spec no pide permisos nuevos; eso sigue siendo cierto para el cambio de esta spec. La prueba `CA_028_09` fija además la lista **completa** de permisos del manifiesto (`ACCESS_COARSE_LOCATION` e `INTERNET`). Con la spec 048 la lista pasa a incluir `android.permission.USE_BIOMETRIC`, un permiso normal que se concede al instalar y no genera diálogo.
+- **Efecto:** la prueba se actualiza en la tarea de la spec 048 que agrega el permiso (sin ese cambio fallaría). No se agrega ningún otro permiso.
+- **No cambia:** la consulta de `https`, el comportamiento del aviso ni el texto del aviso de privacidad.
+- **CA-E01:** Dado el manifiesto con el bloqueo local de la spec 048, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos son exactamente `ACCESS_COARSE_LOCATION`, `INTERNET` y `USE_BIOMETRIC`. · Verificación: prueba de archivo (`CA_028_09` actualizada).
+
+## Nota de enmienda (2026-11-29, permiso de avisos)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (permiso de avisos)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** CA-E01 (enmienda del 2026-11-28) fija **exactamente** tres permisos, pero la spec 012 (R-06) y la 024 requieren `android.permission.POST_NOTIFICATIONS` cuando llegue el adaptador real de avisos. Al implementarlo, `CA_028_09` fallaría.
+- **CA-E02** (sustituye la lista de CA-E01): Dado `app/android/app/src/main/AndroidManifest.xml`, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos declarados son únicamente de esta lista: `ACCESS_COARSE_LOCATION`, `INTERNET`, `USE_BIOMETRIC` (lo agrega la spec 048, parte B) y `POST_NOTIFICATIONS` (lo agrega el adaptador real de la spec 012). · Verificación: prueba de archivo (`CA_028_09`), que se actualiza en la misma tarea que agregue cada permiso y fija en cada momento los ya agregados.
+- **No cambia:** R-07, el comportamiento del aviso de privacidad ni la consulta de `https`. Cualquier otro permiso sigue necesitando su propia enmienda.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
+- [x] Enmienda 2026-11-29 (permiso de avisos) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

@@ -15,3 +15,5 @@ export 'package:app/features/inicio/domain/ubicar_con_aviso.dart'
 
 export 'package:app/features/inicio/domain/colonia.dart'
     show Colonia, ResultadoColonia;
+
+export 'package:app/features/inicio/domain/zona.dart' show ResultadoZona;

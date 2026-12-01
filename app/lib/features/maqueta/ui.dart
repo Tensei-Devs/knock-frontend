@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/carga_k.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/en_dict.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,13 +19,22 @@ bool idiomaIngles = false;
 /// Traduce un texto fuente en español con el diccionario de la maqueta
 /// (`js/i18n/en.js`). Lo que no esté traducido se muestra en español.
 const _extraEn = <String, String>{
+  'No encontramos tu colonia': 'We couldn’t find your neighborhood',
+  'Con tu ubicación no reconocimos una colonia. Escribe tu código postal para encontrarla.': 'We couldn’t match your location to a neighborhood. Enter your postal code to find it.',
+  'Todavía no tenemos colonias para ese código postal. Revísalo o, si quieres estar al tanto de nuestra llegada, déjanos tu aviso y síguenos en nuestras redes sociales.': 'We don’t have neighborhoods for that postal code yet. Check it or, to hear when we arrive, leave your notice and follow us on social media.',
+  'Escribir mi código postal': 'Enter my postal code',
+  'Escribir otro código postal': 'Enter another postal code',
+  'Elige tu zona': 'Choose your area',
+  'Escribe tu código postal ▾': 'Enter your postal code ▾',
+  'Aún no hay técnicos en tu zona': 'There are no pros in your area yet',
+  'Entra para buscar técnicos cerca de ti.':
+      'Sign in to look for pros near you.',
+  '5 números': '5 digits',
   '¡Pronto estaremos cerca de ti!': 'We’ll be near you soon!',
-  'Por el momento, Knock todavía no está disponible en tu zona, pero estamos trabajando para llegar pronto. Si quieres estar al tanto de nuestra llegada y conocer las novedades, síguenos en nuestras redes sociales.': 'For now, Knock isn’t available in your area yet, but we’re working to get there soon. If you’d like to know when we arrive and hear our news, follow us on social media.',
-  'Explorar de todos modos': 'Explore anyway',
   'Entendido': 'Got it',
-  'Zonas disponibles': 'Available areas',
-  'Knock está disponible en estas colonias de Tula de Allende. Elige una para explorar expertos de ejemplo.': 'Knock is available in these neighborhoods of Tula de Allende. Pick one to explore sample pros.',
   'Mostrar más o menos la lista': 'Show more or less of the list',
+  'Escribirle en la app': 'Message in the app',
+  'Avisar a alguien o reportar': 'Tell someone or report',
 };
 
 String tr(String s) {
@@ -609,12 +620,17 @@ class Av extends StatelessWidget {
     this.size = 52,
     this.verified = false,
     this.photo,
+    this.photoUrl,
   });
   final String ini;
   final Color color;
   final double size;
   final bool verified;
   final String? photo;
+
+  /// Foto remota (`https`). Va encima de las iniciales: si no carga, se ven
+  /// ellas.
+  final String? photoUrl;
   factory Av.prov(Prov p, {double size = 52, bool verified = true}) => Av(
     ini: p.ini,
     color: p.color,
@@ -656,6 +672,16 @@ class Av extends StatelessWidget {
                     ),
                   ),
           ),
+          if (photoUrl case final url? when photo == null)
+            ClipOval(
+              child: Image.network(
+                url,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
           if (verified)
             Positioned(
               right: -2,
@@ -770,13 +796,15 @@ class ChipK extends StatelessWidget {
                 spacing: 6,
                 children: [
                   if (icon != null) Icon(icn(icon!), size: 18, color: fg),
-                  Text(
-                    tr(label),
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: fg,
+                  Flexible(
+                    child: Text(
+                      tr(label),
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: fg,
+                      ),
                     ),
                   ),
                 ],
@@ -1645,6 +1673,8 @@ Future<R?> hoja<R>(
   BuildContext context,
   Widget Function(BuildContext, StateSetter) build, {
   bool scroll = true,
+  // Hoja de la lista de la spec 048, §7: marca la ventana como segura.
+  bool sensible = false,
 }) {
   final k = kc(context);
   return showModalBottomSheet<R>(
@@ -1656,37 +1686,40 @@ Future<R?> hoja<R>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    builder: (ctx) => ListenableBuilder(
-      listenable: maq,
-      builder: (ctx, _) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              10,
-              20,
-              22 + MediaQuery.of(ctx).padding.bottom,
+    builder: (ctx) => _hojaSensible(
+      sensible: sensible,
+      child: ListenableBuilder(
+        listenable: maq,
+        builder: (ctx, _) => StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: k.line,
-                      borderRadius: BorderRadius.circular(3),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                20,
+                22 + MediaQuery.of(ctx).padding.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: k.line,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                ),
-                build(ctx, set),
-              ],
+                  build(ctx, set),
+                ],
+              ),
             ),
           ),
         ),
@@ -1695,22 +1728,33 @@ Future<R?> hoja<R>(
   );
 }
 
+Widget _hojaSensible({required bool sensible, required Widget child}) =>
+    sensible ? PantallaSensible(child: child) : child;
+
 Widget sheetH(BuildContext c, String title, {bool big = false}) => Row(
   crossAxisAlignment: CrossAxisAlignment.start,
   spacing: 10,
   children: [
     Expanded(child: big ? h1(title) : h2(title)),
-    InkWell(
-      customBorder: const CircleBorder(),
-      onTap: () => Navigator.of(c).pop(),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: kc(c).surface2,
-          shape: BoxShape.circle,
+    Semantics(
+      button: true,
+      label: Localizations.of<AppLocalizations>(
+        c,
+        AppLocalizations,
+      )?.avisoCerrar,
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.of(c).pop(),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: kc(c).surface2,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.close, color: kc(c).ink),
         ),
-        child: Icon(Icons.close, color: kc(c).ink),
       ),
     ),
   ],

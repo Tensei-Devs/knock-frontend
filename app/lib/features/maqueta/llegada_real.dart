@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/trabajo/trabajo.dart';
@@ -84,6 +85,7 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
     final formato = MaterialLocalizations.of(context);
     return stack([
       _datos(visita),
+      _BitacoraDelTrabajo(visita.id),
       NoteK('green', 'check', textos.llegadaConfirmada),
       if (llegada != null)
         sMut(
@@ -107,6 +109,7 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
     final aviso = _aviso(textos, envio);
     return stack([
       _datos(visita),
+      _BitacoraDelTrabajo(visita.id),
       if (visita.puedeLlegar)
         sMut(textos.llegadaInstruccion)
       else
@@ -145,7 +148,9 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
     unawaited(
       controlador.confirmar(
         _codigo.text.trim(),
-        alConfirmar: () => contenedor.invalidate(agendaControllerProvider),
+        alConfirmar: () => contenedor
+          ..invalidate(agendaControllerProvider)
+          ..invalidate(resumenTrabajoProvider),
       ),
     );
   }
@@ -192,5 +197,33 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
       return textos.llegadaEspera(espera.inSeconds);
     }
     return mensajeDeError(textos, falla);
+  }
+}
+
+/// La bitácora guardada, al iniciar el trabajo (spec 042, ASI-06). La visita no
+/// dice su solicitud: se toma del resumen de «Trabajo». Si no está ahí o el
+/// resumen falla, no se ofrece y la llegada sigue igual.
+class _BitacoraDelTrabajo extends ConsumerWidget {
+  const _BitacoraDelTrabajo(this.visitaId);
+
+  final String visitaId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(asistenteDisponibleProvider)) return const SizedBox.shrink();
+    final visita = ref
+        .watch(resumenTrabajoProvider)
+        .asData
+        ?.value
+        .visitas
+        .where((v) => v.id == visitaId)
+        .firstOrNull;
+    if (visita == null) return const SizedBox.shrink();
+    return BtnK(
+      AppLocalizations.of(context).asistenteBitacoraTitulo,
+      () => unawaited(context.push(RAsistente.bitacora(visita.solicitudId))),
+      kind: Bk.sec,
+      icon: 'doc',
+    );
   }
 }

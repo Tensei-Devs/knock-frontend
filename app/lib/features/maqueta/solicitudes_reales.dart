@@ -72,6 +72,7 @@ Job? jobDeSolicitud(act.Solicitud s, {required Map<String, String> catalogo}) {
     quoteCount: s.totalCotizaciones,
     colonia: s.coloniaNombre ?? '',
     visitaId: s.visitaId,
+    estadoServidor: s.estado,
   );
   job.porCalificar =
       s.estado == act.EstadoSolicitud.terminada && s.visitaId != null;
@@ -237,9 +238,16 @@ Future<Job> crearSolicitudReal(
 ) async {
   final cat = cats[req.cat]!;
   final user = maq.user;
+  if (req.day < 0) throw const DatosRechazadosFailure();
   final hoy = DateTime.now().add(Duration(days: req.day));
   // A domicilio se usa la dirección elegida entre las guardadas (spec 030).
-  final guardada = cat.taller ? null : ref.read(direccionParaPedirProvider);
+  final guardada = cat.taller
+      ? null
+      : ref.read(
+          req.repetida
+              ? direccionParaSolicitudProvider(true)
+              : direccionParaPedirProvider,
+        );
   if (!cat.taller && guardada == null) throw const DatosRechazadosFailure();
   final coloniaId = await coloniaIdDeLaPersona(
     ref,

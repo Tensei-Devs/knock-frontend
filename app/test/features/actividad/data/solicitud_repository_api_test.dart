@@ -101,6 +101,25 @@ Map<String, Object?> _cita() => {
 };
 
 void main() {
+  test('spec 025: solo true explícito permite volver a pedir', () async {
+    for (final permiso in <Object?>[true, false, 'true', null]) {
+      final repo = _repo(
+        MockClient(
+          (_) async => _json({
+            ..._fila(estado: 'vencida'),
+            'oficio': {'clave': 'plo', 'nombre': 'Plomería'},
+            'colonia': {'nombre': 'Centro'},
+            'descripcion': 'Reparación de una llave',
+            'fotos': <Object>[],
+            'puedeVolverAPedir': ?permiso,
+          }),
+        ),
+      );
+      final detalle = await repo.obtener(_id);
+      expect(detalle.puedeVolverAPedir, permiso == true);
+    }
+  });
+
   test('CA_015_11 elección recarga por transporte autenticado', () async {
     var elegida = false;
     final api = ApiFalsa((p) {
@@ -283,30 +302,51 @@ void main() {
     expect(api.peticiones.any((p) => p.ruta.startsWith('visitas/')), isFalse);
   });
 
-  test('cancelación CA_025_04 envía motivo y acepta 200 repetido', () async {
-    var llamadas = 0;
-    final repo = _repo(
-      MockClient((p) async {
-        llamadas++;
-        expect(p.method, 'POST');
-        expect(p.url.path, '/api/v1/solicitudes/$_id/cancelar');
-        expect(jsonDecode(p.body), {'motivo': 'other'});
-        return _json({
-          'id': _id,
-          'estado': 'cancelada',
-          'canceladaEn': '2026-11-20T12:00:00Z',
-          'motivo': 'other',
-        });
-      }),
-    );
-    for (var i = 0; i < 2; i++) {
-      expect(
-        await repo.cancelar(_id, motivo: MotivoCancelacion.otro),
-        isA<Cancelada>(),
+  test(
+    'cancelación CA_025_04 CA_025_M01 envía motivo other y acepta 200 repetido',
+    () async {
+      var llamadas = 0;
+      final repo = _repo(
+        MockClient((p) async {
+          llamadas++;
+          expect(p.method, 'POST');
+          expect(p.url.path, '/api/v1/solicitudes/$_id/cancelar');
+          expect(jsonDecode(p.body), {'motivo': 'other'});
+          return _json({
+            'id': _id,
+            'estado': 'cancelada',
+            'canceladaEn': '2026-11-20T12:00:00Z',
+            'motivo': 'other',
+          });
+        }),
       );
-    }
-    expect(llamadas, 2);
-  });
+      for (var i = 0; i < 2; i++) {
+        expect(
+          await repo.cancelar(_id, motivo: MotivoCancelacion.otro),
+          isA<Cancelada>(),
+        );
+      }
+      expect(llamadas, 2);
+    },
+  );
+
+  test(
+    'cancelación sin motivo usa el cuerpo opcional del cliente generado',
+    () async {
+      final repo = _repo(
+        MockClient((r) async {
+          expect(r.body, isEmpty);
+          return _json({
+            'id': _id,
+            'estado': 'cancelada',
+            'canceladaEn': '2026-11-20T12:00:00Z',
+            'motivo': null,
+          });
+        }),
+      );
+      expect(await repo.cancelar(_id), isA<Cancelada>());
+    },
+  );
 
   test(
     'cancelación CA_025_07 mapea 404 y conflictos sin filtrar datos',
@@ -471,6 +511,33 @@ void main() {
   });
 
   group('GET /solicitudes/{id}/cotizaciones', () {
+    test('CA_047_01 solo la cotización «aceptada» es la elegida', () async {
+      final repo = _repo(
+        MockClient(
+          (_) async => _json({
+            'solicitudId': _id,
+            'cotizaciones': [
+              {..._item(), 'id': 'c1', 'estado': 'rechazada'},
+              {..._item(), 'id': 'c2', 'estado': 'aceptada'},
+              {..._item(), 'id': 'c3'},
+            ],
+            'totalCotizaciones': 3,
+            'tiposMixtos': false,
+            'puedeElegir': false,
+            'motivo': 'request_already_chosen',
+            'visitaId': 'v1',
+          }),
+        ),
+      );
+
+      final comparacion = await repo.cotizaciones(_id);
+
+      expect(
+        [for (final c in comparacion.cotizaciones) c.elegida],
+        [false, true, false],
+      );
+    });
+
     test('CA_015_13 rechaza una comparación de otra solicitud', () async {
       final repo = _repo(
         MockClient(

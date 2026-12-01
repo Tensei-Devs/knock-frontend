@@ -185,9 +185,9 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, lectura del perfil propio del técnico)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (perfil propio)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (perfil propio)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** la app no puede precargar «Mi perfil público» ni conocer su identificador de técnico después del registro.
-- **Depende de una enmienda del backend (spec 046, «lectura del perfil propio», R-54 a R-58), hoy sin firma y sin implementar.** Nada de esta nota se programa antes de que la ruta exista; los nombres se confirman al firmarla.
+- **Depende de una enmienda del backend (spec 046, «lectura del perfil propio», R-54 a R-58), firmada el 2026-11-27 e incluida en el contrato del backend (`GET` y `PUT /api/v1/tecnicos/me`).** Nada de esta nota se programa antes de que la ruta exista; los nombres se confirman al firmarla.
 - **Contrato esperado:** `GET /api/v1/tecnicos/me` → `200` con `id, nombre, oficios, otroOficio, atencion, radioKm, coloniaId, nombreNegocio, descripcion, anios, estado, verificacion, disponibleHoy, creadoEn, fotoUrl, direccionTaller`; `401`, `404` (sin perfil de técnico), `429`.
 - La edición se abre precargada con esa respuesta y `PUT /api/v1/tecnicos/me` envía solo lo que cambió. Si la lectura falla, no se ofrece editar: así no se pisan datos que la app no ve.
 - Nada de la respuesta se guarda en disco ni en caché; `direccionTaller` tampoco aparece en registros.
@@ -195,8 +195,17 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **CA-G01:** Dado un técnico, cuando abre la edición, entonces ve sus datos precargados y, al guardar, el cuerpo del `PUT` lleva solo los campos cambiados. · Verificación: prueba de widget con repositorio falso.
 - **CA-G02:** Dado un `404` o una falla en la lectura, cuando llega, entonces no hay formulario de edición y se muestra el mensaje del catálogo. · Verificación: prueba de widget.
 
+## Nota de enmienda (2026-11-29, 401 sin token)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (401 sin token)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Solo documentación: no cambia código.
+- **Motivo:** CA-10 pide cerrar la sesión ante un 401 de `GET /api/v1/tecnicos/autocompletar`, pero la ruta es pública y la app no le manda token: `TecnicosController.Autocomplete` es `[AllowAnonymous]`, el gateway la publica con la política `anonymous` y el contrato no declara 401 (§4: 200 y 422). La app (`ClienteAutenticado`) la envía sin `Authorization`, así que ese 401 no dice nada sobre la sesión; cerrarla sacaría a la persona sin motivo.
+- **Regla propuesta:** un 401 cierra la sesión local solo cuando la petición salió con el token de la sesión (después del único intento de renovación, spec 002).
+- **Texto propuesto de CA-10:** Dada una respuesta 401 de `GET /api/v1/tecnicos/autocompletar`, que sale sin token, cuando la app la recibe, entonces muestra el error de esa pantalla con el texto del catálogo, no renueva ni cierra la sesión que hubiera y no muestra datos de la respuesta. · Verificación: prueba unitaria (`app/test/seguridad/sesion_vencida_por_ruta_test.dart`, `CA_036_10`), por escribir después de la firma.
+- **Sin cambios:** Los demás criterios de 401 de la spec no cambian: se aplican cuando la petición sale con token, también en `explorar` y `tecnicos/{id}`, que solo lo llevan si hay sesión.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 (perfil propio) — nombre: Julián Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

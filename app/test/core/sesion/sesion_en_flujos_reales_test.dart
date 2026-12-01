@@ -1,12 +1,14 @@
 // Spec 026, R-04 (KNOCK-288): las llamadas de los repositorios reales llevan la
 // sesión. La API falsa responde 401 a lo que llegue sin ella, como el gateway.
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/actividad/data/solicitud_repository_api.dart';
 import 'package:app/features/actividad/data/visita_repository_api.dart';
 import 'package:app/features/actividad/domain/franja.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/lista_espera_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -34,9 +36,10 @@ void main() {
         transporte: transporte,
         url: urlApiPrueba,
       );
-      final zonas = ZonasRepositoryHttp(
+      final zonas = ZonaRepositoryApi(
         transporte: transporte,
         url: urlApiPrueba,
+        almacen: AlmacenCacheEnMemoria(),
       );
       final listaDeEspera = ListaEsperaRepositoryHttp(
         transporte: transporte,

@@ -45,4 +45,5 @@ String mensajeDeFailure(Failure falla) => switch (falla) {
   AsistenteNoDisponibleFailure() => 'El asistente no está disponible.',
   EleccionRechazadaFailure() =>
     'No se pudo confirmar esa cotización. Revisa la lista.',
+  VerificacionRechazadaFailure() => 'No se pudo continuar con tu verificación.',
 };

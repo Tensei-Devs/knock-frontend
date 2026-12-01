@@ -1,0 +1,32 @@
+<main class="public-page">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h1>{{ t.activacion.titulo }}</h1>
+      <div aria-live="polite">
+        @switch (view().kind) {
+          @case ('loading') {
+            <p>{{ t.activacion.cargando }}</p>
+          }
+          @case ('invalid') {
+            <p class="error">{{ t.activacion.enlaceInvalido }}</p>
+          }
+          @case ('failed') {
+            <p class="error">{{ offline() ? t.acceso.sinConexion : t.acceso.noDisponible }}</p>
+            <button mat-button type="button" [disabled]="wait.active()" (click)="activate()">
+              {{ t.acceso.reintentar }}
+            </button>
+          }
+        }
+      </div>
+      @if (ready(); as code) {
+        <p>{{ t.activacion.instrucciones }}</p>
+        <img class="qr" [src]="code.qr" [alt]="t.activacion.qr" width="220" height="220" />
+        <p>
+          {{ t.activacion.clave }}: <code>{{ code.secret }}</code>
+        </p>
+        <p>{{ t.activacion.unaVez }}</p>
+        <a mat-flat-button routerLink="/acceso">{{ t.activacion.irAlAcceso }}</a>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

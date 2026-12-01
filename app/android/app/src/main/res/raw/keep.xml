@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R8 recorta los recursos que el código no nombra; el plugin de
+     notificaciones busca el ícono por su nombre (spec 024, D-02). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_knock" />

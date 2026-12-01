@@ -42,6 +42,10 @@ String mensajeDeError(AppLocalizations textos, Object error) {
       MotivoCotizacionRechazada.cupoLleno => textos.cotizarCupoLleno,
     },
     AsistenteNoDisponibleFailure() => textos.asistenteNoDisponible,
+    VerificacionRechazadaFailure(:final motivo) => _textoDeVerificacion(
+      textos,
+      motivo,
+    ),
     EleccionRechazadaFailure(:final motivo) => switch (motivo) {
       MotivoEleccionRechazada.yaElegida => textos.cotizacionYaElegida,
       MotivoEleccionRechazada.cotizacionNoDisponible =>
@@ -53,3 +57,23 @@ String mensajeDeError(AppLocalizations textos, Object error) {
     },
   };
 }
+
+/// Los mensajes exactos de la spec 018 (§7).
+String _textoDeVerificacion(
+  AppLocalizations textos,
+  MotivoDeVerificacion motivo,
+) => switch (motivo) {
+  MotivoDeVerificacion.enRevision => textos.verificacionErrorEnRevision,
+  MotivoDeVerificacion.curpDuplicada => textos.verificacionErrorSoporte,
+  MotivoDeVerificacion.curpInvalida => textos.verificacionCurpInvalida,
+  MotivoDeVerificacion.yaVerificada => textos.verificacionErrorYaVerificada,
+  MotivoDeVerificacion.yaCompleta => textos.verificacionErrorYaCompleta,
+  MotivoDeVerificacion.eliminacionProgramada =>
+    textos.verificacionErrorEliminacion,
+  MotivoDeVerificacion.capturaVencida => textos.verificacionEnlaceVencido,
+  MotivoDeVerificacion.fotoNoValida => textos.verificacionErrorContenido,
+  MotivoDeVerificacion.faltanFotos ||
+  MotivoDeVerificacion.fotoNoSubida ||
+  MotivoDeVerificacion.fotoYaConfirmada => textos.verificacionErrorFaltaFoto,
+  MotivoDeVerificacion.servidor => textos.verificacionErrorServidor,
+};

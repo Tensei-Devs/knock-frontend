@@ -32,6 +32,7 @@ Map<String, Object?> _visita({
   Object? motivo,
   Object? tecnico = _tecnico,
   Object? precio = 450,
+  Map<String, Object?>? propuesta,
 }) => {
   'id': _id,
   'rol': rol,
@@ -54,6 +55,8 @@ Map<String, Object?> _visita({
   'puedeAvisar': true,
   'puedeLlegar': false,
   'llegadaEn': null,
+  'reprogramacionPendiente': propuesta != null,
+  'propuestaReprogramacion': ?propuesta,
 };
 
 const _tecnico = {
@@ -139,6 +142,67 @@ void main() {
 
       expect(repo.obtenerVisita(_id), throwsA(isA<DatosInvalidosFailure>()));
     });
+
+    test('CA_040_R02_Propuesta_SeLeeConFechaUtcYQuienLaPropone', () async {
+      final repo = _visitas(
+        MockClient(
+          (_) async => _json(
+            _visita(
+              propuesta: {
+                'fechaHora': '2026-11-21T22:30:00Z',
+                'propuestaPor': 'tecnico',
+                'venceEn': '2026-11-20T22:00:00Z',
+              },
+            ),
+          ),
+        ),
+      );
+
+      final v = await repo.obtenerVisita(_id);
+
+      expect(v.reprogramacionPendiente, isTrue);
+      final p = v.propuestaReprogramacion!;
+      expect(p.fechaHora, DateTime.utc(2026, 11, 21, 22, 30));
+      expect(p.propuestaPor, ParteDeVisita.tecnico);
+      expect(p.venceEn, DateTime.utc(2026, 11, 20, 22));
+    });
+
+    test('CA_040_R01_Sin_Propuesta_NoHayPropuestaVisible', () async {
+      final repo = _visitas(MockClient((_) async => _json(_visita())));
+
+      expect((await repo.obtenerVisita(_id)).propuestaReprogramacion, isNull);
+    });
+
+    for (final (caso, propuesta) in <(String, Map<String, Object?>)>[
+      (
+        'quien desconocido',
+        {
+          'fechaHora': '2026-11-21T22:30:00Z',
+          'propuestaPor': 'admin',
+          'venceEn': '2026-11-20T22:00:00Z',
+        },
+      ),
+      (
+        'sin fecha',
+        {'propuestaPor': 'cliente', 'venceEn': '2026-11-20T22:00:00Z'},
+      ),
+      (
+        'fecha invalida',
+        {
+          'fechaHora': 'mañana',
+          'propuestaPor': 'cliente',
+          'venceEn': '2026-11-20T22:00:00Z',
+        },
+      ),
+    ]) {
+      test('CA_040_R02_Propuesta_ConDatoInvalido_$caso', () async {
+        final repo = _visitas(
+          MockClient((_) async => _json(_visita(propuesta: propuesta))),
+        );
+
+        expect(repo.obtenerVisita(_id), throwsA(isA<DatosInvalidosFailure>()));
+      });
+    }
 
     test('Ajena_O_Inexistente_404_EsNoEncontrada', () async {
       final repo = _visitas(MockClient((_) async => http.Response('', 404)));

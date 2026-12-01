@@ -17,8 +17,19 @@ final class DatosInvalidosFailure extends Failure {
 }
 
 /// No se pudo obtener la información (sin conexión o servicio no disponible).
+///
+/// [sinConexion] es verdadero cuando la petición no llegó al servidor (sin
+/// señal, tiempo agotado, TLS) y falso cuando el servidor respondió con un
+/// error 5xx: la pantalla de la zona los dice con textos distintos (spec 017,
+/// CA-10).
 final class ServicioNoDisponibleFailure extends Failure {
-  const ServicioNoDisponibleFailure();
+  const ServicioNoDisponibleFailure({
+    this.respuestaServidor = false,
+    this.sinConexion = false,
+  });
+
+  final bool respuestaServidor;
+  final bool sinConexion;
 }
 
 /// La app se compiló sin `--dart-define=KNOCK_API_URL=...` (spec 006).
@@ -54,11 +65,14 @@ final class DatosRechazadosFailure extends Failure {
 /// Demasiados intentos en poco tiempo (429).
 ///
 /// [espera] es el tiempo que la API pidió con `Retry-After` (spec 009, R-09);
-/// `null` si el error no viene de una respuesta con esa cabecera.
+/// `null` si el error no viene de una respuesta con esa cabecera. [codigo] es el
+/// `code` del ProblemDetails cuando se conoce (por ejemplo
+/// `ai_daily_limit_reached`, backend 052).
 final class DemasiadosIntentosFailure extends Failure {
-  const DemasiadosIntentosFailure({this.espera});
+  const DemasiadosIntentosFailure({this.espera, this.codigo});
 
   final Duration? espera;
+  final String? codigo;
 }
 
 /// La persona no aceptó el aviso de privacidad: no se llama al servidor
@@ -201,4 +215,51 @@ final class CotizacionNoPermitidaFailure extends Failure {
 /// `/api/v1/asistente/*`, spec 042 D-04).
 final class AsistenteNoDisponibleFailure extends Failure {
   const AsistenteNoDisponibleFailure();
+}
+
+/// Por qué el servidor (o el almacenamiento) no dejó seguir con la
+/// verificación de identidad (spec 018, §4).
+enum MotivoDeVerificacion {
+  /// `verification_under_review`.
+  enRevision,
+
+  /// `curp_duplicate`.
+  curpDuplicada,
+
+  /// `curp_invalid`.
+  curpInvalida,
+
+  /// `already_verified`.
+  yaVerificada,
+
+  /// `already_fully_verified`.
+  yaCompleta,
+
+  /// `deletion_scheduled`.
+  eliminacionProgramada,
+
+  /// `capture_expired`, o el enlace de subida vencido o rechazado.
+  capturaVencida,
+
+  /// `content_invalid`.
+  fotoNoValida,
+
+  /// `photos_missing`.
+  faltanFotos,
+
+  /// `photo_not_uploaded`.
+  fotoNoSubida,
+
+  /// `photo_already_confirmed`.
+  fotoYaConfirmada,
+
+  /// Cualquier 5xx, incluido `verification_storage_unavailable`.
+  servidor,
+}
+
+/// La verificación de identidad no pudo seguir (spec 018).
+final class VerificacionRechazadaFailure extends Failure {
+  const VerificacionRechazadaFailure(this.motivo);
+
+  final MotivoDeVerificacion motivo;
 }

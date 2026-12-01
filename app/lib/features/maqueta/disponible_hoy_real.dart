@@ -6,11 +6,14 @@ import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 /// El interruptor «Disponible hoy» de Trabajo (spec 019, CA-D01; spec 036,
 /// CA-33 a CA-35). Solo cambia con la respuesta del servidor.
 class DisponibleHoyReal extends ConsumerStatefulWidget {
-  const DisponibleHoyReal({super.key});
+  const DisponibleHoyReal({super.key, this.disponibilidad});
+
+  final ProviderListenable<AsyncValue<bool>>? disponibilidad;
 
   @override
   ConsumerState<DisponibleHoyReal> createState() => _DisponibleHoyState();
@@ -41,14 +44,15 @@ class _DisponibleHoyState extends ConsumerState<DisponibleHoyReal>
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
     // Un dato recién leído manda sobre lo confirmado antes en esta pantalla.
-    ref.listen(disponibleHoyProvider, (_, ahora) {
+    final disponibilidad = widget.disponibilidad ?? disponibleHoyProvider;
+    ref.listen(disponibilidad, (_, ahora) {
       if (ahora is AsyncData<bool> && !ahora.isLoading) {
         _confirmado = null;
         errorDeEnvio = null;
       }
     });
     return ref
-        .watch(disponibleHoyProvider)
+        .watch(disponibilidad)
         .when(
           skipLoadingOnRefresh: false,
           loading: () => sMut(textos.trabajoDisponibleCargando),
