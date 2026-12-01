@@ -67,11 +67,18 @@ final direccionElegidaProvider = NotifierProvider<DireccionElegida, String?>(
 
 /// La dirección que vale al pedir: la elegida; si no, la principal; si no, la
 /// primera. `null` mientras no hay lista.
-final direccionParaPedirProvider = Provider<Direccion?>((ref) {
+final direccionParaPedirProvider = Provider<Direccion?>(
+  (ref) => ref.watch(direccionParaSolicitudProvider(false)),
+);
+
+final direccionParaSolicitudProvider = Provider.family<Direccion?, bool>((
+  ref,
+  exigirEleccion,
+) {
   final lista = ref.watch(direccionesControllerProvider).value ?? const [];
   if (lista.isEmpty) return null;
   final elegida = ref.watch(direccionElegidaProvider);
-  return lista.where((d) => d.id == elegida).firstOrNull ??
-      lista.where((d) => d.principal).firstOrNull ??
-      lista.first;
+  final seleccionada = lista.where((d) => d.id == elegida).firstOrNull;
+  if (exigirEleccion || seleccionada != null) return seleccionada;
+  return lista.where((d) => d.principal).firstOrNull ?? lista.first;
 });

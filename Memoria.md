@@ -5,6 +5,13 @@
 - **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.
 - **A evitar:** guardar en `fotoUrl` una dirección que no venga de la confirmación (el backend solo acepta su host de imágenes); probarlo contra el entorno desplegado sin el interruptor encendido.
 
+## 2026-11-30 — KNOCK-303 · Volver a pedir
+- Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
+## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)
+- **Qué cambió:** si `GET /me` dice `esTecnico: false`, la app pregunta por el perfil de técnico (`GET /tecnicos/me`) antes de quitar la pestaña: con perfil la deja, con 404 la quita y ante otro error no la cambia. El rol se olvida al abrir o cerrar sesión.
+- **Por qué:** el alta guarda el perfil en Mercado y nada en el backend pone `usuarios.esTecnico` en verdadero; al recargar el perfil tras el alta, la app quitaba Trabajo y la bandeja del técnico no se pedía.
+- **A evitar:** tomar `GET /me` como única fuente del rol mientras Identidad no reciba el alta.
+- **Pendiente (decide una persona):** que el backend marque `esTecnico` al registrar (también lo usan la suspensión preventiva, spec 059, y la recuperación de acceso); hecho eso, esta consulta sobra. La spec 026 dice que el rol sale de `GET /me`: falta su enmienda.
 ## 2026-11-30 — Buscar dice que no salió cuando el servidor rechaza la colonia (spec 021, KNOCK-66)
 - **Qué cambió:** ante `colonia_not_found`, además de «Elegir mi zona» (CA-17), la pantalla muestra «La búsqueda no está disponible en este momento» con Reintentar.
 - **Por qué:** en el recorrido real contra dev la colonia ya estaba elegida y el servidor la rechazaba por un defecto suyo (se corrige en el backend); la pantalla solo pedía elegir la zona y volver a elegirla daba el mismo resultado.

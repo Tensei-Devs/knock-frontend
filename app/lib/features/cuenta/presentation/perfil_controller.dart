@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
@@ -11,6 +14,8 @@ import 'package:app/features/inicio/inicio.dart' show Colonia;
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/inicio/presentation/colonia_controller.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
+import 'package:app/features/tecnico/tecnico.dart'
+    show miPerfilRepositoryProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:app/features/cuenta/domain/perfil_repository.dart'
@@ -24,13 +29,37 @@ class PerfilController extends AsyncNotifier<Perfil> {
     // cada renovación del token).
     ref.watch(sesionProvider.select((tokens) => tokens != null));
     final real = usaApiReal(ref);
+    // La de esta lectura: una nueva (otra sesión o Reintentar) la deja atrás.
+    final lectura = ref;
     final perfil = await ref.watch(perfilRepositoryProvider).obtener();
     // Con la API real, el rol de técnico lo dice el servidor: así la pestaña
     // Trabajo sigue ahí al volver a abrir la app.
-    if (real && ref.mounted) {
-      ref.read(esTecnicoProvider.notifier).cambiar(esTecnico: perfil.esTecnico);
+    if (real && lectura.mounted) {
+      if (perfil.esTecnico) {
+        lectura.read(esTecnicoProvider.notifier).cambiar(esTecnico: true);
+      } else {
+        unawaited(_confirmarRolDeTecnico(lectura));
+      }
     }
     return perfil;
+  }
+
+  /// El perfil de técnico vive en Mercado y el `esTecnico` de `GET /me` puede
+  /// seguir en falso después del alta: antes de quitar la pestaña Trabajo se
+  /// pregunta por él (`GET /tecnicos/me`). Si la consulta falla, el rol no
+  /// cambia. El perfil de la cuenta no espera esta respuesta.
+  Future<void> _confirmarRolDeTecnico(Ref lectura) async {
+    var tienePerfil = true;
+    try {
+      await lectura.read(miPerfilRepositoryProvider).leer();
+    } on NoEncontradoFailure {
+      tienePerfil = false;
+    } on Object {
+      // Sin registro: la respuesta podría llevar datos de la persona.
+      return;
+    }
+    if (!lectura.mounted) return;
+    lectura.read(esTecnicoProvider.notifier).cambiar(esTecnico: tienePerfil);
   }
 
   /// Guarda el nombre (HU-002) y, si la persona la confirmó, su [zona] (spec
