@@ -123,6 +123,7 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - **Motivo:** decisión de José del 2026-12-01: la app abre los términos publicados en la landing (spec 004, enmienda del mismo día) en lugar del texto fijo de la maqueta, igual que ya hace con el aviso.
 - **TER-A1:** la dirección de los términos es `https://knock-frontend-production.up.railway.app/terminos/` en una sola constante, sustituible al compilar con `KNOCK_TERMS_URL`, con las mismas reglas de R-02 a R-07 (solo `https`, navegador externo, mensaje si no abre, sin datos de la persona en la dirección).
 - **TER-A2:** con API configurada, todo enlace a los términos (entrada y Configuración) abre esa dirección. La pantalla de términos con texto de la maqueta solo queda en la compilación sin servidor (desarrollo y pruebas).
+- **TER-A3 · Versión 1.2 del aviso:** la app envía `versionAviso` `1.2` en la verificación de identidad (`versionDelAvisoBiometrico`) y se publica después del backend (backend 015, enmienda del 2026-12-01).
 - **CA-E01:** Dada la compilación con API, cuando se toca «términos», entonces se abre la dirección de TER-A1 en el navegador externo y no se muestra texto de la maqueta.
 - **CA-E02:** Dado que no se puede abrir el navegador, cuando se toca «términos», entonces aparece el mismo mensaje breve que en R-03 y la pantalla no se cierra.
 - **No cambia:** el aviso de privacidad ni los permisos.
