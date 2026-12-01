@@ -1,6 +1,6 @@
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { API, fail, http } from '../../../../testing/panel-testing';
-import { Screen } from '../../../../testing/screen';
+import { API, fail, http, problem } from '../../../../testing/panel-testing';
+import { expectNoTraces, Screen } from '../../../../testing/screen';
 import { VerificacionPage } from './verificacion-page';
 import { VerificacionesPage } from './verificaciones-page';
 
@@ -23,9 +23,20 @@ function item(id: string) {
   };
 }
 
-const PHOTOS = [
-  { tipo: 'selfie', url: 'https://blob.invalid/firma-secreta', venceEn: '2026-11-30T10:05:00Z' },
-];
+const LINK = `/api/v1/admin/verificaciones/${ID}/fotos/selfie?vence=1764497100&firma=FIRMA-SECRETA`;
+const JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 1])], { type: 'image/jpeg' });
+
+/** Un error de la foto: con la respuesta como imagen, el cuerpo del problema también llega como `Blob`. */
+function failPhoto(status: number, code: string, retryAfter?: number): void {
+  const { body, options } = problem(status, code, retryAfter);
+  http()
+    .expectOne((request) => request.url === `${DETAIL}/fotos/selfie`)
+    .flush(new Blob([JSON.stringify(body)], { type: 'application/problem+json' }), options);
+}
+
+function photos(minutes = 5) {
+  return [{ tipo: 'selfie', url: LINK, venceEn: new Date(Date.now() + minutes * 60_000).toISOString() }];
+}
 
 function expectList() {
   return http().expectOne((request) => request.url === LIST);
@@ -97,7 +108,15 @@ describe('detalle y decisión de una verificación', () => {
   afterEach(() => screen.destroy());
 
   async function opened(): Promise<void> {
-    http().expectOne(DETAIL).flush({ ...item(ID), fotos: PHOTOS });
+    http().expectOne(DETAIL).flush({ ...item(ID), fotos: photos() });
+    await screen.refresh();
+  }
+
+  async function showPhoto(): Promise<void> {
+    await screen.click('Ver foto');
+    http()
+      .expectOne((request) => request.url === `${DETAIL}/fotos/selfie`)
+      .flush(JPEG);
     await screen.refresh();
   }
 
@@ -108,17 +127,69 @@ describe('detalle y decisión de una verificación', () => {
   }
 
   it('CA_043_24 no muestra, guarda ni registra los enlaces firmados de las fotos', async () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    const log = vi.spyOn(console, 'log');
-    await opened();
+    await expectNoTraces(async () => {
+      await opened();
+      await showPhoto();
 
-    expect(screen.element.innerHTML).not.toContain('blob.invalid');
+      expect(screen.element.innerHTML).not.toContain('FIRMA-SECRETA');
+      expect(screen.element.innerHTML).not.toContain('/api/v1');
+    });
+  });
+
+  it('CA_043_27 la foto solo se pide al pulsar «Ver foto», se muestra en memoria y se puede ocultar', async () => {
+    await opened();
     expect(screen.element.querySelector('img')).toBeNull();
-    expect(screen.text).toContain('el enlace del servidor entrega el archivo cifrado');
-    expect(setItem).not.toHaveBeenCalled();
-    expect(log).not.toHaveBeenCalled();
-    setItem.mockRestore();
-    log.mockRestore();
+    http().expectNone((request) => request.url.includes('/fotos/'));
+
+    await showPhoto();
+    const image = screen.element.querySelector('img')!;
+    expect(image.getAttribute('src')!.startsWith('data:image/jpeg;base64,')).toBe(true);
+    expect(image.getAttribute('alt')).toBe('Foto Selfie de la verificación');
+
+    await screen.click('Ocultar foto');
+    expect(screen.element.querySelector('img')).toBeNull();
+    expect(screen.button('Ver foto')).toBeDefined();
+  });
+
+  it('CA_043_28 al vencer el enlace la foto se oculta sola y hay que abrir de nuevo', async () => {
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    await opened();
+    await showPhoto();
+    const [hide, delay] = timers.mock.calls.find(([, wait]) => (wait ?? 0) > 60_000)!;
+    expect(delay).toBeGreaterThan(4 * 60_000);
+    expect(delay).toBeLessThanOrEqual(5 * 60_000);
+
+    (hide as () => void)();
+    await screen.refresh();
+
+    expect(screen.element.querySelector('img')).toBeNull();
+    expect(screen.text).toContain('El enlace de la foto venció. Abre la verificación de nuevo.');
+    timers.mockRestore();
+  });
+
+  it.each([
+    [410, 'photo_link_expired', 'El enlace de la foto venció. Abre la verificación de nuevo.'],
+    [403, 'photo_link_invalid', 'El enlace de la foto no es válido. Abre la verificación de nuevo.'],
+    [404, 'photo_not_found', 'Esta foto ya no existe.'],
+    [410, 'photos_destroyed', 'Las fotos de esta verificación ya se destruyeron.'],
+  ])('CA_043_29 al ver la foto, un %i %s muestra su mensaje y ninguna imagen', async (status, code, text) => {
+    await opened();
+    await screen.click('Ver foto');
+    failPhoto(status, code);
+    await screen.refresh();
+
+    expect(screen.text).toContain(text);
+    expect(screen.element.querySelector('img')).toBeNull();
+  });
+
+  it('CA_043_29 al ver la foto, un 429 respeta Retry-After y no reintenta solo', async () => {
+    await opened();
+    await screen.click('Ver foto');
+    failPhoto(429, 'limit_exceeded', 60);
+    await screen.refresh();
+
+    expect(screen.text).toContain('Demasiados intentos. Espera 1 minutos.');
+    http().expectNone((request) => request.url.includes('/fotos/'));
   });
 
   it.each([
@@ -186,6 +257,7 @@ describe('detalle y decisión de una verificación', () => {
 
   it('CA_043_25 el detalle pasa axe y la decisión se opera con controles nativos', async () => {
     await opened();
+    await showPhoto();
 
     expect(await screen.violations()).toEqual([]);
     expect(screen.element.querySelector('textarea')).not.toBeNull();

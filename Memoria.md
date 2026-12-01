@@ -1294,3 +1294,9 @@
 - **Qué cambió:** lista, alta y edición de oficios con confirmación, oficios pedidos y lista de espera por cursor (solo conteos). Reutiliza las piezas de `shared/` de la spec 043. Sin dependencias nuevas.
 - **Reglas tomadas del backend 045:** clave `[a-z0-9_-]{1,16}`, nombre hasta 40, hasta 10 frases de 60, porcentajes de 0 a 100 y montos enteros mayores que 0. El `PUT` es parcial: el panel manda `clave: null` y un parámetro vacío no se cambia.
 - **Pendiente:** humo manual en el panel desplegado y E2E contra la API real.
+
+## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
+- **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
+- **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
+- **Contrato:** solo se vendorizó la ruta nueva y el texto de `VerificationPhotoLink`; el resto de las rutas nuevas del backend las trae el PR automático del contrato.
+- **A evitar:** guardar la imagen o la firma en almacenamiento, consola o reportes de errores; pedir las tres fotos al abrir (cada una es una auditoría y cuenta contra el límite de 30 por minuto); cambiar la política de contenido (`img-src`) sin decisión de José.

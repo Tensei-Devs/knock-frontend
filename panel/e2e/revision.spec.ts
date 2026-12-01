@@ -18,7 +18,7 @@ test('CA_043_25 @smoke entra y abre la cola y el detalle de una verificación', 
     [`GET /api/v1/admin/verificaciones/${ID}`]: {
       body: {
         ...item,
-        fotos: [{ tipo: 'selfie', url: 'https://blob.invalid/x', venceEn: item.enviadaEn }],
+        fotos: [{ tipo: 'selfie', url: `/api/v1/admin/verificaciones/${ID}/fotos/selfie?vence=1&firma=AB`, venceEn: item.enviadaEn }],
       },
     },
   });
