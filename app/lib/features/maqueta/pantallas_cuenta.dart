@@ -1115,7 +1115,7 @@ class ConfigMaqueta extends ConsumerWidget {
           LiK(
             'doc',
             'Aviso de privacidad',
-            onTap: () => context.push(RM.aviso),
+            onTap: () => abrirAvisoDePrivacidad(context),
           ),
           LiK(
             'doc',
@@ -1380,7 +1380,7 @@ Widget _legal(BuildContext c, List<(String, String)> secs, String upd) {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 8,
     children: [
-      sMut(upd),
+      if (upd.isNotEmpty) sMut(upd),
       for (final s in secs) ...[
         if (s.$1.isNotEmpty)
           T(s.$1, size: 16, w: FontWeight.w900, color: k.ink),
@@ -1390,10 +1390,13 @@ Widget _legal(BuildContext c, List<(String, String)> secs, String upd) {
   );
 }
 
-class AvisoScreen extends StatelessWidget {
+/// Con API configurada la maqueta no muestra la fecha de ejemplo del texto: el
+/// aviso vigente es el de la landing (KNOCK-288).
+class AvisoScreen extends ConsumerWidget {
   const AvisoScreen({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conApi = ref.watch(apiConfiguradaProvider);
     final auth = hayCuenta(context);
     return Pg(
       title: 'Aviso de privacidad',
@@ -1412,7 +1415,9 @@ class AvisoScreen extends StatelessWidget {
         FoldK(
           k: 'lg-aviso',
           title: 'Leer el aviso completo',
-          summary: '7 secciones · actualizado el 15 de sep 2026',
+          summary: conApi
+              ? '7 secciones'
+              : '7 secciones · actualizado el 15 de sep 2026',
           icon: 'doc',
           child: _legal(context, const [
             (
@@ -1447,7 +1452,7 @@ class AvisoScreen extends StatelessWidget {
               '7. Contacto',
               'Responsable de privacidad: el responsable indicado al inicio de este aviso.',
             ),
-          ], 'Última actualización: 15 de septiembre de 2026'),
+          ], conApi ? '' : 'Última actualización: 15 de septiembre de 2026'),
         ),
       ]),
       cta: auth
@@ -1461,59 +1466,64 @@ class AvisoScreen extends StatelessWidget {
   }
 }
 
-class TerminosScreen extends StatelessWidget {
+class TerminosScreen extends ConsumerWidget {
   const TerminosScreen({super.key});
   @override
-  Widget build(BuildContext context) => Pg(
-    title: 'Términos y condiciones',
-    body: stack([
-      CardK(
-        child: stack([
-          h3('En pocas palabras'),
-          _bullets(context, const [
-            'Knock conecta; el trato lo haces directo con el experto.',
-            'No cobramos, no recibimos ni guardamos pagos.',
-            'Verificamos la identidad de cada experto (INE, selfie y teléfono). La calidad del trabajo es responsabilidad de quien lo hace.',
-            'Solo quien tuvo un servicio puede dejar opinión.',
-            'Si reportas un problema, suspendemos la cuenta del proveedor mientras revisamos.',
-            'Puedes borrar tu cuenta cuando quieras.',
-          ]),
-        ], gap: 10),
-      ),
-      FoldK(
-        k: 'lg-term',
-        title: 'Leer los términos completos',
-        summary: '6 secciones · vigentes desde el 15 de sep 2026',
-        icon: 'doc',
-        child: _legal(context, const [
-          (
-            '1. Qué es Knock',
-            'Knock es una plataforma que pone en contacto a personas que necesitan un servicio de mecánica automotriz, plomería o electricidad con proveedores independientes. Knock no presta esos servicios ni es parte del acuerdo entre cliente y proveedor.',
-          ),
-          (
-            '2. Tu cuenta',
-            'Te registras con tu número de celular. Eres responsable de mantenerlo actualizado y de no compartir tus códigos de acceso.',
-          ),
-          (
-            '3. Cotizaciones y acuerdos',
-            'Las cotizaciones son estimaciones del proveedor y pueden cambiar si el trabajo no coincide con la descripción. El pago se acuerda y realiza fuera de Knock.',
-          ),
-          (
-            '4. Opiniones',
-            'Solo pueden opinar clientes con un servicio registrado en Knock. Retiramos opiniones con insultos, datos personales o contenido falso.',
-          ),
-          (
-            '5. Conducta y reportes',
-            'Podemos suspender o cerrar cuentas que pongan en riesgo a otras personas. Los reportes de seguridad se conservan el tiempo que exige la ley.',
-          ),
-          (
-            '6. Cambios a estos términos',
-            'Te avisaremos dentro de la app antes de que un cambio importante entre en vigor.',
-          ),
-        ], 'Vigentes desde el 15 de septiembre de 2026'),
-      ),
-    ]),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conApi = ref.watch(apiConfiguradaProvider);
+    return Pg(
+      title: 'Términos y condiciones',
+      body: stack([
+        CardK(
+          child: stack([
+            h3('En pocas palabras'),
+            _bullets(context, const [
+              'Knock conecta; el trato lo haces directo con el experto.',
+              'No cobramos, no recibimos ni guardamos pagos.',
+              'Verificamos la identidad de cada experto (INE, selfie y teléfono). La calidad del trabajo es responsabilidad de quien lo hace.',
+              'Solo quien tuvo un servicio puede dejar opinión.',
+              'Si reportas un problema, suspendemos la cuenta del proveedor mientras revisamos.',
+              'Puedes borrar tu cuenta cuando quieras.',
+            ]),
+          ], gap: 10),
+        ),
+        FoldK(
+          k: 'lg-term',
+          title: 'Leer los términos completos',
+          summary: conApi
+              ? '6 secciones'
+              : '6 secciones · vigentes desde el 15 de sep 2026',
+          icon: 'doc',
+          child: _legal(context, const [
+            (
+              '1. Qué es Knock',
+              'Knock es una plataforma que pone en contacto a personas que necesitan un servicio de mecánica automotriz, plomería o electricidad con proveedores independientes. Knock no presta esos servicios ni es parte del acuerdo entre cliente y proveedor.',
+            ),
+            (
+              '2. Tu cuenta',
+              'Te registras con tu número de celular. Eres responsable de mantenerlo actualizado y de no compartir tus códigos de acceso.',
+            ),
+            (
+              '3. Cotizaciones y acuerdos',
+              'Las cotizaciones son estimaciones del proveedor y pueden cambiar si el trabajo no coincide con la descripción. El pago se acuerda y realiza fuera de Knock.',
+            ),
+            (
+              '4. Opiniones',
+              'Solo pueden opinar clientes con un servicio registrado en Knock. Retiramos opiniones con insultos, datos personales o contenido falso.',
+            ),
+            (
+              '5. Conducta y reportes',
+              'Podemos suspender o cerrar cuentas que pongan en riesgo a otras personas. Los reportes de seguridad se conservan el tiempo que exige la ley.',
+            ),
+            (
+              '6. Cambios a estos términos',
+              'Te avisaremos dentro de la app antes de que un cambio importante entre en vigor.',
+            ),
+          ], conApi ? '' : 'Vigentes desde el 15 de septiembre de 2026'),
+        ),
+      ]),
+    );
+  }
 }
 
 // ------------------------------------------------------------ privacidad y datos
@@ -1628,7 +1638,7 @@ class PrivacidadScreen extends ConsumerWidget {
           children: [
             sMut('Lo necesario para darte el servicio no se puede apagar. '),
             InkWell(
-              onTap: () => context.push(RM.aviso),
+              onTap: () => abrirAvisoDePrivacidad(context),
               child: T(
                 'Ver aviso de privacidad',
                 size: 14,

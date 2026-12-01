@@ -418,7 +418,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
             ),
             sMut(' y el ', size: 14),
             InkWell(
-              onTap: () => context.push(RM.aviso),
+              onTap: () => abrirAvisoDePrivacidad(context),
               child: T(
                 'Aviso de privacidad',
                 size: 14,

@@ -863,7 +863,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
                 ),
               ),
               InkWell(
-                onTap: () => context.push(RM.aviso),
+                onTap: () => abrirAvisoDePrivacidad(context),
                 child: T(
                   'Aviso de privacidad',
                   size: 14,
@@ -1048,7 +1048,7 @@ Widget privacyCard(BuildContext c) {
             ]) ...[T(s.$1, size: 16, w: FontWeight.w900), T(s.$2, size: 15)],
             LinkK(
               'Leer el aviso de privacidad completo',
-              () => c.push(RM.aviso),
+              () => abrirAvisoDePrivacidad(c),
             ),
           ],
         ),
@@ -1265,7 +1265,7 @@ class _VerifState extends State<VerifScreen> {
           alignment: Alignment.centerLeft,
           child: LinkK(
             'Leer el aviso de privacidad',
-            () => context.push(RM.aviso),
+            () => abrirAvisoDePrivacidad(context),
           ),
         ),
         sMut(
