@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-01T06:34:37Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T07:01:48Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -41,7 +41,7 @@
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 32 |
 | `previa` | domain, presentation | 13 | 27 | 41 |
-| `red` | core | 11 | 8 | 26 |
+| `red` | core | 12 | 9 | 29 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
 | `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 28 |
 | `router` | core | 4 | 4 | 16 |
@@ -206,7 +206,7 @@
 - `app/lib/app.dart` — class `KnockApp`
   - `build()`:19
 - `app/lib/main.dart` — —
-  - `main()`:19, `arrancar()`:29
+  - `main()`:22, `arrancar()`:32
 - `app/lib/main_spike_mapa.dart` — class `SpikeMapaApp`
   - `main()`:11, `build()`:20
 
@@ -1071,6 +1071,8 @@
 
 - `app/lib/core/red/app_check.dart` — class `ProveedorDeAppCheck`, class `ClienteConAppCheck`
   - `send()`:56, `close()`:92
+- `app/lib/core/red/app_check_firebase.dart` — class `ProveedorDeAppCheckFirebase`
+  - `token()`:12, `proveedorAndroidSegunModo()`:18, `ProveedorDeAppCheckFirebase()`:41
 - `app/lib/core/red/cache_respuestas.dart` — class `EntradaCache`, class `CacheRespuestas`, class `ClienteConCache`
   - `obtener()`:38, `guardar()`:48, `borrarTodo()`:63, `send()`:85, `close()`:132
 - `app/lib/core/red/cliente_api_provider.dart` — —
