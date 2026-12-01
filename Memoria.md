@@ -1,5 +1,61 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Al cerrar sesión no quedan datos de la cuenta anterior en la interfaz (specs 002 y 026, KNOCK-100)
+- **Qué cambió:** al cerrarse la sesión con servidor, el router pide a la maqueta olvidar nombre, colonia, código postal, dirección, foto y registro de técnico que tenía en memoria (`PantallasMaqueta.olvidarCuenta`), por cualquier camino de cierre.
+- **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
+- **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
+- **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
+## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
+- **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
+- **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
+- **A evitar:** leer `esTecnicoProvider` justo al abrir la app: se llena cuando responde el servidor.
+- **Pendiente:** no se ha vuelto a correr en teléfono. La corrección de la app que conserva la pestaña Trabajo (KNOCK-48) ya está en sprint-05 y los pasos de Trabajo dependen de ella.
+
+## 2026-11-30 — Recorrido automático en teléfono contra desarrollo (KNOCK-100)
+- **Qué cambió:** `app/integration_test/recorrido_real_test.dart` recorre cliente y técnico contra el backend de desarrollo con números de prueba de Firebase; es opcional y se omite sin los `E2E_*` (ver `app/README.md`). No cambia código de la app. Dependencia de desarrollo declarada: `image_picker_platform_interface` 2.11.2 (equipo de Flutter, BSD-3-Clause; ya entraba como transitiva y en EXC-002), para sustituir el selector de fotos del sistema.
+- **Decisión:** la entrada usa `appVerificationDisabledForTesting` solo en el arnés y solo con números del rango ficticio; los datos llegan por `--dart-define-from-file` desde un archivo fuera del repositorio.
+- **A evitar:** dar el recorrido por probado: no se ha ejecutado en teléfono ni contra el backend.
+- **Pendiente:** primera corrida en un teléfono con las cuentas de prueba y ajustar lo que falle.
+## 2026-11-30 — Foto del perfil público del técnico (spec 036, KNOCK-302)
+- **Qué cambió:** en «Tu perfil público» (datos reales), «Subir foto» / «Cambiar foto» elige una foto, la sube con `SubidaDeFotosApi` como `perfil` (backend 032; sin metadatos), toma la `url` https de la confirmación (`subirPublica`) y la guarda con un `PUT tecnicos/me` que lleva solo `fotoUrl`. El perfil público (`PerfilPublicoReal`) muestra la foto con su etiqueta accesible, y `Av` acepta una foto remota (`photoUrl`) encima de las iniciales.
+- **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.
+- **A evitar:** guardar en `fotoUrl` una dirección que no venga de la confirmación (el backend solo acepta su host de imágenes); probarlo contra el entorno desplegado sin el interruptor encendido.
+
+## 2026-11-30 — KNOCK-303 · Volver a pedir
+- Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
+## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)
+- **Qué cambió:** si `GET /me` dice `esTecnico: false`, la app pregunta por el perfil de técnico (`GET /tecnicos/me`) antes de quitar la pestaña: con perfil la deja, con 404 la quita y ante otro error no la cambia. El rol se olvida al abrir o cerrar sesión.
+- **Por qué:** el alta guarda el perfil en Mercado y nada en el backend pone `usuarios.esTecnico` en verdadero; al recargar el perfil tras el alta, la app quitaba Trabajo y la bandeja del técnico no se pedía.
+- **A evitar:** tomar `GET /me` como única fuente del rol mientras Identidad no reciba el alta.
+- **Pendiente (decide una persona):** que el backend marque `esTecnico` al registrar (también lo usan la suspensión preventiva, spec 059, y la recuperación de acceso); hecho eso, esta consulta sobra. La spec 026 dice que el rol sale de `GET /me`: falta su enmienda.
+## 2026-11-30 — Buscar dice que no salió cuando el servidor rechaza la colonia (spec 021, KNOCK-66)
+- **Qué cambió:** ante `colonia_not_found`, además de «Elegir mi zona» (CA-17), la pantalla muestra «La búsqueda no está disponible en este momento» con Reintentar.
+- **Por qué:** en el recorrido real contra dev la colonia ya estaba elegida y el servidor la rechazaba por un defecto suyo (se corrige en el backend); la pantalla solo pedía elegir la zona y volver a elegirla daba el mismo resultado.
+- **A evitar:** tratar todo rechazo del servidor como un dato que falta en la persona.
+
+## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
+- **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
+- **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.
+- **A evitar:** nombrar varios criterios como `CA_036_17_21_25` (la traza solo reconoce el identificador completo de cada uno).
+- **Pendiente (decide una persona):** CA-12 pide copia de las sugerencias y la spec 021 (R-05) prohíbe guardar lo buscado; CA-55 «Mi negocio» hoy es un grupo de accesos sin datos que cargar; CA-58 pide ARB en pantallas de la maqueta cuyos textos siguen la spec 045; la foto del perfil necesita que la subida de fotos devuelva la dirección pública.
+## 2026-11-30 — Entradas al asistente, aviso y App Check para publicar con todo encendido (specs 042, 050 y 004, KNOCK-288)
+- **Qué cambió:** el chat del técnico abre «Resumen de la conversación», «Borrador de cotización» y «Bitácora del trabajo»; «Cotizar» abre «Rango de precio» e «Iniciar trabajo», la bitácora (el `solicitudId` sale del resumen de Trabajo, `VisitaProxima`). Todo solo con `ASISTENTE_IA`, sesión y API; resumen y borrador, además, solo en conversaciones abiertas. El aviso 1.1 dice cómo son hoy las notificaciones y la descarga de datos, y que el resumen y el borrador envían a Azure OpenAI el texto del chat, con mensajes del cliente (backend PR 484). De la spec 050 entran el interruptor `APP_CHECK` (apagado), el puerto `ProveedorDeAppCheck` y el encabezado en el transporte común (CA-01 a CA-05, CA-07 y CA-08).
+- **Decisión:** el aviso se corrige sin subir de versión porque la 1.1 no se ha publicado (el sitio sirve la 1.0) y la versión va atada a la app y al backend. No se agrega `firebase_app_check`: sus tres paquetes exigen ampliar EXC-002 y `ci-pr.yml`, que son protegidos; sin él, `APP_CHECK` encendido no manda nada.
+- **A evitar:** creer que encender un interruptor enciende la función. Hoy responden 503 el resumen y el borrador (hasta fusionar y desplegar el PR 484 del backend), la verificación (sin almacén de fotos) y la exportación nunca queda lista (sin almacén); el push registra el teléfono pero no se muestra nada (spec 024, T-09 y T-10); el bloqueo desde el chat necesita el backend promovido, o el cliente pierde el bloqueo que hoy tiene.
+- **Pendiente:** autorizar la excepción de licencias; promover la landing y el backend; cambiar `publish-android.yml`; recorrido en teléfono (incluido CA-09 de la 050).
+
+## 2026-11-30 — La espera por 429 del asistente ya no detiene la app (specs 009, 042 y 051, KNOCK-99)
+- **Qué cambió:** `ClienteConEspera` separa dos esperas: un 429 de `/asistente/*` hace esperar solo a esas rutas; un 429 de cualquier otra sigue deteniendo todas. `DemasiadosIntentosFailure` lleva el `code`, y las pantallas del asistente muestran el texto del límite diario solo con `ai_daily_limit_reached`.
+- **Decisión:** la spec 009 (R-09, CA-06) prohíbe reintentar antes de `Retry-After` y no fija el alcance; la 042 (D-04) y la 051 (CA-09) piden que el flujo manual siga disponible tras un 429 del asistente. El tope de 1 hora de la espera no cambia.
+- **A evitar:** una sola marca de espera para toda la app: un límite de una función opcional deja sin servicio al resto.
+- **Pendiente:** la revisión de José de la lectura de CA-06; el límite diario también hace esperar a bitácora y rango, que no usan IA.
+
+## 2026-11-30 — Criterios restantes del asistente de IA (spec 042, KNOCK-99, KNOCK-106 y KNOCK-107)
+- **Qué cambió:** el repositorio del asistente usa `AsistenteApi` del cliente generado (las cinco rutas ya están en el contrato); resumen, rango y bitácora vacíos muestran «Reintentar»; «Atrás» de las pantallas del asistente sale del ARB. Pruebas nuevas por ruta, código de error, estado, idioma y accesibilidad. El interruptor `ASISTENTE_IA` sigue apagado.
+- **Decisión:** la respuesta se sigue leyendo a mano (no con los modelos generados) para rechazar lo que no cumple el contrato. En la bitácora vacía, «Reintentar» desaparece al escribir, para no borrar lo escrito.
+- **A evitar:** leer el OK de la traza en CA-23 y CA-25 como «Cotizar» e «Iniciar trabajo» integradas: se prueban las vistas propias del asistente, que ningún enlace abre todavía. Encender el asistente sin revisar el 429: `ClienteConEspera` detiene **todas** las llamadas de la app hasta una hora y no distingue `ai_daily_limit_reached`.
+- **Pendiente:** el backend `sprint-05` no tiene conversaciones ni referencia de mercado para el asistente (ASI-02 a ASI-04 responden 503); integrar rango y bitácora en «Cotizar» e «Iniciar trabajo» requiere una enmienda; humo en teléfono.
+
 ## 2026-11-29 — Mi actividad con estados, último mensaje y páginas (spec 020, KNOCK-69 y KNOCK-73)
 - **Avance:** Actividad de la maqueta pide `GET /solicitudes` de 20 en 20 con el cliente generado y trae la página siguiente al llegar al final o con «Cargar más». Separa «En curso» y «Terminados»; cada tarjeta muestra la etiqueta y la acción de su estado (§7), el último mensaje y los no leídos de `GET /conversaciones`, y el vacío invita a pedir la primera cotización. 429, 5xx y las demás fallas se avisan con su texto en Actividad y en Conversaciones, sin reintento automático.
 - **Decisión:** la regla (orden, acción por estado y resumen de mensajes) vive en `domain/`; la pantalla es la de la maqueta (spec 045, E-01 y E-03), no se modifica `actividad_screen.dart`. La spec pide la ruta `/actividad/solicitud/:id/cotizaciones`; en la maqueta su equivalente es `/m/comparar/:id`. El resumen de mensajes lee como máximo 5 páginas y se vuelve a pedir cuando cambia el contador del servidor.
@@ -1193,6 +1249,12 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+
+## 2026-11-30 — Enmienda propuesta 034: estados del contador (KNOCK-105)
+- **Avance:** nota de enmienda sin firma en la spec 034 que reemplaza CA-14, CA-15 y CA-16 por un criterio por pantalla (el contador sin datos, cargando o con falla no muestra número ni error); carga, vacío, falla, sin conexión y «Reintentar» quedan solo en «Avisos» (CA-13). No cambia código ni contrato.
+- **Porqué:** «Mi cuenta», «Inicio» y «Configuración» solo alojan el contador de la campana y no tienen contenido que reintentar.
+- **Pendiente:** revisión y firma de José; después, las pruebas de widget por estado del contador. La línea no está en el manifiesto de pendientes hasta que se apruebe.
+- **A evitar:** implementar la enmienda o cambiar CA-14/15/16 antes de la firma.
 ## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
 - **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
 - **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
@@ -1218,3 +1280,63 @@
 - **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
 - **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
 
+## 2026-11-30 — Avisos de la cadena de solicitudes: carga, destino y aviso dentro de la app (spec 024, KNOCK-105 y KNOCK-60)
+- **Qué cambió:** lectura estricta de la carga v1, destino por evento, aviso dentro de la app con «Ver», refresco de lo afectado, filtro por sesión, preferencia, repetidos y conversación abierta (que antes nadie marcaba). Todo llega solo con `NOTIFICACIONES_PUSH`, que sigue apagado. Sin dependencias nuevas.
+- **Conflicto:** la spec 024 llama `request_cancelled` y `request_expired` a lo que backend 037 envía como `solicitud_cancelada` y `solicitud_vencida`. Falta la enmienda; mientras, esos dos avisos caen en la pestaña de su tipo.
+- **Pendiente:** CA-01, 02, 04, 05, 07, 09, 10 y 11; la notificación del sistema (T-09 y T-10, dependencia sin aprobar), por lo que la mitad «sin notificación del sistema» de CA-13 y CA-14 habrá que probarla de nuevo; `integration_test` (T-11), mutación y prueba en teléfono.
+- **A evitar:** adivinar nombres de evento o rutas que no existen; mostrar texto que venga en la carga.
+## 2026-11-30 — «Mis datos» guarda en el servidor y «Responder» una opinión (specs 017 y 041, KNOCK-288)
+- **Corregido:** con sesión y API, «Guardar cambios» mostraba «Datos actualizados» sin llamar a `PUT /me`. Ahora guarda en el servidor (nombre y colonia de `zonas/cp/{cp}`) y solo avisa si el servidor acepta. Sin sesión sigue el ejemplo (spec 045).
+- **Nuevo:** «Mi reputación» lista las opiniones propias (id de `GET /tecnicos/me`) con «Responder» (`POST /opiniones/{id}/respuesta`, 1 a 500 caracteres).
+- **A evitar:** liberar controladores en el `whenComplete` de `hoja`: la hoja se reconstruye mientras se cierra (usar `AlDesmontar`).
+- **Pendiente:** la foto de «Mis datos» sigue solo en el teléfono (no hay subida de foto de perfil); falta el recorrido en un teléfono contra el backend.
+
+## 2026-11-30 — Evaluación de la app, el panel y la landing (KNOCK-298)
+- **Avance:** `docs/EVALUACION.md` actualizado sobre `sprint-05` (`317f4c32`) con la sección «Pendiente de `main`», 11 de 14 controles móviles, resultados del CI y de SonarCloud y la suite en teléfono.
+- **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
+- **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
+- **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
+
+## 2026-11-30 · KNOCK-47 · Cobertura nacional: sin zonas fijas ni expertos inventados
+- **Qué cambió:** la app dejó de traer zonas, textos, colonia y centro de mapa de una ciudad; sin permiso el mapa muestra todo México; sin sesión y con servidor no hay expertos de ejemplo («Aún no hay técnicos en tu zona»); se acredita a GeoNames en el paso de zona y en la landing. Enmiendas 2026-11-30 de las specs 017, 027 y 045, sin firma.
+- **Por qué:** el Tech Lead pidió cobertura de todo México (backend 023) y ver el entorno real.
+- **Decidido:** los ejemplos de la maqueta quedan solo en la compilación sin `KNOCK_API_URL` (`maq.conEjemplos`); la prueba de concepto `main_spike_mapa.dart` y los repositorios simulados no se tocan.
+- **A evitar:** volver a poner zonas o coordenadas fijas en la app (la cobertura la decide el servidor) o mostrar ejemplos cuando hay servidor.
+## 2026-11-30 — Panel: entrada con permisos y doble factor (KNOCK-75, spec 023)
+- **Qué cambió:** acceso en tres pasos (celular, SMS y TOTP), activación del TOTP, sesión solo en memoria con renovación e inactividad, guarda y menú por permisos, páginas «Sin permiso» y «Sin acceso», textos es/en, encabezados en `Caddyfile` y configuración en `/config.json`. Cliente TypeScript generado (spec 006, T-03) con `panel/tool/generar_cliente_api.py`, que reutiliza el generador fijado por SHA-256 de la app (`typescript-angular`); quita `text/plain` y `text/json` de las respuestas (si no, Angular lee el cuerpo como texto) y los comentarios de supresión que agrega el generador.
+- **Dependencias nuevas (versión fija; `npm audit` sin hallazgos el 2026-11-30):** `@firebase/app` 0.16.7 y `@firebase/auth` 1.13.11 (Google, Apache-2.0; spec 023 D-05). Se descartó el paquete `firebase` porque arrastra Firestore con 4 avisos altos. De desarrollo: `@playwright/test` 1.65.1 (Apache-2.0), `@axe-core/playwright` y `axe-core` 4.14.1 (MPL-2.0, solo en pruebas).
+- **Cambios en pruebas anteriores:** el menú estático de TT-PRU-03 se reemplaza por el menú por permisos del shell (spec 023, §7 y §9); TC-TT-PRU-03-04 ahora lo comprueba ahí.
+- **Efecto en CI:** al existir `panel/playwright.config.ts`, el paso de E2E de humo del job del panel deja de omitirse.
+- **Pendiente:** E2E con Firebase y la API reales; mutación con StrykerJS (spec 023, §8; no se agregó la dependencia); `test:architecture` no corre en `ci-pr` (el job llama a `ng test`), así que CA-10 y CA-11 solo se comprueban en local hasta que el líder lo agregue; `--check` del cliente TypeScript en el CI; la inactividad se mide por pestaña (una pestaña olvidada cierra la sesión compartida).
+- **Diferencia con el backend:** la herramienta de alta (backend 033) imprime `{origen}/activacion#token=` y la spec 023 dice `/activar`; el panel acepta las dos. Falta que una persona decida cuál queda.
+- **A evitar:** guardar la sesión de Firebase en IndexedDB (es su valor por omisión); importar el barril `src/app/api` (mete todos los servicios en el paquete inicial); poner el panel sin `KNOCK_API_URL` esperando que llame a la API.
+
+## 2026-11-30 — Panel: revisión de verificaciones y reportes (KNOCK-266, spec 043)
+- **Qué cambió:** colas de verificaciones y de reportes con filtros y cursor, detalle y decisión de una verificación, decisión de un reporte con gravedad, confirmación antes de enviar y estados de carga, vacío, error, sin conexión y espera. Piezas comunes nuevas en `panel/src/app/shared/` (ver `docs/arquitectura-panel.md`). Sin dependencias nuevas.
+- **Limitación del backend:** `GET /admin/verificaciones/{id}` entrega enlaces que devuelven el archivo **cifrado** (`ReadDecryptedAsync` no se usa), así que el panel no puede mostrar las fotos: lista el tipo y el vencimiento, lo dice en pantalla y descarta los enlaces. Verificar identidades sin ver las fotos no es posible en la práctica; falta la ruta que descifre en el servidor.
+- **Pendiente:** esa ruta de fotos, humo manual en el panel desplegado y E2E contra la API real.
+- **A evitar:** pintar o guardar `fotos[].url` mientras entregue el cifrado; reintentar solo una decisión.
+
+## 2026-11-30 — Panel: catálogo de oficios, oficios pedidos y lista de espera (KNOCK-266, spec 044)
+- **Qué cambió:** lista, alta y edición de oficios con confirmación, oficios pedidos y lista de espera por cursor (solo conteos). Reutiliza las piezas de `shared/` de la spec 043. Sin dependencias nuevas.
+- **Reglas tomadas del backend 045:** clave `[a-z0-9_-]{1,16}`, nombre hasta 40, hasta 10 frases de 60, porcentajes de 0 a 100 y montos enteros mayores que 0. El `PUT` es parcial: el panel manda `clave: null` y un parámetro vacío no se cambia.
+- **Pendiente:** humo manual en el panel desplegado y E2E contra la API real.
+
+## 2026-11-30 — Notificaciones locales de los avisos (spec 024, T-09 y T-10, KNOCK-60)
+- **Qué cambió:** con `NOTIFICACIONES_PUSH` encendido, un mensaje de datos de Firebase con la app en segundo plano o cerrada muestra una notificación del sistema (`core/notificaciones/notificaciones_locales.dart`, `aviso_en_segundo_plano.dart`; adaptador en `features/notificaciones/data/`). Texto de los ARB del idioma del teléfono, canal por tipo, etiqueta `evento:recurso` (reemplaza a la anterior), visibilidad privada y toque con la carga que vuelve a validarse. Con la app abierta sigue el aviso dentro de la app (spec 024, D-05). Al cerrar sesión se quitan las notificaciones mostradas. Apagado el interruptor no se registra el manejador ni se inicia el plugin.
+- **Evaluación de `flutter_local_notifications` 22.3.3** (consultado el 2026-11-30): BSD-3-Clause (`LICENSE` leído en el paquete publicado; pub.dev también la etiqueta así), publicador verificado `dexterx.dev`, Flutter Favorite, 150 de 160 puntos, unos 4,3 millones de descargas en 30 días, mantenido por una sola persona (MaikuB) y publicado hasta el 2026-11-23 (la vigente es la 23.0.4). Se fijó la 22.3.3 y no la 23.x porque la 23 exige `compileSdk` 37 y AGP 9.1.1 y el proyecto usa el `compileSdk` 36 de Flutter y AGP 9.1.0; subir es un cambio aparte. Transitivas nuevas: `flutter_local_notifications_platform_interface` 12.2.0, `_linux` 8.0.2, `_web` 1.0.0 y `_windows` 3.1.1 (BSD-3) y `timezone` 0.11.2 (BSD-2). OSV (ecosistema Pub, consultado el 2026-11-30): sin avisos para `flutter_local_notifications` 22.3.3 ni `timezone` 0.11.2; el job SCA del CI lo vuelve a comprobar. La autorizó José Julián Hernández Hernández.
+- **Permisos y manifiesto:** el manifiesto de la app no cambia (`POST_NOTIFICATIONS` ya estaba). El del plugin suma `VIBRATE` al fusionado, sin receptores (no hay acciones ni notificaciones programadas) ni `intent-filter`: CA-18 se sigue cumpliendo. El `PendingIntent` del toque lo crea el plugin con `FLAG_IMMUTABLE`. El permiso se sigue pidiendo en Android 13 o más con la explicación previa de la spec 012, desde Configuración o «Qué avisos recibir», no al abrir la app.
+- **Android:** `isCoreLibraryDesugaringEnabled` y `desugar_jdk_libs` 2.1.4 en `app/android/app/build.gradle.kts` (el plugin los exige), ícono monocromo provisional `ic_stat_knock` y `res/raw/keep.xml` para que R8 no lo recorte.
+- **Excepciones:** EXC-002 se amplió con los seis paquetes (licencia leída). Falta, y no se tocó `.github/workflows/ci-pr.yml`, agregar esos seis a `allow-dependencies-licenses` (ver el PR).
+- **Pendiente:** versión pública para la pantalla de bloqueo (el plugin no la ofrece; enmienda de la 024 sin firmar); probar en un teléfono con `google-services.json`, Android 13 o más y un envío real (entrega con la app cerrada, fabricantes con ahorro de batería); ícono definitivo; `integration_test/avisos_test.dart` (T-11); deduplicar por `aviso` entre procesos si el backend lo necesita.
+- **A evitar:** mostrar texto que venga en la carga o en el bloque `notification`; registrar `recurso`, `aviso` o `conversacion`; subir a la 23.x sin subir antes `compileSdk` y AGP.
+## 2026-11-30 — App Check en la app: proveedores y dependencia (KNOCK-266, spec 050)
+- **Qué cambió:** `firebase_app_check` 0.5.2 (BSD-3-Clause, plugin oficial de Firebase; trae Play Integrity, sin cambios a mano en el manifiesto ni en Gradle) con `ProveedorDeAppCheckFirebase` e `iniciarAppCheck` en `core/red/app_check_firebase.dart`. Con `APP_CHECK=true`, en un teléfono y con Firebase listo, `arrancar` activa App Check (Play Integrity en publicación; proveedor de depuración solo con `kDebugMode`, sin token en el repositorio) y el transporte común manda `X-Firebase-AppCheck` solo a `/api/` de la URL base. Apagado o sin Firebase, no se activa ni se pide nada.
+- **Dependencias nuevas (versión fija):** `firebase_app_check` 0.5.2, `firebase_app_check_platform_interface` 0.5.2+4 y `firebase_app_check_web` 0.3.2+4, las tres BSD-3-Clause (LICENSE leído en la versión de `pubspec.lock`). Entran a EXC-002 (autorizado por José Julián Hernández Hernández); `ci-pr.yml` necesita sus tres `pkg:pub/...` en `allow-dependencies-licenses` (archivo protegido, lo agrega quien tiene permiso).
+- **Pendiente:** registrar la app en App Check en la consola de Firebase y vincular Play Integrity (sin «Aplicar»), registrar el token de depuración, CA-09 en el teléfono con microG y D-02 (aviso de privacidad). No probado en teléfono.
+- **A evitar:** poner un `debugToken` en el código o el CI; encender `APP_CHECK` en la publicada antes de CA-09 y del aviso; activar «Aplicar» en cualquier producto.
+## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
+- **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
+- **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
+- **Contrato:** solo se vendorizó la ruta nueva y el texto de `VerificationPhotoLink`; el resto de las rutas nuevas del backend las trae el PR automático del contrato.
+- **A evitar:** guardar la imagen o la firma en almacenamiento, consola o reportes de errores; pedir las tres fotos al abrir (cada una es una auditoría y cuenta contra el límite de 30 por minuto); cambiar la política de contenido (`img-src`) sin decisión de José.

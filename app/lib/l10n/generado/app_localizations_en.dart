@@ -92,6 +92,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tecnicoFotoEtiqueta => 'Photo of a finished job';
 
   @override
+  String get tecnicoFotoDePerfil => 'Technician\'s photo';
+
+  @override
   String get tecnicoVerMasFotos => 'See more photos';
 
   @override
@@ -368,7 +371,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inicioZonaBuscando => 'Looking up your neighborhood…';
 
   @override
-  String get inicioZonaFuera => 'We do not cover your area yet.';
+  String get inicioZonaFuera =>
+      'We couldn’t find your neighborhood from your location. Enter your postal code.';
 
   @override
   String get inicioZonaSinUbicacion =>
@@ -702,34 +706,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'See the trades available on Knock without creating an account.';
 
   @override
-  String get previaDatosDeEjemplo => 'Sample data';
-
-  @override
   String get previaVerLista => 'See list';
 
   @override
-  String get previaMapaSemantica => 'Sample map with experts. Sample data.';
-
-  @override
-  String previaExpertosCerca(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad experts near you',
-      one: '$cantidad expert near you',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String previaPinSemantica(String nombre) {
-    return 'Sample expert: $nombre. Sample data. Tap to sign in.';
-  }
-
-  @override
-  String previaTarjetaSemantica(String nombre, String oficio) {
-    return '$nombre, $oficio. Sample data. Tap to sign in.';
-  }
+  String get previaMapaSemantica => 'Illustrative map.';
 
   @override
   String get previaYoAqui => 'You are here';
@@ -747,12 +727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previaVerMapa => 'See map';
 
   @override
-  String get previaPanelEtiqueta => 'Panel of experts near you';
-
-  @override
-  String previaDistanciaKm(String km) {
-    return '$km km away';
-  }
+  String get previaPanelEtiqueta => 'Pros and trades panel';
 
   @override
   String get actividadPedirCotizacion => 'Request your first quote';
@@ -2117,6 +2092,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'That visit is no longer available.';
 
   @override
+  String get opinionesResponder => 'Reply';
+
+  @override
+  String get opinionesRespuestaCampo => 'Your reply';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publish reply';
+
+  @override
+  String get opinionesRespuestaPublicada => 'We published your reply.';
+
+  @override
   String get cuentaPendientesCargando => 'Checking what you have pending…';
 
   @override
@@ -2924,6 +2911,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tecnicosSugerenciasCargando => 'Looking for suggestions…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No suggestions for that text.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Retry suggestions';
+
+  @override
+  String get tecnicosOficiosCargando => 'Loading trades…';
+
+  @override
+  String get tecnicosOficiosVacio => 'There are no trades available yet.';
+
+  @override
+  String get tecnicosSinTrabajos => 'There are no photos of finished jobs yet.';
+
+  @override
+  String get tecnicosTusOficios => 'Your trades';
+
+  @override
   String get tecnicosListadoTitulo => 'Experts';
 
   @override
@@ -3658,11 +3666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zonaAhoraNo => 'Not now';
 
   @override
-  String zonaFueraDeCobertura(String ciudad) {
-    return 'For now we only serve $ciudad';
-  }
-
-  @override
   String get zonaCodigoPostalAviso => 'Postal code to notify you';
 
   @override
@@ -3694,4 +3697,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inicioTuZonaCambiar => 'Change area';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'You have a new request';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Check it and send a quote before it expires.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'You got a quote';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Open it to compare.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'You were chosen for a job';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo => 'Check the visit day and time.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo => 'No pros available yet';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Your request is still open. Check the details.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo => 'A request you quoted expired';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo =>
+      'The client did not choose in time.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'You have a new message';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Open it in Knock.';
+
+  @override
+  String get avisoVer => 'View';
+
+  @override
+  String get avisoPublico => 'You have a new notice';
+
+  @override
+  String get avisoCanalCotizaciones => 'Quotes and requests';
+
+  @override
+  String get avisoCanalMensajes => 'Messages';
+
+  @override
+  String get avisoCanalVisitas => 'Visits and appointments';
+
+  @override
+  String get avisoCanalSistema => 'Account and security';
+
+  @override
+  String get zonaSinColonias =>
+      'We don’t have that postal code yet. Check the 5 digits.';
+
+  @override
+  String get zonaAtribucion =>
+      'Postal codes and neighborhoods: GeoNames (CC BY 4.0)';
+
+  @override
+  String get tecnicosSinZona => 'There are no pros in your area yet';
+
+  @override
+  String get previaSinTecnicos => 'There are no pros in your area yet';
 }

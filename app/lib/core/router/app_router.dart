@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:app/core/config/modo_maqueta.dart';
 import 'package:app/core/notificaciones/navegacion_notificaciones.dart';
+import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/destino_de_regreso_provider.dart';
 import 'package:app/core/router/rutas.dart';
@@ -46,7 +48,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final esTecnico = ValueNotifier<bool>(ref.read(esTecnicoProvider));
   ref.listen<bool>(esTecnicoProvider, (_, valor) => esTecnico.value = valor);
   final sesion = ValueNotifier<bool>(ref.read(sesionIniciadaProvider));
-  ref.listen<bool>(sesionIniciadaProvider, (_, valor) => sesion.value = valor);
+  ref.listen<bool>(sesionIniciadaProvider, (antes, valor) {
+    // Con servidor, lo que la maqueta tiene de la cuenta se vuelve a pedir al
+    // entrar: no pasa a la siguiente (spec 026, CA-26).
+    if (maqueta &&
+        antes == true &&
+        !valor &&
+        normalizarUrlApi(ref.read(urlApiProvider)) != null) {
+      PantallasMaqueta.olvidarCuenta();
+    }
+    sesion.value = valor;
+  });
 
   // Perfil incompleto (cuenta nueva) => completar perfil. Mientras carga no se
   // redirige. El perfil es SIMULADO hasta que exista GET /me.

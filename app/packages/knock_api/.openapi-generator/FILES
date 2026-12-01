@@ -133,9 +133,11 @@ doc/InternalNotFinishedReportsApi.md
 doc/InternalOpinionModeratedApi.md
 doc/InternalPanelPermissionApi.md
 doc/InternalTechnicianHiddenApi.md
+doc/InternalTechnicianRegisteredApi.md
 doc/InternalTradeChangedApi.md
 doc/InternoAvisosApi.md
 doc/InternoContraparteApi.md
+doc/InternoTextoApi.md
 doc/ItemResponse.md
 doc/KnockIdentityApiApi.md
 doc/LatestExportResponse.md
@@ -158,6 +160,7 @@ doc/MePendientesApi.md
 doc/MePreferenciasAvisosApi.md
 doc/MeSesionesApi.md
 doc/MeVerificacionApi.md
+doc/MensajeParaAsistente.md
 doc/MensajePropioExportado.md
 doc/MensajeResponse.md
 doc/MensajeView.md
@@ -264,12 +267,14 @@ doc/TechnicianListResponse.md
 doc/TechnicianProfileBody.md
 doc/TechnicianProfileDetail.md
 doc/TechnicianProfileResponse.md
+doc/TechnicianRegisteredEventBody.md
 doc/TechnicianResponse.md
 doc/TechnicianService.md
 doc/TechnicianServiceList.md
 doc/TecnicoPublicoConversacion.md
 doc/TecnicosApi.md
 doc/TecnicosMeApi.md
+doc/TextoDeConversacionInterno.md
 doc/TimeRangeDto.md
 doc/TrabajoApi.md
 doc/TrabajoClient.md
@@ -373,9 +378,11 @@ lib/api/internal_not_finished_reports_api.dart
 lib/api/internal_opinion_moderated_api.dart
 lib/api/internal_panel_permission_api.dart
 lib/api/internal_technician_hidden_api.dart
+lib/api/internal_technician_registered_api.dart
 lib/api/internal_trade_changed_api.dart
 lib/api/interno_avisos_api.dart
 lib/api/interno_contraparte_api.dart
+lib/api/interno_texto_api.dart
 lib/api/knock_identity_api_api.dart
 lib/api/lectura_api.dart
 lib/api/lista_espera_api.dart
@@ -522,6 +529,7 @@ lib/model/leido_body.dart
 lib/model/map_group.dart
 lib/model/map_response.dart
 lib/model/market_reference.dart
+lib/model/mensaje_para_asistente.dart
 lib/model/mensaje_propio_exportado.dart
 lib/model/mensaje_response.dart
 lib/model/mensaje_view.dart
@@ -614,10 +622,12 @@ lib/model/technician_list_response.dart
 lib/model/technician_profile_body.dart
 lib/model/technician_profile_detail.dart
 lib/model/technician_profile_response.dart
+lib/model/technician_registered_event_body.dart
 lib/model/technician_response.dart
 lib/model/technician_service.dart
 lib/model/technician_service_list.dart
 lib/model/tecnico_publico_conversacion.dart
+lib/model/texto_de_conversacion_interno.dart
 lib/model/time_range_dto.dart
 lib/model/trabajo_client.dart
 lib/model/trabajo_finished_item.dart

@@ -142,8 +142,8 @@ final busquedaControllerProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// Sugerencias para el texto de la consulta abierta. Si fallan, no estorban: la
-/// búsqueda sigue funcionando.
+/// Sugerencias para el texto de la consulta abierta. Si fallan, la búsqueda
+/// sigue funcionando.
 final sugerenciasBusquedaProvider =
     FutureProvider.autoDispose<List<SugerenciaBusqueda>>((ref) async {
       final texto = ref.watch(consultaBusquedaProvider.select((c) => c.texto));

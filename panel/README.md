@@ -46,7 +46,14 @@ ng test
 
 ## Running end-to-end tests
 
-There are no end-to-end tests configured yet.
+Playwright smoke tests with a mocked API and axe checks:
+
+```bash
+npx playwright install chromium
+npm run e2e
+```
+
+Configuration, generated API client and session rules: `../docs/arquitectura-panel.md`.
 
 ## Additional Resources
 

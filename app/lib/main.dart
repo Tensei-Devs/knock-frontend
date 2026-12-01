@@ -1,7 +1,10 @@
 import 'package:app/app.dart';
 import 'package:app/core/config/notificaciones_push.dart';
 import 'package:app/core/preferencias/almacen_preferencias.dart';
+import 'package:app/core/config/app_check.dart';
 import 'package:app/core/preferencias/arranque.dart';
+import 'package:app/core/red/app_check.dart';
+import 'package:app/core/red/app_check_firebase.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/almacen_sesion.dart';
@@ -9,7 +12,7 @@ import 'package:app/core/sesion/arranque_sesion.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/notificaciones/notificaciones_providers.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -35,6 +38,17 @@ Future<void> arrancar({
   WidgetsFlutterBinding.ensureInitialized();
   final almacen = await crearAlmacenDeArranque();
   final firebaseListo = await iniciarFirebase();
+  final proveedorAppCheck = await iniciarAppCheck(
+    activo: appCheckDeCompilacion && esTelefono,
+    firebaseListo: firebaseListo,
+    depuracion: kDebugMode,
+  );
+
+  // Con el interruptor encendido: notificaciones del sistema y manejador de
+  // segundo plano (spec 024, T-10). Apagado no se toca nada.
+  final locales = notificacionesPushDeCompilacion && firebaseListo
+      ? await prepararNotificacionesDelSistema()
+      : null;
   final almacenSeguro = AlmacenSeguroFlutterSecureStorage();
   final tokens = await leerTokensGuardados(AlmacenSesion(almacenSeguro));
   runApp(
@@ -42,12 +56,14 @@ Future<void> arrancar({
       overrides: [
         almacenPreferenciasProvider.overrideWithValue(almacen),
         firebaseListoProvider.overrideWithValue(firebaseListo),
+        proveedorDeAppCheckProvider.overrideWithValue(proveedorAppCheck),
         sesionInicialProvider.overrideWithValue(tokens != null),
         tokensInicialesProvider.overrideWithValue(tokens),
         almacenSeguroProvider.overrideWithValue(almacenSeguro),
         ...overridesDeNotificaciones(
           pushActivo: notificacionesPushDeCompilacion,
           firebaseListo: firebaseListo,
+          locales: locales,
         ),
         ...overrides,
       ],

@@ -4,6 +4,7 @@
 import 'package:app/core/errores/failure.dart';
 import 'package:app/features/explorar/explorar.dart';
 import 'package:app/features/maqueta/explorar_real.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,12 +50,13 @@ const _lleno = Explorar(
   ideas: [IdeaExplorar(clave: 'ele', nombre: 'Electricidad')],
 );
 
-Future<List<String>> _montar(
+Future<List<(String, String)>> _montar(
   WidgetTester tester,
   _Repo repo, {
   String? oficio,
+  bool asentar = true,
 }) async {
-  final pedidos = <String>[];
+  final pedidos = <(String, String)>[];
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -64,15 +66,21 @@ Future<List<String>> _montar(
         ),
       ],
       child: MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
-            child: ExplorarReal(oficio: oficio, alPedir: pedidos.add),
+            child: ExplorarReal(
+              oficio: oficio,
+              alPedir: (o, t) => pedidos.add((o, t)),
+            ),
           ),
         ),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (asentar) await tester.pumpAndSettle();
   return pedidos;
 }
 
@@ -95,7 +103,19 @@ void main() {
 
     await tester.tap(find.text('Pedir cotización'));
     await tester.tap(find.text('3 expertos'));
-    expect(pedidos, ['ele', 'mec']);
+    expect(pedidos.map((p) => p.$1), ['ele', 'mec']);
+  });
+
+  testWidgets('TC-HU-014-02 un servicio popular pide la solicitud con la '
+      'categoría y el texto llenos; una idea solo con la categoría', (
+    tester,
+  ) async {
+    final pedidos = await _montar(tester, _Repo(datos: _lleno));
+
+    await tester.tap(find.text('3 expertos'));
+    await tester.tap(find.text('Pedir cotización'));
+
+    expect(pedidos, [('mec', 'Mecánica'), ('ele', '')]);
   });
 
   testWidgets('CA_036_49 el chip elegido manda su filtro', (tester) async {
@@ -148,6 +168,55 @@ void main() {
       expect(find.text('Taller Demo'), findsOneWidget);
     },
   );
+
+  testWidgets('CA_036_53 trabajos reales: sin fotos lo dice y Reintentar '
+      'vuelve a pedir', (tester) async {
+    final l = lookupAppLocalizations(const Locale('es'));
+    final repo = _Repo(
+      datos: const Explorar(
+        filtro: FiltroExplorar.todo,
+        serviciosPopulares: [],
+        mejorCalificados: [_tecnico],
+        ideas: [],
+        trabajosReales: [],
+      ),
+    );
+    await _montar(tester, repo);
+    expect(find.text('Trabajos reales'), findsOneWidget);
+    expect(find.text(l.tecnicosSinTrabajos), findsOneWidget);
+
+    repo.datos = Explorar(
+      filtro: FiltroExplorar.todo,
+      serviciosPopulares: const [],
+      mejorCalificados: const [],
+      ideas: const [],
+      trabajosReales: [
+        FotoTrabajo(
+          id: 'f1',
+          url: 'https://almacen.knock.test/f1',
+          creadoEn: DateTime.utc(2026, 11, 20),
+        ),
+      ],
+    );
+    await tester.tap(find.text(l.tecnicoReintentar));
+    await tester.pumpAndSettle();
+
+    expect(repo.filtros, hasLength(2));
+    expect(find.text(l.tecnicosSinTrabajos), findsNothing);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('CA_036_53 trabajos reales: cargando, falla y sin conexión', (
+    tester,
+  ) async {
+    final repo = _Repo()..falla = true;
+    await _montar(tester, repo, asentar: false);
+    expect(find.text('Cargando lo que hay cerca de ti…'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Revisa tu conexión'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
+  });
 
   testWidgets(
     'CA_036_59 las tarjetas miden al menos 48 y se anuncian con nombre',

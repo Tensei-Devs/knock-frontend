@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
@@ -57,6 +59,22 @@ abstract final class PantallasMaqueta {
   static Widget actividad() => const ActividadMaqueta();
   static Widget trabajo() => const TrabajoSegunSesion();
   static Widget cuenta() => const CuentaMaqueta();
+
+  /// Al cerrar la sesión: fuera el nombre, la colonia y el registro de técnico
+  /// de esa cuenta. El celular lo borra quien cierra (`olvidarTelefono`).
+  static void olvidarCuenta() {
+    final inicial = UserData();
+    maq.user
+      ..name = inicial.name
+      ..first = inicial.first
+      ..col = inicial.col
+      ..cp = inicial.cp
+      ..addr = inicial.addr
+      ..photoPath = inicial.photoPath;
+    maq.pv.me
+      ..registered = false
+      ..name = '';
+  }
 
   /// La conversación real (spec 047), con la maqueta encendida o apagada.
   static Widget conversacion(String id, {String? tecnicoId}) =>
@@ -357,6 +375,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
   @override
   void initState() {
     super.initState();
+    maq.conEjemplos = normalizarUrlApi(ref.read(urlApiProvider)) == null;
     maq.reintentarOficios = () =>
         ref.read(oficiosControllerProvider.notifier).reintentar();
     maq.reintentarSolicitudes = () {

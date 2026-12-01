@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Foto de un trabajo terminado'**
   String get tecnicoFotoEtiqueta;
 
+  /// No description provided for @tecnicoFotoDePerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del técnico'**
+  String get tecnicoFotoDePerfil;
+
   /// No description provided for @tecnicoVerMasFotos.
   ///
   /// In es, this message translates to:
@@ -701,7 +707,7 @@ abstract class AppLocalizations {
   /// La ubicación está fuera de la cobertura.
   ///
   /// In es, this message translates to:
-  /// **'Todavía no llegamos a tu zona.'**
+  /// **'No encontramos tu colonia con tu ubicación. Escribe tu código postal.'**
   String get inicioZonaFuera;
 
   /// Sin permiso de ubicación o servicio apagado.
@@ -1292,12 +1298,6 @@ abstract class AppLocalizations {
   /// **'Mira los oficios que hay en Knock sin crear una cuenta.'**
   String get previaExplorarDetalle;
 
-  /// Rótulo fijo que marca como inventados el panel, el mapa y las tarjetas de expertos de la previa; no se puede ocultar.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos de ejemplo'**
-  String get previaDatosDeEjemplo;
-
   /// Botón del panel de expertos de la previa: sube el panel para ver la lista (no pide cuenta).
   ///
   /// In es, this message translates to:
@@ -1307,26 +1307,8 @@ abstract class AppLocalizations {
   /// Etiqueta de lectura de pantalla del mapa dibujado de la previa.
   ///
   /// In es, this message translates to:
-  /// **'Mapa de ejemplo con expertos. Datos de ejemplo.'**
+  /// **'Mapa ilustrativo.'**
   String get previaMapaSemantica;
-
-  /// Encabezado del panel de la previa con el número de expertos de ejemplo.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, one{{cantidad} experto cerca de ti} other{{cantidad} expertos cerca de ti}}'**
-  String previaExpertosCerca(int cantidad);
-
-  /// Etiqueta de lectura de pantalla de un pin del mapa de demostración.
-  ///
-  /// In es, this message translates to:
-  /// **'Experto de ejemplo: {nombre}. Datos de ejemplo. Toca para entrar.'**
-  String previaPinSemantica(String nombre);
-
-  /// Etiqueta de lectura de pantalla de una tarjeta de experto de demostración.
-  ///
-  /// In es, this message translates to:
-  /// **'{nombre}, {oficio}. Datos de ejemplo. Toca para entrar.'**
-  String previaTarjetaSemantica(String nombre, String oficio);
 
   /// Punto de ejemplo que marca dónde estás en el mapa dibujado de la previa; no usa ubicación real.
   ///
@@ -1361,14 +1343,8 @@ abstract class AppLocalizations {
   /// Etiqueta de lectura de pantalla del panel inferior de la previa.
   ///
   /// In es, this message translates to:
-  /// **'Panel de expertos cerca de ti'**
+  /// **'Panel de técnicos y oficios'**
   String get previaPanelEtiqueta;
-
-  /// Distancia de un experto de ejemplo en su tarjeta.
-  ///
-  /// In es, this message translates to:
-  /// **'a {km} km'**
-  String previaDistanciaKm(String km);
 
   /// Botón del estado vacío de Actividad que abre «Pedir cotización».
   ///
@@ -3638,6 +3614,30 @@ abstract class AppLocalizations {
   /// **'Esa visita ya no está disponible.'**
   String get opinionesVisitaNoDisponible;
 
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Responder'**
+  String get opinionesResponder;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta'**
+  String get opinionesRespuestaCampo;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar respuesta'**
+  String get opinionesRespuestaPublicar;
+
+  /// Responder una opinión (spec 041).
+  ///
+  /// In es, this message translates to:
+  /// **'Publicamos tu respuesta.'**
+  String get opinionesRespuestaPublicada;
+
   /// No description provided for @cuentaPendientesCargando.
   ///
   /// In es, this message translates to:
@@ -5090,6 +5090,48 @@ abstract class AppLocalizations {
   /// **'Hasta {km} km'**
   String tecnicosRadio(int km);
 
+  /// No description provided for @tecnicosSugerenciasCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando sugerencias…'**
+  String get tecnicosSugerenciasCargando;
+
+  /// No description provided for @tecnicosSinSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay sugerencias para ese texto.'**
+  String get tecnicosSinSugerencias;
+
+  /// No description provided for @tecnicosReintentarSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar sugerencias'**
+  String get tecnicosReintentarSugerencias;
+
+  /// No description provided for @tecnicosOficiosCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los oficios…'**
+  String get tecnicosOficiosCargando;
+
+  /// No description provided for @tecnicosOficiosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay oficios disponibles.'**
+  String get tecnicosOficiosVacio;
+
+  /// No description provided for @tecnicosSinTrabajos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay fotos de trabajos terminados.'**
+  String get tecnicosSinTrabajos;
+
+  /// No description provided for @tecnicosTusOficios.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus oficios'**
+  String get tecnicosTusOficios;
+
   /// No description provided for @tecnicosListadoTitulo.
   ///
   /// In es, this message translates to:
@@ -6284,12 +6326,6 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get zonaAhoraNo;
 
-  /// Zona (spec 017): Por ahora solo atendemos {ciudad}
-  ///
-  /// In es, this message translates to:
-  /// **'Por ahora solo atendemos {ciudad}'**
-  String zonaFueraDeCobertura(String ciudad);
-
   /// Zona (spec 017): Código postal para avisarte
   ///
   /// In es, this message translates to:
@@ -6343,6 +6379,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar zona'**
   String get inicioTuZonaCambiar;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una solicitud nueva'**
+  String get avisoSolicitudNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revísala y cotiza antes de que venza.'**
+  String get avisoSolicitudNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Recibiste una cotización'**
+  String get avisoCotizacionNuevaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrela para compararla.'**
+  String get avisoCotizacionNuevaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Te eligieron para un trabajo'**
+  String get avisoCotizacionAceptadaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el día y la hora de la visita.'**
+  String get avisoCotizacionAceptadaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay técnicos disponibles'**
+  String get avisoSolicitudSinTecnicosTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud sigue abierta. Revisa el detalle.'**
+  String get avisoSolicitudSinTecnicosCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Una solicitud que cotizaste venció'**
+  String get avisoCotizacionVencidaTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente no eligió a tiempo.'**
+  String get avisoCotizacionVencidaCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un mensaje nuevo'**
+  String get avisoMensajeNuevoTitulo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ábrelo en Knock.'**
+  String get avisoMensajeNuevoCuerpo;
+
+  /// Aviso de la cadena de solicitudes (spec 024)
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get avisoVer;
+
+  /// Versión pública de la notificación, para la pantalla de bloqueo (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un aviso nuevo'**
+  String get avisoPublico;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Cotizaciones y solicitudes'**
+  String get avisoCanalCotizaciones;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Mensajes'**
+  String get avisoCanalMensajes;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Visitas y citas'**
+  String get avisoCanalVisitas;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta y seguridad'**
+  String get avisoCanalSistema;
+
+  /// Zona: el código postal escrito no tiene colonias.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tenemos ese código postal. Revisa los 5 números.'**
+  String get zonaSinColonias;
+
+  /// Atribución obligatoria de los datos de colonias.
+  ///
+  /// In es, this message translates to:
+  /// **'Códigos postales y colonias: GeoNames (CC BY 4.0)'**
+  String get zonaAtribucion;
+
+  /// Listado sin filtros y sin técnicos.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay técnicos en tu zona'**
+  String get tecnicosSinZona;
+
+  /// Previa sin sesión: estado vacío del panel.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay técnicos en tu zona'**
+  String get previaSinTecnicos;
 }
 
 class _AppLocalizationsDelegate

@@ -89,6 +89,22 @@ class _Resumen extends StatelessWidget {
     };
     return CardK(
       child: stack([
+        // KNOCK-302: la foto que el técnico subió desde su perfil.
+        if (perfil.fotoUrl case final foto?)
+          Center(
+            child: Semantics(
+              image: true,
+              label: l.tecnicoFotoDePerfil,
+              child: ExcludeSemantics(
+                child: Av(
+                  ini: initials(perfil.nombre),
+                  color: const Color(0xFF2A5568),
+                  size: 88,
+                  photoUrl: foto,
+                ),
+              ),
+            ),
+          ),
         if (perfil.nombreNegocio case final negocio?) bT(negocio),
         sMut(
           [
@@ -180,7 +196,14 @@ class _Servicios extends ConsumerWidget {
           reintentar: () =>
               ref.invalidate(serviciosPublicosProvider(tecnicoId)),
           datos: (servicios) => stack([
-            if (servicios.isEmpty) sMut(l.tecnicoSinServicios),
+            if (servicios.isEmpty) ...[
+              sMut(l.tecnicoSinServicios),
+              BtnK(
+                l.tecnicoReintentar,
+                () => ref.invalidate(serviciosPublicosProvider(tecnicoId)),
+                kind: Bk.ghost,
+              ),
+            ],
             for (final s in servicios)
               MergeSemantics(
                 child: Row(
@@ -229,7 +252,10 @@ class _Fotos extends ConsumerWidget {
           ref.watch(consulta),
           reintentar: control.reintentar,
           datos: (pagina) => stack([
-            if (pagina.fotos.isEmpty) sMut(l.tecnicoSinFotos),
+            if (pagina.fotos.isEmpty) ...[
+              sMut(l.tecnicoSinFotos),
+              BtnK(l.tecnicoReintentar, control.reintentar, kind: Bk.ghost),
+            ],
             if (pagina.fotos.isNotEmpty)
               Wrap(
                 spacing: 10,

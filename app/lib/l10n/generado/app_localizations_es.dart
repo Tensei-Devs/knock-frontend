@@ -92,6 +92,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tecnicoFotoEtiqueta => 'Foto de un trabajo terminado';
 
   @override
+  String get tecnicoFotoDePerfil => 'Foto del técnico';
+
+  @override
   String get tecnicoVerMasFotos => 'Ver más fotos';
 
   @override
@@ -368,7 +371,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioZonaBuscando => 'Buscando tu colonia…';
 
   @override
-  String get inicioZonaFuera => 'Todavía no llegamos a tu zona.';
+  String get inicioZonaFuera =>
+      'No encontramos tu colonia con tu ubicación. Escribe tu código postal.';
 
   @override
   String get inicioZonaSinUbicacion =>
@@ -706,35 +710,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mira los oficios que hay en Knock sin crear una cuenta.';
 
   @override
-  String get previaDatosDeEjemplo => 'Datos de ejemplo';
-
-  @override
   String get previaVerLista => 'Ver lista';
 
   @override
-  String get previaMapaSemantica =>
-      'Mapa de ejemplo con expertos. Datos de ejemplo.';
-
-  @override
-  String previaExpertosCerca(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad expertos cerca de ti',
-      one: '$cantidad experto cerca de ti',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String previaPinSemantica(String nombre) {
-    return 'Experto de ejemplo: $nombre. Datos de ejemplo. Toca para entrar.';
-  }
-
-  @override
-  String previaTarjetaSemantica(String nombre, String oficio) {
-    return '$nombre, $oficio. Datos de ejemplo. Toca para entrar.';
-  }
+  String get previaMapaSemantica => 'Mapa ilustrativo.';
 
   @override
   String get previaYoAqui => 'Tú estás aquí';
@@ -752,12 +731,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get previaVerMapa => 'Ver mapa';
 
   @override
-  String get previaPanelEtiqueta => 'Panel de expertos cerca de ti';
-
-  @override
-  String previaDistanciaKm(String km) {
-    return 'a $km km';
-  }
+  String get previaPanelEtiqueta => 'Panel de técnicos y oficios';
 
   @override
   String get actividadPedirCotizacion => 'Pide tu primera cotización';
@@ -2123,6 +2097,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesVisitaNoDisponible => 'Esa visita ya no está disponible.';
 
   @override
+  String get opinionesResponder => 'Responder';
+
+  @override
+  String get opinionesRespuestaCampo => 'Tu respuesta';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publicar respuesta';
+
+  @override
+  String get opinionesRespuestaPublicada => 'Publicamos tu respuesta.';
+
+  @override
   String get cuentaPendientesCargando => 'Revisando lo que tienes pendiente…';
 
   @override
@@ -2930,6 +2916,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tecnicosSugerenciasCargando => 'Buscando sugerencias…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No hay sugerencias para ese texto.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Reintentar sugerencias';
+
+  @override
+  String get tecnicosOficiosCargando => 'Cargando los oficios…';
+
+  @override
+  String get tecnicosOficiosVacio => 'Todavía no hay oficios disponibles.';
+
+  @override
+  String get tecnicosSinTrabajos =>
+      'Todavía no hay fotos de trabajos terminados.';
+
+  @override
+  String get tecnicosTusOficios => 'Tus oficios';
+
+  @override
   String get tecnicosListadoTitulo => 'Expertos';
 
   @override
@@ -3664,11 +3672,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zonaAhoraNo => 'Ahora no';
 
   @override
-  String zonaFueraDeCobertura(String ciudad) {
-    return 'Por ahora solo atendemos $ciudad';
-  }
-
-  @override
   String get zonaCodigoPostalAviso => 'Código postal para avisarte';
 
   @override
@@ -3699,4 +3702,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioTuZonaCambiar => 'Cambiar zona';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'Tienes una solicitud nueva';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Revísala y cotiza antes de que venza.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'Recibiste una cotización';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Ábrela para compararla.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'Te eligieron para un trabajo';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo =>
+      'Revisa el día y la hora de la visita.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo =>
+      'Todavía no hay técnicos disponibles';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Tu solicitud sigue abierta. Revisa el detalle.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo =>
+      'Una solicitud que cotizaste venció';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo => 'El cliente no eligió a tiempo.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'Tienes un mensaje nuevo';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Ábrelo en Knock.';
+
+  @override
+  String get avisoVer => 'Ver';
+
+  @override
+  String get avisoPublico => 'Tienes un aviso nuevo';
+
+  @override
+  String get avisoCanalCotizaciones => 'Cotizaciones y solicitudes';
+
+  @override
+  String get avisoCanalMensajes => 'Mensajes';
+
+  @override
+  String get avisoCanalVisitas => 'Visitas y citas';
+
+  @override
+  String get avisoCanalSistema => 'Cuenta y seguridad';
+
+  @override
+  String get zonaSinColonias =>
+      'Aún no tenemos ese código postal. Revisa los 5 números.';
+
+  @override
+  String get zonaAtribucion =>
+      'Códigos postales y colonias: GeoNames (CC BY 4.0)';
+
+  @override
+  String get tecnicosSinZona => 'Aún no hay técnicos en tu zona';
+
+  @override
+  String get previaSinTecnicos => 'Aún no hay técnicos en tu zona';
 }

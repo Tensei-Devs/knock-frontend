@@ -1,0 +1,13 @@
+.qr {
+  display: block;
+  background: #fff;
+  padding: 0.5rem;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

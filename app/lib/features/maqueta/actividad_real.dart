@@ -49,13 +49,30 @@ Widget tarjetaReal(BuildContext context, Job j, {required bool principal}) {
       RM.comparar(j.id),
     ),
   };
-  final boton = BtnK(
-    texto,
-    () => context.push(ruta),
-    kind: principal && accion == act.AccionPrincipal.verYElegir
-        ? Bk.pri
-        : Bk.sec,
-    sm: true,
+  final boton = Consumer(
+    builder: (context, ref, _) => BtnK(
+      texto,
+      () async {
+        if (accion == act.AccionPrincipal.pedirDeNuevo) {
+          try {
+            final solicitud = await ref
+                .read(act.solicitudesRealesRepositoryProvider)
+                .obtener(j.id);
+            if (!context.mounted || ModalRoute.isCurrentOf(context) == false) {
+              return;
+            }
+            if (volverAPedir(context, ref, solicitud)) return;
+          } on Exception {
+            // El detalle muestra el error de carga.
+          }
+        }
+        if (context.mounted) unawaited(context.push(ruta));
+      },
+      kind: principal && accion == act.AccionPrincipal.verYElegir
+          ? Bk.pri
+          : Bk.sec,
+      sm: true,
+    ),
   );
   final visitaId = j.visitaId;
   final terminada =

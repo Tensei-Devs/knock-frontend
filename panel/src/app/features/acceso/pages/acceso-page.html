@@ -1,0 +1,96 @@
+<main class="public-page">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h1>{{ t.acceso.titulo }}</h1>
+      @if (!configured) {
+        <p role="alert">{{ t.app.sinConfigurar }}</p>
+      } @else {
+        <p class="step">{{ stepLabel() }}</p>
+        <div class="feedback" aria-live="polite">
+          @if (notice()) {
+            <p>{{ notice() }}</p>
+          }
+          @if (message()) {
+            <p class="error">{{ message() }}</p>
+          }
+          @if (attemptsLeft() !== null && step() === 'totp') {
+            <p>{{ t.acceso.intentos.replace('{n}', '' + attemptsLeft()) }}</p>
+          }
+          @if (busy()) {
+            <p>{{ t.acceso.enviando }}</p>
+          }
+        </div>
+
+        @switch (step()) {
+          @case ('celular') {
+            <form (submit)="sendSms($event)" novalidate>
+              <mat-form-field>
+                <mat-label>{{ t.acceso.celular }}</mat-label>
+                <input
+                  #field
+                  matInput
+                  type="tel"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  maxlength="10"
+                  [formControl]="phone"
+                  (input)="onlyDigits(phone)"
+                />
+                <mat-error>{{ t.acceso.celularInvalido }}</mat-error>
+              </mat-form-field>
+              <button mat-flat-button type="submit" [disabled]="busy() || wait.active()">
+                {{ t.acceso.enviarSms }}
+              </button>
+            </form>
+          }
+          @case ('codigoSms') {
+            <form (submit)="confirmSms($event)" novalidate>
+              <mat-form-field>
+                <mat-label>{{ t.acceso.codigoSms }}</mat-label>
+                <input
+                  #field
+                  matInput
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  [formControl]="sms"
+                  (input)="onlyDigits(sms)"
+                />
+                <mat-error>{{ t.acceso.codigoInvalido }}</mat-error>
+              </mat-form-field>
+              <button mat-flat-button type="submit" [disabled]="busy() || wait.active()">
+                {{ t.acceso.continuar }}
+              </button>
+            </form>
+          }
+          @case ('totp') {
+            <form (submit)="enter($event)" novalidate>
+              <mat-form-field>
+                <mat-label>{{ t.acceso.codigoTotp }}</mat-label>
+                <input
+                  #field
+                  matInput
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  [formControl]="totp"
+                  (input)="onlyDigits(totp)"
+                />
+                <mat-error>{{ t.acceso.codigoInvalido }}</mat-error>
+              </mat-form-field>
+              <button mat-flat-button type="submit" [disabled]="busy() || wait.active()">
+                {{ t.acceso.entrar }}
+              </button>
+            </form>
+          }
+        }
+        @if (canRetry()) {
+          <button mat-button type="button" [disabled]="busy() || wait.active()" (click)="retry()">
+            {{ t.acceso.reintentar }}
+          </button>
+        }
+        <div #captcha></div>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>
