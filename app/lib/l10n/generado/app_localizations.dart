@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Foto de un trabajo terminado'**
   String get tecnicoFotoEtiqueta;
 
+  /// No description provided for @tecnicoFotoDePerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del técnico'**
+  String get tecnicoFotoDePerfil;
+
   /// No description provided for @tecnicoVerMasFotos.
   ///
   /// In es, this message translates to:

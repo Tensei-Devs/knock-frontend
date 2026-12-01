@@ -620,12 +620,17 @@ class Av extends StatelessWidget {
     this.size = 52,
     this.verified = false,
     this.photo,
+    this.photoUrl,
   });
   final String ini;
   final Color color;
   final double size;
   final bool verified;
   final String? photo;
+
+  /// Foto remota (`https`). Va encima de las iniciales: si no carga, se ven
+  /// ellas.
+  final String? photoUrl;
   factory Av.prov(Prov p, {double size = 52, bool verified = true}) => Av(
     ini: p.ini,
     color: p.color,
@@ -667,6 +672,16 @@ class Av extends StatelessWidget {
                     ),
                   ),
           ),
+          if (photoUrl case final url? when photo == null)
+            ClipOval(
+              child: Image.network(
+                url,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
           if (verified)
             Positioned(
               right: -2,

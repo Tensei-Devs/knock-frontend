@@ -1,6 +1,6 @@
 # Tareas 036 — Técnico: perfil, horarios, disponibilidad, mapa y explorar (pantallas)
 
-> **Estado:** en curso desde el 2026-11-25. Parte 1, Explorar (KNOCK-90): en revisión. Parte 2, perfil público y horarios (KNOCK-57): horarios y edición del perfil propio conectados (C3, 27 nov); faltan oficios, foto y textos en el ARB. El backend 046 ya está en `sprint-05`.
+> **Estado:** en curso desde el 2026-11-25. Parte 1, Explorar (KNOCK-90): en revisión. Parte 2, perfil público y horarios (KNOCK-57): horarios y edición del perfil propio conectados (C3, 27 nov); faltan oficios y textos en el ARB; la foto entra con KNOCK-302 (2026-11-30). El backend 046 ya está en `sprint-05`.
 > **Responsable sugerido por omisión:** Erick Trejo Reséndiz.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Estado |
@@ -29,7 +29,7 @@
 | T-21 | Pantalla «Inicio (mapa)»: estados, textos es/en, 48 dp y semántica | §7 · CA-51 | T-02 y su repositorio | otras pantallas | en revisión (KNOCK-90): 422 y copia sin conexión en memoria (CA-15 y CA-16) |
 | T-22 | Pantalla «Perfil del técnico»: estados, textos es/en, 48 dp y semántica | §7 · CA-52 | T-02 y su repositorio | otras pantallas | en revisión (KNOCK-90): sin servicios o sin fotos hay «Reintentar» (CA-23, CA-24, CA-27, CA-29 y CA-52) |
 | T-23 | Pantalla «Explorar (Trabajos reales)»: estados, textos es/en, 48 dp y semántica | §7 · CA-53 | T-02 y su repositorio | otras pantallas | parcial: el bloque «Trabajos reales» de Explorar sale de `/explorar`; la pantalla propia con TEC-07 sigue pendiente |
-| T-24 | Pantalla «Mi perfil público»: estados, textos es/en, 48 dp y semántica | §7 · CA-54 | T-02 y su repositorio | otras pantallas | parcial (KNOCK-57): perfil propio, horarios y oficios conectados. Falta: foto (la subida de fotos aún no devuelve la dirección pública que pide `fotoUrl`), textos en el ARB y la prueba de 48 dp |
+| T-24 | Pantalla «Mi perfil público»: estados, textos es/en, 48 dp y semántica | §7 · CA-54 | T-02 y su repositorio | otras pantallas | parcial (KNOCK-57): perfil propio, horarios y oficios conectados. Foto (KNOCK-302, 2026-11-30): «Subir foto» la sube como `perfil` (backend 032), toma la `url` de la confirmación y la guarda con un `PUT tecnicos/me` de solo `fotoUrl`; tras el interruptor `SUBIDA_DE_FOTOS`; se ve en el perfil público. Falta: textos en el ARB y la prueba de 48 dp |
 | T-25 | Pantalla «Mi negocio»: estados, textos es/en, 48 dp y semántica | §7 · CA-55 | T-02 y su repositorio | otras pantallas | pendiente |
 | T-26 | Pantalla «Trabajo»: estados, textos es/en, 48 dp y semántica | §7 · CA-53, CA-56 | T-02 y su repositorio | otras pantallas | en revisión (KNOCK-57): cargando, falla, sin conexión y sin visitas con «Reintentar» (CA-56) |
 | T-27 | Pantalla «Mi reputación»: estados, textos es/en, 48 dp y semántica | §7 · CA-57 | T-02 y su repositorio | otras pantallas | pendiente |

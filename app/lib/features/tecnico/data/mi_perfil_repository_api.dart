@@ -60,5 +60,6 @@ MiPerfilTecnico miPerfilDesdeJson(Object? json) {
     descripcion: textoOpcional(m['descripcion']),
     anios: anios == null ? null : enteroObligatorio(anios),
     direccionTaller: textoOpcional(m['direccionTaller']),
+    fotoUrl: textoOpcional(m['fotoUrl']),
   );
 }
