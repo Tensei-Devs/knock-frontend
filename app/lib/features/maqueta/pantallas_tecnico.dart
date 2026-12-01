@@ -1,3 +1,6 @@
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/formateadores.dart';
+import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -210,6 +213,7 @@ Widget serviciosEditor(
               Expanded(
                 child: FieldK(
                   label: '',
+                  tipo: TipoCampo.monto,
                   c: svcs[i].p,
                   hint: '250',
                   keyboard: TextInputType.number,
@@ -573,6 +577,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
           ], gap: 8),
           FieldK(
             label: 'Código de 6 números',
+            tipo: TipoCampo.codigo,
             c: code,
             hint: '••••••',
             keyboard: TextInputType.number,
@@ -679,6 +684,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
         if (serverErr.isNotEmpty) NoteK('red', 'help', '**$serverErr**'),
         FieldK(
           label: 'Tu nombre completo',
+          tipo: TipoCampo.nombre,
           c: name,
           hint: 'Ej.: Ricardo Mendoza Pérez',
           err: E['name'],
@@ -687,6 +693,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
         if (!real)
           FieldK(
             label: 'Tu celular',
+            tipo: TipoCampo.celular,
             c: phone,
             hint: '771 555 0142',
             keyboard: TextInputType.number,
@@ -728,6 +735,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
             ),
             FieldK(
               label: 'Años de experiencia',
+              tipo: TipoCampo.entero,
               opt: true,
               c: years,
               hint: 'Ej.: 8',
@@ -2899,6 +2907,7 @@ Widget _composerT(
         Expanded(
           child: TextField(
             controller: ctl,
+            inputFormatters: formateadoresDeTexto(limiteMensajeChat),
             onSubmitted: (_) => onSend(),
             style: TextStyle(
               fontFamily: 'Nunito',

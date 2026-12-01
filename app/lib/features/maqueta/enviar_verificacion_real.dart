@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'dart:async';
 
 import 'package:app/core/config/aviso_de_privacidad.dart';
@@ -113,7 +115,13 @@ class _ConsentimientoState extends ConsumerState<_PasoConsentimiento> {
         enableIMEPersonalizedLearning: false,
         autofillHints: null,
         textCapitalization: TextCapitalization.characters,
+        maxLength: 18,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+          LengthLimitingTextInputFormatter(18),
+        ],
         decoration: InputDecoration(
+          counterText: '',
           labelText: textos.consentimientoCurp,
           errorText: estado.curpInvalida
               ? textos.verificacionCurpInvalida

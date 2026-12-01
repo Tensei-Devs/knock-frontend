@@ -2122,6 +2122,8 @@
   "direccionesNueva": "Nueva dirección",
   "direccionesEditarTitulo": "Editar dirección",
   "direccionesCalle": "Calle y número",
+  "direccionesColoniaCampo": "Colonia",
+  "direccionesColoniaAyuda": "Escribe tu colonia: sin ella no se puede guardar la dirección.",
   "direccionesReferencias": "Referencias (opcional)",
   "direccionesColonia": "Colonia: {colonia}",
   "@direccionesColonia": {
@@ -3065,11 +3067,11 @@
   "bloqueoChatSeccion": "Bloqueadas desde un chat",
   "bloqueoChatVacio": "No has bloqueado a nadie desde un chat.",
   "sugerenciaOficioBoton": "Sugerir oficio con mi foto",
-  "sugerenciaOficioAvisoTitulo": "¿Enviar tu foto a un servicio de Azure?",
-  "sugerenciaOficioAvisoTexto": "Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.",
+  "sugerenciaOficioAvisoTitulo": "¿Usar tu foto para sugerirte el oficio?",
+  "sugerenciaOficioAvisoTexto": "Para sugerirte un oficio, Knock enviará esta foto a un servicio de inteligencia artificial de Microsoft (Azure) que la analiza fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.",
   "sugerenciaOficioEnviar": "Enviar la foto",
   "sugerenciaOficioNoEnviar": "No enviar",
-  "sugerenciaOficioRotuloAzure": "Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.",
+  "sugerenciaOficioRotuloAzure": "Sugerencia automática a partir de tu foto, hecha con inteligencia artificial de Microsoft. Puede equivocarse; tú eliges.",
   "sugerenciaOficioRotuloReglas": "Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.",
   "sugerenciaOficioSinSugerencia": "No estamos seguros. Elige el oficio que mejor describa tu problema.",
   "sugerenciaOficioFotoNoUsable": "No pudimos usar esa foto. Prueba con otra o elige el oficio.",
@@ -3413,5 +3415,20 @@
   "previaSinTecnicos": "Aún no hay técnicos en tu zona",
   "@previaSinTecnicos": {
     "description": "Previa sin sesión: estado vacío del panel."
-  }
+  },
+  "validacionObligatorio": "Este dato es obligatorio. Escríbelo para continuar.",
+  "validacionLimite": "Máximo {max} caracteres. Acorta el texto.",
+  "@validacionLimite": {"placeholders": {"max": {"type": "int"}}},
+  "validacionLimiteAlcanzado": "Llegaste al máximo de {max} caracteres.",
+  "@validacionLimiteAlcanzado": {"placeholders": {"max": {"type": "int"}}},
+  "validacionSoloNumeros": "Escribe solo números, sin letras ni símbolos.",
+  "validacionCelular": "Escribe los 10 números de tu celular, sin espacios ni letras.",
+  "validacionCodigo": "Escribe los 6 números del código.",
+  "validacionCodigoPostal": "Escribe los 5 números de tu código postal.",
+  "validacionCorreo": "Escribe un correo válido, como nombre@correo.com.",
+  "validacionNombre": "Usa solo letras, espacios, apóstrofo, guion o punto.",
+  "validacionMonto": "Escribe un monto mayor a cero, solo números.",
+  "validacionHora": "Escribe la hora como 09:30 (de 00:00 a 23:59).",
+  "validacionCaracteres": "Quita los caracteres especiales que no se pueden usar.",
+  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar."
 }

@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/config/aviso_de_privacidad.dart';
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/router/rutas.dart';
@@ -10,7 +11,6 @@ import 'package:app/core/tema/tokens.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,10 +74,7 @@ class _CelularScreenState extends ConsumerState<CelularScreen> {
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.telephoneNumberNational],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(digitosDeCelular),
-          ],
+          inputFormatters: TipoCampo.celular.formateadores(),
           style: tema.textTheme.titleMedium?.copyWith(letterSpacing: 1.2),
           decoration: decoracionDeEntrada(
             etiqueta: textos.entradaCelularEtiqueta,

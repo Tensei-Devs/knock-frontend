@@ -19,12 +19,35 @@
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.comun.desde }}</mat-label>
-    <input matInput type="date" formControlName="desde" />
+    <input
+      matInput
+      type="date"
+      formControlName="desde"
+      min="2020-01-01"
+      max="2100-12-31"
+      [attr.aria-invalid]="form.invalid"
+      [attr.aria-describedby]="form.invalid ? 'filtros-error' : null"
+    />
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.comun.hasta }}</mat-label>
-    <input matInput type="date" formControlName="hasta" />
+    <input
+      matInput
+      type="date"
+      formControlName="hasta"
+      min="2020-01-01"
+      max="2100-12-31"
+      [attr.aria-invalid]="form.invalid"
+      [attr.aria-describedby]="form.invalid ? 'filtros-error' : null"
+    />
   </mat-form-field>
-  <button mat-stroked-button type="submit">{{ t.comun.filtrar }}</button>
+  <button mat-stroked-button type="submit" [disabled]="form.invalid">
+    {{ t.comun.filtrar }}
+  </button>
+  <div aria-live="polite">
+    @if (form.invalid) {
+      <p class="error" id="filtros-error">{{ error() }} {{ t.comun.corrigeFiltros }}</p>
+    }
+  </div>
 </form>
 <p>{{ t.revision.ultimosDias }}</p>

@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/features/actividad/domain/validacion_solicitud.dart';
 import 'package:app/features/actividad/presentation/solicitud_controller.dart';
 import 'package:app/features/actividad/presentation/widgets/selector_fotos.dart';
@@ -56,6 +57,10 @@ class _PasoDescripcionFotosState extends ConsumerState<PasoDescripcionFotos> {
         const SizedBox(height: 12),
         TextField(
           controller: _texto,
+          inputFormatters: formateadoresDeTexto(
+            maximoDescripcion,
+            multilinea: true,
+          ),
           minLines: 3,
           maxLines: 6,
           textCapitalization: TextCapitalization.sentences,
