@@ -1,6 +1,7 @@
 @if (session(); as current) {
   <mat-toolbar>
-    <span>{{ t.app.titulo }}</span>
+    <span class="brand" aria-hidden="true"></span>
+    <span class="title">{{ t.app.titulo }}</span>
     <span class="spacer"></span>
     <span class="name">{{ current.name }}</span>
     <button mat-button type="button" (click)="logout()">{{ t.panel.salir }}</button>
