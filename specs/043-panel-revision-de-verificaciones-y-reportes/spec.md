@@ -118,7 +118,21 @@ Puertas de CI: lint, tipos, pruebas, build y E2E de humo del panel, `sdd_lint --
 - Sin dudas abiertas: todas las decisiones quedaron resueltas en el cierre del 2026-11-13.
 - Dependencias: el panel con doble factor y los permisos `verification:review` y `reports:resolve` (spec 023 y backend 033).
 
+## Nota de enmienda (2026-11-30, ver las fotos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (ver las fotos)» de la sección Aprobación, y depende de la enmienda del mismo día de la spec 053 del backend (VER-06), también sin firma y con su PR sin fusionar. La aprobación original se conserva.
+- **Motivo (KNOCK-86, HU-067):** el panel no podía mostrar las fotos porque el enlace de VER-04 entregaba el archivo cifrado. El backend 053 (enmienda 2026-11-30) ahora descifra en el servidor con la ruta `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` y VER-04 entrega, por foto, una ruta firmada de 5 minutos.
+- **Contrato:** se vendoriza la ruta nueva y se regenera el cliente TypeScript (spec 006). El resto de `contracts/openapi.v1.json` no se toca: lo trae el PR automático del contrato.
+- **CA-05 (se lee así):** al abrir una verificación el panel conserva de cada foto solo el tipo, el vencimiento y el pase (`vence` y `firma` de la ruta); la ruta firmada no se guarda.
+- **CA-24 (se lee así):** además de lo que ya dice, la foto vive solo en memoria como imagen del documento: no se guarda en almacenamiento, no se escribe en consola ni en reportes de errores, y se descarta al ocultarla, al decidir, al vencer su enlace y al salir de la pantalla.
+- **CA-27:** Dada una verificación abierta, cuando la persona pulsa «Ver foto», entonces el panel pide esa foto con su pase, la muestra con texto alternativo y nada la pide antes; «Ocultar foto» la quita. · Verificación: prueba de componente y del servicio.
+- **CA-28:** Dada una foto abierta, cuando vence su enlace, entonces el panel la oculta sola y avisa que hay que abrir la verificación de nuevo. · Verificación: prueba de componente.
+- **CA-29:** Dadas las respuestas 403 `photo_link_invalid`, 404 `photo_not_found` y 410 `photo_link_expired` o `photos_destroyed` de `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}`, cuando el panel las recibe, entonces muestra el mensaje del catálogo de traducciones y ninguna imagen; en 429 respeta `Retry-After` y no reintenta solo. · Verificación: prueba de componente por código.
+- **Pantalla:** cada foto tiene su botón «Ver foto» (una petición, una auditoría de quién la vio) y avisa que cada foto abierta queda registrada con el nombre de quien la abre.
+- **Riesgos y dudas abiertas:** (1) La imagen se guarda en memoria como dirección `data:` porque la política de contenido del panel solo permite imágenes `self` y `data:`; usar `blob:` pediría cambiar el encabezado (decisión de José). (2) El contrato declara el cuerpo de la imagen como texto y el cliente generado lo tipa `string`: el servicio lo trata como `Blob` con una conversión explícita; corregir el tipo es del backend. (3) Quien tiene la pantalla abierta puede capturarla: el control es el registro del servidor. (4) El panel pide la foto con `Accept: image/jpeg` aunque el servidor responda PNG: el servidor no negocia el contenido.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-30 (ver las fotos) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

@@ -24,10 +24,12 @@ export interface QueueFilters {
 
 export const NO_FILTERS: QueueFilters = { clase: '', estado: '', desde: '', hasta: '' };
 
-/** Foto de una verificación sin su enlace firmado (ver `VerificacionesService.open`). */
+/** Foto de una verificación: tipo, vencimiento y el pase (vencimiento y firma) para pedirla; la ruta firmada no se conserva. */
 export interface PhotoSummary {
   readonly tipo: string;
   readonly venceEn: string;
+  readonly vence: number;
+  readonly firma: string;
 }
 
 export interface VerificationSummary {

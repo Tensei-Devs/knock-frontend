@@ -23,6 +23,8 @@ const SUMMARY = {
   estado: 'en_revision',
   enviadaEn: '2026-11-29T10:00:00Z',
 };
+const PHOTO_URL = `/api/v1/admin/verificaciones/${ID}/fotos/selfie?vence=1764497100&firma=AB12CD`;
+const PHOTO = { tipo: 'selfie', venceEn: '2026-11-30T10:05:00Z', vence: 1764497100, firma: 'AB12CD' };
 const REPORT = {
   id: ID,
   motivo: 'Motivo de prueba',
@@ -71,22 +73,32 @@ describe('servicios de la revisión sobre el cliente generado', () => {
     expect(await listing).toEqual({ items: [SUMMARY], nextCursor: null });
   });
 
-  it('CA_043_05 al abrir una verificación descarta los enlaces firmados y lo no declarado', async () => {
+  it('CA_043_05 al abrir una verificación solo conserva el tipo, el vencimiento y el pase de cada foto', async () => {
     const opening = verifications.open(ID);
     http()
       .expectOne(`${VERIFICATIONS}/${ID}`)
       .flush({
         ...SUMMARY,
         nombre: 'Persona',
-        fotos: [{ tipo: 'selfie', url: 'https://blob.invalid/firma', venceEn: '2026-11-30T10:05:00Z' }],
+        fotos: [{ tipo: 'selfie', url: PHOTO_URL, venceEn: '2026-11-30T10:05:00Z' }],
       });
 
     const view = await opening;
-    expect(view).toEqual({
-      ...SUMMARY,
-      fotos: [{ tipo: 'selfie', venceEn: '2026-11-30T10:05:00Z' }],
-    });
-    expect(JSON.stringify(view)).not.toContain('blob.invalid');
+    expect(view).toEqual({ ...SUMMARY, fotos: [PHOTO] });
+    expect(JSON.stringify(view)).not.toContain('/api/v1');
+  });
+
+  it('CA_043_27 pide la foto con su pase y la entrega como imagen en memoria, sin otro dato', async () => {
+    const reading = verifications.photo(ID, PHOTO);
+    const request = http().expectOne((r) => r.url === `${VERIFICATIONS}/${ID}/fotos/selfie`);
+    expect(request.request.params.get('vence')).toBe('1764497100');
+    expect(request.request.params.get('firma')).toBe('AB12CD');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer token-de-prueba');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob([new Uint8Array([0xff, 0xd8, 0xff, 1])], { type: 'image/jpeg' }));
+
+    const photo = await reading;
+    expect(photo.startsWith('data:image/jpeg;base64,')).toBe(true);
   });
 
   it('CA_043_09 la decisión manda decisión y motivo y devuelve el resultado del contrato', async () => {
