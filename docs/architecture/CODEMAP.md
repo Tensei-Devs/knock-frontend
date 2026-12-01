@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-01T04:59:34Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T06:35:35Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -43,7 +43,7 @@
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 11 | 8 | 26 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 21 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 28 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -1141,14 +1141,14 @@
 **models**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
-  - `isValidReason()`:49
+  - `isValidReason()`:51
 
 **pages**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
   - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
-  - `ngOnDestroy()`:48, `load()`:53, `decide()`:60
+  - `ngOnDestroy()`:56, `load()`:63, `photoLabel()`:70, `show()`:74, `hide()`:91, `decide()`:103
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
   - `ngOnDestroy()`:52, `apply()`:56
 
@@ -1159,7 +1159,7 @@
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
   - `report()`:10, `list()`:20, `decide()`:29
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
-  - `summary()`:10, `list()`:20, `open()`:33, `decide()`:43
+  - `summary()`:11, `ticketOf()`:17, `readBlobError()`:23, `readAsDataUrl()`:39, `list()`:53, `open()`:66, `photo()`:80, `decide()`:96
 
 ### router
 

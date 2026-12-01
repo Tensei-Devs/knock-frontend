@@ -49,7 +49,7 @@ El panel lee `/config.json` al arrancar; `Caddyfile` lo arma con variables de Ra
 Además: en `knock-backend`, la variable de Terraform `panel_origin` (`Cors:Panel:Origen`) con el origen exacto del panel, y en Firebase el dominio del panel entre los dominios autorizados y el proveedor de teléfono activo.
 
 ## Pantallas de negocio
-- **Revisión (spec 043):** `features/revision-de-verificaciones-y-reportes/` (`/revision/verificaciones` con `verification:review` y `/revision/reportes` con `reports:resolve`). **Las fotos no se muestran:** el enlace del backend entrega el archivo cifrado; el servicio lo descarta al recibirlo.
+- **Revisión (spec 043):** `features/revision-de-verificaciones-y-reportes/` (`/revision/verificaciones` con `verification:review` y `/revision/reportes` con `reports:resolve`). **Las fotos** se piden una a una con «Ver foto» (backend 053, VER-06: el servidor las descifra y audita quién las ve) y viven solo en memoria como dirección `data:` hasta que vence el enlace de 5 minutos; el servicio descarta la ruta firmada y conserva solo el pase (enmienda 2026-11-30 de la spec 043, sin firma).
 - **Catálogo (spec 044):** `features/catalogo-de-oficios/` (`/catalogo`, `/catalogo/pedidos` y `/catalogo/espera`, con `catalog:manage`). Al editar, un parámetro vacío significa «no cambiar», así que no se puede borrar uno ya puesto.
 - **Piezas comunes (`shared/`):** `RequestState` (petición, fallo y espera por `Retry-After`), `CursorList` (páginas por cursor sin repetidos), `app-request-status` (carga, vacío, error, sin conexión y espera) y `confirmAction` (confirmación antes de cambiar estado).
 

@@ -106,8 +106,11 @@ export const EN: Catalog = {
     ultimosDias: 'Without dates the last 30 days are shown.',
     fotos: 'Photos',
     sinFotos: 'No photos.',
-    fotosNoDisponibles:
-      'Photos cannot be shown yet: the server link returns the encrypted file.',
+    fotosRegistradas:
+      'Every photo you open is recorded under your name. It is shown only here and hidden when the link expires.',
+    verFoto: 'View photo',
+    ocultarFoto: 'Hide photo',
+    fotoDe: '{tipo} photo of the verification',
     venceEnlace: 'The link expires',
     decision: 'Decision',
     motivo: 'Reason (8 to 300 characters)',
@@ -125,6 +128,9 @@ export const EN: Catalog = {
     errores: {
       noExisteVerificacion: 'This verification no longer exists.',
       fotosDestruidas: 'The photos of this verification have already been destroyed.',
+      enlaceFotoVencido: 'The photo link has expired. Open the verification again.',
+      enlaceFotoInvalido: 'The photo link is not valid. Open the verification again.',
+      fotoNoExiste: 'This photo no longer exists.',
       yaDecidida: 'This verification already has a decision or is not under review.',
       telefonoRegistrado: 'The new number is already registered to another account.',
       noExisteReporte: 'This report no longer exists.',
@@ -133,6 +139,9 @@ export const EN: Catalog = {
     valores: {
       identidad: 'Identity',
       recuperacion: 'Access recovery',
+      ine_frente: 'ID (front)',
+      ine_reverso: 'ID (back)',
+      selfie: 'Selfie',
       sin_verificar: 'Not verified',
       en_captura: 'Being captured',
       en_revision: 'Under review',

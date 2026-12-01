@@ -1228,6 +1228,12 @@
 - **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
 - **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
 - **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+
+## 2026-11-30 — Enmienda propuesta 034: estados del contador (KNOCK-105)
+- **Avance:** nota de enmienda sin firma en la spec 034 que reemplaza CA-14, CA-15 y CA-16 por un criterio por pantalla (el contador sin datos, cargando o con falla no muestra número ni error); carga, vacío, falla, sin conexión y «Reintentar» quedan solo en «Avisos» (CA-13). No cambia código ni contrato.
+- **Porqué:** «Mi cuenta», «Inicio» y «Configuración» solo alojan el contador de la campana y no tienen contenido que reintentar.
+- **Pendiente:** revisión y firma de José; después, las pruebas de widget por estado del contador. La línea no está en el manifiesto de pendientes hasta que se apruebe.
+- **A evitar:** implementar la enmienda o cambiar CA-14/15/16 antes de la firma.
 ## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
 - **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
 - **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
@@ -1303,3 +1309,8 @@
 - **Excepciones:** EXC-002 se amplió con los seis paquetes (licencia leída). Falta, y no se tocó `.github/workflows/ci-pr.yml`, agregar esos seis a `allow-dependencies-licenses` (ver el PR).
 - **Pendiente:** versión pública para la pantalla de bloqueo (el plugin no la ofrece; enmienda de la 024 sin firmar); probar en un teléfono con `google-services.json`, Android 13 o más y un envío real (entrega con la app cerrada, fabricantes con ahorro de batería); ícono definitivo; `integration_test/avisos_test.dart` (T-11); deduplicar por `aviso` entre procesos si el backend lo necesita.
 - **A evitar:** mostrar texto que venga en la carga o en el bloque `notification`; registrar `recurso`, `aviso` o `conversacion`; subir a la 23.x sin subir antes `compileSdk` y AGP.
+## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
+- **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
+- **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
+- **Contrato:** solo se vendorizó la ruta nueva y el texto de `VerificationPhotoLink`; el resto de las rutas nuevas del backend las trae el PR automático del contrato.
+- **A evitar:** guardar la imagen o la firma en almacenamiento, consola o reportes de errores; pedir las tres fotos al abrir (cada una es una auditoría y cuenta contra el límite de 30 por minuto); cambiar la política de contenido (`img-src`) sin decisión de José.

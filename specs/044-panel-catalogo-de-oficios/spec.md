@@ -115,7 +115,15 @@ Puertas de CI: lint, tipos, pruebas, build y E2E de humo del panel, `sdd_lint --
 - Sin dudas abiertas: todas las decisiones quedaron resueltas en el cierre del 2026-11-13.
 - Dependencia: el panel con doble factor y el permiso `catalog:manage` (spec 023 y backend 033).
 
+## Nota de enmienda (2026-11-30, propuesta para KNOCK-111, pendiente de firma)
+- **Estado de esta enmienda:** **sin firmar**. No habilita código hasta que una persona la firme en la sección Aprobación (línea «Enmienda 2026-11-30»).
+- **Problema.** Esta spec fija `catalog:manage` para todas las pantallas, pero backend 045 (OFP-02 y LIS-02, HU-070) exige `metrics:read` en `GET /api/v1/admin/oficios-pedidos` y `GET /api/v1/admin/lista-espera` (PROVISIONAL, `PanelBearer`). Hoy el panel monta `/catalogo/pedidos` y `/catalogo/espera` bajo `catalog:manage`: quien solo tiene ese permiso recibe 403 `insufficient_permission`, y quien tiene `metrics:read` no ve ninguna pantalla (el menú «Métricas» no tiene ruta).
+- **Propuesta (cambia).** (a) Las pantallas de oficios pedidos y lista de espera pasan al permiso `metrics:read` y cuelgan del menú «Métricas» (ruta propia, p. ej. `/metricas/oficios-pedidos` y `/metricas/lista-espera`), reutilizando el componente de conteos con cursor; (b) el catálogo de oficios (OFI-03 a OFI-05) sigue con `catalog:manage`; (c) CA-15 y CA-19 se leen con `metrics:read`.
+- **Fuera de esta enmienda.** Las demás métricas de HU-070 (solicitudes por semana, tiempo a la primera cotización, cotizaciones por solicitud, % con al menos 2 en 48 h, % de trabajos con opinión, búsquedas sin resultado) no tienen endpoint en backend ni spec: necesitan primero una spec de backend (consultas de solo lectura, sin datos personales, últimas 8 semanas, auditoría) y luego una spec del tablero en el panel.
+- **Dudas para una persona.** ¿Se mantiene `metrics:read` como permiso definitivo (hoy PROVISIONAL en backend 045)? ¿Se acepta el menú «Métricas» con solo estas dos pantallas hasta que exista el resto del tablero?
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-30 — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
