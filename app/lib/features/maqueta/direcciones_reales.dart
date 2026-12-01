@@ -115,12 +115,16 @@ class DireccionesReales extends ConsumerWidget {
 /// «¿Dónde?» del paso 3 de «Pedir cotización»: elegir o agregar (DIR-01 y
 /// DIR-02).
 class DireccionAlPedirReal extends ConsumerWidget {
-  const DireccionAlPedirReal({super.key});
+  const DireccionAlPedirReal({super.key, this.exigirEleccion = false});
+
+  final bool exigirEleccion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final elegida = ref.watch(direccionParaPedirProvider);
+    final elegida = exigirEleccion
+        ? ref.watch(direccionParaSolicitudProvider(true))
+        : ref.watch(direccionParaPedirProvider);
     // Domicilio exacto: ventana segura (spec 048, §7).
     return PantallaSensible(
       child: _estados(
