@@ -21,6 +21,7 @@
   "tecnicoFotos": "Photos of their work",
   "tecnicoSinFotos": "No work photos yet.",
   "tecnicoFotoEtiqueta": "Photo of a finished job",
+  "tecnicoFotoDePerfil": "Technician's photo",
   "tecnicoVerMasFotos": "See more photos",
   "citaExistente": "Existing appointment",
   "visitaRecuperacionFallida": "We couldn't retrieve the visit. Check your activity.",

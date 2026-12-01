@@ -332,4 +332,31 @@ void main() {
       leerArb('en').keys.where((k) => k.startsWith('tecnico')).toSet(),
     );
   });
+
+  testWidgets('KNOCK-302 la foto que subió el técnico se ve en su perfil '
+      'público', (tester) async {
+    final semantica = tester.ensureSemantics();
+    final api = ApiFalsa(
+      (p) => p.ruta == 'tecnicos/t-1'
+          ? jsonOk({..._perfil, 'fotoUrl': 'https://cdn.knock.test/p/t1.webp'})
+          : _bien(p),
+    );
+    await _montar(tester, api);
+
+    expect(find.bySemanticsLabel(RegExp('Foto del técnico')), findsOneWidget);
+    final imagen = tester.widget<Image>(find.byType(Image).first);
+    expect(
+      (imagen.image as NetworkImage).url,
+      'https://cdn.knock.test/p/t1.webp',
+    );
+    semantica.dispose();
+  });
+
+  testWidgets('KNOCK-302 sin foto no se dibuja ninguna', (tester) async {
+    final semantica = tester.ensureSemantics();
+    await _montar(tester, ApiFalsa(_bien), conSesionIniciada: false);
+
+    expect(find.bySemanticsLabel(RegExp('Foto del técnico')), findsNothing);
+    semantica.dispose();
+  });
 }
