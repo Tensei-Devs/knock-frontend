@@ -245,5 +245,5 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - [x] Enmienda 2026-11-27 (permiso de fotos) — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-27 (responder reprogramación) — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-27 (técnico ausente) — nombre: Julián Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-12-01 (pines de la agenda) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (pines de la agenda) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

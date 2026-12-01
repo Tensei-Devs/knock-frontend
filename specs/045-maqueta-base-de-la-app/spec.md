@@ -172,5 +172,5 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (cobertura nacional sin datos fijos) — nombre: Julián Hernández fecha: 2026-11-30
-- [ ] Enmienda 2026-12-01 (modo real sin simulación) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (modo real sin simulación) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

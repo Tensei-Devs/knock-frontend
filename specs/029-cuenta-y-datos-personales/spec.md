@@ -178,5 +178,5 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (cambio de número sin selfie) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (cambio de número sin selfie) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
