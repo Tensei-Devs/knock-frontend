@@ -104,8 +104,11 @@ export const ES = {
     ultimosDias: 'Sin fechas se muestran los últimos 30 días.',
     fotos: 'Fotos',
     sinFotos: 'Sin fotos.',
-    fotosNoDisponibles:
-      'Las fotos todavía no se pueden mostrar: el enlace del servidor entrega el archivo cifrado.',
+    fotosRegistradas:
+      'Cada foto que abres queda registrada con tu nombre. Se muestra solo aquí y se oculta cuando vence el enlace.',
+    verFoto: 'Ver foto',
+    ocultarFoto: 'Ocultar foto',
+    fotoDe: 'Foto {tipo} de la verificación',
     venceEnlace: 'El enlace vence',
     decision: 'Decisión',
     motivo: 'Motivo (de 8 a 300 caracteres)',
@@ -123,6 +126,9 @@ export const ES = {
     errores: {
       noExisteVerificacion: 'Esta verificación ya no existe.',
       fotosDestruidas: 'Las fotos de esta verificación ya se destruyeron.',
+      enlaceFotoVencido: 'El enlace de la foto venció. Abre la verificación de nuevo.',
+      enlaceFotoInvalido: 'El enlace de la foto no es válido. Abre la verificación de nuevo.',
+      fotoNoExiste: 'Esta foto ya no existe.',
       yaDecidida: 'Esta verificación ya tiene una decisión o no está en revisión.',
       telefonoRegistrado: 'El número nuevo ya está registrado en otra cuenta.',
       noExisteReporte: 'Este reporte ya no existe.',
@@ -131,6 +137,9 @@ export const ES = {
     valores: {
       identidad: 'Identidad',
       recuperacion: 'Recuperación de acceso',
+      ine_frente: 'INE (frente)',
+      ine_reverso: 'INE (reverso)',
+      selfie: 'Selfie',
       sin_verificar: 'Sin verificar',
       en_captura: 'En captura',
       en_revision: 'En revisión',
