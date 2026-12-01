@@ -2,6 +2,7 @@
 // repetidos).
 import 'package:app/core/notificaciones/avisos_provider.dart';
 import 'package:app/core/notificaciones/carga_aviso.dart';
+import 'package:app/core/notificaciones/notificaciones_locales.dart';
 import 'package:app/core/notificaciones/presentador_avisos.dart';
 import 'package:app/core/preferencias/almacen_avisos.dart';
 import 'package:app/core/router/rutas.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../soporte/avisos.dart';
 import '../../soporte/montar_app.dart';
 import '../../soporte/montar_avisos.dart';
+import '../../soporte/notificaciones_locales_falsas.dart';
 
 final _es = lookupAppLocalizations(const Locale('es'));
 final _solicitud = 'b' * 24;
@@ -119,6 +121,21 @@ void main() {
         expect(app.solicitudes.comparadas, isEmpty);
       });
     }
+  });
+
+  testWidgets('CA_024_E03 al cerrar la sesión se quitan las notificaciones '
+      'del sistema', (tester) async {
+    final locales = NotificacionesLocalesFalsas();
+    final app = await montarConAvisos(
+      tester,
+      extra: [notificacionesLocalesProvider.overrideWithValue(locales)],
+    );
+    expect(locales.canceladas, 0);
+
+    app.contenedor.read(sesionIniciadaProvider.notifier).cerrar();
+    await tester.pumpAndSettle();
+
+    expect(locales.canceladas, 1);
   });
 
   group('R-08 un aviso repetido se muestra una vez', () {

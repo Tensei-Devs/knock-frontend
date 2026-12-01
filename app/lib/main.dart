@@ -35,6 +35,11 @@ Future<void> arrancar({
   WidgetsFlutterBinding.ensureInitialized();
   final almacen = await crearAlmacenDeArranque();
   final firebaseListo = await iniciarFirebase();
+  // Con el interruptor encendido: notificaciones del sistema y manejador de
+  // segundo plano (spec 024, T-10). Apagado no se toca nada.
+  final locales = notificacionesPushDeCompilacion && firebaseListo
+      ? await prepararNotificacionesDelSistema()
+      : null;
   final almacenSeguro = AlmacenSeguroFlutterSecureStorage();
   final tokens = await leerTokensGuardados(AlmacenSesion(almacenSeguro));
   runApp(
@@ -48,6 +53,7 @@ Future<void> arrancar({
         ...overridesDeNotificaciones(
           pushActivo: notificacionesPushDeCompilacion,
           firebaseListo: firebaseListo,
+          locales: locales,
         ),
         ...overrides,
       ],

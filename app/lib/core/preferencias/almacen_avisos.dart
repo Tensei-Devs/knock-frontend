@@ -51,3 +51,15 @@ mixin AvisosEnMemoria implements AlmacenAvisos {
   Future<void> guardarAviso(TipoAviso tipo, {required bool recibir}) async =>
       _avisos[tipo] = recibir;
 }
+
+/// Lee de disco, sin la copia en memoria, qué tipos de aviso recibe la persona.
+///
+/// Para el aislado de segundo plano de Firebase (spec 024, T-10), que no
+/// comparte memoria con la app y debe ver lo último que se guardó. Sin valor
+/// guardado se recibe (spec 012, R-05); [TipoAviso.sistema] siempre.
+Future<bool Function(TipoAviso tipo)> leerRecepcionDeAvisosActual() async {
+  final preferencias = await SharedPreferences.getInstance();
+  await preferencias.reload();
+  return (TipoAviso tipo) =>
+      !tipo.seElige || preferencias.get(claveDeAviso(tipo)) != false;
+}

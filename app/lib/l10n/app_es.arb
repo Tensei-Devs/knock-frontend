@@ -3377,6 +3377,26 @@
   "@avisoVer": {
     "description": "Aviso de la cadena de solicitudes (spec 024)"
   },
+  "avisoPublico": "Tienes un aviso nuevo",
+  "@avisoPublico": {
+    "description": "Versión pública de la notificación, para la pantalla de bloqueo (spec 024, §7)"
+  },
+  "avisoCanalCotizaciones": "Cotizaciones y solicitudes",
+  "@avisoCanalCotizaciones": {
+    "description": "Nombre del canal de notificaciones de Android (spec 024, §7)"
+  },
+  "avisoCanalMensajes": "Mensajes",
+  "@avisoCanalMensajes": {
+    "description": "Nombre del canal de notificaciones de Android (spec 024, §7)"
+  },
+  "avisoCanalVisitas": "Visitas y citas",
+  "@avisoCanalVisitas": {
+    "description": "Nombre del canal de notificaciones de Android (spec 024, §7)"
+  },
+  "avisoCanalSistema": "Cuenta y seguridad",
+  "@avisoCanalSistema": {
+    "description": "Nombre del canal de notificaciones de Android (spec 024, §7)"
+  },
   "zonaSinColonias": "Aún no tenemos ese código postal. Revisa los 5 números.",
   "@zonaSinColonias": {
     "description": "Zona: el código postal escrito no tiene colonias."

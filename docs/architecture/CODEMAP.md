@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-11-30T23:40:27Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T04:59:34Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -33,13 +33,13 @@
 | `maqueta` | - | 76 | 365 | 666 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
-| `notificaciones` | -, core, data | 19 | 32 | 52 |
+| `notificaciones` | -, core, data | 23 | 37 | 69 |
 | `oficios` | -, data, domain, presentation | 15 | 23 | 20 |
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
 | `panel` | -, shared | 9 | 8 | 11 |
 | `permisos` | core | 2 | 4 | 4 |
 | `plataforma` | core | 4 | 9 | 7 |
-| `preferencias` | core | 7 | 16 | 32 |
+| `preferencias` | core | 7 | 16 | 33 |
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 11 | 8 | 26 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
@@ -624,7 +624,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:6485, `isSupported()`:6490, `shouldReload()`:6494, `lookupAppLocalizations()`:6497
+  - `of()`:70, `load()`:6515, `isSupported()`:6520, `shouldReload()`:6524, `lookupAppLocalizations()`:6527
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:105, `citaTope()`:110, `solicitudVenceEnHoras()`:166, `solicitudVenceEl()`:177, `busquedaContador()`:197, `busquedaBuscamos()`:214, `busquedaSinResultadosOficio()`:231, `busquedaTotal()`:252, `busquedaEspera()`:270, `busquedaCalificacion()`:275, `busquedaDistancia()`:280, `busquedaVerificado()`:285, `entradaAceptoAviso()`:556, `entradaCodigoEnviadoA()`:619, `entradaReenviarEn()`:633, `solicitudPasoDeTotal()`:736, `solicitudFotos()`:769, `solicitudFotoEtiqueta()`:787 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -871,12 +871,13 @@
 **-**
 
 - `app/lib/features/notificaciones/notificaciones_providers.dart` — —
-  - `registroDispositivosReal()`:21, `overridesDeNotificaciones()`:36
+  - `registroDispositivosReal()`:26, `overridesDeNotificaciones()`:43, `prepararNotificacionesDelSistema()`:73
 - `app/lib/features/notificaciones/refresco_de_listas.dart` — —
   - `refrescarPorAviso()`:20
 
 **core**
 
+- `app/lib/core/notificaciones/aviso_en_segundo_plano.dart` — enum `ResultadoSegundoPlano`
 - `app/lib/core/notificaciones/avisos_provider.dart` — class `PreferenciasAvisos`, class `AvisosNotifier`, class `ConversacionAbiertaNotifier`
   - `recibe()`:28, `build()`:33, `elegir()`:42, `build()`:67, `abrir()`:69, `cerrar()`:72
 - `app/lib/core/notificaciones/carga_aviso.dart` — class `IdRecurso`, class `CargaAviso`
@@ -890,7 +891,9 @@
 - `app/lib/core/notificaciones/evento_aviso.dart` — enum `EventoAviso`
   - `ruta()`:30
 - `app/lib/core/notificaciones/navegacion_notificaciones.dart` — —
-  - `abrirPantallaDesdeNotificaciones()`:25, `contexto()`:26, `abrir()`:28, `mostrar()`:45
+  - `abrirPantallaDesdeNotificaciones()`:26, `contexto()`:27, `abrir()`:29, `mostrar()`:46
+- `app/lib/core/notificaciones/notificaciones_locales.dart` — class `NotificacionLocal`, class `NotificacionesLocales`, class `NotificacionesLocalesNoDisponibles`
+  - `toString()`:47, `mostrar()`:74, `cancelarTodas()`:77, `toqueInicial()`:83, `idDeCanal()`:91, `nombreDeCanal()`:94, `armarNotificacionLocal()`:106
 - `app/lib/core/notificaciones/permiso_notificaciones.dart` — class `PermisoDeNotificaciones`, class `_PermisoDeNotificacionesState`
   - `initState()`:28, `build()`:55
 - `app/lib/core/notificaciones/presentador_avisos.dart` — enum `DecisionAviso`, class `PresentadorAvisos`
@@ -907,10 +910,14 @@
 
 **data**
 
+- `app/lib/features/notificaciones/data/notificaciones_locales_plugin.dart` — class `NotificacionesLocalesPlugin`
+  - `detallesAndroidDe()`:12, `idDeEtiqueta()`:28, `iniciar()`:49, `mostrar()`:60, `cancelarTodas()`:86, `toqueInicial()`:95, `leerPayloadDeToque()`:106
 - `app/lib/features/notificaciones/data/registro_dispositivos_api.dart` — class `RegistroDispositivosApi`
   - `registrar()`:30, `desregistrar()`:52
+- `app/lib/features/notificaciones/data/segundo_plano_fcm.dart` — —
+  - `textosDelTelefono()`:14, `manejarMensajeEnSegundoPlano()`:30
 - `app/lib/features/notificaciones/data/servicio_notificaciones_fcm.dart` — class `FuenteFcm`, class `FuenteFcmFirebase`, class `ServicioNotificacionesFcm`, class `GestorPermisosFcm`
-  - `token()`:46, `borrarToken()`:50, `inicial()`:58, `permiso()`:68, `pedirPermiso()`:73, `abrirAjustes()`:79, `estadoDePermisoFcm()`:88, `obtenerIdentificador()`:107, `borrarIdentificador()`:117, `toqueInicial()`:123, `estado()`:143, `pedir()`:149, `abrirAjustes()`:155
+  - `token()`:49, `borrarToken()`:53, `inicial()`:61, `permiso()`:71, `pedirPermiso()`:76, `abrirAjustes()`:82, `estadoDePermisoFcm()`:91, `obtenerIdentificador()`:118, `borrarIdentificador()`:128, `toqueInicial()`:135, `estado()`:162, `pedir()`:168, `abrirAjustes()`:174
 
 ### oficios
 
@@ -1019,7 +1026,7 @@
 **core**
 
 - `app/lib/core/preferencias/almacen_avisos.dart` — enum `TipoAviso`, class `AlmacenAvisos`, mixin `AvisosSobreShared`, mixin `AvisosEnMemoria`
-  - `claveDeAviso()`:28, `leerAviso()`:34, `guardarAviso()`:40, `leerAviso()`:48, `guardarAviso()`:51
+  - `claveDeAviso()`:28, `leerAviso()`:34, `guardarAviso()`:40, `leerAviso()`:48, `guardarAviso()`:51, `leerRecepcionDeAvisosActual()`:60
 - `app/lib/core/preferencias/almacen_borrador_solicitud.dart` — class `AlmacenBorradorSolicitud`, mixin `BorradorSobreShared`, mixin `BorradorEnMemoria`
   - `leerBorrador()`:28, `guardarBorrador()`:40, `borrarBorrador()`:47, `leerBorrador()`:55, `guardarBorrador()`:58, `borrarBorrador()`:62
 - `app/lib/core/preferencias/almacen_preferencias.dart` — class `AlmacenPreferencias`, class `AlmacenPreferenciasShared`, class `AlmacenPreferenciasEnMemoria`

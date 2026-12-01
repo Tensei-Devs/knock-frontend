@@ -4,6 +4,7 @@
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
 import 'package:app/core/notificaciones/registro_dispositivos.dart';
 import 'package:app/core/notificaciones/registro_dispositivos_provider.dart';
+import 'package:app/core/notificaciones/notificaciones_locales.dart';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/api_falsa.dart';
 import '../../soporte/fuente_fcm_falsa.dart';
+import '../../soporte/notificaciones_locales_falsas.dart';
 
 ProviderContainer _contenedor({
   required bool pushActivo,
@@ -63,6 +65,30 @@ void main() {
         isA<ServicioNotificacionesFcm>(),
       );
       expect(c.read(gestorPermisosProvider), isA<GestorPermisosFcm>());
+    });
+
+    test('encendido: las notificaciones del sistema son las del arranque', () {
+      final locales = NotificacionesLocalesFalsas();
+      final c = ProviderContainer(
+        overrides: [
+          ...overridesDeNotificaciones(
+            pushActivo: true,
+            firebaseListo: true,
+            locales: locales,
+          ),
+          fuenteFcmProvider.overrideWithValue(FuenteFcmFalsa()),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(c.read(notificacionesLocalesProvider), same(locales));
+    });
+
+    test('apagado: no hay notificaciones del sistema', () {
+      final c = _contenedor(pushActivo: false, firebaseListo: true);
+      expect(
+        c.read(notificacionesLocalesProvider),
+        isA<NotificacionesLocalesNoDisponibles>(),
+      );
     });
 
     test('el registro usa el contrato real con KNOCK_API_URL', () {

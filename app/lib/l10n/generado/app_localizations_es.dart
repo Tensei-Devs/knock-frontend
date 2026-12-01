@@ -3745,6 +3745,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisoVer => 'Ver';
 
   @override
+  String get avisoPublico => 'Tienes un aviso nuevo';
+
+  @override
+  String get avisoCanalCotizaciones => 'Cotizaciones y solicitudes';
+
+  @override
+  String get avisoCanalMensajes => 'Mensajes';
+
+  @override
+  String get avisoCanalVisitas => 'Visitas y citas';
+
+  @override
+  String get avisoCanalSistema => 'Cuenta y seguridad';
+
+  @override
   String get zonaSinColonias =>
       'Aún no tenemos ese código postal. Revisa los 5 números.';
 
