@@ -21,12 +21,31 @@
     @if (item.fotos.length === 0) {
       <p>{{ t.revision.sinFotos }}</p>
     } @else {
-      <p>{{ t.revision.fotosNoDisponibles }}</p>
+      <p>{{ t.revision.fotosRegistradas }}</p>
+      <app-request-status [state]="viewing" [codes]="codes" [retryable]="false" />
+      @if (linkExpired()) {
+        <p role="status">{{ t.revision.errores.enlaceFotoVencido }}</p>
+      }
       <ul>
         @for (photo of item.fotos; track photo.tipo) {
           <li>
-            {{ photo.tipo }} · {{ t.revision.venceEnlace }}
+            {{ t.revision.valores[photo.tipo] || photo.tipo }} · {{ t.revision.venceEnlace }}
             {{ photo.venceEn | date: 'HH:mm' }}
+            @if (images()[photo.tipo]; as image) {
+              <img class="photo" [src]="image" [alt]="photoLabel(photo.tipo)" />
+              <button mat-stroked-button type="button" (click)="hide(photo.tipo)">
+                {{ t.revision.ocultarFoto }}
+              </button>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="viewing.busy() || viewing.wait.active()"
+                (click)="show(photo)"
+              >
+                {{ t.revision.verFoto }}
+              </button>
+            }
           </li>
         }
       </ul>
