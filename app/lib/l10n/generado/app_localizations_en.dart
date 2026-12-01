@@ -3741,6 +3741,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisoVer => 'View';
 
   @override
+  String get avisoPublico => 'You have a new notice';
+
+  @override
+  String get avisoCanalCotizaciones => 'Quotes and requests';
+
+  @override
+  String get avisoCanalMensajes => 'Messages';
+
+  @override
+  String get avisoCanalVisitas => 'Visits and appointments';
+
+  @override
+  String get avisoCanalSistema => 'Account and security';
+
+  @override
   String get zonaSinColonias =>
       'We don’t have that postal code yet. Check the 5 digits.';
 

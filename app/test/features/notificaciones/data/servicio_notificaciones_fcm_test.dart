@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../soporte/fakes_notificaciones.dart';
 import '../../../soporte/fuente_fcm_falsa.dart';
+import '../../../soporte/notificaciones_locales_falsas.dart';
 
 void main() {
   group('estadoDePermisoFcm', () {
@@ -91,6 +92,56 @@ void main() {
       final primero = servicio.toques.first;
       fuente.tocar({'tipo': 'mensajes'});
       expect(await primero, {'tipo': 'mensajes'});
+    });
+  });
+
+  group('ServicioNotificacionesFcm con notificaciones del sistema', () {
+    test(
+      'CA_024_E02 el toque de una notificación local llega como toque',
+      () async {
+        final locales = NotificacionesLocalesFalsas();
+        final servicio = ServicioNotificacionesFcm(FuenteFcmFalsa(), locales);
+        final toque = servicio.toques.first;
+
+        locales.tocar({'evento': 'cotizacion_nueva'});
+
+        expect(await toque, {'evento': 'cotizacion_nueva'});
+      },
+    );
+
+    test('los toques de FCM y los locales llegan por el mismo flujo', () async {
+      final fuente = FuenteFcmFalsa();
+      final locales = NotificacionesLocalesFalsas();
+      final servicio = ServicioNotificacionesFcm(fuente, locales);
+      final recibidos = <Map<String, Object?>>[];
+      final suscripcion = servicio.toques.listen(recibidos.add);
+
+      fuente.tocar({'tipo': 'mensajes'});
+      locales.tocar({'tipo': 'visitas'});
+      await Future<void>.delayed(Duration.zero);
+      await suscripcion.cancel();
+      locales.tocar({'tipo': 'sistema'});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(recibidos, [
+        {'tipo': 'mensajes'},
+        {'tipo': 'visitas'},
+      ]);
+    });
+
+    test('la app abierta por una notificación local trae su carga', () async {
+      final locales = NotificacionesLocalesFalsas()
+        ..inicial = {'evento': 'mensaje_nuevo'};
+      final servicio = ServicioNotificacionesFcm(FuenteFcmFalsa(), locales);
+      expect(await servicio.toqueInicial(), {'evento': 'mensaje_nuevo'});
+    });
+
+    test('la carga inicial de FCM va primero', () async {
+      final fuente = FuenteFcmFalsa()..cargaInicial = {'tipo': 'visitas'};
+      final locales = NotificacionesLocalesFalsas()
+        ..inicial = {'evento': 'mensaje_nuevo'};
+      final servicio = ServicioNotificacionesFcm(fuente, locales);
+      expect(await servicio.toqueInicial(), {'tipo': 'visitas'});
     });
   });
 

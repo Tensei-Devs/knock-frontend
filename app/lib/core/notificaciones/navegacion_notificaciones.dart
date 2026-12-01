@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/core/notificaciones/carga_aviso.dart';
 import 'package:app/core/notificaciones/destino_aviso.dart';
 import 'package:app/core/notificaciones/evento_aviso.dart';
+import 'package:app/core/notificaciones/notificaciones_locales.dart';
 import 'package:app/core/notificaciones/presentador_avisos.dart';
 import 'package:app/core/notificaciones/refresco_por_aviso.dart';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
@@ -21,7 +22,7 @@ import 'package:go_router/go_router.dart';
 /// destino. Una carga que no se reconoce se ignora. `go` respeta el
 /// `redirect` del router: un técnico sin el rol sigue sin entrar a Trabajo.
 /// Con la app abierta muestra un aviso dentro de la app y refresca lo
-/// afectado.
+/// afectado. Al cerrar la sesión quita también las notificaciones del sistema.
 void abrirPantallaDesdeNotificaciones(Ref ref, GoRouter router) {
   BuildContext? contexto() => router.routerDelegate.navigatorKey.currentContext;
 
@@ -74,10 +75,16 @@ void abrirPantallaDesdeNotificaciones(Ref ref, GoRouter router) {
   ref.onDispose(recibidas.cancel);
   // El aviso de una cuenta no queda a la vista al cerrar la sesión (R-10).
   ref.listen(sesionIniciadaProvider, (_, conSesion) {
+    if (conSesion) return;
     final donde = contexto();
-    if (!conSesion && donde != null) {
-      ScaffoldMessenger.of(donde).removeCurrentSnackBar();
-    }
+    if (donde != null) ScaffoldMessenger.of(donde).removeCurrentSnackBar();
+    // Y las del sistema: otra persona no debe ver lo de esta cuenta.
+    unawaited(
+      ref
+          .read(notificacionesLocalesProvider)
+          .cancelarTodas()
+          .catchError((_) {}),
+    );
   });
   unawaited(servicio.toqueInicial().then(abrir, onError: (_) {}));
 }

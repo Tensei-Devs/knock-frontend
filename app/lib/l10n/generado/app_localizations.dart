@@ -6458,6 +6458,36 @@ abstract class AppLocalizations {
   /// **'Ver'**
   String get avisoVer;
 
+  /// Versión pública de la notificación, para la pantalla de bloqueo (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un aviso nuevo'**
+  String get avisoPublico;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Cotizaciones y solicitudes'**
+  String get avisoCanalCotizaciones;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Mensajes'**
+  String get avisoCanalMensajes;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Visitas y citas'**
+  String get avisoCanalVisitas;
+
+  /// Nombre del canal de notificaciones de Android (spec 024, §7)
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta y seguridad'**
+  String get avisoCanalSistema;
+
   /// Zona: el código postal escrito no tiene colonias.
   ///
   /// In es, this message translates to:

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:app/core/notificaciones/notificaciones_locales.dart';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -98,10 +101,18 @@ EstadoPermiso estadoDePermisoFcm(AuthorizationStatus estado) =>
 ///
 /// Un fallo de FCM al pedir el identificador no rompe el inicio de sesión:
 /// devuelve `null` y el registro queda «sin identificador».
+///
+/// Los mensajes son solo de datos (spec 024, D-02): FCM no muestra nada y los
+/// toques llegan de las notificaciones locales que la app muestra con
+/// [_locales]; los toques de FCM siguen valiendo para cargas con `notification`.
 class ServicioNotificacionesFcm implements ServicioNotificaciones {
-  const ServicioNotificacionesFcm(this._fuente);
+  const ServicioNotificacionesFcm(
+    this._fuente, [
+    this._locales = const NotificacionesLocalesNoDisponibles(),
+  ]);
 
   final FuenteFcm _fuente;
+  final NotificacionesLocales _locales;
 
   @override
   Future<String?> obtenerIdentificador() async {
@@ -117,14 +128,22 @@ class ServicioNotificacionesFcm implements ServicioNotificaciones {
   Future<void> borrarIdentificador() => _fuente.borrarToken();
 
   @override
-  Stream<Map<String, Object?>> get toques => _fuente.abiertas;
+  Stream<Map<String, Object?>> get toques =>
+      _unir(_fuente.abiertas, _locales.toques);
 
   @override
-  Future<Map<String, Object?>?> toqueInicial() => _fuente.inicial();
+  Future<Map<String, Object?>?> toqueInicial() async =>
+      await _fuente.inicial() ?? await _locales.toqueInicial();
 
   @override
   Stream<Map<String, Object?>> get enPrimerPlano => _fuente.recibidas;
 }
+
+/// Une dos flujos en uno; cada oyente cancela los dos al dejar de escuchar.
+Stream<T> _unir<T>(Stream<T> a, Stream<T> b) => Stream<T>.multi((salida) {
+  final suscripciones = [a.listen(salida.add), b.listen(salida.add)];
+  salida.onCancel = () => Future.wait(suscripciones.map((s) => s.cancel()));
+}, isBroadcast: true);
 
 /// [GestorPermisos] con el permiso de notificaciones de FCM. Los demás
 /// permisos siguen con [otros] (la ubicación la maneja su propio repositorio).

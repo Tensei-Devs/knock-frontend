@@ -28,6 +28,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (spec 024, D-02) lo exige aunque no se
+        // programe nada.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -89,6 +92,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Requerido por flutter_local_notifications (spec 024, D-02).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 // Firebase (KNOCK-228). La configuración del proyecto de Firebase la entrega el
