@@ -67,7 +67,9 @@
         <ng-container matColumnDef="activo">
           <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.estado }}</th>
           <td mat-cell *matCellDef="let item">
-            {{ item.activo ? t.catalogo.activo : t.catalogo.inactivo }}
+            <span class="chip" [attr.data-estado]="item.activo ? 'activo' : 'inactivo'">{{
+              item.activo ? t.catalogo.activo : t.catalogo.inactivo
+            }}</span>
           </td>
         </ng-container>
         <ng-container matColumnDef="editar">

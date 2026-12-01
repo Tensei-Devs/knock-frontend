@@ -16,7 +16,11 @@
           <dt>{{ t.revision.identificador }}</dt>
           <dd>{{ report.id }}</dd>
           <dt>{{ t.revision.estado }}</dt>
-          <dd>{{ t.revision.valores[report.estado] || report.estado }}</dd>
+          <dd>
+            <span class="chip" [attr.data-estado]="report.estado">{{
+              t.revision.valores[report.estado] || report.estado
+            }}</span>
+          </dd>
           <dt>{{ t.revision.gravedad }}</dt>
           <dd>{{ report.gravedad ? t.revision.valores[report.gravedad] : '—' }}</dd>
           <dt>{{ t.revision.prioridad }}</dt>
