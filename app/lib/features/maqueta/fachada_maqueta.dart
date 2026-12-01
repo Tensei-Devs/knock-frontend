@@ -4,6 +4,7 @@ import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
+import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/anim_k.dart';
@@ -31,8 +32,10 @@ import 'package:app/features/maqueta/terminar_servicio_real.dart';
 import 'package:app/features/maqueta/trabajo_real.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/verificacion_real.dart';
+import 'package:app/features/mensajes/mensajes.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
+import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/features/verificacion/verificacion.dart'
     show NivelDeVerificacion;
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -292,7 +295,7 @@ GoRoute rutaMaqueta() => GoRoute(
 
 /// Cascarón con la barra inferior de la maqueta: iconos propios e insignias
 /// (mensajes sin leer en Actividad, solicitudes nuevas en Trabajo).
-class ShellMaqueta extends StatelessWidget {
+class ShellMaqueta extends ConsumerWidget {
   const ShellMaqueta({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -303,14 +306,9 @@ class ShellMaqueta extends StatelessWidget {
     3: (Icons.handyman_outlined, Icons.handyman),
   };
 
-  Widget? _icono(int rama, {required bool seleccionado}) {
+  Widget? _icono(int rama, int n, {required bool seleccionado}) {
     final par = _iconos[rama];
     final base = par == null ? null : Icon(seleccionado ? par.$2 : par.$1);
-    final n = rama == 2
-        ? maq.unreadCount
-        : rama == ramaTrabajo
-        ? maq.pv.nuevasN
-        : 0;
     if (n <= 0) return base;
     return PulsoInsignia(
       valor: n,
@@ -318,15 +316,46 @@ class ShellMaqueta extends StatelessWidget {
     );
   }
 
+  /// Insignia de una pestaña. Con sesión y API salen del servidor
+  /// (`GET /conversaciones/no-leidas` y `GET /tecnicos/me/solicitudes`); sin
+  /// ellas, del estado de ejemplo. Solo el técnico pide sus solicitudes.
+  int _insignia(WidgetRef ref, int rama) {
+    final real = ref.watch(act.solicitudesRealesActivasProvider);
+    if (rama == 2) {
+      return real
+          ? ref.watch(globoProvider.select((e) => e.total)) ?? 0
+          : maq.unreadCount;
+    }
+    if (rama != ramaTrabajo) return 0;
+    if (!real) return maq.pv.nuevasN;
+    if (!ref.watch(esTecnicoProvider)) return 0;
+    final pagina = ref.watch(solicitudesRecibidasProvider).value;
+    return pagina == null
+        ? 0
+        : pagina.items.where((s) => !s.yaCotizo).length;
+  }
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: maq,
-    builder: (context, _) => AppShell(
-      navigationShell: navigationShell,
-      iconoDe: _icono,
-      globo: GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actividad = _insignia(ref, 2);
+    final trabajo = _insignia(ref, ramaTrabajo);
+    return ListenableBuilder(
+      listenable: maq,
+      builder: (context, _) => AppShell(
+        navigationShell: navigationShell,
+        iconoDe: (rama, {required seleccionado}) => _icono(
+          rama,
+          rama == 2
+              ? actividad
+              : rama == ramaTrabajo
+              ? trabajo
+              : 0,
+          seleccionado: seleccionado,
+        ),
+        globo: GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
+      ),
+    );
+  }
 }
 
 /// Ganchos de la raíz de la app en modo maqueta.
