@@ -21,6 +21,7 @@ import { PANEL_CONFIG } from '../../../core/config/panel-config';
 import { ApiFailure, OFFLINE_STATUS, toApiFailure } from '../../../core/errors/api-error';
 import { format, TEXTS } from '../../../core/i18n/texts';
 import { RetryWait } from '../../../shared/retry-wait';
+import { digitsOnly } from '../../../shared/text-rules';
 
 /** `PasoDeAcceso` de la spec 023 (§5); la espera por 429 es un estado aparte que deshabilita los botones. */
 export type Step = 'celular' | 'codigoSms' | 'totp';
@@ -103,8 +104,11 @@ export class AccesoPage implements OnDestroy {
     this.wait.stop();
   }
 
-  protected onlyDigits(control: FormControl<string>): void {
-    control.setValue(control.value.replace(/\D/g, ''));
+  protected onlyDigits(control: FormControl<string>, max: number): void {
+    const clean = digitsOnly(control.value, max);
+    if (clean !== control.value) {
+      control.setValue(clean);
+    }
   }
 
   protected sendSms(event: Event): Promise<void> {

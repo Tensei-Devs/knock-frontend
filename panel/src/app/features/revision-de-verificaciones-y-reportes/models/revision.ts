@@ -22,6 +22,9 @@ export interface QueueFilters {
   readonly hasta: string;
 }
 
+/** Tope del rango de fechas de una consulta, en días. */
+export const MAX_RANGE_DAYS = 366;
+
 export const NO_FILTERS: QueueFilters = { clase: '', estado: '', desde: '', hasta: '' };
 
 /** Foto de una verificación: tipo, vencimiento y el pase (vencimiento y firma) para pedirla; la ruta firmada no se conserva. */

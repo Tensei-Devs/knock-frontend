@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { VerificationDecisionResult } from '../../../api/model/verification-decision-result';
 import { format, TEXTS } from '../../../core/i18n/texts';
 import { confirmAction } from '../../../shared/confirm-dialog.component';
+import { ID_PATTERN } from '../../../shared/text-rules';
 import { RequestState } from '../../../shared/request-state';
 import { RequestStatusComponent } from '../../../shared/request-status.component';
 import { DecisionFormComponent, DecisionValue } from '../components/decision-form.component';
@@ -26,6 +27,8 @@ export class VerificacionPage implements OnDestroy {
   private readonly dialog = inject(MatDialog);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   protected readonly t = inject(TEXTS);
+  /** Un identificador de la ruta con forma inválida no se envía al servidor. */
+  protected readonly validId = ID_PATTERN.test(this.id);
   protected readonly decisions = DECISIONS;
   protected readonly rejection = ['rechazada'];
   protected readonly codes = {
@@ -61,6 +64,9 @@ export class VerificacionPage implements OnDestroy {
   }
 
   protected async load(): Promise<void> {
+    if (!this.validId) {
+      return;
+    }
     const verification = await this.loading.run(() => this.service.open(this.id));
     if (verification) {
       this.verification.set(verification);
