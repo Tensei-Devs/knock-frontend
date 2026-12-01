@@ -13,6 +13,7 @@ class VerificationPhotoResponse {
     required this.estado,
     required this.urlSubida,
     required this.venceEn,
+    this.encabezados = const {},
   });
 
   String tipo;
@@ -23,22 +24,26 @@ class VerificationPhotoResponse {
 
   DateTime? venceEn;
 
+  Map<String, String> encabezados;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is VerificationPhotoResponse &&
     other.tipo == tipo &&
     other.estado == estado &&
     other.urlSubida == urlSubida &&
-    other.venceEn == venceEn;
+    other.venceEn == venceEn &&
+    _deepEquality.equals(other.encabezados, encabezados);
 
   @override
   int get hashCode =>
     (tipo.hashCode) +
     (estado.hashCode) +
     (urlSubida == null ? 0 : urlSubida!.hashCode) +
-    (venceEn == null ? 0 : venceEn!.hashCode);
+    (venceEn == null ? 0 : venceEn!.hashCode) +
+    (encabezados.hashCode);
 
   @override
-  String toString() => 'VerificationPhotoResponse[tipo=$tipo, estado=$estado, urlSubida=$urlSubida, venceEn=$venceEn]';
+  String toString() => 'VerificationPhotoResponse[tipo=$tipo, estado=$estado, urlSubida=$urlSubida, venceEn=$venceEn, encabezados=$encabezados]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -54,6 +59,7 @@ class VerificationPhotoResponse {
     } else {
       json[r'venceEn'] = null;
     }
+      json[r'encabezados'] = this.encabezados;
     return json;
   }
 
@@ -73,6 +79,8 @@ class VerificationPhotoResponse {
         assert(json[r'estado'] != null, 'Required key "VerificationPhotoResponse[estado]" has a null value in JSON.');
         assert(json.containsKey(r'urlSubida'), 'Required key "VerificationPhotoResponse[urlSubida]" is missing from JSON.');
         assert(json.containsKey(r'venceEn'), 'Required key "VerificationPhotoResponse[venceEn]" is missing from JSON.');
+        assert(json.containsKey(r'encabezados'), 'Required key "VerificationPhotoResponse[encabezados]" is missing from JSON.');
+        assert(json[r'encabezados'] != null, 'Required key "VerificationPhotoResponse[encabezados]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,6 +89,7 @@ class VerificationPhotoResponse {
         estado: mapValueOfType<String>(json, r'estado')!,
         urlSubida: mapValueOfType<String>(json, r'urlSubida'),
         venceEn: mapDateTime(json, r'venceEn', r''),
+        encabezados: mapCastOfType<String, String>(json, r'encabezados')!,
       );
     }
     return null;
@@ -131,6 +140,7 @@ class VerificationPhotoResponse {
     'estado',
     'urlSubida',
     'venceEn',
+    'encabezados',
   };
 }
 
