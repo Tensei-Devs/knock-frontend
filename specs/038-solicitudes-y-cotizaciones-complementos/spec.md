@@ -113,7 +113,7 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-27, referencia de mercado: campos y presentación)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (referencia de mercado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (referencia de mercado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** §4 no describe la respuesta ni los valores de la consulta. Se toman del backend `origin/develop` (spec 048).
 - **Contrato:** `GET /api/v1/cotizaciones/referencia-mercado?oficio={clave}&tipoTrabajo={fijo|rango|visita}` (`tipoTrabajo` opcional: es el tipo de precio elegido). `200` `{ origen: "mercado"|"categoria"|"sin_datos", p25?, mediana?, p75? }` en pesos enteros. Errores: `401`, `403` (sin perfil de técnico), `422`, `429`.
 - **Presentación (tarjeta del formulario de cotizar, D-03):** con `mercado`, «Otros técnicos cobran de {p25} a {p75}. Lo más común: {mediana}.»; con `categoria`, el mismo texto precedido por «Referencia general del oficio.»; con `sin_datos`, «Todavía no hay suficientes datos para darte una referencia.».

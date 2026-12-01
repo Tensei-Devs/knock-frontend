@@ -40,6 +40,23 @@ void main() {
     expect(resultado.conversaciones.single.contraparte.nombre, 'Ana');
   });
 
+  for (final estado in [200, 201]) {
+    test('CA_020_E01 abrir acepta $estado y no llama a la consulta interna de '
+        'la solicitud', () async {
+      final llamadas = <String>[];
+      final cliente = MockClient((r) async {
+        llamadas.add('${r.method} ${r.url.path}');
+        return http.Response('{"conversacionId":"c9"}', estado);
+      });
+      final repo = ConversacionesRepositoryApi(
+        transporte: cliente,
+        url: 'https://example.test',
+      );
+      expect(await repo.abrir(solicitudId: 's1', tecnicoId: 't1'), 'c9');
+      expect(llamadas, ['POST /api/v1/conversaciones']);
+    });
+  }
+
   test('CA_020_10 marca como leído hasta la fecha confirmada', () async {
     final cliente = MockClient((r) async {
       expect(r.method, 'POST');

@@ -1,17 +1,21 @@
 // Spec 026 (KNOCK-248), P-3: `PerfilRepositoryApi` sobre el transporte real de
 // la app (Bearer, ETag, renovación) con una API falsa, sin red.
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
+import 'package:app/features/cuenta/data/perfil_repository_api.dart';
 import 'package:app/features/cuenta/domain/perfil_repository.dart';
 import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/l10n/generado/app_localizations_es.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import '../../../soporte/api_falsa.dart';
 
@@ -143,6 +147,63 @@ void main() {
       await repo().guardarNombre('Ana');
       await repo().guardarNombre('Ana B');
       expect(api.peticiones.last.json['colonia'], 'Reforma');
+    });
+
+    test('CA_017_07 el PUT manda el nombre y la foto actuales con la colonia y '
+        'el código postal confirmados', () async {
+      montar();
+      await repo().obtener();
+
+      await repo().guardarNombre(
+        'Ana López',
+        zona: (colonia: 'San Marcos', codigoPostal: '42800'),
+      );
+
+      expect(api.peticiones.last.json, {
+        'nombre': 'Ana López',
+        'fotoUrl': 'https://cdn.knock.test/f.png',
+        'colonia': 'San Marcos',
+        'codigoPostal': '42800',
+      });
+    });
+
+    test(
+      'CA_017_07 una colonia sin código postal no arrastra el anterior',
+      () async {
+        montar();
+        await repo().obtener();
+
+        await repo().guardarNombre(
+          'Ana',
+          zona: (colonia: 'San Marcos', codigoPostal: ''),
+        );
+
+        expect(api.peticiones.last.json.containsKey('codigoPostal'), isFalse);
+        expect(api.peticiones.last.json['colonia'], 'San Marcos');
+      },
+    );
+
+    test('CA_017_10 un guardado sin respuesta termina en servicio no '
+        'disponible, sin reintento', () async {
+      var envios = 0;
+      final lento = PerfilRepositoryApi(
+        transporte: MockClient((p) {
+          if (p.method == 'GET') {
+            return Future.value(jsonOk(perfilJson()));
+          }
+          envios++;
+          return Completer<http.Response>().future;
+        }),
+        url: 'https://api.ejemplo.invalid',
+        cerrarLocal: () async {},
+        espera: const Duration(milliseconds: 20),
+      );
+
+      await expectLater(
+        lento.guardarNombre('Ana'),
+        throwsA(isA<ServicioNoDisponibleFailure>()),
+      );
+      expect(envios, 1);
     });
 
     test('CA_026_03 un perfil sin opcionales no manda opcionales', () async {

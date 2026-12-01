@@ -1,18 +1,23 @@
 import 'dart:async';
 
+import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/cotizar_real.dart';
 import 'package:app/features/maqueta/datos.dart';
+import 'package:app/features/maqueta/enviar_verificacion_real.dart';
 import 'package:app/features/maqueta/entrada_maqueta.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/explorar_maqueta.dart';
 import 'package:app/features/maqueta/globo_real.dart';
 import 'package:app/features/maqueta/inicio_maqueta.dart';
 import 'package:app/features/maqueta/llegada_real.dart';
+import 'package:app/features/maqueta/mi_perfil_real.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantalla_segun_sesion.dart';
 import 'package:app/features/maqueta/pantallas_actividad.dart';
@@ -28,6 +33,8 @@ import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/verificacion_real.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
+import 'package:app/features/verificacion/verificacion.dart'
+    show NivelDeVerificacion;
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:app/features/maqueta/conversacion_real.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +59,22 @@ abstract final class PantallasMaqueta {
   static Widget actividad() => const ActividadMaqueta();
   static Widget trabajo() => const TrabajoSegunSesion();
   static Widget cuenta() => const CuentaMaqueta();
+
+  /// Al cerrar la sesión: fuera el nombre, la colonia y el registro de técnico
+  /// de esa cuenta. El celular lo borra quien cierra (`olvidarTelefono`).
+  static void olvidarCuenta() {
+    final inicial = UserData();
+    maq.user
+      ..name = inicial.name
+      ..first = inicial.first
+      ..col = inicial.col
+      ..cp = inicial.cp
+      ..addr = inicial.addr
+      ..photoPath = inicial.photoPath;
+    maq.pv.me
+      ..registered = false
+      ..name = '';
+  }
 
   /// La conversación real (spec 047), con la maqueta encendida o apagada.
   static Widget conversacion(String id, {String? tecnicoId}) =>
@@ -106,7 +129,9 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
     GoRoute(
       path: 'visita/:id',
-      builder: (c, s) => VisitaMaqueta(id: s.pathParameters['id']!),
+      // Código de 4 dígitos: ventana segura (spec 048, §7; spec 016, CA-E01).
+      builder: (c, s) =>
+          PantallaSensible(child: VisitaMaqueta(id: s.pathParameters['id']!)),
     ),
     GoRoute(
       path: 'cita/:id',
@@ -146,13 +171,22 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
     GoRoute(path: 'aviso-privacidad', builder: (c, s) => const AvisoScreen()),
     GoRoute(path: 'terminos', builder: (c, s) => const TerminosScreen()),
+    // Datos de la cuenta, exportación y eliminación: ventana segura (spec 048,
+    // §7).
     GoRoute(
       path: 'privacidad',
-      builder: (c, s) =>
-          PrivacidadScreen(sesiones: s.uri.queryParameters['s'] == '1'),
+      builder: (c, s) => PantallaSensible(
+        child: PrivacidadScreen(sesiones: s.uri.queryParameters['s'] == '1'),
+      ),
     ),
-    GoRoute(path: 'eliminar/1', builder: (c, s) => const Eliminar1Screen()),
-    GoRoute(path: 'eliminar/2', builder: (c, s) => const Eliminar2Screen()),
+    GoRoute(
+      path: 'eliminar/1',
+      builder: (c, s) => const PantallaSensible(child: Eliminar1Screen()),
+    ),
+    GoRoute(
+      path: 'eliminar/2',
+      builder: (c, s) => const PantallaSensible(child: Eliminar2Screen()),
+    ),
     GoRoute(path: 'eliminado', builder: (c, s) => const EliminadoScreen()),
     GoRoute(
       path: 'ayuda',
@@ -177,7 +211,24 @@ GoRoute rutaMaqueta() => GoRoute(
           builder: (c, s) => PantallaSegunSesion(
             titulo: 'Verificación',
             real: const EstadoDeVerificacionReal(),
-            ejemplo: (_) => const VerifScreen(),
+            // El ejemplo es el flujo de captura: ventana segura (spec 048).
+            ejemplo: (_) => const PantallaSensible(child: VerifScreen()),
+          ),
+        ),
+        // Consentimiento, captura y revisión: ventana segura (spec 048, §7;
+        // spec 018, CA-E01).
+        GoRoute(
+          path: 'verificacion/enviar',
+          builder: (c, s) => PantallaSensible(
+            child: PantallaSegunSesion(
+              titulo: AppLocalizations.of(c).verificacionEmpezar,
+              real: EnviarVerificacionReal(
+                nivel:
+                    NivelDeVerificacion.leer(s.uri.queryParameters['nivel']) ??
+                    NivelDeVerificacion.basica,
+              ),
+              ejemplo: (_) => const VerifScreen(),
+            ),
           ),
         ),
         GoRoute(path: 'pendiente', builder: (c, s) => const PendienteScreen()),
@@ -202,12 +253,16 @@ GoRoute rutaMaqueta() => GoRoute(
             ejemplo: (_) => CotizarScreen(rid: s.pathParameters['rid']!),
           ),
         ),
+        // El técnico captura el código de la visita: ventana segura (spec
+        // 048, §7; spec 016, CA-E01).
         GoRoute(
           path: 'iniciar/:vid',
-          builder: (c, s) => PantallaSegunSesion(
-            titulo: AppLocalizations.of(c).llegadaTitulo,
-            real: LlegadaReal(visitaId: s.pathParameters['vid']!),
-            ejemplo: (_) => IniciarScreen(vid: s.pathParameters['vid']!),
+          builder: (c, s) => PantallaSensible(
+            child: PantallaSegunSesion(
+              titulo: AppLocalizations.of(c).llegadaTitulo,
+              real: LlegadaReal(visitaId: s.pathParameters['vid']!),
+              ejemplo: (_) => IniciarScreen(vid: s.pathParameters['vid']!),
+            ),
           ),
         ),
         GoRoute(
@@ -218,7 +273,14 @@ GoRoute rutaMaqueta() => GoRoute(
             ejemplo: (_) => CerrarScreen(vid: s.pathParameters['vid']!),
           ),
         ),
-        GoRoute(path: 'perfil', builder: (c, s) => const PerfilEditarScreen()),
+        GoRoute(
+          path: 'perfil',
+          builder: (c, s) => PantallaSegunSesion(
+            titulo: 'Tu perfil público',
+            real: const MiPerfilReal(),
+            ejemplo: (_) => const PerfilEditarScreen(),
+          ),
+        ),
         GoRoute(
           path: 'reputacion',
           builder: (c, s) => const ReputacionScreen(),
@@ -313,6 +375,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
   @override
   void initState() {
     super.initState();
+    maq.conEjemplos = normalizarUrlApi(ref.read(urlApiProvider)) == null;
     maq.reintentarOficios = () =>
         ref.read(oficiosControllerProvider.notifier).reintentar();
     maq.reintentarSolicitudes = () {

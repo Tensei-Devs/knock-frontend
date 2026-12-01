@@ -5,8 +5,8 @@ import 'package:app/core/tema/colores_mapa.dart';
 import 'package:app/features/previa/domain/vista_mapa.dart';
 import 'package:flutter/material.dart';
 
-/// Pinta el mundo de la maqueta (ciudad ficticia con dos barrios, parques,
-/// río y avenidas) aplicando la [vista] actual. Se vuelve a pintar solo
+/// Pinta el mundo de la maqueta (dibujo ilustrativo con dos barrios, parques,
+/// río y avenidas, sin nombres de lugares) aplicando la [vista] actual. Se vuelve a pintar solo
 /// cuando cambia la vista.
 ///
 /// El mundo se dibuja una sola vez en una imagen vectorial (`Picture`) por
@@ -129,40 +129,30 @@ ui.Picture _dibujarMundo(PaletaMapa p) {
         ..moveTo(-60, 430)
         ..cubicTo(300, 360, 700, 560, 1260, 470),
       22,
-      'Av. Melchor Ocampo',
-      .18,
     ),
     _Avenida(
       Path()
         ..moveTo(300, -60)
         ..cubicTo(350, 400, 250, 900, 370, 1660),
       19,
-      'Av. Revolución',
-      .34,
     ),
     _Avenida(
       Path()
         ..moveTo(900, -60)
         ..cubicTo(830, 500, 960, 1000, 880, 1660),
       19,
-      'Av. Juárez',
-      .34,
     ),
     _Avenida(
       Path()
         ..moveTo(-60, 930)
         ..cubicTo(400, 850, 800, 990, 1260, 890),
       17,
-      'Calle Hidalgo',
-      .18,
     ),
     _Avenida(
       Path()
         ..moveTo(1260, 130)
         ..cubicTo(1010, 410, 700, 560, 520, 770),
       17,
-      'Carretera a Tepeji',
-      .18,
     ),
   ];
   for (final a in avenidas) {
@@ -171,58 +161,7 @@ ui.Picture _dibujarMundo(PaletaMapa p) {
   for (final a in avenidas) {
     c.drawPath(a.trazo, _trazo(p.avenida, a.ancho));
   }
-  for (final a in avenidas) {
-    _textoSobreTrazo(c, a, p);
-  }
 
-  // Nombres de colonias, parques y río.
-  for (final e in const [
-    ('CENTRO', Offset(760, 585)),
-    ('LA MALINCHE', Offset(560, 820)),
-    ('TOLTECA', Offset(190, 700)),
-    ('CRUZ AZUL', Offset(1000, 760)),
-  ]) {
-    _texto(
-      c,
-      e.$1,
-      e.$2,
-      TextStyle(
-        fontSize: 19,
-        fontWeight: FontWeight.w900,
-        letterSpacing: 5,
-        color: p.textoColonia.withValues(alpha: .85),
-      ),
-      p.fondo,
-    );
-  }
-  for (final e in const [
-    ('Parque Tolteca', Offset(245, 338)),
-    ('Plaza Independencia', Offset(845, 948)),
-  ]) {
-    _texto(
-      c,
-      e.$1,
-      e.$2,
-      TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w800,
-        color: p.textoParque,
-      ),
-      p.parque,
-    );
-  }
-  _texto(
-    c,
-    'Río Tula',
-    const Offset(520, 1285),
-    TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w800,
-      fontStyle: FontStyle.italic,
-      color: p.textoRio,
-    ),
-    p.rioBorde,
-  );
   return grabador.endRecording();
 }
 
@@ -298,71 +237,8 @@ void _barrio(
 }
 
 class _Avenida {
-  const _Avenida(this.trazo, this.ancho, this.nombre, this.inicio);
+  const _Avenida(this.trazo, this.ancho);
 
   final Path trazo;
   final double ancho;
-  final String nombre;
-
-  /// Fracción del largo donde empieza el rótulo.
-  final double inicio;
-}
-
-/// Escribe el nombre de la avenida siguiendo su trazo (como `textPath`).
-void _textoSobreTrazo(Canvas c, _Avenida a, PaletaMapa p) {
-  final metrica = a.trazo.computeMetrics().first;
-  final estilo = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w800,
-    letterSpacing: .5,
-    color: p.textoAvenida,
-  );
-  var avance = metrica.length * a.inicio;
-  // Una letra a la vez, girada según la tangente.
-  for (final rune in a.nombre.runes) {
-    final letra = String.fromCharCode(rune);
-    final tp = TextPainter(
-      text: TextSpan(text: letra, style: estilo),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final t = metrica.getTangentForOffset(avance);
-    if (t == null) break;
-    c
-      ..save()
-      ..translate(t.position.dx, t.position.dy)
-      ..rotate(-t.angle);
-    tp.paint(c, Offset(0, -tp.height / 2));
-    c.restore();
-    avance += tp.width;
-  }
-}
-
-/// Texto centrado en [centro] con un halo del color del fondo (como
-/// `paint-order: stroke` de la maqueta).
-void _texto(
-  Canvas c,
-  String texto,
-  Offset centro,
-  TextStyle estilo,
-  Color halo,
-) {
-  final contorno = TextPainter(
-    text: TextSpan(
-      text: texto,
-      style: estilo.copyWith(
-        foreground: Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = halo,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final relleno = TextPainter(
-    text: TextSpan(text: texto, style: estilo),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final origen = centro - Offset(relleno.width / 2, relleno.height * .8);
-  contorno.paint(c, origen);
-  relleno.paint(c, origen);
 }

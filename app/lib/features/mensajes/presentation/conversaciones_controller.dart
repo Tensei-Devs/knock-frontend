@@ -11,8 +11,11 @@ class EstadoConversaciones {
     this.cargando = false,
     this.sinConexion = false,
     this.siguiente,
+    this.falla,
   });
 
+  /// Por qué falló la última petición; `null` si llegó bien.
+  final Failure? falla;
   final List<Conversacion> conversaciones;
   final int? totalNoLeidos;
   final bool cargando;
@@ -55,16 +58,9 @@ class ConversacionesController extends ChangeNotifier {
     } on NoAutorizadoFailure {
       if (_disposed || generacion != _generacion) return;
       limpiar();
-    } on Exception {
+    } on Exception catch (error) {
       if (_disposed || generacion != _generacion) return;
-      _publicar(
-        EstadoConversaciones(
-          conversaciones: estado.conversaciones,
-          totalNoLeidos: estado.totalNoLeidos,
-          sinConexion: true,
-          siguiente: estado.siguiente,
-        ),
-      );
+      _publicarFalla(error, estado.siguiente);
     }
   }
 
@@ -102,18 +98,22 @@ class ConversacionesController extends ChangeNotifier {
     } on NoAutorizadoFailure {
       if (_disposed || generacion != _generacion) return;
       limpiar();
-    } on Exception {
+    } on Exception catch (error) {
       if (_disposed || generacion != _generacion) return;
-      _publicar(
-        EstadoConversaciones(
-          conversaciones: estado.conversaciones,
-          totalNoLeidos: estado.totalNoLeidos,
-          siguiente: cursor,
-          sinConexion: true,
-        ),
-      );
+      _publicarFalla(error, cursor);
     }
   }
+
+  /// Conserva lo último recibido, sin conexión, con [cursor] para seguir.
+  void _publicarFalla(Exception error, String? cursor) => _publicar(
+    EstadoConversaciones(
+      conversaciones: estado.conversaciones,
+      totalNoLeidos: estado.totalNoLeidos,
+      siguiente: cursor,
+      sinConexion: true,
+      falla: error is Failure ? error : null,
+    ),
+  );
 
   void canalConectado() {
     _canalDisponible = true;
@@ -128,6 +128,7 @@ class ConversacionesController extends ChangeNotifier {
         cargando: estado.cargando,
         sinConexion: true,
         siguiente: estado.siguiente,
+        falla: estado.falla,
       ),
     );
   }

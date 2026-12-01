@@ -13,3 +13,9 @@ final reportesRepositoryProvider = Provider<ReportesRepository>(_api);
 
 /// Bloqueos (spec 033): el chat de una visita real y «Personas bloqueadas».
 final bloqueosRepositoryProvider = Provider<BloqueosRepository>(_api);
+
+/// Bloqueos por conversación (spec 052): el menú del chat y su sección en
+/// «Personas bloqueadas».
+final bloqueosDeChatRepositoryProvider = Provider<BloqueosDeChatRepository>(
+  _api,
+);

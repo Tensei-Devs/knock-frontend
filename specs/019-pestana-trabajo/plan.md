@@ -19,10 +19,10 @@
 
 | Dependencia | Tipo | Qué desbloquea | Estado al 9 de noviembre de 2026 |
 |---|---|---|---|
-| Backend 028 «Repartir la solicitud por oleadas» | Bloqueante para la bandeja y el descarte | Solicitudes nuevas | Borrador, Sprint 5 |
+| Backend 028 «Repartir la solicitud por oleadas» | Bloqueante para la bandeja y el descarte | Solicitudes nuevas | Aprobada, Sprint 5 |
 | Spec de backend del resumen de Trabajo | Bloqueante para visitas, enviadas y terminadas | Cuatro secciones | **No existe**; hay que pedirla |
-| Backend 020 y 022 | Estados y vista del técnico | Tarjetas de cotización y de visita | Borradores |
-| Frontend 016 y 018 | Destinos de «Ya llegué» y del aviso de verificación | Navegación | Borradores |
+| Backend 020 y 022 | Estados y vista del técnico | Tarjetas de cotización y de visita | Aprobadas |
+| Frontend 016 y 018 | Destinos de «Ya llegué» y del aviso de verificación | Navegación | Aprobadas |
 
 ## 4. Riesgos y efectos secundarios
 - Sin la spec del resumen, cuatro de las seis secciones quedan sin datos; la pantalla debe funcionar con solo la bandeja (CA-17).

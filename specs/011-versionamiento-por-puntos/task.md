@@ -1,6 +1,6 @@
 # Tareas 011 — Versionamiento por puntos
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado:** en curso (estado al 2026-11-29): hechas T-01, T-02, T-04 y T-05; pendiente T-03 (depende de KNOCK-221).
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|

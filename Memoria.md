@@ -1,11 +1,176 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Al cerrar sesión no quedan datos de la cuenta anterior en la interfaz (specs 002 y 026, KNOCK-100)
+- **Qué cambió:** al cerrarse la sesión con servidor, el router pide a la maqueta olvidar nombre, colonia, código postal, dirección, foto y registro de técnico que tenía en memoria (`PantallasMaqueta.olvidarCuenta`), por cualquier camino de cierre.
+- **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
+- **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
+- **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
+## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
+- **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
+- **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
+- **A evitar:** leer `esTecnicoProvider` justo al abrir la app: se llena cuando responde el servidor.
+- **Pendiente:** no se ha vuelto a correr en teléfono. La corrección de la app que conserva la pestaña Trabajo (KNOCK-48) ya está en sprint-05 y los pasos de Trabajo dependen de ella.
+
+## 2026-11-30 — Recorrido automático en teléfono contra desarrollo (KNOCK-100)
+- **Qué cambió:** `app/integration_test/recorrido_real_test.dart` recorre cliente y técnico contra el backend de desarrollo con números de prueba de Firebase; es opcional y se omite sin los `E2E_*` (ver `app/README.md`). No cambia código de la app. Dependencia de desarrollo declarada: `image_picker_platform_interface` 2.11.2 (equipo de Flutter, BSD-3-Clause; ya entraba como transitiva y en EXC-002), para sustituir el selector de fotos del sistema.
+- **Decisión:** la entrada usa `appVerificationDisabledForTesting` solo en el arnés y solo con números del rango ficticio; los datos llegan por `--dart-define-from-file` desde un archivo fuera del repositorio.
+- **A evitar:** dar el recorrido por probado: no se ha ejecutado en teléfono ni contra el backend.
+- **Pendiente:** primera corrida en un teléfono con las cuentas de prueba y ajustar lo que falle.
+## 2026-11-30 — Foto del perfil público del técnico (spec 036, KNOCK-302)
+- **Qué cambió:** en «Tu perfil público» (datos reales), «Subir foto» / «Cambiar foto» elige una foto, la sube con `SubidaDeFotosApi` como `perfil` (backend 032; sin metadatos), toma la `url` https de la confirmación (`subirPublica`) y la guarda con un `PUT tecnicos/me` que lleva solo `fotoUrl`. El perfil público (`PerfilPublicoReal`) muestra la foto con su etiqueta accesible, y `Av` acepta una foto remota (`photoUrl`) encima de las iniciales.
+- **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.
+- **A evitar:** guardar en `fotoUrl` una dirección que no venga de la confirmación (el backend solo acepta su host de imágenes); probarlo contra el entorno desplegado sin el interruptor encendido.
+
+## 2026-11-30 — KNOCK-303 · Volver a pedir
+- Desde el detalle, el permiso del servidor habilita la apertura del formulario con oficio, descripción y franja. La fecha queda sin elegir. Si es a domicilio se requiere seleccionar una dirección guardada. Las fotos se agregan de nuevo.
+## 2026-11-30 — La pestaña Trabajo sigue ahí después del alta de técnico (specs 026 y 036, KNOCK-48)
+- **Qué cambió:** si `GET /me` dice `esTecnico: false`, la app pregunta por el perfil de técnico (`GET /tecnicos/me`) antes de quitar la pestaña: con perfil la deja, con 404 la quita y ante otro error no la cambia. El rol se olvida al abrir o cerrar sesión.
+- **Por qué:** el alta guarda el perfil en Mercado y nada en el backend pone `usuarios.esTecnico` en verdadero; al recargar el perfil tras el alta, la app quitaba Trabajo y la bandeja del técnico no se pedía.
+- **A evitar:** tomar `GET /me` como única fuente del rol mientras Identidad no reciba el alta.
+- **Pendiente (decide una persona):** que el backend marque `esTecnico` al registrar (también lo usan la suspensión preventiva, spec 059, y la recuperación de acceso); hecho eso, esta consulta sobra. La spec 026 dice que el rol sale de `GET /me`: falta su enmienda.
+## 2026-11-30 — Buscar dice que no salió cuando el servidor rechaza la colonia (spec 021, KNOCK-66)
+- **Qué cambió:** ante `colonia_not_found`, además de «Elegir mi zona» (CA-17), la pantalla muestra «La búsqueda no está disponible en este momento» con Reintentar.
+- **Por qué:** en el recorrido real contra dev la colonia ya estaba elegida y el servidor la rechazaba por un defecto suyo (se corrige en el backend); la pantalla solo pedía elegir la zona y volver a elegirla daba el mismo resultado.
+- **A evitar:** tratar todo rechazo del servidor como un dato que falta en la persona.
+
+## 2026-11-30 — Criterios restantes de perfil, horarios y exploración (spec 036, KNOCK-57 y KNOCK-90)
+- **Corregido:** la lista de Inicio y el mapa guardan en memoria la última copia y la muestran con su fecha sin conexión (CA-08, CA-16); las sugerencias ya muestran cargando, vacío y falla con reintento, y su 401 no toca la sesión (CA-10, CA-50); el 422 de la lista usa el catálogo de errores; los estados vacíos de lista, Buscar, perfil, Trabajos reales, Trabajo y oficios del registro tienen reintento; «Tu perfil público» cambia los oficios; un servicio popular abre la solicitud con categoría y texto (HU-014, CA2).
+- **Decisión:** las copias de lista y mapa comparten el almacén en memoria del perfil público, que se vacía al abrir o cerrar sesión; la clave de la lista no lleva coordenadas. El texto del servicio popular es su nombre: el contrato no trae otra frase.
+- **A evitar:** nombrar varios criterios como `CA_036_17_21_25` (la traza solo reconoce el identificador completo de cada uno).
+- **Pendiente (decide una persona):** CA-12 pide copia de las sugerencias y la spec 021 (R-05) prohíbe guardar lo buscado; CA-55 «Mi negocio» hoy es un grupo de accesos sin datos que cargar; CA-58 pide ARB en pantallas de la maqueta cuyos textos siguen la spec 045; la foto del perfil necesita que la subida de fotos devuelva la dirección pública.
+## 2026-11-30 — Entradas al asistente, aviso y App Check para publicar con todo encendido (specs 042, 050 y 004, KNOCK-288)
+- **Qué cambió:** el chat del técnico abre «Resumen de la conversación», «Borrador de cotización» y «Bitácora del trabajo»; «Cotizar» abre «Rango de precio» e «Iniciar trabajo», la bitácora (el `solicitudId` sale del resumen de Trabajo, `VisitaProxima`). Todo solo con `ASISTENTE_IA`, sesión y API; resumen y borrador, además, solo en conversaciones abiertas. El aviso 1.1 dice cómo son hoy las notificaciones y la descarga de datos, y que el resumen y el borrador envían a Azure OpenAI el texto del chat, con mensajes del cliente (backend PR 484). De la spec 050 entran el interruptor `APP_CHECK` (apagado), el puerto `ProveedorDeAppCheck` y el encabezado en el transporte común (CA-01 a CA-05, CA-07 y CA-08).
+- **Decisión:** el aviso se corrige sin subir de versión porque la 1.1 no se ha publicado (el sitio sirve la 1.0) y la versión va atada a la app y al backend. No se agrega `firebase_app_check`: sus tres paquetes exigen ampliar EXC-002 y `ci-pr.yml`, que son protegidos; sin él, `APP_CHECK` encendido no manda nada.
+- **A evitar:** creer que encender un interruptor enciende la función. Hoy responden 503 el resumen y el borrador (hasta fusionar y desplegar el PR 484 del backend), la verificación (sin almacén de fotos) y la exportación nunca queda lista (sin almacén); el push registra el teléfono pero no se muestra nada (spec 024, T-09 y T-10); el bloqueo desde el chat necesita el backend promovido, o el cliente pierde el bloqueo que hoy tiene.
+- **Pendiente:** autorizar la excepción de licencias; promover la landing y el backend; cambiar `publish-android.yml`; recorrido en teléfono (incluido CA-09 de la 050).
+
+## 2026-11-30 — La espera por 429 del asistente ya no detiene la app (specs 009, 042 y 051, KNOCK-99)
+- **Qué cambió:** `ClienteConEspera` separa dos esperas: un 429 de `/asistente/*` hace esperar solo a esas rutas; un 429 de cualquier otra sigue deteniendo todas. `DemasiadosIntentosFailure` lleva el `code`, y las pantallas del asistente muestran el texto del límite diario solo con `ai_daily_limit_reached`.
+- **Decisión:** la spec 009 (R-09, CA-06) prohíbe reintentar antes de `Retry-After` y no fija el alcance; la 042 (D-04) y la 051 (CA-09) piden que el flujo manual siga disponible tras un 429 del asistente. El tope de 1 hora de la espera no cambia.
+- **A evitar:** una sola marca de espera para toda la app: un límite de una función opcional deja sin servicio al resto.
+- **Pendiente:** la revisión de José de la lectura de CA-06; el límite diario también hace esperar a bitácora y rango, que no usan IA.
+
+## 2026-11-30 — Criterios restantes del asistente de IA (spec 042, KNOCK-99, KNOCK-106 y KNOCK-107)
+- **Qué cambió:** el repositorio del asistente usa `AsistenteApi` del cliente generado (las cinco rutas ya están en el contrato); resumen, rango y bitácora vacíos muestran «Reintentar»; «Atrás» de las pantallas del asistente sale del ARB. Pruebas nuevas por ruta, código de error, estado, idioma y accesibilidad. El interruptor `ASISTENTE_IA` sigue apagado.
+- **Decisión:** la respuesta se sigue leyendo a mano (no con los modelos generados) para rechazar lo que no cumple el contrato. En la bitácora vacía, «Reintentar» desaparece al escribir, para no borrar lo escrito.
+- **A evitar:** leer el OK de la traza en CA-23 y CA-25 como «Cotizar» e «Iniciar trabajo» integradas: se prueban las vistas propias del asistente, que ningún enlace abre todavía. Encender el asistente sin revisar el 429: `ClienteConEspera` detiene **todas** las llamadas de la app hasta una hora y no distingue `ai_daily_limit_reached`.
+- **Pendiente:** el backend `sprint-05` no tiene conversaciones ni referencia de mercado para el asistente (ASI-02 a ASI-04 responden 503); integrar rango y bitácora en «Cotizar» e «Iniciar trabajo» requiere una enmienda; humo en teléfono.
+
+## 2026-11-29 — Mi actividad con estados, último mensaje y páginas (spec 020, KNOCK-69 y KNOCK-73)
+- **Avance:** Actividad de la maqueta pide `GET /solicitudes` de 20 en 20 con el cliente generado y trae la página siguiente al llegar al final o con «Cargar más». Separa «En curso» y «Terminados»; cada tarjeta muestra la etiqueta y la acción de su estado (§7), el último mensaje y los no leídos de `GET /conversaciones`, y el vacío invita a pedir la primera cotización. 429, 5xx y las demás fallas se avisan con su texto en Actividad y en Conversaciones, sin reintento automático.
+- **Decisión:** la regla (orden, acción por estado y resumen de mensajes) vive en `domain/`; la pantalla es la de la maqueta (spec 045, E-01 y E-03), no se modifica `actividad_screen.dart`. La spec pide la ruta `/actividad/solicitud/:id/cotizaciones`; en la maqueta su equivalente es `/m/comparar/:id`. El resumen de mensajes lee como máximo 5 páginas y se vuelve a pedir cuando cambia el contador del servidor.
+- **A evitar:** dar por hecho que los parámetros de la consulta van en minúsculas (el cliente generado manda `Limit` y `Cursor`); guardar en disco el último mensaje o el nombre.
+- **Pendiente:** «Volver a pedir» desde la tarjeta abre el detalle hasta que la spec 025 prellene el formulario; falta el recorrido en `integration_test` y en un teléfono con datos de prueba (T-09). Una solicitud de un oficio que la maqueta no dibuja (distinto de `mec`, `plo` y `ele`) sigue sin mostrarse.
+
+## 2026-11-30 — Pruebas por ruta de la cuenta y de la recuperación de acceso (spec 029, KNOCK-104)
+- **Qué cambió:** pruebas con identificador para CA-04 (confirmar el cambio de número), CA-06 (409 y 429 al confirmar, con el código conservado), CA-08 (enmienda 2026-11-29: un 401 de `POST /recuperacion-acceso` sale sin token y no cierra la sesión que hubiera), CA-09 (429 en la recuperación), CA-22 (cancelar la eliminación), CA-25 («Mis datos»: carga, falla, sin conexión y vacío con «Reintentar») y CA-26 (recuperación sin conexión que se reintenta). Solo cambia `app/test` y el estado de las tareas.
+- **Por qué:** la traza (`sdd_lint.py --trace 029`) los daba sin prueba y el comportamiento ya existía.
+- **A evitar:** leer CA-08 como el resto de los 401: esa ruta es pública y su 401 no dice nada de la sesión; «Mis datos» solo carga las direcciones (spec 030), que es lo único con estados propios.
+## 2026-11-30 — Pruebas de estados, idiomas y accesibilidad de la spec 040 (KNOCK-92)
+- **Qué cambió:** pruebas nombradas para CA-03, CA-04, CA-26, CA-29 a CA-36 y CA-T01 de la agenda, la cita, las hojas de cancelar, «El cliente no estaba», terminar, «No se terminó» y calificar. Sin conexión, cada hoja conserva lo escrito o elegido y el mismo botón vuelve a enviar; la agenda muestra carga, error y vacío con «Reintentar» y su 403 sale del catálogo en español e inglés.
+- **Corregido al probar CA-36:** el botón de cerrar de toda hoja medía 44 dp y no tenía etiqueta (ahora 48 dp y «Cerrar»); a 320 dp con texto al 200 % se desbordaban la fila del técnico de la visita y los chips de motivo (ahora envuelven).
+- **A evitar:** leer «Reintentar» en las hojas como un botón aparte: es el mismo botón de confirmar, que se reactiva tras un error.
+- **Pendiente:** el recorrido con técnico y cliente reales y T-20 (borrado local al cerrar sesión no tiene prueba nueva aquí).
+## 2026-11-30 — Avisos dentro de la app: textos en ARB y pruebas de contrato (spec 034, KNOCK-105)
+- **Qué cambió:** «Avisos» y «Qué avisos recibir» tomaban sus textos fijos en español del código; ahora salen de los ARB en español e inglés (CA-18). Pruebas nuevas por ruta del repositorio (CA-01, CA-06, CA-09, CA-11), de idioma y de 48 dp con texto al 200 % (CA-19).
+- **A evitar:** volver a escribir texto en `avisos_reales.dart` (`textoDeTipo` ahora recibe `AppLocalizations`).
+- **Pendiente:** CA-14, CA-15 y CA-16 (Mi cuenta, Inicio y Configuración con carga, vacío, falla y «Reintentar»): esas pantallas solo alojan el contador de la campana, que sin datos o con falla no muestra nada, y la bandeja ya tiene sus estados (CA-13). Falta decidir si el contador debe mostrar un texto con «Reintentar» antes de tocarlo; no se inventó.
+## 2026-11-29 — Pruebas por criterio de aceptación en la app (KNOCK-266)
+- **Qué cambió:** pruebas nuevas o ampliadas para 69 criterios de las specs 012, 015, 017, 019, 024, 025, 028, 029, 031, 032 y 034 a 042: cierre de sesión ante un 401 por ruta, ausencia de consola, registros y reportes de errores, privacidad de la zona, manifiesto y baja del dispositivo antes de cerrar sesión. Solo cambia `app/test`.
+- **Por qué:** la traza estricta (`sdd_lint.py --trace`) los daba sin prueba.
+- **A evitar:** poner el identificador de un criterio en una prueba que no lo verifica; quedan sin prueba los criterios cuyo código falta (por ejemplo, specs 024 y 017) y las rutas públicas de 029 CA-08 y 036 CA-10.
+
+## 2026-11-29 — Ventana segura en las pantallas sensibles (spec 048, parte A, KNOCK-266)
+- **Qué cambió:** `MainActivity` agrega el método `ventanaSegura` al canal `knock/pantalla` (pone o quita `FLAG_SECURE`; `capturaEnRecientes` y `modoNoche` no cambian). En Dart, `core/plataforma/ventana_segura.dart` tiene el puerto, su versión de Android y un contador compartido (`contadorDeVentanaSeguraProvider`) que marca al entrar a la primera pantalla sensible y desmarca al salir de la última; `core/widgets/pantalla_sensible.dart` es el envoltorio que lo usa al montarse y al quitarse. El interruptor `BLOQUEO_CAPTURAS` (`core/config/bloqueo_de_capturas.dart`) viene encendido por omisión. Se marcaron: `/entrar/codigo` y el paso del código de la entrada de la maqueta; la visita del cliente (`VisitaScreen` y `/m/visita/:id`) y la captura del código del técnico (`/m/tecnico/iniciar/:vid`); `/m/tecnico/verificacion/enviar` y el ejemplo de `/m/tecnico/verificacion`; `/m/privacidad`, `/m/eliminar/1` y `/m/eliminar/2`; las hojas «Mis datos», cambio de número o recuperación y formulario de dirección (`hoja(..., sensible: true)`); y las direcciones (`DireccionesReales` y `DireccionAlPedirReal`).
+- **Por qué:** spec 048 §7 y las enmiendas firmadas de las specs 016 y 018 (ventana segura). El contador evita que una hoja, un diálogo o una segunda pantalla sensible desmarquen la ventana antes de tiempo; al regresar o cerrar sesión el router quita las pantallas y el contador llega a cero.
+- **A evitar:** llamar al canal `ventanaSegura` directamente desde una pantalla (siempre por `PantallaSensible`); definir `BLOQUEO_CAPTURAS` en un flujo de publicación (`CA_048_04` lo revisa en `publish-android.yml`); marcar el chat, la búsqueda, las cotizaciones, el perfil público, los avisos o «Mi casa y mi auto» (CA-02). Una pantalla sensible que quede montada debajo (otra pestaña o una ruta encima) mantiene la marca. Falta el recorrido en un teléfono (captura rechazada en la publicada y permitida con `BLOQUEO_CAPTURAS=false`) y la parte B.
+
+## 2026-11-29 — «Reintentar» en la referencia de mercado (spec 038, CA-13, KNOCK-109)
+- **Qué cambió:** la tarjeta de referencia de mercado del formulario de cotizar muestra «Reintentar» cuando la petición falla o no hay conexión, y vuelve a pedir la referencia al tocarlo (`ref.invalidate` del proveedor). Pruebas `CA_038_13` (sin conexión y 500); el 403 de `CA_038_F02` comprueba que ahí no aparece.
+- **Decisión:** no se ofrece con 403 ni 404, porque repetir no cambia el resultado. Se reutiliza la clave `bloqueosReintentar`, la que ya usa la misma pantalla. Sigue sin reintento automático (el proveedor tiene `retry: null`).
+- **A evitar:** dar T-07 por terminada: mientras carga, la tarjeta no muestra texto (CA-13 pide un texto por estado).
+
+## KNOCK-67 y KNOCK-70 · Resumen de Trabajo y cliente generado
+- La pestaña real consulta la bandeja existente y el resumen autenticado con `TrabajoApi`. El resumen lee visitas, cotizaciones, nivel y calificación. Terminadas se abre plegada y pagina de 20 en 20, sin repetir identificadores ni descartar la página visible si falla la siguiente.
+- Tras el PR #199, la cancelación usa `CancelacionApi`. Se conservan el mapeo de 409 y la espera del transporte autenticado. La ruta y `puedeVolverAPedir` siguen en el contrato ya integrado.
+- Las direcciones se muestran solo para visitas vigentes a domicilio. El resumen es de memoria y se invalida al cambiar de sesión. La ausencia del cliente, la llegada, la terminación y el envío de una cotización invalidan el resumen.
+
+## 2026-11-29 — Contrato de la API de knock-backend b44f272 sobre sprint-05 (spec 006, KNOCK-220)
+- **Qué cambió:** se trae a `sprint-05` el commit automático del contrato (antes solo en el PR #175 hacia `develop`) y la prueba `CA-006-01` acepta que un mapa requerido (`additionalProperties`) se genere como `this.x = const {}`, igual que las listas.
+- **Por qué:** `distribucion` (reputación) es el primer mapa requerido del contrato. El contrato combinado con el `sprint-05` del backend del 2026-11-29 es idéntico al de `b44f272`.
+- **A evitar:** editar `app/packages/knock_api` a mano; el cambio trae rupturas respecto al contrato anterior y necesita la etiqueta `contrato-incompatible`, que pone el Tech Lead.
+## 2026-11-29 — Trazabilidad caso ↔ prueba sin falsos OK (KNOCK-266)
+- **Qué cambió:** `sdd_lint.py --trace` exige `CA_NNN_NN` con límite de dígito, reconoce `CA-E01`, `CA-08a`, las filas TC y las tablas CA, y falla con cero casos, sin pruebas o con casos sin prueba. El mantenedor autorizó modificar el script. El CI no cambia.
+- **Por qué:** daba OK por subcadenas, por casos sin número de spec o con cero casos.
+- **A evitar:** citar un caso sin el número de la spec y leer el OK de la traza como cobertura: solo reconoce nombres. Las specs que quedan en rojo no se corrigen en este cambio.
+
+## 2026-11-29 — Enmienda propuesta de ADR-007: propuesta de reprogramación (KNOCK-119)
+- **Qué cambió:** ADR-007 agrega una enmienda, sin firma, que permite leer a mano solo `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` en `GET /api/v1/visitas/{id}`, contra el backend en el commit `7087f375`. El vencimiento (2026-12-15) no cambia y no se agregan operaciones. En la spec 040 se corrige la frase de estado de la enmienda del 2026-11-27, que ya estaba firmada.
+- **Por qué:** sin el campo la app no muestra la fecha propuesta; el contrato generado (#175) aún no puede fusionarse.
+- **A evitar:** usar el campo antes de la firma de la enmienda; leer otros campos que no estén en `contract/api-89d9be3`; dejarlo escrito a mano cuando el cliente generado ya lo traiga.
+## 2026-11-29 — Excepciones autorizadas y permiso de avisos de las notificaciones push (spec 012, KNOCK-60)
+- **Decisión:** José Julián Hernández Hernández autorizó la ampliación de EXC-002 (`firebase_messaging` 17.1.0, `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0, BSD-3) y EXC-006 (`deprecated_member_use` solo en `getToken` y `deleteToken`; responsable: Guillermo Rangel, vence 2027-01-25). `POST_NOTIFICATIONS` se declara en el manifiesto de la app y `CA_028_09` fija los tres permisos (spec 028, CA-E02); la prueba `CA_009_03` de la spec 009, que también fija la lista, se actualiza igual.
+- **Por qué:** el backend envía a `message.token`, y la spec 028 pide fijar cada permiso en la tarea que lo agrega.
+- **A evitar:** suprimir otros avisos del analizador con EXC-006; asumir que el manifiesto fusionado tiene solo los permisos del manifiesto de la app (el de `firebase_messaging` suma `WAKE_LOCK` y `ACCESS_NETWORK_STATE`).
+
+## 2026-11-29 — Mostrar y responder la propuesta de reprogramación (KNOCK-119, spec 040, ADR-007 enmienda 2026-11-29)
+- **Avance:** la visita real del cliente lee `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` de `GET /api/v1/visitas/{id}` (mapeo a mano según la enmienda del ADR-007, #181). Si la propuso el técnico, muestra «Proponen mover la cita al {fecha} a las {hora}» con «Aceptar» y «Rechazar» (una sola petición a `reprogramar/respuesta`, luego relee la visita). Si la propuso el cliente, solo muestra la fecha y que espera respuesta. Sin el campo sigue el aviso de CA-R01.
+- **Decisión:** la fecha se muestra en la hora de Ciudad de México con `ZonaMexico.horaCivil`, no la del teléfono. El 409 `no_pending_proposal` se avisa con un toast (`visitaPropuestaCerrada`) porque al releer la propuesta desaparece y un mensaje dentro del bloque se perdería. Un `propuestaPor` distinto de `cliente`/`tecnico` o una fecha inválida es `DatosInvalidosFailure`. La propuesta no se guarda en la copia sin conexión.
+- **A evitar:** fusionar antes de la firma de la enmienda 2026-11-29 del ADR-007; leer otros campos fuera de `contract/api-89d9be3`; dejar el mapeo a mano cuando el cliente generado (#175) traiga el campo. La vista del técnico (`VisitaDelTecnico`) todavía no muestra la propuesta.
+## 2026-11-29 — Enmiendas propuestas a las specs de la app tras la auditoría (KNOCK-266)
+- **Qué cambió:** notas de enmienda **sin firma** en 006 (excepción ADR-007), 026 (el contrato ya trae `/me`, sesiones, `refresh` y `logout`), 028 y 048 (lista de permisos con `POST_NOTIFICATIONS`), 045 (E-08 sustituye a E-02 y E-05 en el rótulo; cita a la spec 027) y 048 a 052 (estado de las decisiones D-xx con responsable). No se toca el ADR-007: su enmienda va en el PR #181.
+- **Por qué:** son cambios de contenido normativo en specs aprobadas; requieren la firma de quien aprueba.
+- **A evitar:** fusionar esta rama sin las líneas firmadas; programar con base en ellas antes de la firma.
+
+## 2026-11-29 — Correcciones editoriales de las specs de la app tras la auditoría (KNOCK-266)
+- **Qué cambió:** las 26 notas de enmienda que decían «sin firma» o «propuesta» ahora dicen «FIRMADA (fecha)» según su línea de Aprobación (sin cambiar su contenido); 048 y 052 (encabezado y §10) y la nota de `Memoria.md` sobre 016, 018, 028, 033 y 047 ya no dicen «sin firma»; «Borrador» obsoleto reemplazado por «Aprobada» en 016, 018, 019, 020, 024, 025, 028, 033, 047 y en los `plan.md`; 036 y 040 dejan de decir que sus enmiendas de backend están sin firma; las tablas de `task.md` de 001, 002, 008, 009, 010, 012, 018, 019, 020, 029, 032 a 035, 037 a 042 y 046 reflejan las pruebas con identificador de criterio que existen en `origin/sprint-05`; 016 T-01, T-03, T-05 y T-07, 022 T-01 y T-04 dejan de estar «bloqueadas»; 045 deja de citar `rotulo_no_tapa_test.dart` (retirada por E-08) y de decir «apagada por defecto»; «spec 013» ambigua pasa a «backend 013»; 012 anota que su estado real es el doble; las filas base de 015, 016 y 018 reemplazadas por una enmienda firmada quedan marcadas y 021 y 030 ya no dicen «sin fusionar».
+- **Por qué:** la auditoría de las specs de la app (2026-11-29) encontró que el texto de estado no coincidía con las líneas de firma ni con el código; es corrección editorial, no cambia ningún requisito ni criterio aprobado (los cambios normativos van en una enmienda aparte, sin firmar).
+- **A evitar:** marcar «hecha» una tarea sin una prueba con identificador de su criterio o el archivo citado; dejar «propuesta sin firma» en una nota cuya línea ya está marcada; editar contenido normativo de una spec aprobada sin enmienda.
+
+## 2026-11-27 — Editar mi perfil de técnico con datos reales (KNOCK-57, spec 036, enmienda del perfil propio)
+- **Avance:** «Tu perfil público» (`/m/tecnico/perfil`) abre con `GET /api/v1/tecnicos/me` y guarda con `PUT /api/v1/tecnicos/me` solo los campos cambiados (CA-G01): nombre, negocio, años, descripción, radio (a domicilio) o dirección del taller (en taller). Si la lectura falla o da 404 no hay formulario (CA-G02). Debajo quedan los servicios y horarios reales. Sin sesión o sin API sigue la maqueta.
+- **Decisión:** el cálculo de cambios (`cambiosDelPerfil`) y la validación (`erroresDeEdicion`) viven en el dominio con los límites del backend 046 (nombre de 2 a 80, negocio hasta 60, años de 0 a 60, descripción hasta 300, dirección de 8 a 200). Vaciar el negocio o la descripción envía `""`, que el servidor usa para quitarlos (lo que no llega queda igual). Los saltos de línea se envían como espacios, porque el servidor rechaza los caracteres de control (422). Nada del perfil se guarda en disco ni en caché (`FutureProvider.autoDispose`); la dirección no se registra.
+- **A evitar:** enviar el perfil completo en el `PUT` (pisa datos que la app no ve) o mostrar el formulario con una lectura fallida.
+- **Pendiente:** textos en el ARB (hoy en español, como `horarios_reales.dart`), editar oficios y foto, prueba de 48 dp y prueba contra el backend desplegado.
+## 2026-11-28 — Bloquear desde el chat, por conversación (spec 052, KNOCK-266)
+- **Avance:** con `BLOQUEO_EN_CHAT` encendido (apagado por omisión), el menú del chat ofrece «Bloquear» al cliente y al técnico, con o sin visita, y sustituye al flujo por visita (CA-12). Confirma, manda un solo `POST /api/v1/me/bloqueos/conversaciones/{id}` sin cuerpo, relee la conversación una vez y ofrece «Deshacer» 10 s (`DELETE /api/v1/me/bloqueos/{bloqueoId}`). «Personas bloqueadas» suma la sección «Bloqueadas desde un chat» (`GET /me/bloqueos/conversaciones`, 20 por página), con la etiqueta tal cual llega.
+- **Decisión:** 404 y 422 del bloqueo dan el mismo `NoEncontradoFailure` y en el chat se leen como «Esta conversación ya no está disponible.», sin tipo nuevo en el `Failure` sellado. El chat usa el repositorio directamente y luego invalida la lista, para no pedirla desde la conversación. `/me/bloqueos` queda fuera de la caché de respuestas (también la lista de la 033). El `SnackBar` de «Deshacer» lleva `persist: false`: con acción, Flutter lo deja fijo.
+- **A evitar:** mandar identificadores de persona, completar la etiqueta o mostrar el `bloqueoId`; cerrar u ocultar la conversación por cuenta de la app.
+- **Pendiente:** el recorrido con dos cuentas contra backend 066 desplegado (las rutas aún no existen) y encender el interruptor (D-01).
+## 2026-11-28 — Sugerir el oficio con la foto de la solicitud (spec 051, KNOCK-266)
+- **Avance:** con `SUGERENCIA_OFICIO` encendido (apagado por omisión), el paso «Qué pasa» del formulario de la maqueta ofrece «Sugerir oficio con mi foto» si hay sesión, API, subida de fotos y al menos una foto. Pide permiso cada vez (aviso de Azure fuera de México), sube la foto principal con la misma subida que usa la solicitud y llama una vez a `POST /api/v1/asistente/sugerencia-oficio`. Muestra hasta tres oficios con el rótulo de su fuente (Azure o reglas) o el texto neutro; tocar uno lo elige.
+- **Decisión:** la subida se guarda en el mapa `_subidas` del formulario, así que la solicitud reutiliza el mismo `archivoId`. Solo se ofrecen los oficios que el catálogo del formulario conoce (`cats`), porque `crearSolicitudReal` lo exige. El aviso es un `AlertDialog` con `scrollable: true` para que al 200 % no se desborde. Se programó con la spec 067 del backend aprobada (opción A, Azure AI Vision); D-02 y D-03 de la 067 tocan el encendido y el recurso, no el código.
+- **A evitar:** pedir la sugerencia sola al elegir la foto, mostrar el `puntaje` o llamar «automática» a la sugerencia por reglas.
+- **Pendiente:** el recorrido en teléfono con foto real contra backend 067 desplegado, el texto definitivo del aviso con lo que conserva Azure (067, R-12) y encender el interruptor (D-02).
+
+## 2026-11-28 — Borradores de specs 048 a 052: protección del cliente, chat y Azure (KNOCK-266)
+- **Cambio:** specs en estado Borrador, sin código ni dependencias: 048 (capturas y bloqueo local), 049 (certificado y señales de teléfono, solo observación), 050 (App Check en observación), 051 (sugerencia de oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure) y 052 (bloquear desde el chat por conversación, nueva). Acompañan a las specs 065 a 067 del backend.
+- **Enmiendas** en specs aprobadas (hoy firmadas; ver las líneas de Aprobación de cada spec): 016 y 018 (ventana segura en lugar de «sin `FLAG_SECURE`»), 028 (lista de permisos del manifiesto con `USE_BIOMETRIC`), 033 y 047 (bloqueo desde el chat). Valen desde que una persona firmó su línea.
+- **Nombres acordados:** interruptores al compilar `BLOQUEO_CAPTURAS` (encendido por omisión), `OBSERVAR_TLS`, `OBSERVAR_DISPOSITIVO`, `DIAGNOSTICO_SEGURIDAD`, `APP_CHECK`, `SUGERENCIA_OFICIO` y `BLOQUEO_EN_CHAT` (apagados); encabezado `X-Firebase-AppCheck`; servidor `AppCheck__Modo` (`off` u `observe`).
+- **Dueños de cambios nativos:** 048 es dueña de `FlutterFragmentActivity`, `USE_BIOMETRIC` y el canal `knock/pantalla`; 049 usa el canal `knock/integridad` sin tocar manifiesto ni Gradle; 050 y 051 no tocan el manifiesto.
+- **A evitar:** presentar la observación como un control activo; llamar aprendizaje automático al respaldo por palabras o a «Recomendadas»; mostrar el `puntaje` como acierto; activar «Aplicar» de App Check en Firebase; capturar con la compilación publicada pantallas marcadas como seguras (usar la de demostración).
+
+## 2026-11-27 — Referencia de mercado al cotizar (KNOCK-109, spec 038, enmienda de la referencia)
+- **Avance:** el formulario de cotizar (`cotizar_real.dart`) muestra una tarjeta con `GET /api/v1/cotizaciones/referencia-mercado?oficio={clave}&tipoTrabajo={tipo}`: con `mercado` el rango y la mediana, con `categoria` además «Referencia general del oficio.» y con `sin_datos` el aviso. «Usar este rango» solo aparece con `p25 < p75`; cambia el formulario a rango con esos montos y no envía nada. Textos `cotizarReferencia*` en es/en.
+- **Decisión:** la solicitud ahora guarda `oficioClave` (de `oficio.clave`) para la consulta. La referencia se vuelve a pedir al cambiar el tipo de precio y se descarta al salir (`autoDispose`, sin reintento automático). Una falla solo muestra el mensaje del catálogo: nunca impide cotizar (CA-F02).
+- **A evitar:** mostrar de cuántas cotizaciones sale (el servidor no lo da) o bloquear el envío cuando la referencia falla.
+- **Pendiente:** CA-07 (copia sin conexión con su fecha) y prueba contra el backend desplegado.
 ## 2026-11-27 — Pantalla del chat (KNOCK-72, spec 047)
 - **Cambio:** se abre una conversación desde la lista, desde «Preguntar» en la comparación y desde «Chatear» en «Solicitudes nuevas»; muestra el historial por páginas, recibe en vivo por el canal que ya existía, envía, marca leído y muestra el motivo de cierre. Las rutas de conversaciones quedan fuera de la caché. Sin dependencias nuevas.
 - **Decisiones:** el aviso del servidor queda fijo arriba; antes de reenviar un mensaje sin respuesta se relee y solo cuenta como entregado uno propio que no existiera al enviarlo; si al reconectar la primera página no enlaza con lo que había, se empieza desde ella para no dejar huecos.
 - **Corregido tras una revisión independiente del código:** se relee en cada unión al canal (también la primera); lo confirmado por otro envío no cuenta como llegada del que falló; antes de un envío nuevo se concilia lo que quedó sin respuesta; con la conversación tapada o la app en segundo plano no se marca leído; la detección de huecos ya no depende del orden de llegada; al cerrar sesión se borran también los textos propios.
 - **Cambio en una prueba previa:** la de la spec 045 exigía que las cotizaciones reales no ofrecieran «Preguntar»; la spec 047 lo agrega.
 - **Pendiente:** probar contra dev con dos cuentas (el envío depende de la moderación encendida) y la revisión de una persona. «Ver su perfil» no aparece al entrar desde la lista porque la conversación no trae el identificador del técnico; bloquear o reportar antes de elegir requiere cambios del backend.
+## KNOCK-70 — Visita existente tras intentar cancelar
+- Ante un conflicto por cita confirmada, se vuelven a pedir el detalle y la comparación. «Ver mi visita» usa el identificador devuelto por la comparación y abre el recorrido real de visita o taller. El botón de cancelación queda deshabilitado.
+- La prueba de widget CA-05 cubre la recarga, el enlace y la navegación. Queda ejecutarla con Flutter.
+
+## KNOCK-70 — Espera al cancelar
+- La hoja de cancelación deshabilita la confirmación durante el `Retry-After`. La espera desbloquea el botón, sin reenviar la petición. El transporte existente controla el intervalo si la persona vuelve a abrir la hoja.
+- La hoja anuncia los segundos de espera del 429 y ofrece «Reintentar» ante validación rechazada o un fallo del servicio. Las pruebas de widget cubren el aviso y el botón. Queda ejecutarlas con Flutter.
+## KNOCK-71 — Permiso para volver a pedir
+- El repositorio real conserva el permiso del detalle de la solicitud, con falso por omisión. Solo un booleano verdadero del servidor habilita el permiso.
+- Pendientes de la spec 025: conectar el permiso al formulario, conservar el prellenado con las reglas del borrador y verificar el recorrido con fotos privadas en un entorno de pruebas.
 
 ## 2026-11-26 — Lista y globo REST de conversaciones (KNOCK-73, spec 020)
 - **Avance parcial:** con sesión y API, las pantallas de mensajes de cliente y técnico usan la lista real paginada. El globo existente en Actividad y Explorar consulta el contador del servidor, con tope visual `9+` y etiqueta semántica; al volver de la lista vuelve a consultar. El controlador borra datos ante 401 o cambio de sesión.
@@ -930,6 +1095,19 @@
 ## 2026-11-26 — Lecturas de la cotización final y los ajustes (KNOCK-266, spec 039)
 - **Qué cambió:** al revisar la enmienda, un 404 de la cotización final y una lista vacía de ajustes ahora se dicen en pantalla en vez de ocultar la sección.
 - **Pendiente:** teléfono y backend desplegado.
+## 2026-11-26 — Registro real del dispositivo para notificaciones (spec 012, T-01, KNOCK-60)
+- **Qué cambió:** `RegistroDispositivosApi` (`POST /dispositivos` 201/200 y `DELETE /dispositivos/{id}`) reemplaza al simulado cuando hay `KNOCK_API_URL` (el simulado queda solo fuera de `release` sin URL). `registrar` devuelve el id del servidor y `desregistrar` lo usa; el id se guarda en el almacén seguro para dar de baja el dispositivo aunque la app se reinicie. Se registra al terminar la entrada (si ya hay permiso) y al aceptar el permiso; se da de baja al cerrar sesión, antes de revocar, sin romper el cierre si falla. Con 503 la sección Avisos dice que no están disponibles por ahora y no se reintenta.
+- **Por qué:** el contrato borra por id, no por token; con 503 (push apagado en el servidor) un reintento solo repetiría el error. El 503 es una excepción propia porque `Failure` es sellada y el texto vive en el ARB.
+- **Pendiente:** resuelto en la entrada siguiente (FCM tras el interruptor `NOTIFICACIONES_PUSH`). Sin eso en un teléfono real no se registra nada.
+- **A evitar:** no imprimir ni guardar en errores el identificador (es una credencial); no reintentar escrituras de registro en bucle.
+
+## 2026-11-26 — Notificaciones push con FCM tras un interruptor apagado (spec 012, KNOCK-60)
+- **Qué cambió:** `firebase_messaging` entrega el identificador, el permiso y los toques (`features/notificaciones/data/servicio_notificaciones_fcm.dart`); el registro escrito a mano se movió a `features/notificaciones/data` (ADR-007) y `main.dart` los conecta con `overridesDeNotificaciones`. El permiso con su explicación previa pasó a `core/notificaciones/permiso_notificaciones.dart` (lo usan Configuración y, con el interruptor encendido, «Qué avisos recibir» de la maqueta). Todo queda tras `NOTIFICACIONES_PUSH`, **apagado por omisión**: apagado, la app se comporta como antes (sin permiso, sin identificador, sin registro).
+- **Evaluación de `firebase_messaging` 17.1.0** (consultado el 2026-11-26): BSD-3-Clause (`LICENSE` del paquete), publicador verificado `firebase.google.com`, Flutter Favorite, mantenimiento activo (publicado 2026-11-16); acepta el `firebase_core` 5.1.0 ya fijado, así que no sube ninguna otra versión. Transitivas nuevas: `firebase_messaging_platform_interface` 4.12.0 y `firebase_messaging_web` 4.4.0 (BSD-3). OSV (ecosistema Pub): sin avisos para las tres. Su manifiesto de Android declara `POST_NOTIFICATIONS`, `WAKE_LOCK` y `ACCESS_NETWORK_STATE` (se fusionan al compilar; el manifiesto de la app no cambia). No se agregó un paquete de permisos: FCM ya pide el de notificaciones; para abrir Ajustes se usa `geolocator`, que ya estaba.
+- **Por qué:** el envío desde la nube aún no está encendido; con el interruptor se puede probar sin afectar a nadie.
+- **Pendiente:** encender `NOTIFICACIONES_PUSH` cuando la nube envíe; iOS necesita `GoogleService-Info.plist` y APNs (no probado); la renovación del identificador de FCM (`onTokenRefresh`) no se vuelve a registrar sola: se registra de nuevo al iniciar sesión o al conceder el permiso. El CI (dependency-review, EXC-002) exime por nombre los paquetes de pub; los tres nuevos no están en la lista y no se tocó el CI: hay que agregarlos ahí si el paso los marca. No probado en teléfono.
+- **Pendiente de autorización:** `getToken` y `deleteToken` están obsoletos en `firebase_messaging` 17 (proponen el FID de `register()`), pero el backend envía con FCM HTTP v1 `message.token` y necesita el token de registro. La excepción de análisis y la exención de licencias de los tres paquetes **no están registradas**: hasta que las autorice el Tech Lead, el CI de este cambio falla.
+- **A evitar:** pedir el permiso sin la explicación previa; imprimir el identificador de FCM; encender el interruptor sin `google-services.json`.
 ## 2026-11-26 — Globo en todas las pestañas y contador en vivo (KNOCK-73, spec 020)
 - **Qué cambió:** con sesión y API el globo está en las cinco pestañas y se oculta con el teclado o fuera de ellas; el contador llega por `/hubs/chat` (evento `noLeidos`); canal caído = «Sin conexión», contador congelado, reintentos a 2, 10 y 30 s y «Reintentar». La lista vuelve a pedirse cuando cambia el contador.
 - **Corrige la nota anterior:** `origin/develop` del backend (89d9be32) sí tiene `UnirseAConversacion`, el grupo de la persona y `noLeidos`. La consulta previa era de una versión vieja.
@@ -969,6 +1147,10 @@
 - **Qué no entra:** la actualización del contrato y del cliente generado (el control de cambios incompatibles la detiene) y el dominio de Trabajo que dependía de ella: no tiene pantalla que lo use y `sprint-05` ya lee la bandeja y la disponibilidad.
 - La pantalla del chat (spec 047) quedó aprobada el 2026-11-27 y sigue sin implementar; el campo de envío no está montado.
 
+## 2026-11-27 — Correcciones al integrar las notificaciones push (KNOCK-60)
+- El id del dispositivo en el servidor se guarda en `knock.dispositivo.servidor`; antes compartía la clave del identificador de la instalación (spec 009) y uno pisaba al otro.
+- Spec 012, CA-B01: el id se borra aunque la baja falle, y también cuando la sesión termina por otra vía.
+- **A evitar:** reutilizar una clave del almacén seguro para dos datos.
 ## 2026-11-27 — KNOCK-67 · Descartar desde la bandeja de Trabajo
 - La bandeja real reutiliza el repositorio de cotizaciones y la regla de transporte del PR #102. Pide confirmación antes de enviar; 204, 404 y `request_not_dismissable` retiran la tarjeta. La bandeja se lee sin caché. Otros errores conservan la tarjeta. La acción se oculta si el técnico ya cotizó.
 - El POST usa el contrato publicado por backend 028 bajo ADR-007. Quedan pendientes la migración al cliente generado, las secciones restantes del resumen (spec 019) y el recorrido E2E con un técnico de semilla.
@@ -979,3 +1161,182 @@
 - **Acción nueva en CI:** `SonarSource/sonarqube-scan-action` v8.5.1, fijada a SHA. Sin dependencias nuevas en la app ni en el panel.
 - **Pendiente:** no habrá análisis hasta que el workflow y el cambio de `ci-pr` lleguen a `main` con la promoción; sin ejecutar todavía contra SonarQube Cloud; falta ver `panel/coverage/panel/lcov.info` en una corrida real. Los scripts de `scripts/` y `app/tool/`, y el código nativo de `app/android/`, quedan fuera del alcance.
 - **A evitar:** volver a encender el «Automatic Analysis» (choca con el análisis por CI) o agregar el análisis a `gate` o a un disparo por PR.
+
+## 2026-11-28 — KNOCK-297 · Hallazgos de SonarCloud, SBOM y procedencia del AAB
+- **Corregido:** en el CI, jscpd 4.3.0 con lockfile en `.github/tools/jscpd` e instalado sin scripts; actionlint 1.7.12 descargado con suma SHA-256 (reemplaza `actionlint-py`, que solo publica código fuente); `semgrep==1.187.0` solo con wheels; los binarios del panel se llaman desde `node_modules/.bin` (ya no `npx`); `curl` exige HTTPS. En el panel, `npm ci --ignore-scripts` y Caddy sin root; en Android, `usesCleartextTraffic="false"` explícito.
+- **Herramientas del CI nuevas o fijadas:** Syft 1.57.2 (Apache-2.0, con suma SHA-256) para los SBOM; `actions/attest` v4.2.2 fijada a SHA; jscpd ya se usaba y sus 118 paquetes (MIT, ISC, Apache-2.0, BlueOak-1.0.0 y WTFPL u MIT) no tenían avisos en OSV el 2026-11-28. Sin dependencias nuevas en la app ni en el panel. Sin Dependabot configurado, estas versiones se suben a mano.
+- **SBOM y procedencia:** el job `sbom` de `ci-pr` (fuera de `gate`) sube `sbom-cyclonedx`; el job `attest` de `publish-android` firma la procedencia del AAB aparte de la compilación y nada depende de él.
+- **Sin cambio, falsos positivos:** R8 ya está activo en release porque el plugin de Gradle de Flutter 3.47.9 pone `isMinifyEnabled = true` salvo `shrink=false`; los dos avisos de `publish-android` sobre forks no aplican porque solo corre con un `push` a `main` o a mano desde `main`.
+- **Pendiente del responsable:** `semgrep` sin lockfile con sumas (la 1.187.0 exige `mcp==1.29.0`, con un aviso alto en OSV: un lockfile pondría en rojo el job `sca`); `scripts/` y `docs/architecture/graph.html` son archivos protegidos y no se tocaron (carpeta temporal predecible en `knock_guard.py` cuando `.git` es un archivo; SRI y etiqueta del buscador en la plantilla de `scripts/codemap.py`).
+- **Sin verificar:** Syft no se ejecutó en local; la imagen del panel no se construyó en local (Docker apagado); `attest` solo corre desde `main`. Checkov 3.4.6 omite entero un workflow que declare el permiso `attestations`; sin esa línea, `publish-android.yml` pasa.
+- **A evitar:** que el nuevo `sonar-project.properties` (solo `app/lib`, `panel/src` y `landing`) haga pensar que lo de fuera quedó corregido: deja de analizarse.
+## 2026-11-28 — KNOCK-119 · Responder una reprogramación (spec 040, VIS-05)
+- **Qué entra:** `AccionesVisitaRepository.responderReprogramacion` → `POST /api/v1/visitas/{id}/reprogramar/respuesta` con `{ acepta }`; lee `{ visitaId, aceptada, fechaHora, reprogramaciones }` de `contract/api-89d9be3` (ADR-007) y valida que `visitaId` sea el pedido. 404 (ajena o inexistente), 409 `no_pending_proposal`, 400/422 y 429 son `Failure` y no se reintentan.
+- **Qué no entra (bloqueado):** la fecha propuesta. En `contract/api-89d9be3` `VisitResponse` solo trae `reprogramacionPendiente`; `propuestaReprogramacion { fechaHora, propuestaPor, venceEn }` aparece hasta `contract/api-b44f272` (PR #175, sin fusionar). Según la enmienda firmada (CA-R01) la app no ofrece «Aceptar» ni «Rechazar» sin ese campo: se conserva el aviso y no hay botones.
+- **Pendiente:** cuando el contrato con `propuestaReprogramacion` esté en la fuente de ADR-007, leerlo en el mapper, mostrar la propuesta con las claves `visitaPropuesta*` y cubrir CA-R02 (cliente y técnico).
+- **A evitar:** leer `propuestaReprogramacion` antes de que esté en el contrato permitido, o responder a ciegas.
+## 2026-11-29 — KNOCK-297 · Pruebas de la entrada de la maqueta (spec 045, plan de cobertura)
+- **Qué cambió:** `test/features/maqueta/entrada_maqueta_test.dart`: 14 pruebas de celular, código, reenvío, nombre, zona por código postal y por ubicación, lista de espera, foto y errores, con repositorios sustituidos (`CA_045_05`, `CA_045_10`, `CA_045_12`). `entrada_maqueta.dart` pasa de 17 % a 85 % de líneas ejecutadas con este archivo solo.
+- **Observación:** con `maq.ubicacionSimulada` puesta antes de abrir la entrada, `InicioMaqueta` (detrás de la hoja) pide redibujarse durante la construcción; además `resetAll` no borra ese campo. No se cambió código de la app.
+- **A evitar:** dejar `ubicacionSimulada` puesta entre pruebas.
+## 2026-11-29 — KNOCK-297 · Sin expresiones regulares lentas en el generador del cliente (plan de Sonar, fiabilidad)
+- **Qué cambió:** `app/tool/generar_cliente_api.py` quita los comentarios `// ignore:` y `// ignore_for_file:` con `str.find` en lugar de dos expresiones regulares con `\s*` sin ancla y `.*` (regla S8786: tiempo cuadrático con una línea larga de espacios). El resultado es el mismo; el cliente generado no cambia.
+- **Pruebas:** `app/tool/test_generar_cliente_api.py` suma directivas pegadas, comentarios que no son directiva y una línea de 200 000 espacios.
+- **Pendiente:** el plan habla de 10 hallazgos S8786 en este archivo, pero solo tenía 2 expresiones; si Sonar sigue marcando otros en `scripts/`, hay que verlos en SonarQube Cloud tras el próximo análisis desde `main` (no hay acceso desde aquí).
+- **A evitar:** volver a escribir estas expresiones con `\s*` al inicio sin ancla.
+## 2026-11-29 — KNOCK-297 · Ofuscación declarada en el release de Android (sin fusionar, decide José)
+- **Qué cambió:** `build.gradle.kts` declara `isMinifyEnabled` e `isShrinkResources` en release y suma `app/android/app/proguard-rules.pro`.
+- **Por qué:** SonarCloud (kotlin:S7204) no ve que el plugin de Gradle de Flutter ya los activa; escritos, la configuración es explícita.
+- **Verificado:** `flutter build appbundle --release` local (firma de depuración) terminó y generó `app-release.aab` (69,1 MB) y `mapping.txt`.
+- **Pendiente:** instalar ese release en un teléfono y recorrer entrada, mapa, notificaciones, cámara y chat antes de fusionar; el CI no prueba el release.
+- **A evitar:** fusionar sin esa prueba o publicar sin guardar el `mapping.txt` de la versión.
+## 2026-11-29 — KNOCK-297 · Argumentos seguros en los scripts de CI (plan de Sonar, fase 1)
+- **Qué cambió:** `scripts/ci/branch_rules.py` gana `ruta_segura()` (la ruta resuelta debe quedar dentro del repositorio o de las raíces permitidas) y `rango_seguro()` (el rango o referencia de git no puede empezar con `-` ni llevar caracteres de shell); `git log` y `git diff` llevan `--`. Se aplican a `branch_rules.py` (`--file`, `--body-file`, `--range`), `detect_changes.py` (`--base`) y `export_backlog_md.py` (`--docx-dir`, `--jira-csv`, que aceptan lo que cuelgue de la carpeta que contiene los repositorios). `knock_guard.py` ya no cae a `/tmp/knock-guard`: usa la carpeta de git del worktree y, sin git, `tempfile.mkdtemp()`.
+- **Decisión:** el patrón del plan (`[\w./-]+`) deja pasar `--output=x`; aquí el primer carácter debe ser alfanumérico o `_`. Para `msg --file` se aceptan la raíz y la carpeta de git (`--absolute-git-dir`), porque en un worktree `COMMIT_EDITMSG` vive fuera de la raíz. Los scripts son archivos protegidos: cambio con autorización de José.
+- **Pruebas:** `scripts/ci/test_branch_rules.py` (5 casos nuevos de rutas y rangos) y `test_detect_changes.py`.
+- **Pendiente:** confirmar en SonarQube Cloud que S8707, S8705 y S5443 se cierran (el análisis solo corre desde `main`); el backend tiene los mismos scripts y debe usar la misma implementación.
+- **A evitar:** pasar a estos scripts rutas fuera del repositorio sin ampliar las raíces a propósito.
+## 2026-11-29 — KNOCK-297 · Alcance del análisis de SonarQube Cloud (plan para llegar a A)
+- **Qué cambió:** `sonar-project.properties`: `scripts`, `app/tool`, `.github`, `panel/Dockerfile` y `app/android/app` entran como código analizado (antes solo `app/lib`, `panel/src` y `landing`: lo de fuera dejaba de revisarse); las pruebas de Python (`scripts/**/test_*.py`, `app/tool/test_*.py`) pasan a `sonar.tests`; `scripts/**`, `app/tool/**` y lo generado (`*.g.dart`, `*.freezed.dart`) salen del cálculo de cobertura pero siguen analizándose para issues. `app/test` y `app/integration_test` ya estaban en `sonar.tests`.
+- **Decisión:** `app/lib/features/maqueta` NO se excluye de la cobertura: es parte de la app (se activa con `MODO_MAQUETA`) y José no ha decidido excluirla.
+- **Por qué:** los scripts y generadores no producen lcov de Dart y contaban como líneas sin cubrir; el plan de Sonar del 2026-11-29 lo señala como la causa del 47,5 % reportado.
+- **Pendiente:** el análisis solo corre desde `main` (`workflow_run` de `ci-pr` por push); las cifras nuevas se confirman tras la promoción. Sin ejecutar contra SonarQube Cloud.
+- **A evitar:** excluir `scripts/` o `.github/` con `sonar.exclusions` (esconde los issues), o excluir `maqueta` sin decisión de José.
+## 2026-11-29 — KNOCK-297 · Regex y retorno constante en los scripts compartidos (plan de Sonar, fiabilidad)
+- **Qué cambió:** mismas correcciones que el PR 451 de knock-backend en `check_coverage.py`, `ci/check_exceptions.py`, `ci/pin_actions.py`, `codemap.py` (S8786) y `ci/ai_review.py` (S3516: `main()` ya no devuelve siempre 0). La lista de issues se leyó de la API pública de SonarCloud (análisis de `main`).
+- **Verificado:** `codemap --check` (mapa sin cambios), `check_exceptions`, `pin_actions --check` y `test_ai_review.py`.
+- **A evitar:** divergir de knock-backend en estos archivos.
+## 2026-11-29 — KNOCK-297 · Permisos de ZAP y guarda de origen en la publicación (plan de Sonar, fase 3)
+- **Qué cambió:** el job DAST ya no hace `chmod 777 zap`: la carpeta pasa a ser del usuario 1000 (el de la imagen de ZAP) con 755. `publish-android` exige además que la corrida de `ci-pr` venga de este repositorio (`head_repository.full_name`), igual que `sonarcloud.yml`; se suma la comprobación en `test_publish_workflow.py`. El resto de la fase 3 (npx, pip, curl con HTTPS, Dockerfile del panel, manifiesto) ya estaba en `sprint-05` desde el PR 174; el análisis del plan es de `main`, que no lo tiene.
+- **Por qué:** reglas S2612 y S7631.
+- **Pendiente:** `publish-android` solo corre desde `main`: la condición nueva no se ha ejecutado. Si Sonar sigue marcando S7631, marcar como Accepted.
+- **A evitar:** volver a dar escritura a todos en una carpeta montada en un contenedor, o quitar `branches: [main]` y `event == 'push'` del disparador de publicación.
+## 2026-11-29 — KNOCK-297 · La misma validación de argumentos que knock-backend
+- **Qué cambió:** `ruta_segura()` y `rango_seguro()` pasan a `scripts/ci/rutas_seguras.py` (copia literal del de knock-backend, con sus pruebas); `branch_rules.py` y `detect_changes.py` la importan. `export_backlog_md.py` y `knock_guard.py` quedan como en el backend (archivo `.csv` y carpeta reales; estado en la carpeta de git o en `~/.cache/knock-guard`, con 0700).
+- **Por qué:** los dos repositorios duplican estos scripts; con dos implementaciones distintas la deuda vuelve a divergir. Sustituye lo descrito en la entrada anterior de la fase 1.
+- **A evitar:** cambiar `rutas_seguras.py` en un solo repositorio.
+## 2026-11-29 — KNOCK-297 · Pruebas de «reducir movimiento» en las animaciones de la maqueta (spec 045, CA-07)
+- **Qué cambió:** `test/features/maqueta/anim_k_test.dart`: 9 pruebas `CA_045_07` de pulsación, aparición escalonada, esqueleto de primera carga, pulso de insignias y esqueleto de reputación, con y sin el ajuste del sistema. `anim_k.dart` pasa de 51 % a 87 % de líneas con este archivo solo.
+- **A evitar:** probar animaciones sin `ignorarEntornoDePruebas = true` (bajo `flutter test` se dan por apagadas).
+## 2026-11-29 — KNOCK-297 · Pruebas de cuenta, cliente y técnico de la maqueta (spec 045, CA-01 y CA-02)
+- **Qué cambió:** `cuenta_pantallas_test.dart` (avisos, ayuda, sin conexión), `tecnico_estado_test.dart` (cotizar, visitas, ajustes, cierre y verificación) y `cliente_estado_test.dart` (chat, elegir, precio, cancelar, calificar, filtros y eliminación). Solo pruebas.
+- **Observación:** `maq.resetAll()` no cancela los temporizadores de la simulación; una prueba que los arranque debe dejarlos correr.
+- **A evitar:** dejar temporizadores pendientes al terminar una prueba de la maqueta.
+
+## 2026-11-29 — Enviar la verificación de identidad y reintentar (KNOCK-79, KNOCK-80, spec 018)
+- **Avance:** la app llama a `POST /me/verificacion`, `.../fotos/{tipo}/confirmar` y `.../enviar` (a mano, ADR-007), con consentimiento, CURP solo en memoria, cámara del sistema, revisión de calidad en el teléfono, copia sin metadatos, mensajes de §7 y reintento o subida a completa según `puedeReintentar`.
+- **Decisión:** el envío queda apagado (`--dart-define=ENVIO_DE_VERIFICACION=true`) y además exige una implementación de `SubidaDeVerificacion`, que no existe: spec 018 §13 no deja implementar la subida mientras backend 025 no devuelva los encabezados del `PUT`. Con cualquiera de las dos faltas la pantalla de estado lo dice y no pide la CURP ni abre la cámara. El código vive en `features/verificacion/` (la función ya existía ahí), no en `features/trabajo/` (D-01).
+- **Pendiente:** la subida real (CA-04 y CA-06 solo prueban contra dobles), la ventana segura (enmienda 2026-11-28, CA-E01; se trabaja con la spec 048), el aviso push de la verificación (CA-12), los umbrales de calidad sin calibrar y el recorrido real con imágenes sintéticas.
+- **A evitar:** encender el interruptor sin la subida; inventar los encabezados del almacenamiento; cambiar `versionDelAvisoBiometrico` sin cambiar `Verificacion:AvisoVersion` en el backend.
+
+## 2026-11-29 — Aviso de privacidad: sugerencia de oficio con foto (KNOCK-266, spec 067)
+- **Avance:** `landing/privacidad/` describe el análisis opcional de la foto con Azure AI Vision y lo suma en proveedores.
+- **Pendiente:** subir a la versión 1.1. El número y la fecha no cambian todavía porque el backend registra los consentimientos con `Consentimientos:AvisoPrivacidad` y `Consentimientos:Opcionales` en 1.0, la verificación compara `Verificacion:AvisoVersion` (backend) con `versionDelAvisoBiometrico` (app), y `test_legal_y_enlaces.py` y `landing/README.md` fijan 1.0.
+- **A evitar:** publicar el texto nuevo bajo la versión 1.0; cambiar `Verificacion:AvisoVersion` sin cambiar la app (la creación respondería 422).
+
+## 2026-11-29 — Aviso de privacidad 1.1 (KNOCK-266, specs 004, 018 y 050)
+- **Avance:** `landing/privacidad/` pasa a 1.1 y suma CURP, mensajes del chat, asistente de IA y la comprobación de integridad (inactiva); `versionDelAvisoBiometrico` pasa a `1.1`. El backend sube `Consentimientos:*` y `Verificacion:AvisoVersion` en su propio PR.
+- **Decisión:** solo se afirma lo comprobado en código y specs. Se quitaron dos promesas sin código: avisar del cambio dentro de la app y retirar el consentimiento de la selfie desde la cuenta. `/eliminar-cuenta/` no cambia y sigue en 1.0.
+- **Pendiente:** `/eliminar-cuenta/` dice que al eliminar la cuenta se borran los mensajes y que de la verificación solo queda el resultado; hoy Mensajería no recibe `CuentaEliminada` y la huella de la CURP no se borra. Falta decidir si se corrige el código o el texto, y la revisión legal.
+- **A evitar:** fusionar o publicar sin el PR del backend; encender una función descrita como inactiva sin revisar su frase.
+## 2026-11-29 — La colonia confirmada se guarda en el perfil (KNOCK-266, spec 017)
+- **Avance:** la entrada manda en `PUT /me` la colonia y el código postal confirmados junto al nombre y la foto vigentes (R-06, CA-07); antes solo quedaban en memoria. Un 422 vuelve a pedir la colonia (CA-E01); con el servicio caído se puede reintentar o entrar sin guardarla. La tarjeta de Inicio muestra la zona del perfil. Las consultas y el guardado de zona fallan a los 15 s, el 429 dice cuánto esperar y la lista de espera usa los textos de §7.
+- **Decisión:** una zona de «Explorar de todos modos» es de ejemplo y no se guarda como la colonia de la persona.
+- **Pendiente:** caché de 10 minutos bajo `catalogo/zonas/` (CA-09; hoy se revalida con `ETag` en cada consulta), `knock.zona` y `borrarZonaLocal()` (R-10, R-16, CA-13), tarjeta «Elige tu zona» (CA-06), cambiar la zona desde Inicio con el selector real (D-09: la hoja usa colonias fijas y no guarda), textos distintos para sin conexión y 5xx, y el paso de zona en `completar_perfil_screen`.
+- **A evitar:** mandar `maq.user.col` en el `PUT`: arranca con una colonia de ejemplo.
+## 2026-11-29 — Enmiendas 029 CA-08 y 036 CA-10: 401 en rutas sin token (KNOCK-266)
+- **Avance:** notas sin firma que limitan el cierre de sesión por 401 a las peticiones enviadas con token.
+- **Porqué:** `recuperacion-acceso` y `tecnicos/autocompletar` son públicas y la app no les manda `Authorization`.
+- **Pendiente:** firma y, después, las pruebas `CA_029_08` y `CA_036_10`.
+- **A evitar:** cerrar la sesión por una respuesta a una petición que no la usó.
+
+## 2026-11-30 — Enmienda propuesta 034: estados del contador (KNOCK-105)
+- **Avance:** nota de enmienda sin firma en la spec 034 que reemplaza CA-14, CA-15 y CA-16 por un criterio por pantalla (el contador sin datos, cargando o con falla no muestra número ni error); carga, vacío, falla, sin conexión y «Reintentar» quedan solo en «Avisos» (CA-13). No cambia código ni contrato.
+- **Porqué:** «Mi cuenta», «Inicio» y «Configuración» solo alojan el contador de la campana y no tienen contenido que reintentar.
+- **Pendiente:** revisión y firma de José; después, las pruebas de widget por estado del contador. La línea no está en el manifiesto de pendientes hasta que se apruebe.
+- **A evitar:** implementar la enmienda o cambiar CA-14/15/16 antes de la firma.
+## 2026-11-29 — Subida real de las fotos de verificación (KNOCK-79, spec 018)
+- **Qué cambió:** `SubidaDeVerificacionApi` hace el `PUT` al enlace firmado, sin sesión ni redirecciones, con los `encabezados` del servidor y `Content-Type: image/jpeg`; la creación exige `encabezados`.
+- **Decisión:** se envían tal cual los encabezados de backend 025 (enmiendas del 2026-11-29 en los dos repositorios, sin firmar). El interruptor `ENVIO_DE_VERIFICACION` sigue apagado.
+- **Pendiente:** probar contra el almacenamiento real; fusionar primero el backend.
+- **A evitar:** fusionar la app antes que el backend (sin `encabezados` la creación se rechaza); usar el transporte con sesión para el `PUT`.
+
+## 2026-11-30 — Caché de la zona, zona guardada y textos de error (KNOCK-266, spec 017)
+- **Avance:** el código postal se guarda 10 minutos bajo `catalogo/zonas/<cp>` y después se revalida con `If-None-Match` (CA-09; un 200 con `no-store` no se guarda y la ubicación sigue sin caché). `knock.zona` vive en `core/preferencias/almacen_zona.dart` y el cierre de sesión llama a `borrarZonaYCatalogo`, que también vacía `catalogo/zonas/*` sin tocar otras cachés (R-10, CA-13). La tarjeta «Tu zona» de Inicio dice «Elige tu zona para ver expertos cerca» sin zona y muestra la guardada sin consultar la red (CA-06). Sin conexión y fallo 5xx tienen texto propio (CA-10) gracias a `ServicioNoDisponibleFailure.sinConexion`.
+- **Decisión:** `ZonaRepositoryApi` va en un archivo nuevo y no en `zonas_repository_http.dart` para no chocar con el PR de la colonia confirmada; la caché usa `AlmacenCache` (spec 010) y no el revalidador porque este convierte el 422 y los 5xx en «sin conexión».
+- **Pendiente:** el paso de zona en `completar_perfil_screen` y cambiar la zona desde la tarjeta de la maqueta (D-09) dependen del guardado de la colonia en el perfil (PR de KNOCK-266); la maqueta aún no escribe `knock.zona`; `ZonasRepositoryHttp` queda solo para pruebas hasta que se unifique con `ZonaRepositoryApi`.
+- **A evitar:** poner `lat` o `lon` en una clave de caché; mandar `If-None-Match` por encima de la caché de respuestas del transporte sin aceptar el 304.
+
+## 2026-11-30 — Paso de zona, cambio desde Inicio y un solo repositorio (KNOCK-266, spec 017)
+- **Avance:** «Completar perfil» tiene un segundo paso de zona (selector, lista de colonias, confirmar o cambiar, «Ahora no» y lista de espera); Inicio y, con datos reales, la maqueta cambian la zona con el mismo selector (D-09). Todo guardado confirmado pasa por `guardarZonaElegida`: perfil y después `knock.zona`. La maqueta lee `knock.zona` si el perfil no trae colonia. `ZonasRepositoryHttp` se retiró y `ZonaRepositoryApi` tiene la espera de 15 s.
+- **Porqué:** el contrato y backend 023 mandan `ciudadPiloto` como texto y la app lo exigía booleano, así que toda consulta real por código postal fallaba como datos inválidos.
+- **Decisión:** sin cobertura por ubicación se dice «Todavía no llegamos a tu zona» y se pide el código postal, porque `colonias/en-punto` no devuelve la ciudad. La lista de ejemplo de la maqueta (sin cuenta o sin datos reales) no se guarda. La colonia que la maqueta detecta sola con la ubicación se muestra pero no se escribe en `knock.zona`, para no pisar la confirmada.
+- **Pendiente:** recorrido real en teléfono, revisión con lector de pantalla y prueba de datos del 422 de la lista de espera.
+- **A evitar:** escribir `knock.zona` antes de que el servidor acepte la colonia; deducir el tipo de un campo del contrato por el nombre.
+
+## 2026-11-30 — Chat, contacto y «Cómo llegar» de la visita real (KNOCK-288, specs 016 y 047)
+- **Fallo corregido:** con sesión y API, la visita y la cita reales abrían el chat de ejemplo (que contestaba solo a nombre del técnico) y WhatsApp y «Cómo llegar» solo mostraban un aviso.
+- **Decisión:** la vista del cliente de `GET /visitas/{id}` no trae el id del técnico, así que se toma de la cotización con estado `aceptada` de `GET /solicitudes/{id}/cotizaciones`; si no aparece (por ejemplo, por un bloqueo) se dice que la conversación no está disponible.
+- **Pendiente:** probar en teléfono contra dev. Con `SUBIDA_DE_FOTOS` apagado, «Enviar solicitud» sigue el flujo de ejemplo (spec 045, E-05) y el técnico no puede terminar el servicio.
+- **A evitar:** dejar en una pantalla conectada botones que sigan leyendo el estado simulado.
+
+## 2026-11-30 — Avisos de la cadena de solicitudes: carga, destino y aviso dentro de la app (spec 024, KNOCK-105 y KNOCK-60)
+- **Qué cambió:** lectura estricta de la carga v1, destino por evento, aviso dentro de la app con «Ver», refresco de lo afectado, filtro por sesión, preferencia, repetidos y conversación abierta (que antes nadie marcaba). Todo llega solo con `NOTIFICACIONES_PUSH`, que sigue apagado. Sin dependencias nuevas.
+- **Conflicto:** la spec 024 llama `request_cancelled` y `request_expired` a lo que backend 037 envía como `solicitud_cancelada` y `solicitud_vencida`. Falta la enmienda; mientras, esos dos avisos caen en la pestaña de su tipo.
+- **Pendiente:** CA-01, 02, 04, 05, 07, 09, 10 y 11; la notificación del sistema (T-09 y T-10, dependencia sin aprobar), por lo que la mitad «sin notificación del sistema» de CA-13 y CA-14 habrá que probarla de nuevo; `integration_test` (T-11), mutación y prueba en teléfono.
+- **A evitar:** adivinar nombres de evento o rutas que no existen; mostrar texto que venga en la carga.
+## 2026-11-30 — «Mis datos» guarda en el servidor y «Responder» una opinión (specs 017 y 041, KNOCK-288)
+- **Corregido:** con sesión y API, «Guardar cambios» mostraba «Datos actualizados» sin llamar a `PUT /me`. Ahora guarda en el servidor (nombre y colonia de `zonas/cp/{cp}`) y solo avisa si el servidor acepta. Sin sesión sigue el ejemplo (spec 045).
+- **Nuevo:** «Mi reputación» lista las opiniones propias (id de `GET /tecnicos/me`) con «Responder» (`POST /opiniones/{id}/respuesta`, 1 a 500 caracteres).
+- **A evitar:** liberar controladores en el `whenComplete` de `hoja`: la hoja se reconstruye mientras se cierra (usar `AlDesmontar`).
+- **Pendiente:** la foto de «Mis datos» sigue solo en el teléfono (no hay subida de foto de perfil); falta el recorrido en un teléfono contra el backend.
+
+## 2026-11-30 — Evaluación de la app, el panel y la landing (KNOCK-298)
+- **Avance:** `docs/EVALUACION.md` actualizado sobre `sprint-05` (`317f4c32`) con la sección «Pendiente de `main`», 11 de 14 controles móviles, resultados del CI y de SonarCloud y la suite en teléfono.
+- **Porqué:** el documento era del 26-nov y decía que no había push, ML, IA ni ofuscación publicada.
+- **Pendiente:** repetir las cifras tras llegar a `main`; medir otra vez las operaciones que consume la app y repetir `integration_test` en teléfono.
+- **A evitar:** presentar como publicado lo que está en `sprint-05` o detrás de un interruptor apagado.
+
+## 2026-11-30 · KNOCK-47 · Cobertura nacional: sin zonas fijas ni expertos inventados
+- **Qué cambió:** la app dejó de traer zonas, textos, colonia y centro de mapa de una ciudad; sin permiso el mapa muestra todo México; sin sesión y con servidor no hay expertos de ejemplo («Aún no hay técnicos en tu zona»); se acredita a GeoNames en el paso de zona y en la landing. Enmiendas 2026-11-30 de las specs 017, 027 y 045, sin firma.
+- **Por qué:** el Tech Lead pidió cobertura de todo México (backend 023) y ver el entorno real.
+- **Decidido:** los ejemplos de la maqueta quedan solo en la compilación sin `KNOCK_API_URL` (`maq.conEjemplos`); la prueba de concepto `main_spike_mapa.dart` y los repositorios simulados no se tocan.
+- **A evitar:** volver a poner zonas o coordenadas fijas en la app (la cobertura la decide el servidor) o mostrar ejemplos cuando hay servidor.
+## 2026-11-30 — Panel: entrada con permisos y doble factor (KNOCK-75, spec 023)
+- **Qué cambió:** acceso en tres pasos (celular, SMS y TOTP), activación del TOTP, sesión solo en memoria con renovación e inactividad, guarda y menú por permisos, páginas «Sin permiso» y «Sin acceso», textos es/en, encabezados en `Caddyfile` y configuración en `/config.json`. Cliente TypeScript generado (spec 006, T-03) con `panel/tool/generar_cliente_api.py`, que reutiliza el generador fijado por SHA-256 de la app (`typescript-angular`); quita `text/plain` y `text/json` de las respuestas (si no, Angular lee el cuerpo como texto) y los comentarios de supresión que agrega el generador.
+- **Dependencias nuevas (versión fija; `npm audit` sin hallazgos el 2026-11-30):** `@firebase/app` 0.16.7 y `@firebase/auth` 1.13.11 (Google, Apache-2.0; spec 023 D-05). Se descartó el paquete `firebase` porque arrastra Firestore con 4 avisos altos. De desarrollo: `@playwright/test` 1.65.1 (Apache-2.0), `@axe-core/playwright` y `axe-core` 4.14.1 (MPL-2.0, solo en pruebas).
+- **Cambios en pruebas anteriores:** el menú estático de TT-PRU-03 se reemplaza por el menú por permisos del shell (spec 023, §7 y §9); TC-TT-PRU-03-04 ahora lo comprueba ahí.
+- **Efecto en CI:** al existir `panel/playwright.config.ts`, el paso de E2E de humo del job del panel deja de omitirse.
+- **Pendiente:** E2E con Firebase y la API reales; mutación con StrykerJS (spec 023, §8; no se agregó la dependencia); `test:architecture` no corre en `ci-pr` (el job llama a `ng test`), así que CA-10 y CA-11 solo se comprueban en local hasta que el líder lo agregue; `--check` del cliente TypeScript en el CI; la inactividad se mide por pestaña (una pestaña olvidada cierra la sesión compartida).
+- **Diferencia con el backend:** la herramienta de alta (backend 033) imprime `{origen}/activacion#token=` y la spec 023 dice `/activar`; el panel acepta las dos. Falta que una persona decida cuál queda.
+- **A evitar:** guardar la sesión de Firebase en IndexedDB (es su valor por omisión); importar el barril `src/app/api` (mete todos los servicios en el paquete inicial); poner el panel sin `KNOCK_API_URL` esperando que llame a la API.
+
+## 2026-11-30 — Panel: revisión de verificaciones y reportes (KNOCK-266, spec 043)
+- **Qué cambió:** colas de verificaciones y de reportes con filtros y cursor, detalle y decisión de una verificación, decisión de un reporte con gravedad, confirmación antes de enviar y estados de carga, vacío, error, sin conexión y espera. Piezas comunes nuevas en `panel/src/app/shared/` (ver `docs/arquitectura-panel.md`). Sin dependencias nuevas.
+- **Limitación del backend:** `GET /admin/verificaciones/{id}` entrega enlaces que devuelven el archivo **cifrado** (`ReadDecryptedAsync` no se usa), así que el panel no puede mostrar las fotos: lista el tipo y el vencimiento, lo dice en pantalla y descarta los enlaces. Verificar identidades sin ver las fotos no es posible en la práctica; falta la ruta que descifre en el servidor.
+- **Pendiente:** esa ruta de fotos, humo manual en el panel desplegado y E2E contra la API real.
+- **A evitar:** pintar o guardar `fotos[].url` mientras entregue el cifrado; reintentar solo una decisión.
+
+## 2026-11-30 — Panel: catálogo de oficios, oficios pedidos y lista de espera (KNOCK-266, spec 044)
+- **Qué cambió:** lista, alta y edición de oficios con confirmación, oficios pedidos y lista de espera por cursor (solo conteos). Reutiliza las piezas de `shared/` de la spec 043. Sin dependencias nuevas.
+- **Reglas tomadas del backend 045:** clave `[a-z0-9_-]{1,16}`, nombre hasta 40, hasta 10 frases de 60, porcentajes de 0 a 100 y montos enteros mayores que 0. El `PUT` es parcial: el panel manda `clave: null` y un parámetro vacío no se cambia.
+- **Pendiente:** humo manual en el panel desplegado y E2E contra la API real.
+
+## 2026-11-30 — Notificaciones locales de los avisos (spec 024, T-09 y T-10, KNOCK-60)
+- **Qué cambió:** con `NOTIFICACIONES_PUSH` encendido, un mensaje de datos de Firebase con la app en segundo plano o cerrada muestra una notificación del sistema (`core/notificaciones/notificaciones_locales.dart`, `aviso_en_segundo_plano.dart`; adaptador en `features/notificaciones/data/`). Texto de los ARB del idioma del teléfono, canal por tipo, etiqueta `evento:recurso` (reemplaza a la anterior), visibilidad privada y toque con la carga que vuelve a validarse. Con la app abierta sigue el aviso dentro de la app (spec 024, D-05). Al cerrar sesión se quitan las notificaciones mostradas. Apagado el interruptor no se registra el manejador ni se inicia el plugin.
+- **Evaluación de `flutter_local_notifications` 22.3.3** (consultado el 2026-11-30): BSD-3-Clause (`LICENSE` leído en el paquete publicado; pub.dev también la etiqueta así), publicador verificado `dexterx.dev`, Flutter Favorite, 150 de 160 puntos, unos 4,3 millones de descargas en 30 días, mantenido por una sola persona (MaikuB) y publicado hasta el 2026-11-23 (la vigente es la 23.0.4). Se fijó la 22.3.3 y no la 23.x porque la 23 exige `compileSdk` 37 y AGP 9.1.1 y el proyecto usa el `compileSdk` 36 de Flutter y AGP 9.1.0; subir es un cambio aparte. Transitivas nuevas: `flutter_local_notifications_platform_interface` 12.2.0, `_linux` 8.0.2, `_web` 1.0.0 y `_windows` 3.1.1 (BSD-3) y `timezone` 0.11.2 (BSD-2). OSV (ecosistema Pub, consultado el 2026-11-30): sin avisos para `flutter_local_notifications` 22.3.3 ni `timezone` 0.11.2; el job SCA del CI lo vuelve a comprobar. La autorizó José Julián Hernández Hernández.
+- **Permisos y manifiesto:** el manifiesto de la app no cambia (`POST_NOTIFICATIONS` ya estaba). El del plugin suma `VIBRATE` al fusionado, sin receptores (no hay acciones ni notificaciones programadas) ni `intent-filter`: CA-18 se sigue cumpliendo. El `PendingIntent` del toque lo crea el plugin con `FLAG_IMMUTABLE`. El permiso se sigue pidiendo en Android 13 o más con la explicación previa de la spec 012, desde Configuración o «Qué avisos recibir», no al abrir la app.
+- **Android:** `isCoreLibraryDesugaringEnabled` y `desugar_jdk_libs` 2.1.4 en `app/android/app/build.gradle.kts` (el plugin los exige), ícono monocromo provisional `ic_stat_knock` y `res/raw/keep.xml` para que R8 no lo recorte.
+- **Excepciones:** EXC-002 se amplió con los seis paquetes (licencia leída). Falta, y no se tocó `.github/workflows/ci-pr.yml`, agregar esos seis a `allow-dependencies-licenses` (ver el PR).
+- **Pendiente:** versión pública para la pantalla de bloqueo (el plugin no la ofrece; enmienda de la 024 sin firmar); probar en un teléfono con `google-services.json`, Android 13 o más y un envío real (entrega con la app cerrada, fabricantes con ahorro de batería); ícono definitivo; `integration_test/avisos_test.dart` (T-11); deduplicar por `aviso` entre procesos si el backend lo necesita.
+- **A evitar:** mostrar texto que venga en la carga o en el bloque `notification`; registrar `recurso`, `aviso` o `conversacion`; subir a la 23.x sin subir antes `compileSdk` y AGP.
+## 2026-11-30 — App Check en la app: proveedores y dependencia (KNOCK-266, spec 050)
+- **Qué cambió:** `firebase_app_check` 0.5.2 (BSD-3-Clause, plugin oficial de Firebase; trae Play Integrity, sin cambios a mano en el manifiesto ni en Gradle) con `ProveedorDeAppCheckFirebase` e `iniciarAppCheck` en `core/red/app_check_firebase.dart`. Con `APP_CHECK=true`, en un teléfono y con Firebase listo, `arrancar` activa App Check (Play Integrity en publicación; proveedor de depuración solo con `kDebugMode`, sin token en el repositorio) y el transporte común manda `X-Firebase-AppCheck` solo a `/api/` de la URL base. Apagado o sin Firebase, no se activa ni se pide nada.
+- **Dependencias nuevas (versión fija):** `firebase_app_check` 0.5.2, `firebase_app_check_platform_interface` 0.5.2+4 y `firebase_app_check_web` 0.3.2+4, las tres BSD-3-Clause (LICENSE leído en la versión de `pubspec.lock`). Entran a EXC-002 (autorizado por José Julián Hernández Hernández); `ci-pr.yml` necesita sus tres `pkg:pub/...` en `allow-dependencies-licenses` (archivo protegido, lo agrega quien tiene permiso).
+- **Pendiente:** registrar la app en App Check en la consola de Firebase y vincular Play Integrity (sin «Aplicar»), registrar el token de depuración, CA-09 en el teléfono con microG y D-02 (aviso de privacidad). No probado en teléfono.
+- **A evitar:** poner un `debugToken` en el código o el CI; encender `APP_CHECK` en la publicada antes de CA-09 y del aviso; activar «Aplicar» en cualquier producto.
+## 2026-11-30 — Panel: ver las fotos de verificación descifradas (KNOCK-86, spec 043, enmienda sin firma)
+- **Qué cambió:** el detalle de una verificación tiene «Ver foto» por cada foto: pide `GET /api/v1/admin/verificaciones/{id}/fotos/{tipo}` con el pase (`vence` y `firma`) que sale de la ruta firmada de VER-04, la muestra en memoria como dirección `data:` y la oculta al pulsar «Ocultar foto», al vencer el enlace, al decidir y al salir. Un error de la foto llega como `Blob` (la respuesta se pide como imagen): el servicio lo lee para conservar el `code`.
+- **Por qué:** el backend ahora descifra en el servidor (backend 053, VER-06) y audita quién ve cada foto; antes el panel solo podía listar el tipo y el vencimiento.
+- **Contrato:** solo se vendorizó la ruta nueva y el texto de `VerificationPhotoLink`; el resto de las rutas nuevas del backend las trae el PR automático del contrato.
+- **A evitar:** guardar la imagen o la firma en almacenamiento, consola o reportes de errores; pedir las tres fotos al abrir (cada una es una auditoría y cuenta contra el límite de 30 por minuto); cambiar la política de contenido (`img-src`) sin decisión de José.

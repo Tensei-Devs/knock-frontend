@@ -1,16 +1,20 @@
+import 'package:app/core/enlaces/abridor_de_enlaces.dart';
+import 'package:app/core/enlaces/enlaces.dart';
+import 'package:app/core/errores/failure.dart';
+import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/router/rutas.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
-import 'package:app/features/maqueta/agenda_real.dart';
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
 import 'package:app/features/maqueta/disponible_hoy_real.dart';
+import 'package:app/features/maqueta/estado.dart' show maq;
+import 'package:app/features/maqueta/visita_acciones_reales.dart';
 import 'package:app/features/maqueta/pantallas_actividad.dart' show PgTab;
 import 'package:app/features/maqueta/pantallas_tecnico.dart'
     show TrabajoMaqueta;
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
-import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/features/trabajo/trabajo.dart';
-import 'package:app/features/visita/visita.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,45 +59,91 @@ class _TrabajoRealState extends ConsumerState<_TrabajoReal> {
 
   void _invalidar() {
     ref
-      ..invalidate(disponibleHoyProvider)
-      ..invalidate(agendaControllerProvider)
-      ..invalidate(solicitudesRecibidasProvider)
-      ..invalidate(cotizacionesEnviadasProvider);
+      ..invalidate(resumenTrabajoProvider)
+      ..invalidate(solicitudesRecibidasProvider);
   }
 
   Future<void> _actualizar() async {
     _invalidar();
     try {
       await Future.wait<Object?>([
-        ref.read(disponibleHoyProvider.future),
-        ref.read(agendaControllerProvider.future),
+        ref.read(resumenTrabajoProvider.future),
         ref.read(solicitudesRecibidasProvider.future),
-        ref.read(cotizacionesEnviadasProvider.future),
       ]);
     } on Exception {
-      // Cada sección muestra su propio error con «Reintentar».
+      // La bandeja y el resumen muestran su propio estado.
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final estado = ref.watch(resumenTrabajoProvider);
+    ref.listen(resumenTrabajoProvider, (_, siguiente) {
+      if (siguiente.error is SinPerfilTecnicoFailure) {
+        context.go(Rutas.inicio);
+      }
+    });
+    if (estado.error is SinPerfilTecnicoFailure) {
+      return PgTab(title: t.tabTrabajo, body: const SizedBox.shrink());
+    }
+    final resumen = estado.isLoading ? null : estado.asData?.value;
     return PgTab(
-      title: 'Trabajo',
+      title: t.tabTrabajo,
       onRefresh: _actualizar,
       body: stack([
-        const DisponibleHoyReal(),
-        h2(t.trabajoProximasVisitas),
-        const AgendaReal(avisoDeMapa: false),
+        if (estado.isLoading)
+          sMut(t.trabajoDisponibleCargando)
+        else if (estado.error case final error?)
+          stack([
+            NoteK('red', 'help', _mensajeDeResumen(t, error)),
+            BtnK(
+              t.opinionesReintentar,
+              () => ref.invalidate(resumenTrabajoProvider),
+              kind: Bk.sec,
+            ),
+          ], gap: 8)
+        else
+          DisponibleHoyReal(disponibilidad: _disponibilidadDelResumen),
+        if (resumen case final datos?) ...[
+          if (datos.verificacion != 'verificada') ...[
+            NoteK('amber', 'shield', t.trabajoVerificacionPendiente),
+            TextButton(
+              onPressed: () => context.push(RT.verif),
+              child: Text(t.trabajoVerificacion),
+            ),
+          ],
+          h2(t.trabajoProximasVisitas),
+          if (datos.visitas.isEmpty) ...[
+            sMut(t.trabajoVisitasVacio),
+            BtnK(
+              t.opinionesReintentar,
+              () => ref.invalidate(resumenTrabajoProvider),
+              kind: Bk.ghost,
+              sm: true,
+            ),
+          ],
+          for (final visita in datos.visitas) _TarjetaVisita(visita),
+        ],
         const SolicitudesNuevasReal(),
-        const CotizacionesEnviadasReal(),
-        sMut(t.trabajoPendiente),
+        if (resumen case final datos?) ...[
+          h2(t.cotizarEnviadas),
+          if (datos.cotizaciones.isEmpty) sMut(t.trabajoEnviadasVacio),
+          for (final c in datos.cotizaciones) _TarjetaCotizacion(c),
+          _Terminadas(datos.terminadas),
+          h2(t.trabajoResumenTitulo),
+          if (datos.nivel case final nivel?) sMut(t.reputacionNivel(nivel)),
+          sMut(t.trabajoTrabajosTerminados(datos.trabajosTerminados)),
+          if (datos.calificacion case final nota?)
+            sMut(t.trabajoCalificacion(nota)),
+        ],
         GroupK([
-          LiK(
-            'shield',
-            t.trabajoVerificacion,
-            onTap: () => context.push(RT.verif),
-          ),
+          if (resumen?.verificacion == 'verificada')
+            LiK(
+              'shield',
+              t.trabajoVerificacion,
+              onTap: () => context.push(RT.verif),
+            ),
           LiK(
             'award',
             t.trabajoReputacion,
@@ -104,3 +154,171 @@ class _TrabajoRealState extends ConsumerState<_TrabajoReal> {
     );
   }
 }
+
+final _disponibilidadDelResumen = Provider.autoDispose<AsyncValue<bool>>(
+  (ref) => ref.watch(resumenTrabajoProvider).whenData((r) => r.disponibleHoy),
+);
+
+class _TarjetaVisita extends ConsumerWidget {
+  const _TarjetaVisita(this.visita);
+
+  final VisitaProxima visita;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final direccion = visita.direccion;
+    return CardK(
+      child: stack([
+        T(
+          '${MaterialLocalizations.of(context).formatMediumDate(visita.dia)} · ${visita.hora}',
+        ),
+        sMut(
+          '${t.agendaModalidad(visita.modalidad)} · ${t.agendaEstado(visita.estado)}',
+        ),
+        sMut(visita.colonia),
+        if (direccion != null) sMut(direccion),
+        if (visita.precio case final precio?)
+          sMut(t.cotizarMonto(precio))
+        else
+          sMut(t.cotizarTope(visita.tope)),
+        if (direccion != null && visita.modalidad == 'domicilio')
+          BtnK(t.visitaComoLlegar, () async {
+            final abierto = await ref
+                .read(abridorDeEnlacesProvider)
+                .abrir(Enlaces.mapa(direccion));
+            if (!abierto && context.mounted) maq.toast(t.visitaSinMapas);
+          }, kind: Bk.ghost),
+        if (visita.estado == 'confirmada') ...[
+          if (visita.puedeLlegar)
+            BtnK(
+              t.trabajoYaLlegue,
+              () => context.push(RT.iniciar(visita.id)),
+              kind: Bk.sec,
+            ),
+          BtnK(
+            t.visitaAusenteBoton,
+            () => hojaClienteAusente(context, visita.id),
+            kind: Bk.ghost,
+            sm: true,
+          ),
+        ],
+        if (visita.estado == 'en_curso')
+          BtnK(t.visitaTerminarBoton, () => context.push(RT.cerrar(visita.id))),
+      ], gap: 4),
+    );
+  }
+}
+
+class _TarjetaCotizacion extends StatelessWidget {
+  const _TarjetaCotizacion(this.cotizacion);
+
+  final CotizacionEnviada cotizacion;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final c = cotizacion;
+    final motivo = switch (c.motivoRechazo) {
+      'request_cancelled' => t.trabajoCanceladaPorCliente,
+      'request_expired' => t.solicitudEstadoVencida,
+      _ => null,
+    };
+    final precio = switch ((c.precioMin, c.precioMax)) {
+      (final int min, final int max) => t.cotizarRango(min, max),
+      _ => t.cotizarMonto(c.precio ?? c.tope),
+    };
+    return CardK(
+      child: stack([
+        bT(c.oficio),
+        sMut(
+          MaterialLocalizations.of(context)
+              .formatMediumDate(c.enviadaEn.toLocal()),
+        ),
+        sMut('${t.cotizarTipo(c.tipoPrecio)} · $precio'),
+        sMut(t.cotizarEstado(c.estado)),
+        if (motivo != null) sMut(motivo),
+      ], gap: 4),
+    );
+  }
+}
+
+class _Terminadas extends ConsumerStatefulWidget {
+  const _Terminadas(this.pagina);
+
+  final PaginaTerminadas pagina;
+
+  @override
+  ConsumerState<_Terminadas> createState() => _TerminadasState();
+}
+
+class _TerminadasState extends ConsumerState<_Terminadas> {
+  bool _cargando = false;
+  Failure? _error;
+
+  Future<void> _cargar() async {
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
+    final error = await ref
+        .read(resumenTrabajoProvider.notifier)
+        .cargarTerminadas();
+    if (!mounted) return;
+    setState(() {
+      _cargando = false;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: h2(t.trabajoTerminadasTitulo),
+        children: [
+          if (widget.pagina.items.isEmpty) sMut(t.trabajoTerminadasVacio),
+          for (final trabajo in widget.pagina.items)
+            CardK(
+              child: stack([
+                bT(trabajo.oficio),
+                sMut(
+                  MaterialLocalizations.of(context)
+                      .formatMediumDate(trabajo.fecha.toLocal()),
+                ),
+                if (trabajo.precio case final precio?)
+                  sMut(t.cotizarMonto(precio)),
+                if (trabajo.calificacion case final nota?)
+                  sMut(t.trabajoCalificacion(nota)),
+              ], gap: 4),
+            ),
+          if (_error case final error?) sMut(_mensajeDeResumen(t, error)),
+          if (widget.pagina.siguiente != null)
+            BtnK(
+              _cargando
+                  ? t.trabajoCargandoMas
+                  : (_error == null
+                        ? t.trabajoCargarMas
+                        : t.opinionesReintentar),
+              _cargar,
+              busy: _cargando,
+              kind: Bk.ghost,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _mensajeDeResumen(AppLocalizations t, Object error) => switch (error) {
+  ServicioNoDisponibleFailure(respuestaServidor: true) =>
+    t.trabajoErrorServidor,
+  ServicioNoDisponibleFailure() => t.trabajoSinConexion,
+  DemasiadosIntentosFailure(espera: final espera?) => t.trabajoEspera(
+    (espera.inMilliseconds / 1000).ceil(),
+  ),
+  _ => mensajeDeError(t, error),
+};

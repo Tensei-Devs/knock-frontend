@@ -84,7 +84,7 @@ class ExplorarMaqueta extends StatelessWidget {
       // Spec 036: bloques reales (TEC-14) en lugar de los simulados.
       body: ExplorarReal(
         oficio: cat,
-        alPedir: (oficio) => _pedir(context, oficio, ''),
+        alPedir: (oficio, texto) => _pedir(context, oficio, texto),
       ),
     );
   });

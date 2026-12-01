@@ -119,13 +119,22 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 ## Nota de enmienda (2026-11-26, tipo sistema y avisos sin rol)
 
-- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26» de la sección Aprobación. La aprobación original se conserva.
 - El tipo `sistema` no se puede apagar, igual que `seguridad`: las preferencias lo muestran activo y deshabilitado.
 - `comoRol` puede venir nulo (aviso común). La app muestra los avisos comunes tanto en la vista de cliente como en la de técnico.
 - Depende de que el backend 044 con esta regla esté fusionado y en el contrato.
+
+## Nota de enmienda (2026-11-30, estados del contador)
+
+- **Estado de esta enmienda:** propuesta; vale desde que se firma la línea «Enmienda 2026-11-30 (estados del contador)» de la sección Aprobación. Mientras no esté firmada es solo una propuesta; la aprobación original y las enmiendas firmadas se conservan.
+- **Motivo:** CA-14, CA-15 y CA-16 piden que «Mi cuenta», «Inicio» y «Configuración» muestren carga, vacío, falla y sin conexión con texto y «Reintentar», pero esas pantallas solo alojan el contador de la campana; sin datos o con falla el contador no muestra nada y no hay contenido que reintentar; los cuatro estados los cubre CA-13 en «Avisos».
+- **E-01:** CA-14, CA-15 y CA-16 se reemplazan por un criterio por pantalla con este texto: «Dado que «<pantalla>» no carga los avisos, cuando el contador no tiene datos, está cargando o falla, entonces no muestra número ni mensaje de error y la pantalla sigue usable sin él. · Verificación: prueba de widget por estado del contador.»
+- **E-02:** el reintento y el texto de cada estado se mantienen solo en «Avisos» (CA-13).
+- **Efecto:** no cambia código ni contrato.
 
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
+- [x] Enmienda 2026-11-30 (estados del contador) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

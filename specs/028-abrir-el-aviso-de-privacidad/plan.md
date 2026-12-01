@@ -1,6 +1,6 @@
 # Plan 028 — Abrir el aviso de privacidad desde la entrada con celular
 
-> Parte de `spec.md` (Borrador; la aprueba el Tech Lead).
+> Parte de `spec.md` (estado Aprobada).
 
 ## Enfoque
 Un cambio pequeño y vertical: configuración, abridor de enlaces, pantalla y pruebas.

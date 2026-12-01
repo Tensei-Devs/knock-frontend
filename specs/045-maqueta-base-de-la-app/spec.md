@@ -86,7 +86,7 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - **E-02** Lo que no tiene backend se queda simulado y rotulado como ejemplo (spec 027, R-02) hasta que exista. La tabla `docs/demo-maqueta/ESTADO.md` pasa a ser la tabla pantalla → spec → estado (simulada / conectada).
 - **E-03** No se crean pantallas paralelas «reales» para lo que la maqueta ya cubre. Las pantallas de `features/actividad`, `features/cuenta` y similares que dupliquen una de la maqueta se retiran cuando esta quede conectada; sus controladores, repositorios y mapeadores se conservan.
 - **E-04** R-01 y CA-04 siguen igual: fuera de `features/maqueta/` solo se importa la fachada. La maqueta sí puede importar el dominio y los repositorios de las demás funciones.
-- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (spec 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
+- **E-05** El envío de una solicitud (`POST /solicitudes` y las cotizaciones del técnico) sigue simulado y rotulado mientras el backend no tenga el módulo de archivos (backend 013) ni el moderador: hoy responde 503. Un interruptor lo activa cuando exista.
 - **E-06** Orden de conexión: oficios y colonias, zona por código postal y lista de espera, mis sesiones; luego lectura de solicitudes; luego comparar cotizaciones, elegir, visita con código, «Ya llegué» y aviso de confianza.
 
 **Casos nuevos**
@@ -126,7 +126,36 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-17
 - [x] Sin conflicto con la constitución
 
+## Nota de enmienda (2026-11-29, rótulo de ejemplo)
+
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (rótulo de ejemplo)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** E-02 y E-05 (enmienda 1) dicen que lo simulado queda «rotulado como ejemplo»; E-08 (enmienda 2, posterior) dice «sin rótulo» y no declara que sustituya a las otras dos. Además E-02 cita «spec 027, R-02», que trata de rutas públicas.
+- **E-10:** E-08 sustituye a E-02 y a E-05 en lo que dicen del rótulo: lo que no tiene backend se queda simulado **sin rótulo** hasta que exista. El resto de E-02 (la tabla `docs/demo-maqueta/ESTADO.md`) y de E-05 (el envío simulado detrás de un interruptor) no cambia.
+- **E-11:** La cita de E-02 «spec 027, R-02» no corresponde. El rótulo «Datos de ejemplo» es de spec 027, R-12 y R-17, aplica solo a la previa sin sesión y no a la maqueta.
+- **E-12:** El texto base de R-02 y de CA-03 sobre la bandera apagada y el rótulo queda como historia: mandan E-07 (encendida por defecto) y E-08.
+- **No cambia:** el riesgo aceptado en la enmienda 2 ni ningún comportamiento de la app.
+
+## Nota de enmienda (2026-11-30, cobertura nacional sin datos fijos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (cobertura nacional sin datos fijos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el Tech Lead decidió el 2026-11-30 que la app muestre el entorno real, sin zonas fijas ni expertos inventados, con cobertura de todo México.
+- **E-13 (acota E-02 y E-08):** con servidor configurado (`KNOCK_API_URL`) la maqueta no muestra expertos de ejemplo ni los usa para cotizaciones o búsquedas. Sin sesión, Inicio no muestra expertos en ninguna compilación. Donde no hay técnicos se dice «Aún no hay técnicos en tu zona». Los ejemplos quedan solo en la compilación sin servidor (desarrollo y pruebas).
+- **E-14:** se retiran las cuatro zonas fijas, su radio, «Explorar de todos modos», la colonia por omisión y las simulaciones de ubicación de la «Zona de pruebas». La cobertura la decide el servidor.
+- **E-15:** si la ubicación no cae en una colonia, se pide el código postal; sin cuenta, primero se entra. La colonia se cambia con el selector de la spec 017.
+- **E-16:** sin permiso de ubicación el mapa muestra todo México.
+- **E-17:** los datos de ejemplo que quedan usan nombres genéricos, sin lugares reales.
+- **No cambia:** la bandera `MODO_MAQUETA` ni las pantallas conectadas a la API.
+- **CA-E01:** Dado que no hay sesión, cuando se abre Inicio, entonces no hay expertos de ejemplo y dice «Aún no hay técnicos en tu zona».
+- **CA-E02:** Dado un servidor configurado, cuando se busca sin sesión o se envía una solicitud de ejemplo, entonces no aparecen expertos ni cotizaciones inventados.
+- **CA-E03:** Dada una instalación nueva, entonces no hay colonia ni código postal por omisión.
+- **CA-E04:** Dado que no hay permiso de ubicación, cuando se abre el mapa, entonces muestra todo México.
+- **CA-E05:** Dado el código de la app, cuando se revisa, entonces no contiene la ciudad piloto ni zonas fijas (fuera de la prueba de concepto del mapa y del repositorio simulado sin servidor).
+- **CA-E06:** Dada una ubicación o un código postal sin colonias, cuando se avisa, entonces se ofrece escribir el código postal y, con código escrito, la lista de espera.
+- **CA-E07:** Dado el listado real sin filtros y sin técnicos, entonces dice «Aún no hay técnicos en tu zona».
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-16
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: Julián Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-30 (cobertura nacional sin datos fijos) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

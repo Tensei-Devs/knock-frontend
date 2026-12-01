@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/red/enviar_json.dart';
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/errores_api.dart';
 import 'package:app/features/actividad/data/contrato_json.dart';
 import 'package:app/features/actividad/data/solicitud_contrato_mapper.dart';
@@ -36,50 +37,62 @@ class SolicitudRepositoryApi implements SolicitudRepository {
 
   static final _idDeSolicitud = RegExp(r'^[a-fA-F0-9]{24}$');
 
-  /// `POST /solicitudes/{id}/cancelar` (backend 029; spec 025, escrito a mano
-  /// por ADR-007). El motivo solo viaja si la persona eligió uno.
+  /// Cancelación de la solicitud (backend 029, spec 025).
   @override
   Future<ResultadoCancelacion> cancelar(
     String id, {
     MotivoCancelacion? motivo,
   }) async {
     if (!_idDeSolicitud.hasMatch(id)) return const CancelacionInvalida();
-    final RespuestaJson r;
+    final base = normalizarUrlApi(url);
+    if (base == null) throw const ApiNoConfiguradaFailure();
+    final cliente = api.ApiClient(basePath: base)..client = transporte;
     try {
-      r = await enviarJson(
-        transporte,
-        url,
-        'POST',
-        'solicitudes/$id/cancelar',
-        cuerpo: motivo == null ? null : {'motivo': motivo.valor},
-        aceptar: const {400, 404, 409, 500, 502, 503, 504},
-      );
+      return await llamarApi(() async {
+        try {
+          final cancelada = await api.CancelacionApi(cliente)
+              .apiVversionSolicitudesIdCancelarPost(
+                id,
+                versionApi,
+                cancelRequestBody: motivo == null
+                    ? null
+                    : api.CancelRequestBody(motivo: motivo.valor),
+              );
+          if (cancelada == null ||
+              cancelada.id != id ||
+              cancelada.estado != 'cancelada') {
+            return const CancelacionError();
+          }
+          return Cancelada(cancelada.canceladaEn);
+        } on api.ApiException catch (error) {
+          if (error.innerException != null) rethrow;
+          return switch ((error.code, _codigoDelCuerpo(error.message))) {
+            (400, _) => const CancelacionInvalida(),
+            (404, _) => const CancelacionNoDisponible(),
+            (409, 'request_with_appointment') => const CancelacionConCita(),
+            (409, 'request_expired') => const CancelacionYaVencida(),
+            (409, _) ||
+            (500 || 502 || 503 || 504, _) => const CancelacionError(),
+            _ => throw mapearErrorApi(error),
+          };
+        }
+      });
     } on DemasiadosIntentosFailure catch (error) {
       return CancelacionLimite(error.espera ?? Duration.zero);
     } on ServicioNoDisponibleFailure {
       return const CancelacionSinConexion();
-    } on DatosInvalidosFailure {
+    } on FormatException {
       return const CancelacionError();
     }
-    return switch (r.estado) {
-      200 => _cancelada(r.json),
-      400 => const CancelacionInvalida(),
-      404 => const CancelacionNoDisponible(),
-      409 when _codigo(r) == 'request_with_appointment' =>
-        const CancelacionConCita(),
-      409 when _codigo(r) == 'request_expired' => const CancelacionYaVencida(),
-      _ => const CancelacionError(),
-    };
   }
 
-  static ResultadoCancelacion _cancelada(Object? json) {
-    if (json is! Map<Object?, Object?>) return const CancelacionError();
-    final fecha = json['canceladaEn'];
-    final instante = fecha is String ? DateTime.tryParse(fecha) : null;
-    if (json['estado'] != 'cancelada' || instante == null) {
-      return const CancelacionError();
+  static String? _codigoDelCuerpo(String? cuerpo) {
+    if (cuerpo == null) return null;
+    try {
+      return _codigoJson(jsonDecode(cuerpo));
+    } on FormatException {
+      return null;
     }
-    return Cancelada(instante);
   }
 
   @override
@@ -240,8 +253,9 @@ class SolicitudRepositoryApi implements SolicitudRepository {
   }
 
   /// El `code` de un error del servidor (ProblemDetails), si lo trae.
-  static String? _codigo(RespuestaJson r) {
-    final json = r.json;
+  static String? _codigo(RespuestaJson r) => _codigoJson(r.json);
+
+  static String? _codigoJson(Object? json) {
     if (json is Map<Object?, Object?>) {
       final c = json['code'];
       if (c is String) return c;

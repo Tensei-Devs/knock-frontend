@@ -92,6 +92,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tecnicoFotoEtiqueta => 'Foto de un trabajo terminado';
 
   @override
+  String get tecnicoFotoDePerfil => 'Foto del técnico';
+
+  @override
   String get tecnicoVerMasFotos => 'Ver más fotos';
 
   @override
@@ -355,10 +358,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioZonaSinPedir => 'Descubre si tu zona tiene cobertura.';
 
   @override
+  String get inicioTuZonaSinElegir => 'Elige tu zona para ver expertos cerca';
+
+  @override
+  String get zonaSinConexion =>
+      'Sin conexión. Intenta de nuevo cuando tengas señal.';
+
+  @override
+  String get zonaError => 'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
   String get inicioZonaBuscando => 'Buscando tu colonia…';
 
   @override
-  String get inicioZonaFuera => 'Todavía no llegamos a tu zona.';
+  String get inicioZonaFuera =>
+      'No encontramos tu colonia con tu ubicación. Escribe tu código postal.';
 
   @override
   String get inicioZonaSinUbicacion =>
@@ -440,6 +454,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosActivadas => 'Notificaciones activadas';
+
+  @override
+  String get avisosNoDisponibles =>
+      'Las notificaciones no están disponibles por ahora. La app sigue funcionando.';
 
   @override
   String get zonaUsarUbicacion => 'Usar mi ubicación';
@@ -692,35 +710,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mira los oficios que hay en Knock sin crear una cuenta.';
 
   @override
-  String get previaDatosDeEjemplo => 'Datos de ejemplo';
-
-  @override
   String get previaVerLista => 'Ver lista';
 
   @override
-  String get previaMapaSemantica =>
-      'Mapa de ejemplo con expertos. Datos de ejemplo.';
-
-  @override
-  String previaExpertosCerca(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad expertos cerca de ti',
-      one: '$cantidad experto cerca de ti',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String previaPinSemantica(String nombre) {
-    return 'Experto de ejemplo: $nombre. Datos de ejemplo. Toca para entrar.';
-  }
-
-  @override
-  String previaTarjetaSemantica(String nombre, String oficio) {
-    return '$nombre, $oficio. Datos de ejemplo. Toca para entrar.';
-  }
+  String get previaMapaSemantica => 'Mapa ilustrativo.';
 
   @override
   String get previaYoAqui => 'Tú estás aquí';
@@ -738,12 +731,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get previaVerMapa => 'Ver mapa';
 
   @override
-  String get previaPanelEtiqueta => 'Panel de expertos cerca de ti';
-
-  @override
-  String previaDistanciaKm(String km) {
-    return 'a $km km';
-  }
+  String get previaPanelEtiqueta => 'Panel de técnicos y oficios';
 
   @override
   String get actividadPedirCotizacion => 'Pide tu primera cotización';
@@ -1397,6 +1385,151 @@ class AppLocalizationsEs extends AppLocalizations {
   String get opinionesTitulo => 'Opiniones';
 
   @override
+  String get actividadEnCurso => 'En curso';
+
+  @override
+  String get actividadTerminados => 'Terminados';
+
+  @override
+  String actividadCotizacionesListas(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total cotizaciones listas',
+      one: '1 cotización lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actividadVerYElegir => 'Ver y elegir';
+
+  @override
+  String get actividadVerVisita => 'Ver visita';
+
+  @override
+  String get actividadVerDetalle => 'Ver detalle';
+
+  @override
+  String get actividadCalificada => 'Calificada';
+
+  @override
+  String get actividadVaciaServiciosTitulo => 'Aún no tienes servicios';
+
+  @override
+  String get actividadPedirPrimera => 'Pedir mi primera cotización';
+
+  @override
+  String get actividadCargarMas => 'Cargar más';
+
+  @override
+  String actividadErrorLimite(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get actividadErrorServidor =>
+      'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
+  String get actividadSesionVencida => 'Tu sesión venció. Entra de nuevo.';
+
+  @override
+  String get actividadDatosInvalidos => 'Recibimos datos que no entendimos.';
+
+  @override
+  String get actividadMensajesError => 'No pudimos cargar tus mensajes.';
+
+  @override
+  String get actividadMensajesReintentar => 'Reintentar mensajes';
+
+  @override
+  String get solicitudVolverAPedir => 'Volver a pedir';
+
+  @override
+  String get avisosBandejaNoDisponible => 'Ese aviso ya no está disponible.';
+
+  @override
+  String get avisosBandejaCargando => 'Cargando tus avisos…';
+
+  @override
+  String get avisosBandejaError => 'No pudimos cargar tus avisos.';
+
+  @override
+  String get avisosBandejaVacia =>
+      'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
+
+  @override
+  String get avisosBandejaMarcarLeidos => 'Marcar leídos';
+
+  @override
+  String get avisosBandejaNuevo => 'Nuevo';
+
+  @override
+  String get avisosPreferenciasCargando => 'Cargando tus preferencias…';
+
+  @override
+  String get avisosPreferenciasError => 'No pudimos cargar tus preferencias.';
+
+  @override
+  String get avisosSiempreActivo => 'Siempre activo';
+
+  @override
+  String get avisosTipoCotizaciones => 'Nuevas cotizaciones';
+
+  @override
+  String get avisosTipoCotizacionesDetalle =>
+      'Cuando un experto responde tu solicitud';
+
+  @override
+  String get avisosTipoMensajes => 'Mensajes';
+
+  @override
+  String get avisosTipoMensajesDetalle => 'De las personas con las que hablas';
+
+  @override
+  String get avisosTipoVisitas => 'Visitas y citas';
+
+  @override
+  String get avisosTipoVisitasDetalle => 'Confirmaciones, cambios y llegada';
+
+  @override
+  String get avisosTipoSolicitudes => 'Solicitudes';
+
+  @override
+  String get avisosTipoSolicitudesDetalle => 'Solicitudes nuevas y sus cambios';
+
+  @override
+  String get avisosTipoOpiniones => 'Opiniones y respuestas';
+
+  @override
+  String get avisosTipoOpinionesDetalle => 'Cuando opinan o responden';
+
+  @override
+  String get avisosTipoVerificaciones => 'Verificación';
+
+  @override
+  String get avisosTipoVerificacionesDetalle => 'El estado de tu verificación';
+
+  @override
+  String get avisosTipoSeguridad => 'Seguridad';
+
+  @override
+  String get avisosTipoSeguridadDetalle => 'Avisos de tu cuenta';
+
+  @override
+  String get avisosTipoPromociones => 'Promociones y novedades';
+
+  @override
+  String get avisosTipoPromocionesDetalle => 'Ofertas y noticias de Knock';
+
+  @override
+  String get avisosTipoOtros => 'Otros avisos';
+
+  @override
+  String get avisosTipoOtrosDetalle => 'Avisos de Knock';
+
+  @override
   String get conversacionesSinConexion => 'Sin conexión';
 
   @override
@@ -1581,8 +1714,64 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoProximasVisitas => 'Próximas visitas';
 
   @override
-  String get trabajoPendiente =>
-      'Los trabajos terminados todavía no se muestran aquí.';
+  String get trabajoErrorServidor =>
+      'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
+  String get trabajoSinConexion =>
+      'Sin conexión. Desliza hacia abajo para intentar de nuevo.';
+
+  @override
+  String trabajoEspera(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get trabajoVerificacionPendiente =>
+      'Verifica tu perfil para completar tu información de técnico.';
+
+  @override
+  String get trabajoVisitasVacio =>
+      'Cuando te elijan, tus visitas aparecerán aquí';
+
+  @override
+  String get trabajoEnviadasVacio => 'Aquí verás las cotizaciones que envíes';
+
+  @override
+  String get trabajoCanceladaPorCliente => 'Cancelada por el cliente';
+
+  @override
+  String get trabajoTerminadasTitulo => 'Terminadas';
+
+  @override
+  String get trabajoTerminadasVacio => 'Aquí verás tus trabajos terminados';
+
+  @override
+  String get trabajoResumenTitulo => 'Resumen';
+
+  @override
+  String get trabajoCargarMas => 'Cargar más';
+
+  @override
+  String get trabajoCargandoMas => 'Cargando más trabajos…';
+
+  @override
+  String get trabajoYaLlegue => 'Ya llegué';
+
+  @override
+  String trabajoTrabajosTerminados(int total) {
+    return 'Trabajos terminados: $total';
+  }
+
+  @override
+  String trabajoCalificacion(double nota) {
+    final intl.NumberFormat notaNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String notaString = notaNumberFormat.format(nota);
+
+    return 'Calificación: $notaString';
+  }
 
   @override
   String get trabajoVerificacion => 'Mi verificación';
@@ -1906,6 +2095,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get opinionesVisitaNoDisponible => 'Esa visita ya no está disponible.';
+
+  @override
+  String get opinionesResponder => 'Responder';
+
+  @override
+  String get opinionesRespuestaCampo => 'Tu respuesta';
+
+  @override
+  String get opinionesRespuestaPublicar => 'Publicar respuesta';
+
+  @override
+  String get opinionesRespuestaPublicada => 'Publicamos tu respuesta.';
 
   @override
   String get cuentaPendientesCargando => 'Revisando lo que tienes pendiente…';
@@ -2254,6 +2455,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get visitaCambioPendiente =>
       'Hay un cambio de fecha esperando respuesta. Mientras tanto, la cita actual sigue en pie.';
+
+  @override
+  String visitaPropuestaRecibida(String fecha, String hora) {
+    return 'Proponen mover la cita al $fecha a las $hora.';
+  }
+
+  @override
+  String visitaPropuestaEnviada(String fecha, String hora) {
+    return 'Propusiste mover la cita al $fecha a las $hora. Esperando respuesta.';
+  }
+
+  @override
+  String get visitaPropuestaAceptar => 'Aceptar';
+
+  @override
+  String get visitaPropuestaRechazar => 'Rechazar';
+
+  @override
+  String get visitaPropuestaCerrada => 'Esa propuesta ya no está vigente.';
 
   @override
   String get visitaCancelarTitulo => '¿Cancelar el servicio?';
@@ -2694,6 +2914,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String tecnicosRadio(int km) {
     return 'Hasta $km km';
   }
+
+  @override
+  String get tecnicosSugerenciasCargando => 'Buscando sugerencias…';
+
+  @override
+  String get tecnicosSinSugerencias => 'No hay sugerencias para ese texto.';
+
+  @override
+  String get tecnicosReintentarSugerencias => 'Reintentar sugerencias';
+
+  @override
+  String get tecnicosOficiosCargando => 'Cargando los oficios…';
+
+  @override
+  String get tecnicosOficiosVacio => 'Todavía no hay oficios disponibles.';
+
+  @override
+  String get tecnicosSinTrabajos =>
+      'Todavía no hay fotos de trabajos terminados.';
+
+  @override
+  String get tecnicosTusOficios => 'Tus oficios';
 
   @override
   String get tecnicosListadoTitulo => 'Expertos';
@@ -3143,4 +3385,394 @@ class AppLocalizationsEs extends AppLocalizations {
   String suspensionResueltaEl(String fecha) {
     return 'Resuelta el $fecha';
   }
+
+  @override
+  String get cotizarReferenciaTitulo => 'Referencia de mercado';
+
+  @override
+  String cotizarReferenciaRango(int p25, int p75, int mediana) {
+    return 'Otros técnicos cobran de \$$p25 a \$$p75. Lo más común: \$$mediana.';
+  }
+
+  @override
+  String get cotizarReferenciaCategoria => 'Referencia general del oficio.';
+
+  @override
+  String get cotizarReferenciaSinDatos =>
+      'Todavía no hay suficientes datos para darte una referencia.';
+
+  @override
+  String get cotizarReferenciaUsarRango => 'Usar este rango';
+
+  @override
+  String get bloqueoChatConfirmarTexto =>
+      'No podrán escribirse. No se le avisa que la bloqueaste. Puedes deshacerlo.';
+
+  @override
+  String get bloqueoChatDeshecho =>
+      'Desbloqueaste a esta persona. Puede tardar hasta un minuto en poder escribirse de nuevo.';
+
+  @override
+  String get bloqueoChatNoDisponible =>
+      'Esta conversación ya no está disponible.';
+
+  @override
+  String get bloqueoChatErrorServicio =>
+      'No pudimos bloquear ahora; no se cambió nada. Intenta de nuevo en un momento.';
+
+  @override
+  String get bloqueoChatSeccion => 'Bloqueadas desde un chat';
+
+  @override
+  String get bloqueoChatVacio => 'No has bloqueado a nadie desde un chat.';
+
+  @override
+  String get sugerenciaOficioBoton => 'Sugerir oficio con mi foto';
+
+  @override
+  String get sugerenciaOficioAvisoTitulo =>
+      '¿Enviar tu foto a un servicio de Azure?';
+
+  @override
+  String get sugerenciaOficioAvisoTexto =>
+      'Para sugerirte un oficio, Knock enviará esta foto a un servicio de análisis de imágenes de Microsoft Azure que la procesa fuera de México. Solo se envía si aceptas ahora y Knock no la guarda para esto.';
+
+  @override
+  String get sugerenciaOficioEnviar => 'Enviar la foto';
+
+  @override
+  String get sugerenciaOficioNoEnviar => 'No enviar';
+
+  @override
+  String get sugerenciaOficioRotuloAzure =>
+      'Sugerencia automática a partir de tu foto, de un servicio de inteligencia artificial de Azure. Puede equivocarse; tú eliges.';
+
+  @override
+  String get sugerenciaOficioRotuloReglas =>
+      'Coincide con las palabras de tu descripción. No es un análisis de tu foto. Tú eliges.';
+
+  @override
+  String get sugerenciaOficioSinSugerencia =>
+      'No estamos seguros. Elige el oficio que mejor describa tu problema.';
+
+  @override
+  String get sugerenciaOficioFotoNoUsable =>
+      'No pudimos usar esa foto. Prueba con otra o elige el oficio.';
+
+  @override
+  String get sugerenciaOficioNoSePudo =>
+      'No pudimos pedir la sugerencia. Revisa tu descripción y tu foto.';
+
+  @override
+  String sugerenciaOficioEspera(int segundos) {
+    return 'Hiciste muchas consultas. Espera $segundos segundos.';
+  }
+
+  @override
+  String get sugerenciaOficioNoDisponible =>
+      'La sugerencia no está disponible. Puedes elegir el oficio.';
+
+  @override
+  String get consentimientoTitulo => 'Antes de tomar las fotos';
+
+  @override
+  String get consentimientoDetalle =>
+      'Para verificarte pedimos tu CURP y fotos de tu INE y de tu cara. La verificación es opcional.';
+
+  @override
+  String get consentimientoAviso =>
+      'Tu CURP y tus fotos se usan para verificar tu identidad. Las fotos se guardan cifradas y, si nadie las revisa en 7 días, se borran. El detalle está en el aviso de privacidad.';
+
+  @override
+  String get consentimientoVerAviso => 'Ver el aviso de privacidad';
+
+  @override
+  String get consentimientoCasilla =>
+      'Acepto que Knock use mis datos biométricos (fotos de mi INE y de mi cara) para verificar mi identidad.';
+
+  @override
+  String get consentimientoFalta =>
+      'Para tomar las fotos necesitamos tu permiso. Marca la casilla para continuar.';
+
+  @override
+  String get consentimientoContinuar => 'Continuar';
+
+  @override
+  String get consentimientoCurp => 'Tu CURP';
+
+  @override
+  String get verificacionCurpInvalida => 'Revisa tu CURP: son 18 caracteres';
+
+  @override
+  String get verificacionEmpezar => 'Verificar mi identidad';
+
+  @override
+  String get verificacionIntentarDeNuevo => 'Intentar de nuevo';
+
+  @override
+  String get verificacionSubirNivel => 'Subir a completa';
+
+  @override
+  String get fotoIneFrente => 'INE frente';
+
+  @override
+  String get fotoIneReverso => 'INE reverso';
+
+  @override
+  String get fotoSelfie => 'Selfie';
+
+  @override
+  String get fotoInstruccionIne =>
+      'Pon tu INE en una superficie lisa, con el teléfono en horizontal y buena luz.';
+
+  @override
+  String get fotoInstruccionSelfie =>
+      'Mira de frente a la cámara, con buena luz y la cara completa.';
+
+  @override
+  String get fotoTomar => 'Tomar foto';
+
+  @override
+  String get fotoRepetir => 'Repetir';
+
+  @override
+  String fotoRepetirDe(String foto) {
+    return 'Repetir $foto';
+  }
+
+  @override
+  String fotoLista(String foto) {
+    return '$foto, lista';
+  }
+
+  @override
+  String get fotoVertical =>
+      'La foto quedó en vertical. Pon el teléfono en horizontal y tómala de nuevo.';
+
+  @override
+  String get fotoMuyPequena => 'La foto es muy pequeña. Tómala de nuevo.';
+
+  @override
+  String get fotoMuyOscura =>
+      'La foto está muy oscura. Busca más luz y tómala de nuevo.';
+
+  @override
+  String get fotoReflejo =>
+      'La foto tiene un reflejo o demasiada luz. Cambia el ángulo y tómala de nuevo.';
+
+  @override
+  String get fotoBorrosa =>
+      'La foto salió borrosa. Sostén firme el teléfono y tómala de nuevo.';
+
+  @override
+  String get fotoIlegible => 'No pudimos usar esa foto. Tómala de nuevo.';
+
+  @override
+  String get fotoSinCamara => 'No pudimos abrir la cámara de este teléfono.';
+
+  @override
+  String get verificacionRevisar => 'Revisa tus fotos';
+
+  @override
+  String get verificacionEnviar => 'Enviar';
+
+  @override
+  String verificacionSubiendo(int numero, int total) {
+    return 'Subiendo foto $numero de $total…';
+  }
+
+  @override
+  String get verificacionEnlaceVencido =>
+      'Tu captura venció. Vuelve a tomar las fotos.';
+
+  @override
+  String get verificacionEnRevisionAviso => 'Tus fotos ya están en revisión.';
+
+  @override
+  String get verificacionVolver => 'Volver a mi verificación';
+
+  @override
+  String get verificacionErrorEnRevision =>
+      'Ya tienes una verificación en revisión';
+
+  @override
+  String get verificacionErrorSoporte =>
+      'No pudimos continuar con esta CURP. Escríbenos a soporte para revisarlo.';
+
+  @override
+  String get verificacionErrorYaVerificada => 'Ya tienes esta verificación';
+
+  @override
+  String get verificacionErrorYaCompleta =>
+      'Ya tienes la verificación completa';
+
+  @override
+  String get verificacionErrorContenido =>
+      'Esa foto no se pudo usar. Tómala de nuevo.';
+
+  @override
+  String get verificacionErrorFaltaFoto =>
+      'Falta una foto. Tómala para enviar.';
+
+  @override
+  String get verificacionErrorEliminacion =>
+      'Tu cuenta está por eliminarse; no puedes verificarla ahora.';
+
+  @override
+  String get verificacionErrorAviso =>
+      'Necesitamos que aceptes el aviso vigente';
+
+  @override
+  String get verificacionErrorServidor =>
+      'Algo salió mal de nuestro lado. Intenta de nuevo.';
+
+  @override
+  String get verificacionErrorSinConexion =>
+      'Sin conexión. Intenta de nuevo cuando tengas señal.';
+
+  @override
+  String get verificacionErrorNoEncontrada =>
+      'No encontramos esa captura. Vuelve a tomar las fotos.';
+
+  @override
+  String verificacionEspera(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get zonaTitulo => '¿Dónde buscas expertos?';
+
+  @override
+  String get zonaDetalle =>
+      'Solo guardamos tu colonia y tu código postal, nunca tu ubicación exacta.';
+
+  @override
+  String get zonaBuscar => 'Buscar';
+
+  @override
+  String get zonaColonias => 'Elige tu colonia';
+
+  @override
+  String zonaCodigoPostalCorto(String cp) {
+    return 'C.P. $cp';
+  }
+
+  @override
+  String zonaResumen(String colonia, String cp) {
+    return '$colonia, C.P. $cp';
+  }
+
+  @override
+  String get zonaConfirmar => 'Confirmar';
+
+  @override
+  String get zonaCambiar => 'Cambiar';
+
+  @override
+  String get zonaAhoraNo => 'Ahora no';
+
+  @override
+  String get zonaCodigoPostalAviso => 'Código postal para avisarte';
+
+  @override
+  String get zonaMunicipio => 'Municipio (opcional)';
+
+  @override
+  String get zonaMunicipioInvalido =>
+      'Revisa el municipio: solo letras, espacios, punto, guion o apóstrofo';
+
+  @override
+  String get zonaAvisame => 'Avísame cuando lleguen';
+
+  @override
+  String get zonaListaRegistrado =>
+      '¡Listo! Te avisaremos cuando lleguemos a tu zona.';
+
+  @override
+  String get zonaListaYaEstaba => 'Ya estabas en la lista. Te avisaremos.';
+
+  @override
+  String zonaDemasiadosIntentos(int segundos) {
+    return 'Hiciste muchos intentos. Espera $segundos segundos.';
+  }
+
+  @override
+  String get zonaNoGuardada =>
+      'No pudimos guardar esa colonia. Elígela otra vez o toca «Ahora no».';
+
+  @override
+  String get inicioTuZonaCambiar => 'Cambiar zona';
+
+  @override
+  String get avisoSolicitudNuevaTitulo => 'Tienes una solicitud nueva';
+
+  @override
+  String get avisoSolicitudNuevaCuerpo =>
+      'Revísala y cotiza antes de que venza.';
+
+  @override
+  String get avisoCotizacionNuevaTitulo => 'Recibiste una cotización';
+
+  @override
+  String get avisoCotizacionNuevaCuerpo => 'Ábrela para compararla.';
+
+  @override
+  String get avisoCotizacionAceptadaTitulo => 'Te eligieron para un trabajo';
+
+  @override
+  String get avisoCotizacionAceptadaCuerpo =>
+      'Revisa el día y la hora de la visita.';
+
+  @override
+  String get avisoSolicitudSinTecnicosTitulo =>
+      'Todavía no hay técnicos disponibles';
+
+  @override
+  String get avisoSolicitudSinTecnicosCuerpo =>
+      'Tu solicitud sigue abierta. Revisa el detalle.';
+
+  @override
+  String get avisoCotizacionVencidaTitulo =>
+      'Una solicitud que cotizaste venció';
+
+  @override
+  String get avisoCotizacionVencidaCuerpo => 'El cliente no eligió a tiempo.';
+
+  @override
+  String get avisoMensajeNuevoTitulo => 'Tienes un mensaje nuevo';
+
+  @override
+  String get avisoMensajeNuevoCuerpo => 'Ábrelo en Knock.';
+
+  @override
+  String get avisoVer => 'Ver';
+
+  @override
+  String get avisoPublico => 'Tienes un aviso nuevo';
+
+  @override
+  String get avisoCanalCotizaciones => 'Cotizaciones y solicitudes';
+
+  @override
+  String get avisoCanalMensajes => 'Mensajes';
+
+  @override
+  String get avisoCanalVisitas => 'Visitas y citas';
+
+  @override
+  String get avisoCanalSistema => 'Cuenta y seguridad';
+
+  @override
+  String get zonaSinColonias =>
+      'Aún no tenemos ese código postal. Revisa los 5 números.';
+
+  @override
+  String get zonaAtribucion =>
+      'Códigos postales y colonias: GeoNames (CC BY 4.0)';
+
+  @override
+  String get tecnicosSinZona => 'Aún no hay técnicos en tu zona';
+
+  @override
+  String get previaSinTecnicos => 'Aún no hay técnicos en tu zona';
 }

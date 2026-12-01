@@ -27,11 +27,11 @@ void main() {
     );
     const resultado = ResultadoZona(
       enCobertura: false,
-      ciudadPiloto: true,
+      ciudadPiloto: 'Tula de Allende',
       colonias: [colonia],
     );
     expect(resultado.enCobertura, isFalse);
-    expect(resultado.ciudadPiloto, isTrue);
+    expect(resultado.ciudadPiloto, 'Tula de Allende');
     expect(resultado.colonias, [colonia]);
   });
 

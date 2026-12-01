@@ -67,6 +67,11 @@ class ConversacionAbiertaNotifier extends Notifier<String?> {
   String? build() => null;
 
   void abrir(String? conversacion) => state = conversacion;
+
+  /// Al salir de [conversacion]; no pisa otra que se haya abierto después.
+  void cerrar(String conversacion) {
+    if (ref.mounted && state == conversacion) state = null;
+  }
 }
 
 final conversacionAbiertaProvider =

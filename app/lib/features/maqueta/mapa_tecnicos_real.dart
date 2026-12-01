@@ -15,7 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Carga, vacío y error del mapa real (spec 036, CA-15 y CA-51).
+/// Carga, vacío, error y copia sin conexión del mapa real (spec 036, CA-15,
+/// CA-16 y CA-51).
 class EstadoDelMapaReal extends ConsumerWidget {
   const EstadoDelMapaReal({super.key, required this.consulta});
 
@@ -42,9 +43,16 @@ class EstadoDelMapaReal extends ConsumerWidget {
               kind: Bk.sec,
             ),
           ], gap: 8),
-          data: (grupos) => grupos.isEmpty
-              ? sMut(t.tecnicosMapaVacio)
-              : const SizedBox.shrink(),
+          data: (vista) => stack([
+            if (vista.copiaDel case final fecha?) sMut(t.tecnicoCopia(fecha)),
+            if (vista.datos.isEmpty) sMut(t.tecnicosMapaVacio),
+            if (vista.copiaDel != null || vista.datos.isEmpty)
+              BtnK(
+                t.busquedaReintentar,
+                ref.read(proveedor.notifier).reintentar,
+                kind: Bk.sec,
+              ),
+          ], gap: 8),
         );
   }
 }

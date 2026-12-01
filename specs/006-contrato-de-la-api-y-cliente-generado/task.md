@@ -1,6 +1,6 @@
 # Tareas 006 — Contrato de la API y cliente generado
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado:** en curso (estado al 2026-11-29): hechas T-01 y T-02, parcial T-04 y pendiente T-03. Ver la excepción ADR-007 (vence 2026-12-15) sobre la regla de no escribir llamadas HTTP a mano.
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|

@@ -1,3 +1,4 @@
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
@@ -14,12 +15,61 @@ final solicitudesRealesActivasProvider = Provider<bool>(
       normalizarUrlApi(ref.watch(urlApiProvider)) != null,
 );
 
-/// Las solicitudes de la persona (`GET /solicitudes`): cargando, datos o
-/// error con Reintentar. No guarda nada en el teléfono.
+/// Las solicitudes de la persona (`GET /solicitudes`), por páginas de 20 (spec
+/// 020): cargando, datos o error con Reintentar. No guarda nada en el
+/// teléfono.
 class SolicitudesRealesController extends AsyncNotifier<List<Solicitud>> {
+  String? _siguiente;
+  bool _cargandoMas = false;
+  Failure? _fallaAlCargarMas;
+
+  /// Quedan páginas por pedir.
+  bool get hayMas => _siguiente != null;
+  bool get cargandoMas => _cargandoMas;
+
+  /// Por qué no llegó la página siguiente; la lista que ya había se conserva.
+  Failure? get fallaAlCargarMas => _fallaAlCargarMas;
+
   @override
-  Future<List<Solicitud>> build() =>
-      ref.watch(solicitudesRealesRepositoryProvider).listar();
+  Future<List<Solicitud>> build() async {
+    final repositorio = ref.watch(actividadRepositoryProvider);
+    _siguiente = null;
+    _cargandoMas = false;
+    _fallaAlCargarMas = null;
+    final pagina = await repositorio.pagina();
+    _siguiente = pagina.siguiente;
+    return pagina.items;
+  }
+
+  /// Pide la página siguiente y la agrega sin repetir. Sin más páginas, o con
+  /// una petición en curso, no hace nada.
+  Future<void> cargarMas() async {
+    final cursor = _siguiente;
+    final actuales = state.value;
+    if (cursor == null || actuales == null || _cargandoMas) return;
+    _cargandoMas = true;
+    _fallaAlCargarMas = null;
+    state = AsyncData([...actuales]);
+    final repositorio = ref.read(actividadRepositoryProvider);
+    var todas = actuales;
+    try {
+      final pagina = await repositorio.pagina(cursor: cursor);
+      // La lista se volvió a pedir mientras tanto: esta página ya no sirve.
+      if (!ref.mounted || _siguiente != cursor) return;
+      final vistas = {for (final s in actuales) s.id};
+      todas = [
+        ...actuales,
+        for (final s in pagina.items)
+          if (vistas.add(s.id)) s,
+      ];
+      _siguiente = pagina.siguiente;
+    } on Failure catch (falla) {
+      if (!ref.mounted || _siguiente != cursor) return;
+      _fallaAlCargarMas = falla;
+    }
+    _cargandoMas = false;
+    state = AsyncData([...todas]);
+  }
 
   /// Vuelve a pedir las solicitudes (botón Reintentar).
   void reintentar() => ref.invalidateSelf();

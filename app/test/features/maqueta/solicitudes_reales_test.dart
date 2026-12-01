@@ -13,10 +13,13 @@ import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/regla_cancelacion.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/maqueta/estado.dart' show CargaReal, Job, maq;
+import 'package:app/features/maqueta/pantallas_actividad.dart'
+    show VisitaMaqueta;
 import 'package:app/features/maqueta/solicitudes_reales.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/montar_app.dart';
@@ -32,6 +35,7 @@ class _Solicitudes extends SolicitudesFalsas {
   int listados = 0;
   final detallesPedidos = <String>[];
   Failure? falloAlObtener;
+  Completer<void>? esperaDetalle;
   bool cancelada = false;
   final cancelaciones = <String>[];
   MotivoCancelacion? motivoEnviado;
@@ -69,6 +73,7 @@ class _Solicitudes extends SolicitudesFalsas {
   @override
   Future<Solicitud> obtener(String id) async {
     detallesPedidos.add(id);
+    await esperaDetalle?.future;
     if (falloAlObtener != null) throw falloAlObtener!;
     return _solicitud(
       id: id,
@@ -115,6 +120,7 @@ Future<ProviderContainer> _abrir(
   bool activas = true,
   Size? tamano,
   double escala = 1,
+  List<Override> extra = const [],
 }) async {
   fijarPantalla(tester, tamano: tamano ?? tamanoMovil, escalaDeTexto: escala);
   // Sin el set de ejemplo, que no existe en una sesión real.
@@ -127,6 +133,7 @@ Future<ProviderContainer> _abrir(
       solicitudesRealesRepositoryProvider.overrideWithValue(repo),
       solicitudesRealesActivasProvider.overrideWithValue(activas),
       oficiosRepositoryProvider.overrideWithValue(OficiosFalsos()),
+      ...extra,
     ],
   );
   container.read(appRouterProvider).go(ruta);
@@ -245,7 +252,7 @@ void main() {
       'CA_045_12 sin solicitudes sale el vacío, no datos de ejemplo',
       (tester) async {
         await _abrir(tester, _Solicitudes([<Solicitud>[]]));
-        expect(find.text('Aún no tienes actividad'), findsOneWidget);
+        expect(find.text('Aún no tienes servicios'), findsOneWidget);
         expect(find.text('El boiler no enciende'), findsNothing);
       },
     );
@@ -258,7 +265,7 @@ void main() {
       ]);
       await _abrir(tester, repo);
       expect(find.text('No pudimos cargar tus solicitudes.'), findsOneWidget);
-      expect(find.text('Aún no tienes actividad'), findsNothing);
+      expect(find.text('Aún no tienes servicios'), findsNothing);
       expect(find.text('Plomería'), findsNothing);
       await tester.tap(find.text('Reintentar'));
       await asentarMaqueta(tester);
@@ -300,12 +307,39 @@ void main() {
       );
       expect(find.text('Visita confirmada'), findsOneWidget);
       expect(find.text('Terminado'), findsOneWidget);
-      expect(find.text('Cancelado'), findsNWidgets(2));
+      expect(find.text('Cancelada'), findsOneWidget);
+      expect(find.text('Vencida'), findsOneWidget);
       expect(
         find.text('Esta solicitud venció sin que eligieras una cotización.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('CA_025_12 Volver a pedir desde Actividad espera el detalle', (
+      tester,
+    ) async {
+      final respuesta = Completer<void>();
+      final repo =
+          _Solicitudes([
+              [_solicitud(estado: EstadoSolicitud.vencida)],
+            ])
+            ..estadoDetalle = EstadoSolicitud.vencida
+            ..permiteRepetir = true
+            ..esperaDetalle = respuesta;
+      await _abrir(tester, repo);
+      await tester.tap(find.text('Volver a pedir'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Volver a pedir'), findsOneWidget);
+      respuesta.complete();
+      await asentarMaqueta(tester);
+      expect(
+        find.widgetWithText(TextField, 'Gotea la llave del baño desde ayer'),
+        findsOneWidget,
+      );
+      expect(repo.detallesPedidos, [_idUno]);
+      expect(maq.req?.day, -1);
+      expect(maq.req?.slot, 1);
     });
 
     testWidgets('CA_045_13 la lista no desborda a 364 dp con letra 1.3', (
@@ -381,29 +415,44 @@ void main() {
         'Pasaron 48 horas sin que eligieras una cotización.',
       ),
     ]) {
-      testWidgets('CA_025_11 CA_025_14 $etiqueta en detalle y comparación', (
-        tester,
-      ) async {
-        final repo =
-            _Solicitudes([
-                [_solicitud(estado: estado)],
-              ])
-              ..estadoDetalle = estado
-              ..permiteRepetir = true
-              ..comparacionReal = ResultadoComparacion(
-                cotizaciones: const [],
-                totalCotizaciones: 0,
-                tiposMixtos: false,
-                puedeElegir: false,
-                motivo: motivo,
-              );
-        await _abrir(tester, repo, ruta: '/m/comparar/$_idUno');
-        expect(find.text(etiqueta), findsOneWidget);
-        expect(find.text(descripcion), findsOneWidget);
-        expect(find.text('Volver a pedir'), findsNothing);
-        expect(find.text('Cancelar solicitud'), findsNothing);
-        expect(find.text('Esperando cotizaciones'), findsNothing);
-      });
+      testWidgets(
+        'CA_025_11 CA_025_12 CA_025_14 $etiqueta permite volver a pedir',
+        (tester) async {
+          final repo =
+              _Solicitudes([
+                  [_solicitud(estado: estado)],
+                ])
+                ..estadoDetalle = estado
+                ..permiteRepetir = true
+                ..comparacionReal = ResultadoComparacion(
+                  cotizaciones: const [],
+                  totalCotizaciones: 0,
+                  tiposMixtos: false,
+                  puedeElegir: false,
+                  motivo: motivo,
+                );
+          await _abrir(tester, repo, ruta: '/m/comparar/$_idUno');
+          expect(find.text(etiqueta), findsOneWidget);
+          expect(find.text(descripcion), findsOneWidget);
+          expect(find.text('Cancelar solicitud'), findsNothing);
+          expect(find.text('Esperando cotizaciones'), findsNothing);
+          await tester.ensureVisible(find.text('Volver a pedir'));
+          await tester.tap(find.text('Volver a pedir'));
+          await tester.pumpAndSettle();
+          expect(
+            find.widgetWithText(
+              TextField,
+              'Gotea la llave del baño desde ayer',
+            ),
+            findsOneWidget,
+          );
+          expect(maq.req?.cat, 'plo');
+          expect(maq.req?.slot, 1);
+          expect(maq.req?.day, -1);
+          expect(maq.req?.addr, '');
+          expect(repo.cancelaciones, isEmpty);
+        },
+      );
     }
     testWidgets('CA_025_03 cancela desde el detalle real', (tester) async {
       final repo = _Solicitudes([
@@ -416,6 +465,65 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.cancelaciones, [_idUno]);
       expect(repo.detallesPedidos.length, greaterThan(1));
+    });
+
+    testWidgets('CA_025_05 abre la visita confirmada tras el conflicto', (
+      tester,
+    ) async {
+      final visitaId = 'c' * 24;
+      final repo = _Solicitudes([
+        [_solicitud()],
+      ])..respuestaCancelacion = Completer<ResultadoCancelacion>();
+      await _abrir(
+        tester,
+        repo,
+        ruta: '/m/comparar/$_idUno',
+        extra: [
+          visitasRealesRepositoryProvider.overrideWith(
+            (ref) => ref.watch(visitaRepositoryProvider),
+          ),
+        ],
+      );
+      await tester.tap(find.text('Cancelar solicitud'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ver mi visita'), findsNothing);
+      final lecturasPrevias = repo.detallesPedidos.length;
+      final listadosPrevios = repo.listados;
+      await tester.tap(find.text('Sí, cancelar'));
+      repo
+        ..estadoDetalle = EstadoSolicitud.citaConfirmada
+        ..comparacionReal = ResultadoComparacion(
+          cotizaciones: const [],
+          totalCotizaciones: 0,
+          tiposMixtos: false,
+          puedeElegir: false,
+          motivo: MotivoSinEleccion.yaElegida,
+          visitaId: visitaId,
+        );
+      repo.respuestaCancelacion!.complete(const CancelacionConCita());
+      await tester.pumpAndSettle();
+      expect(repo.detallesPedidos.length, greaterThan(lecturasPrevias));
+      expect(repo.listados, greaterThan(listadosPrevios));
+      expect(
+        find.textContaining('Ya elegiste una cotización:'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Sí, cancelar'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.text('Ver mi visita'));
+      await asentarMaqueta(tester);
+      expect(maq.job(_idUno)?.visitaId, visitaId);
+      expect(
+        tester.widget<VisitaMaqueta>(find.byType(VisitaMaqueta)).id,
+        _idUno,
+      );
+      expect(repo.cancelaciones, [_idUno]);
     });
 
     testWidgets('CA_025_08 espera y muestra error sin cambiar la solicitud', (
@@ -435,8 +543,40 @@ void main() {
       repo.respuestaCancelacion!.complete(const CancelacionSinConexion());
       await tester.pumpAndSettle();
       expect(find.textContaining('No pudimos conectar'), findsOneWidget);
+      final retry = find.widgetWithText(FilledButton, 'Reintentar');
+      expect(tester.widget<FilledButton>(retry).onPressed, isNotNull);
       expect(repo.cancelada, isFalse);
       expect(repo.cancelaciones, hasLength(1));
+    });
+    testWidgets('CA_025_08 respeta Retry-After y espera un toque', (
+      tester,
+    ) async {
+      final repo = _Solicitudes([
+        [_solicitud()],
+      ])..respuestaCancelacion = Completer<ResultadoCancelacion>();
+      await _abrir(tester, repo, ruta: '/m/comparar/$_idUno');
+      await tester.tap(find.text('Cancelar solicitud'));
+      await tester.pumpAndSettle();
+      final confirmar = find.widgetWithText(FilledButton, 'Sí, cancelar');
+      await tester.tap(confirmar);
+      repo.respuestaCancelacion!.complete(
+        const CancelacionLimite(Duration(seconds: 30)),
+      );
+      await tester.pump();
+      expect(tester.widget<FilledButton>(confirmar).onPressed, isNull);
+      expect(find.textContaining('Espera 30 segundos'), findsOneWidget);
+      expect(repo.cancelaciones, hasLength(1));
+      expect(repo.cancelada, isFalse);
+
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.widget<FilledButton>(confirmar).onPressed, isNotNull);
+      expect(find.textContaining('Espera 30 segundos'), findsNothing);
+      expect(repo.cancelaciones, hasLength(1));
+      repo.respuestaCancelacion = null;
+      await tester.tap(confirmar);
+      await tester.pumpAndSettle();
+      expect(repo.cancelaciones, hasLength(2));
+      expect(repo.cancelada, isTrue);
     });
     testWidgets('CA_045_10 abrir una solicitud real pide su detalle', (
       tester,

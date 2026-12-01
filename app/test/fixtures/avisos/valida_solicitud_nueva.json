@@ -1,0 +1,7 @@
+{
+  "v": "1",
+  "tipo": "cotizaciones",
+  "evento": "solicitud_nueva",
+  "recurso": "111111111111111111111111",
+  "aviso": "00000000-0000-4000-8000-000000000001"
+}

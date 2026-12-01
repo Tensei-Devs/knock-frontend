@@ -1,5 +1,7 @@
 // Spec 030: «Mis datos» y el paso 3 de «Pedir cotización» con las direcciones
 // del servidor. Solo datos ficticios.
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/features/direcciones/data/direcciones_repository_api.dart';
 import 'package:app/features/direcciones/direcciones.dart';
@@ -74,6 +76,60 @@ void main() {
       expect(find.text('Agregar dirección'), findsOneWidget);
     });
   }
+
+  testWidgets('CA_029_25 «Mis datos»: carga, falla del servidor, sin '
+      'conexión y vacío, cada uno con su texto y «Reintentar»', (tester) async {
+    final lista = Completer<http.Response>();
+    var modo = 'carga';
+    final api = ApiFalsa((_) {
+      switch (modo) {
+        case 'carga':
+          return lista.future;
+        case '5xx':
+          return http.Response('', 503);
+        case 'red':
+          throw http.ClientException('sin red');
+        default:
+          return jsonOk(<Object?>[]);
+      }
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          conSesion(),
+          direccionesRepositoryProvider.overrideWithValue(
+            DireccionesRepositoryApi(
+              transporte: api.cliente,
+              url: urlApiPrueba,
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(child: DireccionesReales()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('Cargando'), findsOneWidget);
+    lista.complete(http.Response('', 503));
+    await asentarMaqueta(tester);
+    expect(find.textContaining('No pudimos cargar'), findsOneWidget);
+
+    for (final siguiente in ['red', 'vacio']) {
+      modo = siguiente;
+      await _tocar(tester, find.text('Reintentar'));
+      if (siguiente == 'red') {
+        expect(find.textContaining('No pudimos conectar'), findsOneWidget);
+      }
+    }
+    expect(find.textContaining('Aún no tienes direcciones'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
+  });
 
   testWidgets('CA_030_01 la lista muestra colonia y referencias, nunca la '
       'calle', (tester) async {

@@ -1,8 +1,11 @@
 // Specs 021 y 036 (TEC-03): «Buscar» con sesión y servidor. Solo datos
 // ficticios.
+import 'dart:async';
+
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/features/busqueda/busqueda.dart';
 import 'package:app/features/busqueda/data/busqueda_repository_api.dart';
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/busqueda_real.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
@@ -17,9 +20,11 @@ import '../../soporte/montar_app.dart';
 import '../../soporte/pantalla_maqueta.dart';
 import '../../soporte/preparar_maqueta.dart';
 
+final _l = lookupAppLocalizations(const Locale('es'));
+
 const _zona = {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {
       'id': 'col-1',
@@ -84,7 +89,11 @@ Future<void> _montar(WidgetTester tester, ApiFalsa api) async {
           BusquedaRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
         ),
         zonasRepositoryProvider.overrideWithValue(
-          ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+          ZonaRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+            almacen: AlmacenCacheEnMemoria(),
+          ),
         ),
       ],
       child: const MaterialApp(
@@ -221,6 +230,27 @@ void main() {
     expect(find.text('Elegir mi zona'), findsOneWidget);
   });
 
+  testWidgets('CA_021_15_17 si el servidor rechaza la colonia ya elegida, lo '
+      'dice y ofrece Reintentar', (tester) async {
+    var llamadas = 0;
+    final api = _servidor(
+      (_) => ++llamadas == 1
+          ? jsonOk({'code': 'colonia_not_found'}, estado: 422)
+          : jsonOk(_pagina()),
+    );
+    await _montar(tester, api);
+    await _escribir(tester, 'boiler');
+
+    expect(find.text(_l.busquedaNoDisponible), findsOneWidget);
+    expect(find.text(_l.busquedaElegirZona), findsOneWidget);
+
+    await tester.tap(find.text(_l.busquedaReintentar));
+    await asentarMaqueta(tester);
+
+    expect(find.text('Experto 1'), findsOneWidget);
+    expect(find.text(_l.busquedaNoDisponible), findsNothing);
+  });
+
   testWidgets('CA_021_17_18 pagina con el cursor sin repetir y un cursor '
       'vencido reinicia', (tester) async {
     var vencido = false;
@@ -272,6 +302,103 @@ void main() {
 
     expect(_busquedas(api).last.url.queryParameters['q'], 'Calentador');
     expect(_busquedas(api).last.url.queryParameters['oficio'], 'plo');
+  });
+
+  testWidgets('CA_036_10 un 401 de las sugerencias muestra el error de la '
+      'pantalla y ningún dato', (tester) async {
+    final api = ApiFalsa((p) {
+      if (p.ruta.startsWith('zonas/cp/')) return jsonOk(_zona);
+      if (p.ruta == 'tecnicos/autocompletar') return http.Response('', 401);
+      return jsonOk(_pagina());
+    });
+    await _montar(tester, api);
+    await _escribir(tester, 'cal');
+
+    expect(find.text(_l.busquedaNoDisponible), findsOneWidget);
+    expect(find.text(_l.errorSesionVencida), findsNothing);
+    expect(find.text(_l.busquedaSugerencias), findsNothing);
+    expect(find.text(_l.tecnicosReintentarSugerencias), findsOneWidget);
+  });
+
+  testWidgets('CA_036_50 sugerencias: carga, vacío, falla y sin conexión, '
+      'cada uno con su texto y Reintentar', (tester) async {
+    var fase = 'carga';
+    final espera = Completer<http.Response>();
+    final api = ApiFalsa((p) {
+      if (p.ruta.startsWith('zonas/cp/')) return jsonOk(_zona);
+      if (p.ruta != 'tecnicos/autocompletar') return jsonOk(_pagina());
+      return switch (fase) {
+        'carga' => espera.future,
+        'falla' => http.Response('', 422),
+        'sin red' => throw http.ClientException('sin red'),
+        _ => jsonOk({
+          'sugerencias': [
+            {'tipo': 'servicio', 'texto': 'Calentador', 'clave': 'plo'},
+          ],
+        }),
+      };
+    });
+    await _montar(tester, api);
+    await _escribir(tester, 'cal');
+    expect(find.text(_l.tecnicosSugerenciasCargando), findsOneWidget);
+    espera.complete(jsonOk({'sugerencias': <Object?>[]}));
+    await asentarMaqueta(tester);
+    expect(find.text(_l.tecnicosSinSugerencias), findsOneWidget);
+
+    for (final (siguiente, texto) in [
+      ('falla', _l.busquedaOtrasPalabras),
+      ('sin red', _l.busquedaSinConexion),
+      ('datos', 'Calentador'),
+    ]) {
+      fase = siguiente;
+      await tester.ensureVisible(find.text(_l.tecnicosReintentarSugerencias));
+      await tester.tap(find.text(_l.tecnicosReintentarSugerencias));
+      await asentarMaqueta(tester);
+      expect(find.text(texto), findsOneWidget, reason: siguiente);
+      expect(find.text('cal'), findsOneWidget, reason: 'conserva lo escrito');
+    }
+  });
+
+  testWidgets('CA_036_48 Buscar: cargando y, sin resultados, Reintentar '
+      'vuelve a buscar', (tester) async {
+    final espera = Completer<http.Response>();
+    var primera = true;
+    final api = _servidor((_) {
+      if (!primera) return jsonOk(_pagina(items: [_experto('9')]));
+      primera = false;
+      return jsonOk(_pagina(items: []));
+    });
+    final responder = api.responder;
+    api.responder = (p) async {
+      if (p.ruta == 'busqueda' && primera) await espera.future;
+      return responder(p);
+    };
+    await _montar(tester, api);
+    await _escribir(tester, 'boiler');
+    expect(find.text(_l.busquedaCargando), findsOneWidget);
+    espera.complete(http.Response('', 200));
+    await asentarMaqueta(tester);
+    expect(
+      find.text('Todavía no hay expertos de Plomería en tu colonia'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text(_l.busquedaReintentar));
+    await tester.tap(find.text(_l.busquedaReintentar));
+    await asentarMaqueta(tester);
+
+    expect(find.text('Experto 9'), findsOneWidget);
+  });
+
+  testWidgets('CA_036_48 Buscar sin conexión lo dice y ofrece Reintentar', (
+    tester,
+  ) async {
+    final api = _servidor((_) => throw http.ClientException('sin red'));
+    await _montar(tester, api);
+    await _escribir(tester, 'boiler');
+
+    expect(find.text(_l.busquedaSinConexion), findsOneWidget);
+    expect(find.text(_l.busquedaReintentar), findsOneWidget);
   });
 
   testWidgets('CA_021_16 con texto al 200 % no se desborda y en inglés hay '

@@ -110,16 +110,21 @@ Widget tradesBlock(
         ),
       ],
     ),
-    if (maq.oficiosError && maq.oficios.isEmpty) const AvisoOficios(),
-    for (final k in maq.oficios)
-      ChoiceK(
-        on: sel.contains(k),
-        check: true,
-        minH: 62,
-        onTap: () => toggle(k),
-        title: cats[k]!.name,
-        leading: Icon(icn(_catIcon(k))),
-      ),
+    // El catálogo puede llegar con la pantalla ya abierta.
+    MaqBuilder(
+      (_) => stack([
+        if (maq.oficios.isEmpty) const EstadoDeOficios(),
+        for (final k in maq.oficios)
+          ChoiceK(
+            on: sel.contains(k),
+            check: true,
+            minH: 62,
+            onTap: () => toggle(k),
+            title: cats[k]!.name,
+            leading: Icon(icn(_catIcon(k))),
+          ),
+      ], gap: 8),
+    ),
     ChoiceK(
       on: otherOn,
       check: true,

@@ -1,6 +1,6 @@
 # Plan 046 — El técnico ve una solicitud y envía su cotización
 
-> Parte de `spec.md` (estado Borrador; no habilita código). Redactado el 2026-11-26, después de que las rutas existen en el backend.
+> Parte de `spec.md` (estado Aprobada). Redactado el 2026-11-26, después de que las rutas existen en el backend.
 
 ## Enfoque
 1. Comprobar que el contrato vendorizado en `contracts/` incluye las dos rutas.

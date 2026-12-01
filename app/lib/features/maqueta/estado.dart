@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/tecnico_estado.dart';
 import 'package:flutter/foundation.dart';
@@ -90,8 +91,13 @@ class Job {
     this.quoteCount = 0,
     this.colonia = '',
     this.visitaId,
+    this.estadoServidor,
   });
   final String id;
+
+  /// Estado que mandó el servidor (solo en las reales): decide la etiqueta y
+  /// la acción de la tarjeta (spec 020, CA-03).
+  final act.EstadoSolicitud? estadoServidor;
 
   /// Solicitud real del servidor (`GET /solicitudes`, spec 045 enmienda 1):
   /// su [id] es el de la solicitud y sus cotizaciones se piden al abrirla.
@@ -171,6 +177,7 @@ class Solicitud {
   int day = 1, slot = 0;
   String addr = '';
   bool also = false;
+  bool repetida = false;
 }
 
 class AsisMsg {
@@ -190,12 +197,7 @@ class Asis {
 }
 
 class UserData {
-  String name = '',
-      first = '',
-      phone = '',
-      col = 'Col. La Malinche',
-      cp = '',
-      addr = '';
+  String name = '', first = '', phone = '', col = '', cp = '', addr = '';
   String? photoPath;
 }
 
@@ -206,8 +208,10 @@ class MaquetaEstado extends ChangeNotifier {
   late final TecEstado pv;
   final user = UserData();
 
-  /// Ubicación de prueba (Zona de pruebas); `null` usa la real.
-  ({double lat, double lng})? ubicacionSimulada;
+  /// Los expertos de ejemplo solo existen en la compilación sin servidor
+  /// (desarrollo y pruebas); la raíz lo apaga cuando hay API (spec 045,
+  /// enmienda del 2026-11-30).
+  bool conEjemplos = true;
   Map<String, bool> saved = {};
   List<Job> jobs = [];
   Map<String, List<Msg>> threads = {};
@@ -342,6 +346,7 @@ class MaquetaEstado extends ChangeNotifier {
   }
 
   List<Prov> results() {
+    if (!conEjemplos) return [];
     final l = provs.values.where((o) {
       if (o.esReal || o.cat != sCat) return false;
       if (sF['dist']! && o.km > 5) return false;
@@ -479,6 +484,7 @@ class MaquetaEstado extends ChangeNotifier {
   }
 
   void startClientQuotes(Job job, {bool widen = false}) {
+    if (!conEjemplos) return;
     final col = user.col;
     final pool = provs.keys
         .where(
@@ -903,6 +909,7 @@ class MaquetaEstado extends ChangeNotifier {
 
   /// Carga el set de demostración (atajo «Cliente con historial de ejemplo»).
   void loadDemo() {
+    if (user.col.isEmpty) user.col = 'Col. Uno';
     final nowT = DateTime.now();
     saved = {'tr': true, 'rm': true, 'lg': true};
     final j1 = Job(

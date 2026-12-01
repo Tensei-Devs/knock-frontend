@@ -1,6 +1,9 @@
 // Specs 036 (TEC-05 a TEC-07) y 037 (SRV-01): el perfil público de un técnico
 // real. Solo datos ficticios.
-import 'package:app/features/inicio/data/zonas_repository_http.dart';
+import 'dart:async';
+
+import 'package:app/core/cache/almacen_cache.dart';
+import 'package:app/features/inicio/data/zona_repository_api.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/maqueta/perfil_publico_real.dart';
@@ -38,7 +41,7 @@ const _perfil = {
 
 const _zona = {
   'enCobertura': true,
-  'ciudadPiloto': true,
+  'ciudadPiloto': 'Tula de Allende',
   'colonias': [
     {
       'id': 'col-1',
@@ -82,6 +85,7 @@ Future<ProviderContainer> _montar(
   WidgetTester tester,
   ApiFalsa api, {
   bool conSesionIniciada = true,
+  String idioma = 'es',
 }) async {
   maq.user
     ..col = 'Col. Centro'
@@ -97,11 +101,15 @@ Future<ProviderContainer> _montar(
           ),
         ),
         zonasRepositoryProvider.overrideWithValue(
-          ZonasRepositoryHttp(transporte: api.cliente, url: urlApiPrueba),
+          ZonaRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+            almacen: AlmacenCacheEnMemoria(),
+          ),
         ),
       ],
       child: MaterialApp(
-        locale: const Locale('es'),
+        locale: Locale(idioma),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -194,6 +202,118 @@ void main() {
     expect(find.text('Taller Uno'), findsOneWidget);
   });
 
+  for (final idioma in ['es', 'en']) {
+    for (final (criterio, ruta) in [
+      ('CA_036_23', 'llega-a-mi-colonia'),
+      ('CA_036_27', 'fotos-trabajos'),
+    ]) {
+      testWidgets('$criterio ($idioma) un 404 de $ruta dice que el técnico ya '
+          'no está', (tester) async {
+        final l = lookupAppLocalizations(Locale(idioma));
+        await _montar(
+          tester,
+          ApiFalsa(
+            (p) => p.ruta.endsWith(ruta) ? http.Response('', 404) : _bien(p),
+          ),
+          idioma: idioma,
+        );
+
+        expect(find.text(l.tecnicoNoDisponible), findsOneWidget);
+      });
+    }
+  }
+
+  for (final (criterio, ruta, visible) in [
+    ('CA_036_24', 'llega-a-mi-colonia', 'Sí atiende Col. Centro'),
+    ('CA_036_29', 'fotos-trabajos', 'Fotos de sus trabajos'),
+  ]) {
+    testWidgets('$criterio al volver sin conexión muestra la copia de $ruta '
+        'con su fecha', (tester) async {
+      var sinRed = false;
+      final api = ApiFalsa((p) {
+        if (sinRed && p.ruta.endsWith(ruta)) {
+          throw http.ClientException('sin red');
+        }
+        return _bien(p);
+      });
+      final c = await _montar(tester, api);
+      expect(find.textContaining('desactualizada'), findsNothing);
+
+      sinRed = true;
+      if (ruta == 'fotos-trabajos') {
+        c.invalidate(fotosDeTrabajosProvider('t-1'));
+      } else {
+        c.invalidate(llegaAMiColoniaProvider(('t-1', 'col-1')));
+      }
+      await asentarMaqueta(tester);
+
+      expect(find.textContaining('desactualizada'), findsOneWidget);
+      expect(find.text(visible), findsOneWidget);
+      if (ruta == 'fotos-trabajos') {
+        expect(find.byType(Image), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('CA_036_52 perfil: carga, falla y sin conexión con su texto y '
+      'Reintentar', (tester) async {
+    final espera = Completer<http.Response>();
+    var fase = 'carga';
+    final api = ApiFalsa(
+      (p) => switch (fase) {
+        'carga' => espera.future,
+        'sin red' => throw http.ClientException('sin red'),
+        _ => _bien(p),
+      },
+    );
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _montar(tester, api, conSesionIniciada: false);
+    expect(find.text(l.tecnicoCargando), findsOneWidget);
+
+    espera.complete(http.Response('', 500));
+    await asentarMaqueta(tester);
+    expect(find.text(l.errorSinConexion), findsOneWidget);
+
+    fase = 'sin red';
+    await tester.tap(find.text(l.tecnicoReintentar));
+    await asentarMaqueta(tester);
+    expect(find.text(l.errorSinConexion), findsOneWidget);
+
+    fase = 'datos';
+    await tester.tap(find.text(l.tecnicoReintentar));
+    await asentarMaqueta(tester);
+    expect(find.text('Taller Uno'), findsOneWidget);
+  });
+
+  testWidgets('CA_036_52 sin servicios ni fotos lo dice y Reintentar vuelve a '
+      'pedirlos', (tester) async {
+    var vacio = true;
+    final api = ApiFalsa((p) {
+      if (vacio && p.ruta.endsWith('/servicios')) {
+        return jsonOk({'items': <Object?>[]});
+      }
+      if (vacio && p.ruta.endsWith('/fotos-trabajos')) {
+        return jsonOk({'fotos': <Object?>[], 'nextCursor': null});
+      }
+      return _bien(p);
+    });
+    final l = lookupAppLocalizations(const Locale('es'));
+    await _montar(tester, api);
+    expect(find.text(l.tecnicoSinServicios), findsOneWidget);
+    expect(find.text(l.tecnicoSinFotos), findsOneWidget);
+    expect(find.text(l.tecnicoReintentar), findsNWidgets(2));
+
+    vacio = false;
+    for (var i = 0; i < 2; i++) {
+      await tester.ensureVisible(find.text(l.tecnicoReintentar).first);
+      await tester.tap(find.text(l.tecnicoReintentar).first);
+      await asentarMaqueta(tester);
+    }
+
+    expect(find.text('Cambio de llave'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
   testWidgets('CA_036_17 sin sesión solo pide el resumen', (tester) async {
     final api = ApiFalsa(_bien);
     await _montar(tester, api, conSesionIniciada: false);
@@ -211,5 +331,32 @@ void main() {
       leerArb('es').keys.where((k) => k.startsWith('tecnico')).toSet(),
       leerArb('en').keys.where((k) => k.startsWith('tecnico')).toSet(),
     );
+  });
+
+  testWidgets('KNOCK-302 la foto que subió el técnico se ve en su perfil '
+      'público', (tester) async {
+    final semantica = tester.ensureSemantics();
+    final api = ApiFalsa(
+      (p) => p.ruta == 'tecnicos/t-1'
+          ? jsonOk({..._perfil, 'fotoUrl': 'https://cdn.knock.test/p/t1.webp'})
+          : _bien(p),
+    );
+    await _montar(tester, api);
+
+    expect(find.bySemanticsLabel(RegExp('Foto del técnico')), findsOneWidget);
+    final imagen = tester.widget<Image>(find.byType(Image).first);
+    expect(
+      (imagen.image as NetworkImage).url,
+      'https://cdn.knock.test/p/t1.webp',
+    );
+    semantica.dispose();
+  });
+
+  testWidgets('KNOCK-302 sin foto no se dibuja ninguna', (tester) async {
+    final semantica = tester.ensureSemantics();
+    await _montar(tester, ApiFalsa(_bien), conSesionIniciada: false);
+
+    expect(find.bySemanticsLabel(RegExp('Foto del técnico')), findsNothing);
+    semantica.dispose();
   });
 }

@@ -1,5 +1,6 @@
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/router/rutas.dart';
+import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/entrada/domain/validacion_entrada.dart';
 import 'package:app/features/entrada/presentation/entrada_controller.dart';
 import 'package:app/features/entrada/presentation/mensaje_de_error.dart';
@@ -62,57 +63,60 @@ class _CodigoScreenState extends ConsumerState<CodigoScreen> {
     final entrada = ref.watch(entradaControllerProvider);
     final errorDeEntrada = entrada.error;
 
-    return MarcoDeEntrada(
-      titulo: textos.entradaCodigoTitulo,
-      detalle: textos.entradaCodigoEnviadoA(formatearCelular(widget.celular)),
-      formulario: [
-        TextField(
-          controller: _codigo,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          textAlign: TextAlign.center,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(digitosDeCodigo),
-          ],
-          style: tema.textTheme.headlineSmall?.copyWith(letterSpacing: 8),
-          decoration: decoracionDeEntrada(
-            etiqueta: textos.entradaCodigoEtiqueta,
-            error: _error ? textos.entradaCodigoError : null,
+    // Código de SMS: ventana segura (spec 048, §7).
+    return PantallaSensible(
+      child: MarcoDeEntrada(
+        titulo: textos.entradaCodigoTitulo,
+        detalle: textos.entradaCodigoEnviadoA(formatearCelular(widget.celular)),
+        formulario: [
+          TextField(
+            controller: _codigo,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            textAlign: TextAlign.center,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(digitosDeCodigo),
+            ],
+            style: tema.textTheme.headlineSmall?.copyWith(letterSpacing: 8),
+            decoration: decoracionDeEntrada(
+              etiqueta: textos.entradaCodigoEtiqueta,
+              error: _error ? textos.entradaCodigoError : null,
+            ),
+            onChanged: (_) {
+              if (_error) setState(() => _error = false);
+              ref.read(entradaControllerProvider.notifier).limpiarError();
+            },
+            onSubmitted: (_) => _entrar(),
           ),
-          onChanged: (_) {
-            if (_error) setState(() => _error = false);
-            ref.read(entradaControllerProvider.notifier).limpiarError();
-          },
-          onSubmitted: (_) => _entrar(),
-        ),
-        const SizedBox(height: 20),
-        BotonPrincipalDeEntrada(
-          texto: textos.entradaEntrar,
-          etiquetaCargando: textos.entradaCargando,
-          cargando: entrada.cargando,
-          onPressed: _entrar,
-        ),
-        if (errorDeEntrada != null)
-          MensajeDeErrorDeEntrada(
-            mensajeDeErrorDeEntrada(textos, errorDeEntrada),
+          const SizedBox(height: 20),
+          BotonPrincipalDeEntrada(
+            texto: textos.entradaEntrar,
+            etiquetaCargando: textos.entradaCargando,
+            cargando: entrada.cargando,
+            onPressed: _entrar,
           ),
-        if (errorDeEntrada is CuentaSuspendidaFailure)
-          TextButton(
-            onPressed: () => context.go(Rutas.apelacion),
-            child: Text(textos.suspensionApelar),
+          if (errorDeEntrada != null)
+            MensajeDeErrorDeEntrada(
+              mensajeDeErrorDeEntrada(textos, errorDeEntrada),
+            ),
+          if (errorDeEntrada is CuentaSuspendidaFailure)
+            TextButton(
+              onPressed: () => context.go(Rutas.apelacion),
+              child: Text(textos.suspensionApelar),
+            ),
+        ],
+        pie: [
+          PieDeCodigo(
+            cargando: entrada.cargando,
+            reenviar: () =>
+                ref.read(entradaControllerProvider.notifier).reenviar(),
+            alCambiarNumero: _cambiarNumero,
           ),
-      ],
-      pie: [
-        PieDeCodigo(
-          cargando: entrada.cargando,
-          reenviar: () =>
-              ref.read(entradaControllerProvider.notifier).reenviar(),
-          alCambiarNumero: _cambiarNumero,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

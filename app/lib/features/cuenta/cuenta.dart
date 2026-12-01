@@ -4,6 +4,7 @@ library;
 
 export 'package:app/features/cuenta/cuenta_providers.dart';
 export 'package:app/features/cuenta/domain/eliminacion.dart';
+export 'package:app/features/cuenta/domain/perfil.dart' show Perfil;
 export 'package:app/features/cuenta/domain/privacidad.dart';
 export 'package:app/features/cuenta/presentation/eliminacion_controller.dart';
 export 'package:app/features/cuenta/presentation/perfil_controller.dart';

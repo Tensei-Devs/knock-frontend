@@ -1,0 +1,79 @@
+<main class="screen">
+  <a mat-button routerLink="..">{{ t.comun.volver }}</a>
+  <h1>{{ t.revision.verificaciones }}</h1>
+  <app-request-status [state]="loading" [codes]="codes" (retry)="load()" />
+
+  @if (verification(); as item) {
+    <dl>
+      <dt>{{ t.revision.identificador }}</dt>
+      <dd>{{ item.id }}</dd>
+      <dt>{{ t.revision.tipo }}</dt>
+      <dd>{{ t.revision.valores[item.tipo] || item.tipo }}</dd>
+      <dt>{{ t.revision.nivel }}</dt>
+      <dd>{{ item.nivel }}</dd>
+      <dt>{{ t.revision.estado }}</dt>
+      <dd>{{ t.revision.valores[item.estado] || item.estado }}</dd>
+      <dt>{{ t.revision.enviada }}</dt>
+      <dd>{{ item.enviadaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+    </dl>
+
+    <h2>{{ t.revision.fotos }}</h2>
+    @if (item.fotos.length === 0) {
+      <p>{{ t.revision.sinFotos }}</p>
+    } @else {
+      <p>{{ t.revision.fotosRegistradas }}</p>
+      <app-request-status [state]="viewing" [codes]="codes" [retryable]="false" />
+      @if (linkExpired()) {
+        <p role="status">{{ t.revision.errores.enlaceFotoVencido }}</p>
+      }
+      <ul>
+        @for (photo of item.fotos; track photo.tipo) {
+          <li>
+            {{ t.revision.valores[photo.tipo] || photo.tipo }} · {{ t.revision.venceEnlace }}
+            {{ photo.venceEn | date: 'HH:mm' }}
+            @if (images()[photo.tipo]; as image) {
+              <img class="photo" [src]="image" [alt]="photoLabel(photo.tipo)" />
+              <button mat-stroked-button type="button" (click)="hide(photo.tipo)">
+                {{ t.revision.ocultarFoto }}
+              </button>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="viewing.busy() || viewing.wait.active()"
+                (click)="show(photo)"
+              >
+                {{ t.revision.verFoto }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <h2>{{ t.revision.decision }}</h2>
+    @if (result(); as done) {
+      <div role="status">
+        <p>{{ t.revision.registrada }}</p>
+        <dl>
+          <dt>{{ t.revision.identificador }}</dt>
+          <dd>{{ done.id }}</dd>
+          <dt>{{ t.revision.estado }}</dt>
+          <dd>{{ t.revision.valores[done.estado] || done.estado }}</dd>
+          <dt>{{ t.revision.decidida }}</dt>
+          <dd>{{ done.decididaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+        </dl>
+      </div>
+    } @else {
+      <app-decision-form
+        [legend]="t.revision.decision"
+        [choices]="decisions"
+        [missingChoice]="t.revision.decisionRequerida"
+        [reasonRequiredFor]="rejection"
+        [disabled]="sending.busy() || sending.wait.active()"
+        (decide)="decide($event)"
+      />
+      <app-request-status [state]="sending" [codes]="codes" [retryable]="false" />
+    }
+  }
+</main>

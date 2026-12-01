@@ -12,7 +12,15 @@ class ServicioNotificacionesFalso implements ServicioNotificaciones {
   int borrados = 0;
   final _toques = StreamController<Map<String, Object?>>.broadcast();
 
+  final _recibidas = StreamController<Map<String, Object?>>.broadcast();
+
   void tocar(Map<String, Object?> datos) => _toques.add(datos);
+
+  /// Llega un aviso con la app en primer plano.
+  void recibir(Map<String, Object?> datos) => _recibidas.add(datos);
+
+  @override
+  Stream<Map<String, Object?>> get enPrimerPlano => _recibidas.stream;
 
   @override
   Future<String?> obtenerIdentificador() async => identificador;

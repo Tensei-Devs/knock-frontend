@@ -1,3 +1,4 @@
+import 'package:app/features/actividad/data/actividad_repository_api.dart';
 import 'package:app/features/actividad/data/ampliar_solicitud_api.dart';
 import 'package:app/core/preferencias/almacen_borrador_solicitud.dart';
 import 'package:app/core/preferencias/almacen_preferencias.dart';
@@ -10,11 +11,14 @@ import 'package:app/features/actividad/data/fuente_de_fotos_sistema.dart';
 import 'package:app/features/actividad/data/solicitud_repository_api.dart';
 import 'package:app/features/actividad/data/solicitud_repository_de_prueba.dart';
 import 'package:app/features/actividad/data/subida_de_fotos_api.dart';
+import 'package:app/features/actividad/data/sugerencia_oficio_api.dart';
 import 'package:app/features/actividad/data/visita_local_repository.dart';
 import 'package:app/features/actividad/data/visita_repository_api.dart';
+import 'package:app/features/actividad/domain/actividad_repository.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
 import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/domain/solicitud_repository.dart';
+import 'package:app/features/actividad/domain/sugerencia_oficio.dart';
 import 'package:app/features/actividad/domain/visita.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -56,6 +60,18 @@ final solicitudesRealesRepositoryProvider = Provider<SolicitudRepository>((
   );
 });
 
+/// La lista de Actividad por páginas (spec 020): sobre la API cuando las
+/// solicitudes son las reales; si no, el repositorio entero en una página.
+final actividadRepositoryProvider = Provider<ActividadRepository>((ref) {
+  final solicitudes = ref.watch(solicitudesRealesRepositoryProvider);
+  return solicitudes is SolicitudRepositoryApi
+      ? ActividadRepositoryApi(
+          transporte: solicitudes.transporte,
+          url: solicitudes.url,
+        )
+      : ActividadDeUnaPagina(solicitudes);
+});
+
 /// Subida de una foto del trabajo terminado (spec 040, VIS-09): devuelve su
 /// `archivoId`. Va tras el interruptor de la subida de fotos.
 final subidaDeFotoDeTrabajoProvider = Provider<Future<String> Function(String)>(
@@ -65,6 +81,18 @@ final subidaDeFotoDeTrabajoProvider = Provider<Future<String> Function(String)>(
     almacenamiento: ref.watch(transporteDeSubidasProvider),
     proposito: 'trabajo',
   ).subir,
+);
+
+/// Subida de la foto pública del perfil del técnico (spec 036, PUT
+/// `tecnicos/me`; backend 032): devuelve la dirección `https` que se guarda en
+/// `fotoUrl`. Va tras el interruptor de la subida de fotos.
+final subidaDeFotoDePerfilProvider = Provider<Future<String> Function(String)>(
+  (ref) => SubidaDeFotosApi(
+    transporte: ref.watch(transporteApiProvider),
+    url: ref.watch(urlApiProvider),
+    almacenamiento: ref.watch(transporteDeSubidasProvider),
+    proposito: 'perfil',
+  ).subirPublica,
 );
 
 /// Una sola instancia en memoria para solicitudes y visitas, para que la
@@ -186,6 +214,15 @@ final visitaDisponibleProvider = Provider<bool>((ref) => true);
 /// «Pedir también a otros» (spec 038).
 final ampliarSolicitudApiProvider = Provider<AmpliarSolicitudApi>(
   (ref) => AmpliarSolicitudApi(
+    transporte: ref.watch(transporteApiProvider),
+    url: ref.watch(urlApiProvider),
+  ),
+);
+
+/// Sugerencia de oficio con la foto (spec 051). La maqueta solo la usa con
+/// sesión, API y `SUGERENCIA_OFICIO` encendido.
+final sugerenciaOficioRepositoryProvider = Provider<SugerenciaOficioRepository>(
+  (ref) => SugerenciaOficioApi(
     transporte: ref.watch(transporteApiProvider),
     url: ref.watch(urlApiProvider),
   ),

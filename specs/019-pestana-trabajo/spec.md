@@ -67,13 +67,13 @@ Que una persona con rol de técnico vea en una sola pantalla de la app Android s
 
 ## 4. Contrato API y eventos
 
-La app **consume**. La bandeja y el descarte los fija backend 028 («Repartir la solicitud por oleadas»); el resumen lo fija el borrador de la spec 036 de backend (R-02 a R-09; antes era una propuesta de HU-020 §7) y se confirma al vendorizar. Alineado con los borradores de backend 028 y 036.
+La app **consume**. La bandeja y el descarte los fija backend 028 («Repartir la solicitud por oleadas»); el resumen lo fija la spec 036 de backend (Aprobada) (R-02 a R-09; antes era una propuesta de HU-020 §7) y se confirma al vendorizar. Alineado con las specs 028 y 036 de backend (Aprobadas).
 
 | Método y ruta | Uso en la app | Cuerpo / parámetros | Respuesta | Errores que la app distingue |
 |---|---|---|---|---|
 | `GET /api/v1/tecnicos/me/solicitudes` (backend 028) | Solicitudes nuevas | `cursor?`, `limit?` (1–20; la app pide 20) | `200` `CursorPage<SolicitudRecibida>` (`items[]`, `nextCursor`); cada elemento `{ solicitudId, oficio{clave, nombre}, colonia{nombre, cp}, descripcion, fotos[], dia, franja, modalidad, venceEn, oleada, recibidaEn, yaCotizo }` | `400`, `401`, `403 not_a_technician`, `429` con `Retry-After` |
 | `POST /api/v1/solicitudes/{id}/descartar` (backend 028) | Descartar una solicitud nueva | vacío | `204` (también al repetir) | `401`, `403`, `404` (sin envío o ajena), `409 request_not_dismissable`, `429` |
-| `GET /api/v1/tecnicos/me/trabajo` (spec 036, Borrador) | Visitas próximas, cotizaciones enviadas, terminadas y resumen | `cursorTerminadas?`, `limit?` (1–20) | `200` con `disponibleHoy`, `verificacion{estado}`, `nivel{clave, nombre}`, `proximasVisitas[]`, `cotizacionesEnviadas[]`, `terminadas{items[], nextCursor}`, `resumen{trabajosTerminados, calificacion}` | `400 invalid_cursor`, `401`, `403 not_a_technician`, `422` (`limit` fuera de rango), `429`, `503 unavailable` (si falla cualquier parte, falla todo el resumen; nunca llega una respuesta parcial, spec 036 R-07) |
+| `GET /api/v1/tecnicos/me/trabajo` (spec 036, Aprobada) | Visitas próximas, cotizaciones enviadas, terminadas y resumen | `cursorTerminadas?`, `limit?` (1–20) | `200` con `disponibleHoy`, `verificacion{estado}`, `nivel{clave, nombre}`, `proximasVisitas[]`, `cotizacionesEnviadas[]`, `terminadas{items[], nextCursor}`, `resumen{trabajosTerminados, calificacion}` | `400 invalid_cursor`, `401`, `403 not_a_technician`, `422` (`limit` fuera de rango), `429`, `503 unavailable` (si falla cualquier parte, falla todo el resumen; nunca llega una respuesta parcial, spec 036 R-07) |
 | `GET /api/v1/visitas/{id}` (backend 022) | Abrir la visita (spec 016) | — | vista del técnico | ver spec 016 |
 
 **Elementos del resumen** (spec 036)
@@ -248,7 +248,7 @@ Se respeta la spec 001: `domain` en Dart puro, `presentation` sin `data/`, un `t
 ## 13. Riesgos y dudas abiertas
 - **`Idempotency-Key` retirada por ahora (decisión del 2026-11-10).** El descarte no la envía y backend 028 la quitó; ya es idempotente por estado (repetirlo responde 204). Si alguna historia la exigía como criterio, una persona debe decidir si se relaja.
 
-- **Resuelto en la revisión cruzada (decisión automática, revisar):** la spec de backend de `GET /api/v1/tecnicos/me/trabajo` (visitas próximas, cotizaciones enviadas, terminadas y nivel del técnico) es la **036** (Borrador; Sprint 5). La bandeja y el descarte ya los fija backend 028.
+- **Resuelto en la revisión cruzada (decisión automática, revisar):** la spec de backend de `GET /api/v1/tecnicos/me/trabajo` (visitas próximas, cotizaciones enviadas, terminadas y nivel del técnico) es la **036** (Aprobada; Sprint 5). La bandeja y el descarte ya los fija backend 028.
 - **Riesgo:** HU-020 depende de HU-019 (disponibilidad) y HU-025 (oleadas), que no tienen spec; sin ellas la sección «Solicitudes nuevas» queda vacía en la demo salvo con semillas.
 - **Riesgo:** sin «Chatear y cotizar» el técnico real no puede responder desde la app; la demo lo resuelve con semillas (insumo, pregunta 3).
 - **Resuelto en la revisión:** Jira ya tiene KNOCK-67 con la etiqueta `sprint-5`.
@@ -257,14 +257,14 @@ Se respeta la spec 001: `domain` en Dart puro, `presentation` sin `data/`, un `t
 
 ## Nota de enmienda (2026-11-26, enviar la cotización pasa a la spec 046)
 
-- **Estado de esta enmienda:** propuesta **SIN FIRMA**; vale desde que se firma la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-26) en la línea «Enmienda 2026-11-26 (rutas publicadas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Momento de redacción:** 2026-11-26, después de que `POST /api/v1/solicitudes/{id}/cotizaciones` existe en el backend.
 - `GET /api/v1/tecnicos/me/solicitudes` ya está cubierto por esta spec (§4) y no cambia.
 - La exclusión de §3 y D-02 (el botón de cotizar no se muestra) deja de aplicar **solo** cuando estén firmadas esta enmienda y la spec 046, que define el detalle para el técnico y el envío. El chat sigue fuera.
 
 ## Nota de enmienda (2026-11-27, interruptor «Disponible hoy»)
 
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27 (disponible hoy)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Estado de esta enmienda:** FIRMADA (2026-11-27) en la línea «Enmienda 2026-11-27 (disponible hoy)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
 - **Motivo:** esta spec deja «Disponible hoy» como solo lectura (§3 y D-03), pero la spec 036, aprobada, pide `PUT /api/v1/tecnicos/me/disponibilidad` desde Trabajo (CA-33 a CA-35), y sin él un técnico no puede encenderlo desde la app.
 - **Cambio:** la cabecera de Trabajo tiene el interruptor. Reemplaza la exclusión de §3 y D-03.
 - **Contrato:** `PUT /api/v1/tecnicos/me/disponibilidad` con `{ disponibleHoy }`; `200` `{ disponibleHoy, disponibleHasta }`; errores `401`, `403` (spec 036) y el catálogo para el resto. El valor inicial es `disponibleHoy` de `GET /api/v1/tecnicos/me/trabajo`.

@@ -11,11 +11,15 @@ export 'package:app/features/actividad/actividad_providers.dart'
         ampliarSolicitudApiProvider,
         coloniaGuardadaProvider,
         solicitudesRealesRepositoryProvider,
-        subidaDeFotoDeTrabajoProvider;
+        subidaDeFotoDePerfilProvider,
+        subidaDeFotoDeTrabajoProvider,
+        sugerenciaOficioRepositoryProvider;
 export 'package:app/features/actividad/domain/franja.dart' show Franja;
 export 'package:app/features/actividad/domain/solicitud.dart'
     show EstadoSolicitud, NuevaSolicitud, Solicitud;
+export 'package:app/features/actividad/domain/orden_actividad.dart';
 export 'package:app/features/actividad/domain/regla_cancelacion.dart';
+export 'package:app/features/actividad/domain/servicio_de_actividad.dart';
 export 'package:app/features/actividad/domain/vencimiento.dart';
 export 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart'
     show
@@ -44,6 +48,13 @@ export 'package:app/features/actividad/presentation/cotizaciones_reales_controll
     show ConsultaCotizaciones, cotizacionesRealesProvider, eleccionRealProvider;
 export 'package:app/features/actividad/domain/aviso.dart' show MensajeAviso;
 export 'package:app/features/actividad/domain/visita.dart'
-    show EstadoVisita, MotivoCodigo, TecnicoDeVisita, Visita;
+    show
+        EstadoVisita,
+        MotivoCodigo,
+        ParteDeVisita,
+        PropuestaDeReprogramacion,
+        TecnicoDeVisita,
+        Visita;
 export 'package:app/features/actividad/presentation/visitas_reales_controller.dart'
     show avisoRealProvider, visitaRealProvider;
+export 'package:app/features/actividad/domain/sugerencia_oficio.dart';
