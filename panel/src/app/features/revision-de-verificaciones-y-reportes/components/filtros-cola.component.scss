@@ -1,11 +1,23 @@
 form {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: flex-start;
+  gap: 0 0.75rem;
+  padding: 1rem 1rem 0.25rem;
+  background: var(--k-card);
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius);
+  box-shadow: var(--k-shadow);
 }
 
-.error {
-  color: var(--mat-sys-error);
-  margin: 0;
+mat-form-field {
+  flex: 1 1 11rem;
+}
+
+button {
+  margin-top: 0.25rem;
+}
+
+div[aria-live] {
+  flex: 1 0 100%;
 }
