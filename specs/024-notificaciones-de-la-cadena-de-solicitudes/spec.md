@@ -353,5 +353,5 @@ Esta spec no crea pantallas: crea la notificación del sistema, el aviso dentro 
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-30 (notificaciones locales) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-30 (notificaciones locales) — nombre: Julián Hernández fecha: 2026-11-30
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
