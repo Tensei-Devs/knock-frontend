@@ -10,11 +10,12 @@
 
 
 /**
- * Una foto del nivel. `urlSubida` y `venceEn` son el enlace firmado de escritura de 5 minutos (R-08). El enlace no se guarda, no se cachea y no se registra.
+ * Una foto del nivel. `urlSubida` y `venceEn` son el enlace firmado de escritura de 5 minutos (R-08). El enlace no se guarda, no se cachea y no se registra. `encabezados` son los que la app envía tal cual en el `PUT` a `urlSubida`; el `Content-Type` lo pone ella según la foto.
  */
 export interface VerificationPhotoResponse {
     tipo: string;
     estado: string;
     urlSubida: string | null;
     venceEn: string | null;
+    encabezados: { [key: string]: string; };
 }
