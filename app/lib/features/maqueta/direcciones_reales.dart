@@ -180,6 +180,10 @@ class _FormularioState extends ConsumerState<_FormularioDireccion> {
 
   /// Una dirección nueva usa la colonia elegida en la spec 017 (D-03).
   late String _colonia = widget.actual?.colonia ?? maq.user.col;
+
+  /// Sin colonia del perfil (usuario nuevo) la persona la escribe aquí; antes
+  /// el botón quedaba apagado sin forma de completarla.
+  late final _coloniaTexto = TextEditingController(text: _colonia);
   late bool _principal = widget.actual?.principal ?? false;
   bool _enviando = false;
   Failure? _falla;
@@ -188,8 +192,12 @@ class _FormularioState extends ConsumerState<_FormularioDireccion> {
   void dispose() {
     _calle.dispose();
     _referencias.dispose();
+    _coloniaTexto.dispose();
     super.dispose();
   }
+
+  /// La colonia se escribe cuando no hay una del perfil que usar.
+  late final bool _pideColonia = _colonia.trim().isEmpty;
 
   /// Si falla, la hoja sigue abierta con lo escrito (CA-05, CA-08).
   Future<void> _guardar() async {
@@ -248,7 +256,15 @@ class _FormularioState extends ConsumerState<_FormularioDireccion> {
         onChanged: (_) => setState(() {}),
       ),
       FieldK(label: l.direccionesReferencias, c: _referencias),
-      sMut(l.direccionesColonia(_colonia)),
+      if (_pideColonia)
+        FieldK(
+          label: l.direccionesColoniaCampo,
+          c: _coloniaTexto,
+          help: _colonia.trim().isEmpty ? l.direccionesColoniaAyuda : null,
+          onChanged: (v) => setState(() => _colonia = v),
+        )
+      else
+        sMut(l.direccionesColonia(_colonia)),
       if (maq.user.col.isNotEmpty && maq.user.col != _colonia)
         LinkK(
           l.direccionesCambiarColonia(maq.user.col),

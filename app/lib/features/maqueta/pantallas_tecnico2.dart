@@ -1,3 +1,6 @@
+import 'package:app/core/validacion/formateadores.dart';
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/features/maqueta/asistente_real.dart';
@@ -323,6 +326,7 @@ class _CotizarState extends State<CotizarScreen> {
                 Expanded(
                   child: FieldK(
                     label: 'Desde \$',
+                    tipo: TipoCampo.monto,
                     c: lo,
                     keyboard: TextInputType.number,
                     err: loN > 0 ? null : '',
@@ -332,6 +336,7 @@ class _CotizarState extends State<CotizarScreen> {
                 Expanded(
                   child: FieldK(
                     label: 'Hasta \$',
+                    tipo: TipoCampo.monto,
                     c: hi,
                     keyboard: TextInputType.number,
                     err: hiN < loN || hiN <= 0 ? '' : null,
@@ -356,6 +361,7 @@ class _CotizarState extends State<CotizarScreen> {
           ] else if (d.m == 'visita')
             FieldK(
               label: 'Costo de la visita \$',
+              tipo: TipoCampo.monto,
               c: fx,
               keyboard: TextInputType.number,
               err: fxN > priceVisitaMax
@@ -368,6 +374,7 @@ class _CotizarState extends State<CotizarScreen> {
           else
             FieldK(
               label: 'Precio total del trabajo \$',
+              tipo: TipoCampo.monto,
               c: fx,
               keyboard: TextInputType.number,
               err: fxN > 0 ? null : '',
@@ -592,6 +599,7 @@ class _IniciarState extends State<IniciarScreen> {
           controller: _c,
           keyboardType: TextInputType.number,
           maxLength: 4,
+          inputFormatters: formateadoresDeDigitos(4),
           textAlign: TextAlign.center,
           onChanged: (_) => setState(() => state = ''),
           onSubmitted: (_) => check(),
@@ -684,6 +692,7 @@ class _CerrarState extends State<CerrarScreen> {
           sheetH(ctx, fin ? 'Cotización final' : 'Proponer otro precio'),
           FieldK(
             label: 'Precio total \$',
+            tipo: TipoCampo.monto,
             c: amount,
             keyboard: TextInputType.number,
             onChanged: (_) => set(() {}),
@@ -1039,6 +1048,7 @@ class _PerfilEditarState extends State<PerfilEditarScreen> {
         ),
         FieldK(
           label: 'Tu nombre completo',
+          tipo: TipoCampo.nombre,
           c: name,
           err: E['name'],
           onChanged: (_) => setState(() {}),
@@ -1051,6 +1061,7 @@ class _PerfilEditarState extends State<PerfilEditarScreen> {
         ),
         FieldK(
           label: 'Años de experiencia',
+          tipo: TipoCampo.entero,
           opt: true,
           c: years,
           hint: 'Ej.: 8',

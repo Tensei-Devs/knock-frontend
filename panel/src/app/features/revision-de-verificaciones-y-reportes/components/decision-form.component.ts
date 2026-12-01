@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { TEXTS } from '../../../core/i18n/texts';
+import { hasControlChars } from '../../../shared/text-rules';
 import { isValidReason } from '../models/revision';
 
 export interface DecisionValue {
@@ -76,6 +77,9 @@ export class DecisionFormComponent {
     const { choice, motivo } = group.value as { choice?: string; motivo?: string };
     const text = motivo?.trim() ?? '';
     const required = this.reasonRequiredFor?.().includes(choice ?? '');
-    return (required || text) && !isValidReason(text) ? { motivo: true } : null;
+    const invalid = hasControlChars(motivo ?? '', true) || !isValidReason(text);
+    return (required || text || hasControlChars(motivo ?? '', true)) && invalid
+      ? { motivo: true }
+      : null;
   }
 }

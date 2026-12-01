@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/mensajes.dart';
+import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/carga_k.dart';
@@ -9,6 +12,7 @@ import 'package:app/features/maqueta/en_dict.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 // ---------------------------------------------------------------- idioma
@@ -1281,7 +1285,12 @@ class FieldK extends StatelessWidget {
     this.center = false,
     this.autofocus = false,
     this.focus,
+    this.tipo = TipoCampo.texto,
   });
+
+  /// Qué clase de dato es: da el teclado, los formateadores (letras en un
+  /// número, control y NUL, tope de largo) y el mensaje al llegar al límite.
+  final TipoCampo tipo;
   final String label;
   final TextEditingController c;
   final String? hint, help, err;
@@ -1291,9 +1300,42 @@ class FieldK extends StatelessWidget {
   final ValueChanged<String>? onChanged, onSubmit;
   final Widget? prefix;
   final FocusNode? focus;
+
+  /// Tope real de caracteres: el de la pantalla, o el del tipo (los textos
+  /// de varias líneas heredan el de texto largo).
+  int get _tope =>
+      (tipo == TipoCampo.celular ? limiteCelular : null) ??
+      maxLen ??
+      (tipo == TipoCampo.texto && (lines ?? 1) > 1
+          ? TipoCampo.textoLargo.limitePorDefecto
+          : tipo.limitePorDefecto);
+
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: c,
+      builder: (context, valor, _) => _construir(context, valor.text),
+    );
+  }
+
+  Widget _construir(BuildContext context, String texto) {
     final k = kc(context);
+    final tope = _tope;
+    final textos = localizacionesOpcionales(context);
+    // Error propio del formato mientras se escribe (solo los que no estorban
+    // a medio escribir); el del envío lo manda la pantalla en [err].
+    final ErrorDeCampo? errorDeFormato =
+        (tipo == TipoCampo.nombre || tipo == TipoCampo.monto) &&
+            texto.trim().isNotEmpty
+        ? tipo.validar(texto, max: tope)
+        : null;
+    final String? errorFormato = errorDeFormato == null || textos == null
+        ? null
+        : mensajeDeCampo(textos, errorDeFormato, max: tope);
+    final String? errorVisible = err ?? errorFormato;
+    final bool enElLimite =
+        textos != null && texto.runes.length >= tope && !tipo.esNumerico;
+    final multilinea = (lines ?? 1) > 1;
     final style = center
         ? _ts(context, 26, FontWeight.w900)
         : _ts(context, 17, FontWeight.w700);
@@ -1301,8 +1343,10 @@ class FieldK extends StatelessWidget {
       controller: c,
       focusNode: focus,
       autofocus: autofocus,
-      keyboardType: keyboard,
-      maxLength: maxLen,
+      keyboardType: keyboard ?? tipo.teclado,
+      maxLength: tope,
+      inputFormatters: tipo.formateadores(max: tope, multilinea: multilinea),
+      maxLengthEnforcement: MaxLengthEnforcement.enforced,
       maxLines: lines,
       minLines: lines != null && lines! > 1 ? lines : 1,
       onChanged: onChanged,
@@ -1326,11 +1370,17 @@ class FieldK extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: err != null ? k.red : k.line, width: 2),
+          borderSide: BorderSide(
+            color: errorVisible != null ? k.red : k.line,
+            width: 2,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: err != null ? k.red : k.navy, width: 2),
+          borderSide: BorderSide(
+            color: errorVisible != null ? k.red : k.navy,
+            width: 2,
+          ),
         ),
       ),
     );
@@ -1357,16 +1407,23 @@ class FieldK extends StatelessWidget {
                   Expanded(child: field),
                 ],
               ),
-        if (err != null)
+        if (errorVisible != null)
           Row(
             spacing: 6,
             children: [
               Icon(Icons.close, size: 16, color: k.red),
               Expanded(
-                child: T(err!, size: 14, w: FontWeight.w800, color: k.red),
+                child: T(
+                  errorVisible,
+                  size: 14,
+                  w: FontWeight.w800,
+                  color: k.red,
+                ),
               ),
             ],
-          ),
+          )
+        else if (enElLimite)
+          sMut(textos.validacionLimiteAlcanzado(tope)),
         if (help != null) sMut(help!),
       ],
     );

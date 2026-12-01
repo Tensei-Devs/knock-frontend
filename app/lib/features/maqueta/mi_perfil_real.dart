@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/config/subida_de_fotos.dart';
@@ -200,6 +202,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       _seccionDeFoto(),
       FieldK(
         label: 'Tu nombre completo',
+        tipo: TipoCampo.nombre,
         c: _nombre,
         maxLen: 80,
         err: errores[CampoPerfil.nombre],
@@ -229,6 +232,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       ),
       FieldK(
         label: 'Años de experiencia',
+        tipo: TipoCampo.entero,
         opt: true,
         c: _anios,
         keyboard: TextInputType.number,
@@ -262,6 +266,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
         ], gap: 8),
       FieldK(
         label: 'Sobre ti y tu trabajo',
+        tipo: TipoCampo.textoLargo,
         opt: true,
         c: _descripcion,
         lines: 4,

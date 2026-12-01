@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/formateadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -138,6 +140,10 @@ class _ApelacionScreenState extends ConsumerState<ApelacionScreen> {
           controller: _texto,
           maxLines: 5,
           maxLength: apelacionMaxima,
+          inputFormatters: formateadoresDeTexto(
+            apelacionMaxima,
+            multilinea: true,
+          ),
           decoration: decoracionDeEntrada(
             etiqueta: textos.suspensionTexto,
             ayuda: textos.suspensionTextoAyuda,

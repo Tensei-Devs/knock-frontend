@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -172,6 +174,7 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
           NoteK('blue', 'lock', l.cuentaEliminarVerifica),
           FieldK(
             label: l.cuentaEliminarCelular,
+            tipo: TipoCampo.celular,
             c: _celular,
             keyboard: TextInputType.phone,
             maxLen: 10,
@@ -190,6 +193,7 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
           if (_solicitud != null)
             FieldK(
               label: l.cuentaEliminarCodigo,
+              tipo: TipoCampo.codigo,
               c: _codigo,
               keyboard: TextInputType.number,
               maxLen: 6,

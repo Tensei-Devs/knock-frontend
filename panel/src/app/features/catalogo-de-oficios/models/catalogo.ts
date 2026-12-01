@@ -29,12 +29,16 @@ export interface TradeDraft {
 export const MODALITIES = ['domicilio', 'taller', 'ambos'] as const;
 export const KEY_PATTERN = /^[a-z0-9_-]{1,16}$/;
 export const MAX_NAME = 40;
-const MAX_PHRASES = 10;
-const MAX_PHRASE = 60;
+/** Los enteros del contrato son `int32`. */
+export const MAX_INT = 2_147_483_647;
+export const MAX_PHRASES = 10;
+export const MAX_PHRASE = 60;
+/** Diez frases de 60 y sus nueve saltos de línea (con CRLF, hasta 18). */
+export const MAX_PHRASES_TEXT = MAX_PHRASES * MAX_PHRASE + 2 * (MAX_PHRASES - 1);
 
 export function phrasesOf(text: string): string[] {
   return text
-    .split('\n')
+    .split(/\r\n|\r|\n/)
     .map((line) => line.trim())
     .filter((line) => line !== '');
 }

@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -288,6 +290,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
       if (_tipo == TipoElemento.auto)
         FieldK(
           label: 'Año',
+          tipo: TipoCampo.entero,
           c: _anio,
           hint: 'Ej.: 2018',
           keyboard: TextInputType.number,

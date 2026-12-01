@@ -448,8 +448,8 @@ void main() {
     const ruta = 'POST asistente/sugerencia-oficio';
     const boton = 'Sugerir oficio con mi foto';
     const rotuloAzure =
-        'Sugerencia automática a partir de tu foto, de un servicio de '
-        'inteligencia artificial de Azure. Puede equivocarse; tú eliges.';
+        'Sugerencia automática a partir de tu foto, hecha con inteligencia '
+        'artificial de Microsoft. Puede equivocarse; tú eliges.';
     const rotuloReglas =
         'Coincide con las palabras de tu descripción. No es un análisis de '
         'tu foto. Tú eliges.';
@@ -532,7 +532,7 @@ void main() {
       await asentarMaqueta(tester);
 
       expect(
-        find.text('¿Enviar tu foto a un servicio de Azure?'),
+        find.text('¿Usar tu foto para sugerirte el oficio?'),
         findsOneWidget,
       );
       expect(find.textContaining('fuera de México'), findsOneWidget);

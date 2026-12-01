@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/features/actividad/domain/franja.dart';
 import 'package:app/features/actividad/domain/validacion_solicitud.dart';
 import 'package:app/features/actividad/presentation/solicitud_controller.dart';
@@ -114,6 +115,7 @@ class _PasoCuandoDondeState extends ConsumerState<PasoCuandoDonde> {
         else
           TextField(
             controller: _direccion,
+            inputFormatters: formateadoresDeTexto(maximoDireccion),
             onChanged: control.cambiarDireccion,
             textCapitalization: TextCapitalization.words,
             autofillHints: const [AutofillHints.fullStreetAddress],

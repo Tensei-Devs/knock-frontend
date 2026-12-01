@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
@@ -116,8 +117,8 @@ class _HojaDeNumeroState extends ConsumerState<HojaDeNumeroReal> {
       FieldK(
         label: etiqueta,
         c: c,
-        keyboard: TextInputType.number,
-        maxLen: largo,
+        tipo: largo == 6 ? TipoCampo.codigo : TipoCampo.celular,
+        maxLen: largo == 6 ? 6 : null,
         onChanged: (_) => setState(() {}),
       );
 
