@@ -60,6 +60,22 @@ abstract final class PantallasMaqueta {
   static Widget trabajo() => const TrabajoSegunSesion();
   static Widget cuenta() => const CuentaMaqueta();
 
+  /// Al cerrar la sesión: fuera el nombre, la colonia y el registro de técnico
+  /// de esa cuenta. El celular lo borra quien cierra (`olvidarTelefono`).
+  static void olvidarCuenta() {
+    final inicial = UserData();
+    maq.user
+      ..name = inicial.name
+      ..first = inicial.first
+      ..col = inicial.col
+      ..cp = inicial.cp
+      ..addr = inicial.addr
+      ..photoPath = inicial.photoPath;
+    maq.pv.me
+      ..registered = false
+      ..name = '';
+  }
+
   /// La conversación real (spec 047), con la maqueta encendida o apagada.
   static Widget conversacion(String id, {String? tecnicoId}) =>
       ConversacionReal(conversacionId: id, tecnicoId: tecnicoId);

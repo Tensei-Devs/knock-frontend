@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — Al cerrar sesión no quedan datos de la cuenta anterior en la interfaz (specs 002 y 026, KNOCK-100)
+- **Qué cambió:** al cerrarse la sesión con servidor, el router pide a la maqueta olvidar nombre, colonia, código postal, dirección, foto y registro de técnico que tenía en memoria (`PantallasMaqueta.olvidarCuenta`), por cualquier camino de cierre.
+- **Por qué:** «Mi cuenta» solo rellena el nombre cuando está vacío, así que la cuenta siguiente veía el nombre y la colonia de la anterior, y el registro de técnico decía «Ya tienes cuenta de técnico».
+- **A evitar:** copiar datos de la cuenta a un estado global sin borrarlos al cerrar la sesión.
+- **Pendiente:** otros datos de ejemplo de la maqueta en memoria (guardados, contactos, avisos) no se revisaron aquí.
 ## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
 - **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
 - **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
