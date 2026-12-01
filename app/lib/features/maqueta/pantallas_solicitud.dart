@@ -193,6 +193,9 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
   Widget _pagina(BuildContext context, WidgetRef ref) {
     final r = maq.req;
     if (r == null) return const Pg(noHeader: true, body: SizedBox());
+    // Los pasos 2 y 3 necesitan un oficio: sin él se vuelve a elegirlo en vez
+    // de fallar con una pantalla en blanco.
+    if (r.cat == null && r.step > 1) r.step = 1;
     final k = kc(context);
     final c = r.cat != null ? cats[r.cat]! : null;
     final pr = r.pid != null ? provs[r.pid]! : null;
