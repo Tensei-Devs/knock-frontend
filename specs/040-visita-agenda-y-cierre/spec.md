@@ -227,6 +227,16 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 
 - **CA-T01:** Dado el cliente en una visita `confirmada`, cuando toca el botón, entonces ve la confirmación y solo al confirmar se envía la petición; el técnico y los demás estados no ven el botón. · Verificación: prueba de widget por rol y estado.
 
+## Nota de enmienda (2026-12-01, pines de la agenda)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (pines de la agenda)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B6): la agenda del técnico muestra sus trabajos como pines en el mapa, respetando el diseño de la pantalla 49 de la maqueta (pin naranja con la hora para las visitas y «Nueva» en blanco con borde naranja para las solicitudes nuevas, y el chip «Mi agenda» que ajusta la cámara a los puntos). Depende de la enmienda del 2026-12-01 de la spec 050 del backend (`zona`).
+- **AGE-A1:** cada elemento de `GET /api/v1/agenda` con `zona` se dibuja como pin en `zona.lat`/`zona.lng`. Los que no traen `zona` siguen solo en la lista. Tocar un pin abre la misma tarjeta o detalle que en la lista.
+- **AGE-A2:** el pin marca la zona aproximada (centro de la colonia) y la app no muestra ni calcula la dirección a partir de él.
+- **CA-E01:** Dadas una visita con `zona` y una solicitud nueva con `zona`, cuando se abre «Mi agenda», entonces aparecen dos pines con el estilo de la maqueta y la cámara los encuadra.
+- **CA-E02:** Dado un elemento sin `zona`, cuando se abre la agenda, entonces aparece en la lista y no en el mapa.
+- **No cambia:** la lista, la reprogramación ni el cierre.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
@@ -235,4 +245,5 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - [x] Enmienda 2026-11-27 (permiso de fotos) — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-27 (responder reprogramación) — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-27 (técnico ausente) — nombre: Julián Hernández fecha: 2026-11-27
+- [ ] Enmienda 2026-12-01 (pines de la agenda) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

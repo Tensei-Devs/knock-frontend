@@ -131,8 +131,24 @@ Puertas de CI: lint, tipos, pruebas, build y E2E de humo del panel, `sdd_lint --
 - **Pantalla:** cada foto tiene su botón «Ver foto» (una petición, una auditoría de quién la vio) y avisa que cada foto abierta queda registrada con el nombre de quien la abre.
 - **Riesgos y dudas abiertas:** (1) La imagen se guarda en memoria como dirección `data:` porque la política de contenido del panel solo permite imágenes `self` y `data:`; usar `blob:` pediría cambiar el encabezado (decisión de José). (2) El contrato declara el cuerpo de la imagen como texto y el cliente generado lo tipa `string`: el servicio lo trata como `Blob` con una conversión explícita; corregir el tipo es del backend. (3) Quien tiene la pantalla abierta puede capturarla: el control es el registro del servidor. (4) El panel pide la foto con `Accept: image/jpeg` aunque el servidor responda PNG: el servidor no negocia el contenido.
 
+## Nota de enmienda (2026-12-01, apelaciones y opiniones)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (apelaciones y opiniones)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: el panel entra en el alcance y debe completar la moderación de opiniones y la resolución de apelaciones. Hoy el panel no tiene pantalla para `POST /api/v1/admin/opiniones/{id}/ocultar` y `/mostrar` ni para `POST /api/v1/admin/apelaciones/{id}/resolucion`, y la cola de reportes no muestra a qué se refiere cada reporte. Depende de las enmiendas del 2026-12-01 de las specs 053 (PAN-01 y PAN-02), 060 (APE-01) y 061 (OPI-01) del backend; su contrato se vendoriza antes de implementar (spec 006).
+- **PAN-F01 · Detalle de reporte:** desde la cola se abre el detalle (`GET /api/v1/admin/reportes/{id}`) con motivo, descripción, referencia, evidencia y, si la hay, la apelación con su texto. Allí se decide con REP-05, como hoy. Si `referencia.tipo` es `opinion`, ofrece «Ver opinión».
+- **PAN-F02 · Detalle de opinión:** muestra calificación, texto, fotos y estado (`GET /api/v1/admin/opiniones/{id}`). Acciones «Ocultar» (pide un motivo de 8 a 300 caracteres) y «Mostrar», con confirmación previa. Solo con `reviews:moderate`.
+- **PAN-F03 · Apelaciones de suspensión:** pantalla nueva con la lista (`GET /api/v1/admin/apelaciones`, filtro por estado, paginación por cursor), el detalle (PAN-F01) y la resolución «Aceptar» o «Rechazar» con confirmación (`POST /api/v1/admin/apelaciones/{id}/resolucion`). Muestra la marca «misma persona». Solo con `reports:resolve`.
+- **PAN-F04:** el menú muestra cada pantalla solo con su permiso, y la guarda bloquea la ruta sin él (como CA-02).
+- **CA-E01 a CA-E04 (por cada una de las cuatro operaciones nuevas):** iguales a CA-01 a CA-04 y CA-08 de esta spec: campos solo del contrato, guarda y «Sin permiso» ante 403 sin revocar la sesión, 401 revoca y vuelve al acceso, cursor sin repetir elementos y mensaje del catálogo para 404, 409 y 422, respetando `Retry-After` en 429.
+- **CA-E05:** Dada «Ocultar», «Mostrar», «Aceptar» o «Rechazar», cuando la persona confirma, entonces el panel pide confirmación antes de enviar, bloquea el botón mientras responde y muestra el resultado.
+- **CA-E06:** Dado el texto de una apelación, de un reporte o de una opinión, cuando se inspeccionan el almacenamiento del navegador, la consola y los reportes de errores, entonces no aparece (como CA-24).
+- **CA-E07:** Dadas las pantallas nuevas, cuando se evalúan, entonces cumplen contraste AA y se operan solo con teclado (como CA-25), con el estilo mínimo del panel (KNOCK-267).
+- **Decisiones tomadas sin consulta:** el detalle de opinión se abre desde el reporte y no desde una lista propia de opiniones (alternativa: una cola de opiniones aparte, que el backend no ofrece).
+- **No cambia:** verificaciones, catálogo, acceso ni sesión del panel.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-30 (ver las fotos) — nombre: Julián Hernández fecha: 2026-11-30
+- [ ] Enmienda 2026-12-01 (apelaciones y opiniones) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

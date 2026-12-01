@@ -162,9 +162,19 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **Texto propuesto de CA-08:** Dada una respuesta 401 de `POST /api/v1/recuperacion-acceso`, que sale sin token, cuando la app la recibe, entonces muestra el error de esa pantalla con el texto del catálogo, no renueva ni cierra la sesión que hubiera y no muestra datos de la respuesta. · Verificación: prueba unitaria (`app/test/seguridad/sesion_vencida_por_ruta_test.dart`, `CA_029_08`), por escribir después de la firma.
 - **Sin cambios:** Las demás rutas de la spec exigen sesión: sus criterios de 401 (CA-02, CA-05, CA-11, CA-14, CA-16, CA-18, CA-20 y CA-23) no cambian.
 
+## Nota de enmienda (2026-12-01, cambio de número sin selfie)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (cambio de número sin selfie)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B7) y la enmienda del mismo día de la spec 039 del backend: no hay selfie validada contra la cual comparar (la spec 057 del backend destruye las fotos de la verificación), y el cambio de número ya se valida con sesión más el SMS del número nuevo. La pantalla de la maqueta tiene un paso «Comparar con mi selfie validada» que simula el resultado.
+- **SEL-A1:** se elimina ese paso del cambio de número y de la recuperación de acceso **en todas las compilaciones**. Ninguna pantalla pide, guarda ni compara una selfie para cambiar o recuperar el número, ni dice que se hizo una comparación.
+- **SEL-A2:** el flujo queda como lo fija la spec 039: comprobar que el número nuevo está libre, recibir el código SMS en el número nuevo y confirmar.
+- **CA-E01:** Dado el flujo de cambio de número, cuando se recorre con y sin servidor, entonces no aparece ningún paso de selfie ni el texto «Comparar con mi selfie validada».
+- **No cambia:** el resto de la cuenta, la exportación, los consentimientos ni la eliminación.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (cambio de número sin selfie) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
