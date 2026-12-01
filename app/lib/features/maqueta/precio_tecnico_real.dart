@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -94,6 +96,7 @@ class _FinalState extends ConsumerState<_HojaCotizacionFinal>
       sMut(textos.precioFinalExplicacion),
       FieldK(
         label: textos.precioFinalMonto,
+        tipo: TipoCampo.monto,
         help: textos.precioMontoAyuda,
         c: _monto,
         keyboard: TextInputType.number,
@@ -191,6 +194,7 @@ class _AjusteState extends ConsumerState<_HojaAjuste> with EnvioDeVisita {
     return stack([
       FieldK(
         label: textos.precioAjusteMonto,
+        tipo: TipoCampo.monto,
         help: textos.precioAjusteMinimo(cotizacion.ajusteMinimo),
         c: _monto,
         keyboard: TextInputType.number,

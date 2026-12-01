@@ -6511,6 +6511,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aún no hay técnicos en tu zona'**
   String get previaSinTecnicos;
+
+  /// No description provided for @validacionObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Este dato es obligatorio. Escríbelo para continuar.'**
+  String get validacionObligatorio;
+
+  /// No description provided for @validacionLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} caracteres. Acorta el texto.'**
+  String validacionLimite(int max);
+
+  /// No description provided for @validacionLimiteAlcanzado.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al máximo de {max} caracteres.'**
+  String validacionLimiteAlcanzado(int max);
+
+  /// No description provided for @validacionSoloNumeros.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe solo números, sin letras ni símbolos.'**
+  String get validacionSoloNumeros;
+
+  /// No description provided for @validacionCelular.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 10 números de tu celular, sin espacios ni letras.'**
+  String get validacionCelular;
+
+  /// No description provided for @validacionCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 6 números del código.'**
+  String get validacionCodigo;
+
+  /// No description provided for @validacionCodigoPostal.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 5 números de tu código postal.'**
+  String get validacionCodigoPostal;
+
+  /// No description provided for @validacionCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido, como nombre@correo.com.'**
+  String get validacionCorreo;
+
+  /// No description provided for @validacionNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa solo letras, espacios, apóstrofo, guion o punto.'**
+  String get validacionNombre;
+
+  /// No description provided for @validacionMonto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un monto mayor a cero, solo números.'**
+  String get validacionMonto;
+
+  /// No description provided for @validacionHora.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la hora como 09:30 (de 00:00 a 23:59).'**
+  String get validacionHora;
+
+  /// No description provided for @validacionCaracteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Quita los caracteres especiales que no se pueden usar.'**
+  String get validacionCaracteres;
+
+  /// No description provided for @validacionCompletaParaEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa los datos marcados para poder enviar.'**
+  String get validacionCompletaParaEnviar;
 }
 
 class _AppLocalizationsDelegate

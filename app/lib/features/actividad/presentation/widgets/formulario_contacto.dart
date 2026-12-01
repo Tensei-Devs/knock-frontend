@@ -1,8 +1,9 @@
+import 'package:app/core/validacion/validadores.dart';
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/features/actividad/domain/aviso.dart';
 import 'package:app/features/actividad/presentation/aviso_controller.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Abre el formulario para agregar o editar un contacto (spec 022, CA-05 a
@@ -107,6 +108,7 @@ class _FormularioContactoState extends ConsumerState<_FormularioContacto> {
           children: [
             TextField(
               controller: _nombre,
+              inputFormatters: formateadoresDeNombre(),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: textos.avisoNombre,
@@ -118,10 +120,7 @@ class _FormularioContactoState extends ConsumerState<_FormularioContacto> {
             TextField(
               controller: _celular,
               keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
+              inputFormatters: TipoCampo.celular.formateadores(),
               decoration: InputDecoration(
                 labelText: textos.avisoCelular,
                 errorText: errorCelular,

@@ -1696,5 +1696,20 @@
   "previaSinTecnicos": "There are no pros in your area yet",
   "@previaSinTecnicos": {
     "description": "Previa sin sesión: estado vacío del panel."
-  }
+  },
+  "validacionObligatorio": "This field is required. Fill it in to continue.",
+  "validacionLimite": "At most {max} characters. Shorten the text.",
+  "@validacionLimite": {"placeholders": {"max": {"type": "int"}}},
+  "validacionLimiteAlcanzado": "You reached the {max}-character limit.",
+  "@validacionLimiteAlcanzado": {"placeholders": {"max": {"type": "int"}}},
+  "validacionSoloNumeros": "Type numbers only, no letters or symbols.",
+  "validacionCelular": "Enter your 10-digit phone number, with no spaces or letters.",
+  "validacionCodigo": "Enter the 6-digit code.",
+  "validacionCodigoPostal": "Enter your 5-digit postal code.",
+  "validacionCorreo": "Enter a valid email, like name@mail.com.",
+  "validacionNombre": "Use only letters, spaces, apostrophe, hyphen or period.",
+  "validacionMonto": "Enter an amount greater than zero, numbers only.",
+  "validacionHora": "Enter the time like 09:30 (00:00 to 23:59).",
+  "validacionCaracteres": "Remove the special characters that can't be used.",
+  "validacionCompletaParaEnviar": "Fill in the marked fields to be able to send."
 }

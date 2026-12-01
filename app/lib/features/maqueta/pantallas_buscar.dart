@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/confianza_real.dart';
 
@@ -199,6 +201,7 @@ class _BuscarScreenState extends State<BuscarScreen> {
                         child: TextField(
                           controller: _c,
                           autofocus: widget.focus,
+                          inputFormatters: formateadoresDeTexto(limiteBusqueda),
                           textInputAction: TextInputAction.search,
                           onChanged: (v) {
                             maq.sQ = v;
@@ -1477,6 +1480,7 @@ Widget _composer(
         Expanded(
           child: TextField(
             controller: ctl,
+            inputFormatters: formateadoresDeTexto(limiteMensajeChat),
             onSubmitted: (_) => onSend(),
             style: TextStyle(
               fontFamily: 'Nunito',

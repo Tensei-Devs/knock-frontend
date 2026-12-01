@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/features/inicio/domain/zona.dart';
 import 'package:app/features/inicio/presentation/lista_espera_controller.dart';
 import 'package:app/features/inicio/presentation/zona/texto_de_error_de_zona.dart';
@@ -76,6 +78,7 @@ class _EstadoSinCobertura extends ConsumerState<SinCobertura> {
         controller: _codigo,
         keyboardType: TextInputType.number,
         maxLength: 5,
+        inputFormatters: formateadoresDeDigitos(limiteCodigoPostal),
         decoration: InputDecoration(
           labelText: textos.zonaCodigoPostalAviso,
           errorText: _codigoInvalido ? textos.zonaCodigoPostalInvalido : null,
@@ -84,7 +87,8 @@ class _EstadoSinCobertura extends ConsumerState<SinCobertura> {
       ),
     TextField(
       controller: _municipio,
-      maxLength: 100,
+      maxLength: limiteTextoCorto,
+      inputFormatters: formateadoresDeTexto(limiteTextoCorto),
       textCapitalization: TextCapitalization.words,
       decoration: InputDecoration(
         labelText: textos.zonaMunicipio,

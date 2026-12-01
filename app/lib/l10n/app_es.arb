@@ -3413,5 +3413,20 @@
   "previaSinTecnicos": "Aún no hay técnicos en tu zona",
   "@previaSinTecnicos": {
     "description": "Previa sin sesión: estado vacío del panel."
-  }
+  },
+  "validacionObligatorio": "Este dato es obligatorio. Escríbelo para continuar.",
+  "validacionLimite": "Máximo {max} caracteres. Acorta el texto.",
+  "@validacionLimite": {"placeholders": {"max": {"type": "int"}}},
+  "validacionLimiteAlcanzado": "Llegaste al máximo de {max} caracteres.",
+  "@validacionLimiteAlcanzado": {"placeholders": {"max": {"type": "int"}}},
+  "validacionSoloNumeros": "Escribe solo números, sin letras ni símbolos.",
+  "validacionCelular": "Escribe los 10 números de tu celular, sin espacios ni letras.",
+  "validacionCodigo": "Escribe los 6 números del código.",
+  "validacionCodigoPostal": "Escribe los 5 números de tu código postal.",
+  "validacionCorreo": "Escribe un correo válido, como nombre@correo.com.",
+  "validacionNombre": "Usa solo letras, espacios, apóstrofo, guion o punto.",
+  "validacionMonto": "Escribe un monto mayor a cero, solo números.",
+  "validacionHora": "Escribe la hora como 09:30 (de 00:00 a 23:59).",
+  "validacionCaracteres": "Quita los caracteres especiales que no se pueden usar.",
+  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar."
 }

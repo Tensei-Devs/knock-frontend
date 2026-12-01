@@ -3775,4 +3775,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get previaSinTecnicos => 'Aún no hay técnicos en tu zona';
+
+  @override
+  String get validacionObligatorio =>
+      'Este dato es obligatorio. Escríbelo para continuar.';
+
+  @override
+  String validacionLimite(int max) {
+    return 'Máximo $max caracteres. Acorta el texto.';
+  }
+
+  @override
+  String validacionLimiteAlcanzado(int max) {
+    return 'Llegaste al máximo de $max caracteres.';
+  }
+
+  @override
+  String get validacionSoloNumeros =>
+      'Escribe solo números, sin letras ni símbolos.';
+
+  @override
+  String get validacionCelular =>
+      'Escribe los 10 números de tu celular, sin espacios ni letras.';
+
+  @override
+  String get validacionCodigo => 'Escribe los 6 números del código.';
+
+  @override
+  String get validacionCodigoPostal =>
+      'Escribe los 5 números de tu código postal.';
+
+  @override
+  String get validacionCorreo =>
+      'Escribe un correo válido, como nombre@correo.com.';
+
+  @override
+  String get validacionNombre =>
+      'Usa solo letras, espacios, apóstrofo, guion o punto.';
+
+  @override
+  String get validacionMonto => 'Escribe un monto mayor a cero, solo números.';
+
+  @override
+  String get validacionHora => 'Escribe la hora como 09:30 (de 00:00 a 23:59).';
+
+  @override
+  String get validacionCaracteres =>
+      'Quita los caracteres especiales que no se pueden usar.';
+
+  @override
+  String get validacionCompletaParaEnviar =>
+      'Completa los datos marcados para poder enviar.';
 }

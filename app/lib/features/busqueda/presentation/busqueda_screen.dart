@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/router/rutas.dart';
@@ -74,6 +75,7 @@ class _BusquedaScreenState extends ConsumerState<BusquedaScreen> {
                 controller: _textController,
                 focusNode: _focusNode,
                 maxLength: largoMaximoBusqueda,
+                inputFormatters: formateadoresDeTexto(largoMaximoBusqueda),
                 textInputAction: TextInputAction.search,
                 onChanged: (v) {
                   control.escribir(v);

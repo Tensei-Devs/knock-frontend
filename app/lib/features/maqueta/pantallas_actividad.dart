@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/features/maqueta/reportes_reales.dart';
@@ -2012,6 +2014,7 @@ class _CalificarScreenState extends State<CalificarScreen> {
         if (g > 0) ...[
           FieldK(
             label: 'Cuéntale a otros cómo fue',
+            tipo: TipoCampo.textoLargo,
             opt: true,
             c: _txt,
             lines: 3,
@@ -2226,7 +2229,13 @@ class _ReportarScreenState extends State<ReportarScreen> {
               title: ops[i],
             ),
         ], gap: 8),
-        FieldK(label: 'Cuéntanos más', opt: true, c: _t, lines: 3),
+        FieldK(
+          label: 'Cuéntanos más',
+          tipo: TipoCampo.textoLargo,
+          opt: true,
+          c: _t,
+          lines: 3,
+        ),
         BtnK(
           ev ? '1 foto agregada' : 'Agregar fotos o capturas',
           () {
@@ -2279,12 +2288,14 @@ class _CompartirScreenState extends ConsumerState<CompartirScreen> {
           sheetH(ctx, 'Agregar contacto'),
           FieldK(
             label: 'Nombre',
+            tipo: TipoCampo.nombre,
             c: n,
             hint: 'Ej.: Mamá',
             onChanged: (_) => set(() {}),
           ),
           FieldK(
             label: 'Celular',
+            tipo: TipoCampo.celular,
             c: ph,
             hint: '771 234 5678',
             keyboard: TextInputType.number,

@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -301,10 +303,10 @@ class _FormularioState extends State<FormularioDeServicio> {
       ),
       FieldK(
         label: textos.serviciosPrecio,
+        tipo: TipoCampo.monto,
         c: _precioTexto,
         hint: '250',
         keyboard: TextInputType.number,
-        maxLen: 10,
         err: _errores['precio'],
       ),
       labT(textos.serviciosOficioPregunta),

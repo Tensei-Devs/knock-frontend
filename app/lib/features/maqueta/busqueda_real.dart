@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/formateadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -101,6 +103,7 @@ class _BusquedaRealState extends ConsumerState<BusquedaReal> {
             controller: _texto,
             autofocus: widget.enfocar,
             maxLength: largoMaximoBusqueda,
+            inputFormatters: formateadoresDeTexto(largoMaximoBusqueda),
             textInputAction: TextInputAction.search,
             onChanged: (v) {
               control.escribir(v);
