@@ -1,6 +1,9 @@
 <main class="screen">
   <a mat-button routerLink="..">{{ t.comun.volver }}</a>
   <h1>{{ t.revision.verificaciones }}</h1>
+  @if (!validId) {
+    <p role="alert">{{ t.revision.errores.noExisteVerificacion }}</p>
+  }
   <app-request-status [state]="loading" [codes]="codes" (retry)="load()" />
 
   @if (verification(); as item) {

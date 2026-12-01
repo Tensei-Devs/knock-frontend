@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-01T17:54:11Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-01T17:54:14Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -36,14 +36,14 @@
 | `notificaciones` | -, core, data | 23 | 37 | 69 |
 | `oficios` | -, data, domain, presentation | 15 | 23 | 20 |
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
-| `panel` | -, shared | 9 | 8 | 11 |
+| `panel` | -, shared | 11 | 9 | 17 |
 | `permisos` | core | 2 | 4 | 4 |
 | `plataforma` | core | 4 | 9 | 7 |
 | `preferencias` | core | 7 | 16 | 33 |
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 12 | 9 | 29 |
 | `reportes` | -, data, domain, presentation | 7 | 17 | 30 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 28 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 31 |
 | `router` | core | 4 | 4 | 16 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -80,7 +80,7 @@
 **pages**
 
 - `panel/src/app/features/acceso/pages/acceso-page.ts` — type `Step`, type `Feedback`, class `AccesoPage`
-  - `isConfigured()`:256, `ngOnDestroy()`:102, `onlyDigits()`:106, `sendSms()`:110, `confirmSms()`:118, `enter()`:125, `retry()`:132
+  - `isConfigured()`:260, `ngOnDestroy()`:103, `onlyDigits()`:107, `sendSms()`:114, `confirmSms()`:122, `enter()`:129, `retry()`:136
 - `panel/src/app/features/acceso/pages/activacion-page.ts` — type `View`, class `ActivacionPage`
   - `secretOf()`:94, `ngOnDestroy()`:55, `activate()`:60
 - `panel/src/app/features/acceso/pages/sin-acceso-page.ts` — class `SinAccesoPage`
@@ -323,12 +323,12 @@
 - `panel/src/app/features/catalogo-de-oficios/components/conteos.component.ts` — interface `Count`, class `ConteosComponent`
   - `ngOnInit()`:42, `ngOnDestroy()`:46
 - `panel/src/app/features/catalogo-de-oficios/components/oficio-form.component.ts` — class `OficioFormComponent`
-  - `text()`:39, `ngOnInit()`:84, `submit()`:94
+  - `text()`:46, `ngOnInit()`:93, `submit()`:103
 
 **models**
 
 - `panel/src/app/features/catalogo-de-oficios/models/catalogo.ts` — type `Trade`, interface `RequestedTrade`, interface `WaitlistZone`, interface `TradeDraft`
-  - `phrasesOf()`:35, `arePhrasesValid()`:42
+  - `phrasesOf()`:39, `arePhrasesValid()`:46
 
 **pages**
 
@@ -988,6 +988,8 @@
 
 **shared**
 
+- `panel/src/app/shared/bad-number.directive.ts` — class `BadNumberDirective`
+  - `validate()`:16
 - `panel/src/app/shared/confirm-dialog.component.ts` — interface `Confirmation`, class `ConfirmDialogComponent`
   - `confirmAction()`:34
 - `panel/src/app/shared/cursor-list.ts` — interface `Page`, class `CursorList`
@@ -999,6 +1001,8 @@
 - `panel/src/app/shared/request-status.component.ts` — class `RequestStatusComponent`
 - `panel/src/app/shared/retry-wait.ts` — class `RetryWait`
   - `start()`:14, `stop()`:25
+- `panel/src/app/shared/text-rules.ts` — —
+  - `isControl()`:5, `hasControlChars()`:12, `noControlChars()`:17, `digitsOnly()`:25, `isRealDay()`:30
 
 ### permisos
 
@@ -1137,21 +1141,21 @@
 **components**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/components/decision-form.component.ts` — interface `DecisionValue`, class `DecisionFormComponent`
-  - `reasonError()`:63, `submit()`:68
+  - `reasonError()`:64, `submit()`:69
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/components/filtros-cola.component.ts` — class `FiltrosColaComponent`
-  - `submit()`:40
+  - `isSupportedDay()`:20, `dateRange()`:26, `error()`:75, `submit()`:86
 
 **models**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
-  - `isValidReason()`:51
+  - `isValidReason()`:54
 
 **pages**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
   - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
-  - `ngOnDestroy()`:56, `load()`:63, `photoLabel()`:70, `show()`:74, `hide()`:91, `decide()`:103
+  - `ngOnDestroy()`:59, `load()`:66, `photoLabel()`:76, `show()`:80, `hide()`:97, `decide()`:109
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
   - `ngOnDestroy()`:52, `apply()`:56
 

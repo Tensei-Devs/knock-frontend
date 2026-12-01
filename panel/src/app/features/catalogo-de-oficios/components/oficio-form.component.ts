@@ -14,10 +14,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TEXTS } from '../../../core/i18n/texts';
+import { BadNumberDirective } from '../../../shared/bad-number.directive';
+import { hasControlChars } from '../../../shared/text-rules';
 import {
   arePhrasesValid,
   KEY_PATTERN,
+  MAX_INT,
   MAX_NAME,
+  MAX_PHRASES_TEXT,
   MODALITIES,
   Trade,
   TradeDraft,
@@ -25,14 +29,17 @@ import {
 
 const name: ValidatorFn = (control: AbstractControl<string>): ValidationErrors | null => {
   const length = control.value.trim().length;
-  return length >= 1 && length <= MAX_NAME ? null : { name: true };
+  return length >= 1 && length <= MAX_NAME && !hasControlChars(control.value) ? null : { name: true };
 };
 
 const phrases: ValidatorFn = (control: AbstractControl<string>) =>
-  arePhrasesValid(control.value) ? null : { phrases: true };
+  arePhrasesValid(control.value) &&
+  !hasControlChars(control.value.replace(/\r\n?/g, '\n'), true)
+    ? null : { phrases: true };
 
 const wholeNumber: ValidatorFn = (control: AbstractControl<number | null>) =>
-  control.value === null || (Number.isInteger(control.value) && control.value > 0)
+  control.value === null ||
+  (Number.isInteger(control.value) && control.value > 0 && control.value <= MAX_INT)
     ? null
     : { whole: true };
 
@@ -44,6 +51,7 @@ function text(value: string, ...validators: ValidatorFn[]) {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BadNumberDirective,
     MatButtonModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -59,6 +67,7 @@ function text(value: string, ...validators: ValidatorFn[]) {
 export class OficioFormComponent implements OnInit {
   protected readonly t = inject(TEXTS);
   protected readonly modalities = MODALITIES;
+  protected readonly maxPhrasesText = MAX_PHRASES_TEXT;
 
   /** `null` para un oficio nuevo. */
   readonly trade = input<Trade | null>(null);
