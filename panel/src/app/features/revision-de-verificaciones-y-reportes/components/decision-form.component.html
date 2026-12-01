@@ -9,14 +9,21 @@
   </fieldset>
   <mat-form-field>
     <mat-label>{{ t.revision.motivo }}</mat-label>
-    <textarea matInput formControlName="motivo" rows="3" maxlength="300"></textarea>
+    <textarea
+      matInput
+      formControlName="motivo"
+      rows="3"
+      maxlength="300"
+      [attr.aria-invalid]="reasonError()"
+      [attr.aria-describedby]="reasonError() ? 'motivo-error' : null"
+    ></textarea>
   </mat-form-field>
   <div aria-live="polite">
     @if (form.controls.choice.touched && form.controls.choice.invalid) {
       <p class="error">{{ missingChoice() }}</p>
     }
     @if (reasonError()) {
-      <p class="error">{{ t.revision.motivoInvalido }}</p>
+      <p class="error" id="motivo-error">{{ t.revision.motivoInvalido }}</p>
     }
   </div>
   <button mat-flat-button type="submit" [disabled]="disabled()">

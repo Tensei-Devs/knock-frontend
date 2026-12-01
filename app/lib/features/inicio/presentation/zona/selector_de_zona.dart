@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/limites.dart';
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/core/permisos/explicacion_permiso.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/features/inicio/zona_providers.dart';
@@ -96,6 +98,7 @@ class _SelectorDeZonaState extends ConsumerState<SelectorDeZona> {
               controller: _codigo,
               keyboardType: TextInputType.number,
               maxLength: 5,
+              inputFormatters: formateadoresDeDigitos(limiteCodigoPostal),
               decoration: InputDecoration(
                 labelText: textos.zonaCodigoPostal,
                 errorText: _invalido ? textos.zonaCodigoPostalInvalido : null,

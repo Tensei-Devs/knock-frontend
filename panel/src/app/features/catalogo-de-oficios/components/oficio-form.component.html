@@ -2,13 +2,20 @@
   <h2>{{ trade() ? t.catalogo.editar + ': ' + trade()!.nombre : t.catalogo.nuevo }}</h2>
   <mat-form-field>
     <mat-label>{{ t.catalogo.clave }}</mat-label>
-    <input matInput formControlName="clave" maxlength="16" />
+    <input
+      matInput
+      formControlName="clave"
+      maxlength="16"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+    />
     <mat-hint>{{ t.catalogo.claveAyuda }}</mat-hint>
     <mat-error>{{ t.catalogo.errores.claveInvalida }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.nombre }}</mat-label>
-    <input matInput formControlName="nombre" maxlength="40" />
+    <input matInput formControlName="nombre" maxlength="40" autocomplete="off" />
     <mat-error>{{ t.catalogo.errores.nombreInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
@@ -22,27 +29,36 @@
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.frases }}</mat-label>
-    <textarea matInput formControlName="frases" rows="3"></textarea>
+    <textarea
+      matInput
+      formControlName="frases"
+      rows="3"
+      [attr.maxlength]="maxPhrasesText"
+    ></textarea>
     <mat-error>{{ t.catalogo.errores.frasesInvalidas }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.topePorcentaje }}</mat-label>
-    <input matInput type="number" min="0" max="100" formControlName="topePorcentaje" />
+    <input matInput appBadNumber
+      type="number" min="0" max="100" step="any" inputmode="decimal" formControlName="topePorcentaje" />
     <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.topeFijoPorcentaje }}</mat-label>
-    <input matInput type="number" min="0" max="100" formControlName="topeFijoPorcentaje" />
+    <input matInput appBadNumber
+      type="number" min="0" max="100" step="any" inputmode="decimal" formControlName="topeFijoPorcentaje" />
     <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.pisoAprobacion }}</mat-label>
-    <input matInput type="number" min="1" step="1" formControlName="pisoAprobacion" />
+    <input matInput appBadNumber
+      type="number" min="1" max="2147483647" step="1" inputmode="numeric" formControlName="pisoAprobacion" />
     <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.visitaMaxima }}</mat-label>
-    <input matInput type="number" min="1" step="1" formControlName="visitaMaxima" />
+    <input matInput appBadNumber
+      type="number" min="1" max="2147483647" step="1" inputmode="numeric" formControlName="visitaMaxima" />
     <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
   </mat-form-field>
   <mat-checkbox formControlName="activo">{{ t.catalogo.activo }}</mat-checkbox>

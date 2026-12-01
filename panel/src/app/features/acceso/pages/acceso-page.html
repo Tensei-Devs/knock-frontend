@@ -34,7 +34,7 @@
                   autocomplete="tel-national"
                   maxlength="10"
                   [formControl]="phone"
-                  (input)="onlyDigits(phone)"
+                  (input)="onlyDigits(phone, 10)"
                 />
                 <mat-error>{{ t.acceso.celularInvalido }}</mat-error>
               </mat-form-field>
@@ -54,7 +54,7 @@
                   autocomplete="one-time-code"
                   maxlength="6"
                   [formControl]="sms"
-                  (input)="onlyDigits(sms)"
+                  (input)="onlyDigits(sms, 6)"
                 />
                 <mat-error>{{ t.acceso.codigoInvalido }}</mat-error>
               </mat-form-field>
@@ -74,7 +74,7 @@
                   autocomplete="one-time-code"
                   maxlength="6"
                   [formControl]="totp"
-                  (input)="onlyDigits(totp)"
+                  (input)="onlyDigits(totp, 6)"
                 />
                 <mat-error>{{ t.acceso.codigoInvalido }}</mat-error>
               </mat-form-field>

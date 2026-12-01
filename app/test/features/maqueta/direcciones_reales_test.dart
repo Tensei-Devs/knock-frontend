@@ -289,4 +289,31 @@ void main() {
     expect('$d', isNot(contains('Calle')));
     expect('${const NoEncontradoFailure()}', isNot(contains('Calle')));
   });
+
+  testWidgets('KNOCK-267 sin colonia en el perfil se pide y se explica, y al '
+      'escribirla se puede guardar', (tester) async {
+    final api = ApiFalsa(
+      (p) => p.metodo == 'GET'
+          ? jsonOk(<Object?>[])
+          : jsonOk(_direccion('7', colonia: 'Col. Nueva'), estado: 201),
+    );
+    await _montar(tester, api, const DireccionesReales());
+    maq.user.col = '';
+
+    await _tocar(tester, find.text('Agregar dirección'));
+    await tester.enterText(find.byType(TextField).first, 'Calle Falsa 9');
+    await asentarMaqueta(tester);
+
+    expect(find.textContaining('sin ella no se puede guardar'), findsOneWidget);
+    await _tocar(tester, find.text('Guardar dirección'));
+    expect(api.peticiones.where((p) => p.metodo == 'POST'), isEmpty);
+
+    await tester.enterText(find.byType(TextField).at(2), 'Col. Nueva');
+    await asentarMaqueta(tester);
+    expect(find.textContaining('sin ella no se puede guardar'), findsNothing);
+    await _tocar(tester, find.text('Guardar dirección'));
+
+    final alta = api.peticiones.lastWhere((p) => p.metodo == 'POST');
+    expect(alta.json, containsPair('colonia', 'Col. Nueva'));
+  });
 }

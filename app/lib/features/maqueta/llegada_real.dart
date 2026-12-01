@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -116,6 +118,7 @@ class _LlegadaRealState extends ConsumerState<LlegadaReal> {
         NoteK('amber', 'clock', _razon(textos, visita)),
       FieldK(
         label: textos.llegadaCodigo,
+        tipo: TipoCampo.entero,
         c: _codigo,
         keyboard: TextInputType.number,
         maxLen: ReglasDeLlegada.digitos,

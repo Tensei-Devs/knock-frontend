@@ -1,3 +1,4 @@
+import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/router/destino_de_regreso_provider.dart';
@@ -129,6 +130,7 @@ class _EstadoCompletar extends ConsumerState<CompletarPerfilScreen> {
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
           maxLength: 60,
+          inputFormatters: formateadoresDeNombre(60),
           validator: validarNombre,
           onFieldSubmitted: (_) => _continuar(),
         ),

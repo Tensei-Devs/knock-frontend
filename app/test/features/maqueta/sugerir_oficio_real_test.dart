@@ -109,13 +109,13 @@ void main() {
 
     await tester.tap(find.text('Suggest a trade from my photo'));
     await asentarMaqueta(tester);
-    expect(find.text('Send your photo to an Azure service?'), findsOneWidget);
+    expect(find.text('Use your photo to suggest the trade?'), findsOneWidget);
     await tester.tap(find.text('Send the photo'));
     await asentarMaqueta(tester);
     expect(
       find.text(
-        'Automatic suggestion from your photo, by an Azure artificial '
-        'intelligence service. It can be wrong; you choose.',
+        'Automatic suggestion from your photo, made with Microsoft artificial '
+        'intelligence. It can be wrong; you choose.',
       ),
       findsOneWidget,
     );

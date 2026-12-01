@@ -1,3 +1,5 @@
+import 'package:app/core/validacion/validadores.dart';
+
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
@@ -379,6 +381,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         ),
         FieldK(
           label: 'Tu número de celular',
+          tipo: TipoCampo.celular,
           c: _phone,
           hint: '771 234 5678',
           keyboard: TextInputType.number,
@@ -465,6 +468,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         ),
         FieldK(
           label: 'Código de 6 números',
+          tipo: TipoCampo.codigo,
           c: _code,
           hint: '••••••',
           keyboard: TextInputType.number,
@@ -522,6 +526,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
         mutT('Así te saludamos y los técnicos saben con quién hablan.'),
         FieldK(
           label: 'Tu nombre',
+          tipo: TipoCampo.nombre,
           c: _name,
           hint: 'Ej.: Mariana López',
           err: nameErr && !ok ? 'Escribe tu nombre (solo letras)' : null,
@@ -620,6 +625,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           if (cpOpen || zerr.isNotEmpty || _cp.text.isNotEmpty) ...[
             FieldK(
               label: 'Tu código postal',
+              tipo: TipoCampo.codigoPostal,
               c: _cp,
               hint: '5 números',
               keyboard: TextInputType.number,
