@@ -2416,6 +2416,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get direccionesCalle => 'Calle y número';
 
   @override
+  String get direccionesColoniaCampo => 'Colonia';
+
+  @override
+  String get direccionesColoniaAyuda =>
+      'Escribe tu colonia: sin ella no se puede guardar la dirección.';
+
+  @override
   String get direccionesReferencias => 'Referencias (opcional)';
 
   @override

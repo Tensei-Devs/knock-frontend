@@ -1212,6 +1212,8 @@
   "direccionesNueva": "New address",
   "direccionesEditarTitulo": "Edit address",
   "direccionesCalle": "Street and number",
+  "direccionesColoniaCampo": "Neighborhood",
+  "direccionesColoniaAyuda": "Enter your neighborhood: the address cannot be saved without it.",
   "direccionesReferencias": "Landmarks (optional)",
   "direccionesColonia": "Neighborhood: {colonia}",
   "direccionesCambiarColonia": "Use my current neighborhood: {colonia}",

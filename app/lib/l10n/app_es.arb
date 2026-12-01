@@ -2122,6 +2122,8 @@
   "direccionesNueva": "Nueva dirección",
   "direccionesEditarTitulo": "Editar dirección",
   "direccionesCalle": "Calle y número",
+  "direccionesColoniaCampo": "Colonia",
+  "direccionesColoniaAyuda": "Escribe tu colonia: sin ella no se puede guardar la dirección.",
   "direccionesReferencias": "Referencias (opcional)",
   "direccionesColonia": "Colonia: {colonia}",
   "@direccionesColonia": {
