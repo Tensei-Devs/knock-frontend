@@ -1,5 +1,16 @@
 # Memoria — knock-frontend
 
+## 2026-11-30 — El técnico del recorrido va antes que la solicitud (KNOCK-100)
+- **Qué cambió:** en `recorrido_real_test.dart` el técnico entra, se registra y enciende «Disponible hoy» (pasos 05 y 06) antes de que el cliente cree la solicitud (07 y 08); si ya es técnico se pregunta con `GET /tecnicos/me` y antes de abrir Trabajo se espera a que la app tenga la pestaña.
+- **Por qué:** en la corrida del 30-nov el alta fue después de la solicitud y el reparto no podía incluirlo (`disponibleHasta` nace apagado y la ampliación es a los 15 minutos).
+- **A evitar:** leer `esTecnicoProvider` justo al abrir la app: se llena cuando responde el servidor.
+- **Pendiente:** no se ha vuelto a correr en teléfono. La corrección de la app que conserva la pestaña Trabajo (KNOCK-48) ya está en sprint-05 y los pasos de Trabajo dependen de ella.
+
+## 2026-11-30 — Recorrido automático en teléfono contra desarrollo (KNOCK-100)
+- **Qué cambió:** `app/integration_test/recorrido_real_test.dart` recorre cliente y técnico contra el backend de desarrollo con números de prueba de Firebase; es opcional y se omite sin los `E2E_*` (ver `app/README.md`). No cambia código de la app. Dependencia de desarrollo declarada: `image_picker_platform_interface` 2.11.2 (equipo de Flutter, BSD-3-Clause; ya entraba como transitiva y en EXC-002), para sustituir el selector de fotos del sistema.
+- **Decisión:** la entrada usa `appVerificationDisabledForTesting` solo en el arnés y solo con números del rango ficticio; los datos llegan por `--dart-define-from-file` desde un archivo fuera del repositorio.
+- **A evitar:** dar el recorrido por probado: no se ha ejecutado en teléfono ni contra el backend.
+- **Pendiente:** primera corrida en un teléfono con las cuentas de prueba y ajustar lo que falle.
 ## 2026-11-30 — Foto del perfil público del técnico (spec 036, KNOCK-302)
 - **Qué cambió:** en «Tu perfil público» (datos reales), «Subir foto» / «Cambiar foto» elige una foto, la sube con `SubidaDeFotosApi` como `perfil` (backend 032; sin metadatos), toma la `url` https de la confirmación (`subirPublica`) y la guarda con un `PUT tecnicos/me` que lleva solo `fotoUrl`. El perfil público (`PerfilPublicoReal`) muestra la foto con su etiqueta accesible, y `Av` acepta una foto remota (`photoUrl`) encima de las iniciales.
 - **Decisión:** la foto se guarda sola y no toca lo que la persona esté escribiendo en el formulario. Va tras el interruptor `SUBIDA_DE_FOTOS`: apagado, sigue el aviso «Tu foto se cambia después». No hay «Quitar foto»: el backend no acepta `fotoUrl` vacío.

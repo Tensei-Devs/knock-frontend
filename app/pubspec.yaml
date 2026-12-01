@@ -72,6 +72,9 @@ dev_dependencies:
   crypto: 3.0.8
   flutter_driver:
     sdk: flutter
+  # KNOCK-100: solo el recorrido real de integration_test sustituye el
+  # selector de fotos del sistema. Ya llegaba con image_picker.
+  image_picker_platform_interface: 2.11.2
 
 flutter:
   uses-material-design: true
