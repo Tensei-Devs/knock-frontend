@@ -114,8 +114,8 @@ void main() {
     await asentarMaqueta(tester);
     expect(
       find.text(
-        'Automatic suggestion from your photo, by an Azure artificial '
-        'intelligence service. It can be wrong; you choose.',
+        'Automatic suggestion from your photo, made with Microsoft artificial '
+        'intelligence. It can be wrong; you choose.',
       ),
       findsOneWidget,
     );
