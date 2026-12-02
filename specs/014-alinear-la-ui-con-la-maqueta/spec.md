@@ -147,5 +147,5 @@ Las dudas abiertas del borrador se resolvieron en la revisión del 2026-11-09 (r
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-09
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-12-02 (trazabilidad de CA-09) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-02 (trazabilidad de CA-09) — nombre: Julián Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

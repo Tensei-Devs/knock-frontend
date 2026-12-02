@@ -248,5 +248,5 @@ Quien aprueba la spec las acepta o las cambia aquí antes de aprobar.
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (contrato vendorizado) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (rol de técnico) — nombre: Julián Hernández fecha: 2026-11-30
-- [ ] Enmienda 2026-12-02 (trazabilidad de CA-29) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-02 (trazabilidad de CA-29) — nombre: Julián Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
