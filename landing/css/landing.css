@@ -1284,3 +1284,57 @@ h2 {
     font-size: 0.875rem;
   }
 }
+
+/* Aviso de consentimiento de la medición (js/analitica.js). Aceptar y Rechazar llevan el mismo estilo. */
+[hidden] {
+  display: none !important;
+}
+
+.medicion-aviso {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 10;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 1rem;
+  border: 2px solid currentcolor;
+  border-radius: 0.75rem;
+  background-color: var(--color-tarjeta);
+  color: var(--color-texto);
+  box-shadow: 0 0.5rem 1.5rem -0.5rem var(--color-sombra);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.medicion-aviso p {
+  margin: 0 0 0.75rem;
+}
+
+.medicion-titulo {
+  font-weight: 700;
+}
+
+.medicion-acciones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.medicion-boton {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid currentcolor;
+  border-radius: 0.75rem;
+  background-color: var(--color-boton-fondo);
+  color: var(--color-boton-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.medicion-boton:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
