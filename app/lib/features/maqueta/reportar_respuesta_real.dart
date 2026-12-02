@@ -42,13 +42,12 @@ class BotonReportarRespuesta extends StatelessWidget {
   }
 }
 
-String _rotulo(AppLocalizations t, MotivoDeRespuesta motivo) =>
-    switch (motivo) {
-      MotivoDeRespuesta.ofensiva => t.reporteRespuestaOfensiva,
-      MotivoDeRespuesta.peligrosa => t.reporteRespuestaPeligrosa,
-      MotivoDeRespuesta.incorrecta => t.reporteRespuestaIncorrecta,
-      MotivoDeRespuesta.otro => t.reporteRespuestaOtro,
-    };
+Map<MotivoDeRespuesta, String> _rotulos(AppLocalizations t) => {
+  MotivoDeRespuesta.ofensiva: t.reporteRespuestaOfensiva,
+  MotivoDeRespuesta.peligrosa: t.reporteRespuestaPeligrosa,
+  MotivoDeRespuesta.incorrecta: t.reporteRespuestaIncorrecta,
+  MotivoDeRespuesta.otro: t.reporteRespuestaOtro,
+};
 
 class _HojaDeReporte extends ConsumerStatefulWidget {
   const _HojaDeReporte({required this.texto, required this.funcion});
@@ -116,7 +115,7 @@ class _HojaDeReporteState extends ConsumerState<_HojaDeReporte> {
           on: _motivo == motivo,
           minH: 58,
           onTap: () => setState(() => _motivo = motivo),
-          title: _rotulo(textos, motivo),
+          title: _rotulos(textos)[motivo]!,
         ),
       FieldK(
         label: textos.reporteRespuestaComentario,
