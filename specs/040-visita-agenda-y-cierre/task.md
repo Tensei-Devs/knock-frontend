@@ -27,6 +27,7 @@
 | T-19 | Pantalla «Calificar»: estados, textos es/en, 48 dp y semántica | §7 · CA-34 | T-02 y su repositorio | otras pantallas | hecha (pruebas nombradas: `opiniones_reales_test.dart`) |
 | T-20 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-06, CA-09, CA-12, CA-15, CA-18, CA-21, CA-24, CA-35 a CA-37 | T-02 | — | pendiente |
 | T-21 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | pendiente |
+| T-22 | Enmienda 2026-12-01 (KNOCK-288): pines de la agenda en el mapa desde `zona`, con el estilo de la maqueta; sin `zona` solo en la lista (AGE-A1 y AGE-A2) | §7 · AGE-A1, AGE-A2 · CA-E01, CA-E02 | T-02 | — | hecha (`agenda_real_test.dart`, `agenda_repository_api_test.dart`); la agenda del contrato solo trae visitas, así que «Nueva» sale solo si el servidor manda un elemento con estado `nueva` |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.
