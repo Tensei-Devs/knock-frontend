@@ -34,12 +34,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 /// Inicio con mapa y panel de expertos (`S.inicioMapa` de la maqueta). Sirve
 /// con sesión y sin ella (sin sesión: «Entrar» en lugar de los avisos).
 class InicioMaqueta extends ConsumerStatefulWidget {
@@ -100,7 +94,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
           x: p.$1 + 18,
           y: p.$2 + 22,
           texto: tr('Nueva'),
-          icono: icn(_catIcon(r.cat)),
+          icono: icn(iconoDeOficio(r.cat)),
           alTocar: () {
             maq.pv.ensureThread(r);
             unawaited(context.push(RT.chat(r.cid, r.id)));
@@ -404,7 +398,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                   for (final id in maq.oficios)
                     ChipK(
                       cats[id]!.plain,
-                      icon: _catIcon(id),
+                      icon: iconoDeOficio(id),
                       on: _cat == id,
                       onTap: () => setState(() => _cat = id),
                     ),

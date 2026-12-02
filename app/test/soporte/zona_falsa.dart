@@ -89,7 +89,12 @@ class PerfilConZonaFalso implements PerfilRepository {
   Future<Perfil> obtener() async => actual;
 
   @override
-  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
+  Future<Perfil> guardarNombre(
+    String nombre, {
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto = false,
+  }) async {
     final e = zona == null ? null : errorAlGuardarZona;
     if (e != null) throw e;
     guardados.add((nombre: nombre, zona: zona));

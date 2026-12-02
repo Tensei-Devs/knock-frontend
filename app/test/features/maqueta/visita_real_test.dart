@@ -224,6 +224,23 @@ Solicitud _solicitud({
   visitaId: _visitaId,
 );
 
+class _ContactosEnMemoria implements ContactosConfianzaRepository {
+  _ContactosEnMemoria(this.contactos);
+
+  final List<ContactoConfianza> contactos;
+
+  @override
+  Future<List<ContactoConfianza>> listar() async => [...contactos];
+
+  @override
+  Future<void> guardar(ContactoConfianza contacto) async =>
+      contactos.add(contacto);
+
+  @override
+  Future<void> borrar(String id) async =>
+      contactos.removeWhere((c) => c.id == id);
+}
+
 Future<void> _abrir(
   WidgetTester tester,
   _VisitasFalsas visitas, {
@@ -235,6 +252,7 @@ Future<void> _abrir(
   double escala = 1,
   ResultadoComparacion? comparacion,
   ConversacionFalsa? chat,
+  ContactosConfianzaRepository? contactos,
 }) async {
   fijarPantalla(tester, tamano: tamano ?? tamanoMovil, escalaDeTexto: escala);
   maq.resetAll();
@@ -265,6 +283,8 @@ Future<void> _abrir(
         ConversacionesDePrueba(),
       ),
       canalMensajesProvider.overrideWithValue(CanalDePrueba()),
+      if (contactos != null)
+        contactosConfianzaRepositoryProvider.overrideWithValue(contactos),
     ],
   );
   container.read(appRouterProvider).go('/actividad');
@@ -756,10 +776,19 @@ void main() {
       _VisitasFalsas visitas, {
       _EnlacesFalsos? enlaces,
     }) async {
-      await _abrir(tester, visitas, enlaces: enlaces);
-      maq.contacts.clear();
-      maq.addContact('Mamá', '771 234 5678');
-      maq.refresh();
+      // Con API los contactos salen del almacén seguro (spec 045, REAL-05).
+      await _abrir(
+        tester,
+        visitas,
+        enlaces: enlaces,
+        contactos: _ContactosEnMemoria([
+          const ContactoConfianza(
+            id: 'c1',
+            nombre: 'Mamá',
+            celular: '7712345678',
+          ),
+        ]),
+      );
       await _abrirPliegue(tester, 'Más opciones');
       await tester.ensureVisible(find.text('Avisar a alguien de confianza'));
       await tester.tap(find.text('Avisar a alguien de confianza'));

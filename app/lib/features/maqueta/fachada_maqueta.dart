@@ -4,6 +4,7 @@ import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/router/app_shell.dart';
 import 'package:app/core/router/rutas.dart';
+import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/anim_k.dart';
@@ -31,8 +32,10 @@ import 'package:app/features/maqueta/terminar_servicio_real.dart';
 import 'package:app/features/maqueta/trabajo_real.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/verificacion_real.dart';
+import 'package:app/features/mensajes/mensajes.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/features/oficios/presentation/oficios_controller.dart';
+import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/features/verificacion/verificacion.dart'
     show NivelDeVerificacion;
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -110,6 +113,10 @@ GoRoute rutaMaqueta() => GoRoute(
         return Consumer(
           builder: (c, ref, _) => ref.watch(asistenteDisponibleProvider)
               ? AsistenteChatReal(texto: texto)
+              // Con API el asistente simulado no existe (spec 045, REAL-06):
+              // sin sesión se pide entrar y se regresa aquí.
+              : ref.watch(apiConfiguradaProvider)
+              ? const _DesvioDelAsistente()
               : AsistenteScreen(
                   texto: texto,
                   cat: e is Map ? e['cat'] as String? : null,
@@ -160,7 +167,10 @@ GoRoute rutaMaqueta() => GoRoute(
     GoRoute(path: 'mensajes', builder: (c, s) => const MensajesScreen()),
     GoRoute(
       path: 'chat/:id',
-      builder: (c, s) => ChatScreen(id: s.pathParameters['id']!),
+      builder: (c, s) => _SoloSinServidor(
+        destino: RM.mensajes,
+        child: ChatScreen(id: s.pathParameters['id']!),
+      ),
     ),
     GoRoute(path: 'mi-casa', builder: (c, s) => const MiCasaScreen()),
     GoRoute(path: 'confianza', builder: (c, s) => const ConfianzaScreen()),
@@ -170,7 +180,16 @@ GoRoute rutaMaqueta() => GoRoute(
       builder: (c, s) => const AvisosConfigScreen(),
     ),
     GoRoute(path: 'aviso-privacidad', builder: (c, s) => const AvisoScreen()),
-    GoRoute(path: 'terminos', builder: (c, s) => const TerminosScreen()),
+    GoRoute(
+      path: 'terminos',
+      // Con API los términos son la página de la landing; la pantalla con el
+      // texto de la maqueta solo existe sin servidor (spec 028, TER-A2).
+      builder: (c, s) => Consumer(
+        builder: (c, ref, _) => ref.watch(apiConfiguradaProvider)
+            ? const _TerminosEnLaLanding()
+            : const TerminosScreen(),
+      ),
+    ),
     // Datos de la cuenta, exportación y eliminación: ventana segura (spec 048,
     // §7).
     GoRoute(
@@ -240,9 +259,12 @@ GoRoute rutaMaqueta() => GoRoute(
         GoRoute(path: 'mensajes', builder: (c, s) => const TecMensajesScreen()),
         GoRoute(
           path: 'chat/:cid/:rid',
-          builder: (c, s) => TecChatScreen(
-            cid: s.pathParameters['cid']!,
-            rid: s.pathParameters['rid']!,
+          builder: (c, s) => _SoloSinServidor(
+            destino: RT.mensajes,
+            child: TecChatScreen(
+              cid: s.pathParameters['cid']!,
+              rid: s.pathParameters['rid']!,
+            ),
           ),
         ),
         GoRoute(
@@ -290,9 +312,96 @@ GoRoute rutaMaqueta() => GoRoute(
   ],
 );
 
+/// Una pantalla simulada: con API (compilación de tienda) no se monta y se
+/// lleva a [destino] (spec 045, REAL-01 y REAL-07).
+class _SoloSinServidor extends ConsumerWidget {
+  const _SoloSinServidor({required this.destino, required this.child});
+
+  final String destino;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(apiConfiguradaProvider) ? _Desvio(destino) : child;
+}
+
+/// Lleva a [destino] en cuanto se pinta el primer cuadro.
+class _Desvio extends StatefulWidget {
+  const _Desvio(this.destino);
+
+  final String destino;
+
+  @override
+  State<_Desvio> createState() => _DesvioState();
+}
+
+class _DesvioState extends State<_Desvio> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(widget.destino);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Con API, `/m/asistente` sin el asistente real no responde con reglas: sin
+/// sesión lleva a entrar y regresa al asistente; con sesión y el asistente
+/// apagado lleva a pedir la cotización a mano.
+class _DesvioDelAsistente extends StatefulWidget {
+  const _DesvioDelAsistente();
+
+  @override
+  State<_DesvioDelAsistente> createState() => _DesvioDelAsistenteState();
+}
+
+class _DesvioDelAsistenteState extends State<_DesvioDelAsistente> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (pedirCuenta(context, RM.asistente)) context.go(RM.solicitar);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Con API, una ruta directa a `/m/terminos` abre la landing y regresa.
+class _TerminosEnLaLanding extends StatefulWidget {
+  const _TerminosEnLaLanding();
+
+  @override
+  State<_TerminosEnLaLanding> createState() => _TerminosEnLaLandingState();
+}
+
+class _TerminosEnLaLandingState extends State<_TerminosEnLaLanding> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(abrirTerminos(context));
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(Rutas.inicio);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
 /// Cascarón con la barra inferior de la maqueta: iconos propios e insignias
 /// (mensajes sin leer en Actividad, solicitudes nuevas en Trabajo).
-class ShellMaqueta extends StatelessWidget {
+class ShellMaqueta extends ConsumerWidget {
   const ShellMaqueta({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -303,14 +412,9 @@ class ShellMaqueta extends StatelessWidget {
     3: (Icons.handyman_outlined, Icons.handyman),
   };
 
-  Widget? _icono(int rama, {required bool seleccionado}) {
+  Widget? _icono(int rama, int n, {required bool seleccionado}) {
     final par = _iconos[rama];
     final base = par == null ? null : Icon(seleccionado ? par.$2 : par.$1);
-    final n = rama == 2
-        ? maq.unreadCount
-        : rama == ramaTrabajo
-        ? maq.pv.nuevasN
-        : 0;
     if (n <= 0) return base;
     return PulsoInsignia(
       valor: n,
@@ -318,15 +422,44 @@ class ShellMaqueta extends StatelessWidget {
     );
   }
 
+  /// Insignia de una pestaña. Con sesión y API salen del servidor
+  /// (`GET /conversaciones/no-leidas` y `GET /tecnicos/me/solicitudes`); sin
+  /// ellas, del estado de ejemplo. Solo el técnico pide sus solicitudes.
+  int _insignia(WidgetRef ref, int rama) {
+    final real = ref.watch(act.solicitudesRealesActivasProvider);
+    if (rama == 2) {
+      return real
+          ? ref.watch(globoProvider.select((e) => e.total)) ?? 0
+          : maq.unreadCount;
+    }
+    if (rama != ramaTrabajo) return 0;
+    if (!real) return maq.pv.nuevasN;
+    if (!ref.watch(esTecnicoProvider)) return 0;
+    final pagina = ref.watch(solicitudesRecibidasProvider).value;
+    return pagina == null ? 0 : pagina.items.where((s) => !s.yaCotizo).length;
+  }
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: maq,
-    builder: (context, _) => AppShell(
-      navigationShell: navigationShell,
-      iconoDe: _icono,
-      globo: GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actividad = _insignia(ref, 2);
+    final trabajo = _insignia(ref, ramaTrabajo);
+    return ListenableBuilder(
+      listenable: maq,
+      builder: (context, _) => AppShell(
+        navigationShell: navigationShell,
+        iconoDe: (rama, {required seleccionado}) => _icono(
+          rama,
+          rama == 2
+              ? actividad
+              : rama == ramaTrabajo
+              ? trabajo
+              : 0,
+          seleccionado: seleccionado,
+        ),
+        globo: GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
+      ),
+    );
+  }
 }
 
 /// Ganchos de la raíz de la app en modo maqueta.
@@ -413,8 +546,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     );
   }
 
-  /// Convierte las solicitudes en [Job] reales; las de un oficio que la
-  /// maqueta no sabe dibujar se omiten.
+  /// Convierte las solicitudes en [Job] reales, de cualquier oficio.
   void _aplicarSolicitudes(AsyncValue<List<act.Solicitud>> estado) {
     final catalogo = {
       for (final o
@@ -424,7 +556,7 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     final List<Job>? reales = estado.hasValue
         ? [
             for (final s in estado.requireValue)
-              ?jobDeSolicitud(s, catalogo: catalogo),
+              jobDeSolicitud(s, catalogo: catalogo),
           ]
         : null;
     final error = estado.hasError && !estado.hasValue;
@@ -442,7 +574,13 @@ class _PuenteDeDatosState extends ConsumerState<_PuenteDeDatos> {
     final ids = estado.hasValue
         ? [
             for (final o in estado.requireValue)
-              if (cats.containsKey(o.clave)) o.clave,
+              cats
+                  .registrar(
+                    o.clave,
+                    o.nombre,
+                    taller: o.modalidad == Modalidad.taller,
+                  )
+                  .id,
           ]
         : null;
     final error = estado.hasError && !estado.hasValue;

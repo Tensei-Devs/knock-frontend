@@ -11,13 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Icono de la maqueta para un oficio del catálogo.
-String iconoDeOficio(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 /// «dd/mm a las hh:mm».
 String fechaDeCopia(DateTime d) {
   String dos(int n) => n.toString().padLeft(2, '0');

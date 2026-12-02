@@ -59,12 +59,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
-
 // ------------------------------------------------------------ pedir cotización
 
 /// Abre el formulario únicamente si el detalle autoriza repetir la solicitud.
@@ -223,7 +217,11 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
                   color: cats[id]!.bg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icn(_catIcon(id)), size: 26, color: cats[id]!.fg),
+                child: Icon(
+                  icn(iconoDeOficio(id)),
+                  size: 26,
+                  color: cats[id]!.fg,
+                ),
               ),
             ),
         ], gap: 10),

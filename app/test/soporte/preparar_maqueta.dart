@@ -1,4 +1,5 @@
 // Preparación común de las pruebas del modo maqueta (spec 045).
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/mapa_google.dart';
 import 'package:flutter/material.dart';
@@ -32,5 +33,8 @@ void prepararPruebasDeMaqueta({void Function()? alTerminar}) {
     usarMapaReal = true;
     alTerminar?.call();
     maq.resetAll();
+    // Los oficios del servidor de una prueba no pasan a la siguiente.
+    cats.limpiarDinamicos();
+    maq.fijarOficios(null, error: false);
   });
 }
