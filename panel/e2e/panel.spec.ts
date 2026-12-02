@@ -95,13 +95,13 @@ for (const scenario of [
     const buttonBounds = await sendCode.boundingBox();
     expect(buttonBounds?.height).toBeGreaterThanOrEqual(44);
     expect(buttonBounds?.width).toBeGreaterThanOrEqual(44);
-    await expectAccessible(page);
     await attachPanelScreenshot(page, testInfo, `acceso-${scenario.name}`);
+    await expectAccessible(page);
 
     await page.goto('/activar');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expectAccessible(page);
     await attachPanelScreenshot(page, testInfo, `activacion-${scenario.name}`);
+    await expectAccessible(page);
 
     await mockPanel(page, {
       [RENEW]: session([
@@ -119,7 +119,7 @@ for (const scenario of [
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(horizontalOverflow).toBe(false);
-    await expectAccessible(page);
     await attachPanelScreenshot(page, testInfo, `inicio-${scenario.name}`);
+    await expectAccessible(page);
   });
 }

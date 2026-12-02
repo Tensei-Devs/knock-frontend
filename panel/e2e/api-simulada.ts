@@ -52,7 +52,11 @@ export function session(permisos: string[]): Reply {
 /** Sin hallazgos de axe, contraste incluido (WCAG A y AA). */
 export async function expectAccessible(page: Page): Promise<void> {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expect(result.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
+  expect(
+    result.violations.flatMap(({ id, nodes }) =>
+      nodes.map(({ target, failureSummary }) => ({ id, target, failureSummary })),
+    ),
+  ).toEqual([]);
 }
 
 /** Nombres de todo lo que el navegador guardó (spec 023, CA-08). */
