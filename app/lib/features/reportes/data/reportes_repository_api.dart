@@ -37,7 +37,41 @@ class ReportesRepositoryApi
   }
 
   @override
-  Future<ReporteCreado> crear(NuevoReporte reporte) async {
+  Future<ReporteCreado> crear(NuevoReporte reporte) => _crear({
+    'reportadoId': reporte.reportadoId,
+    'referencia': {'tipo': 'visita', 'id': reporte.visitaId},
+    'motivo': reporte.motivo.valor,
+    'descripcion': reporte.descripcion.trim(),
+    // Sin fotos mientras no exista su entrega (spec 032).
+    'evidencia': <String>[],
+  });
+
+  /// Sin `reportadoId` ni evidencia: no hay persona reportada (backend 043,
+  /// REP-IA-01). El texto y el comentario se recortan a sus límites.
+  @override
+  Future<ReporteCreado> crearDeRespuesta(NuevoReporteDeRespuesta reporte) =>
+      _crear({
+        'referencia': {
+          'tipo': 'respuesta_asistente',
+          'texto': _recortar(
+            reporte.texto,
+            NuevoReporteDeRespuesta.largoMaximoTexto,
+          ),
+          'funcion': reporte.funcion.valor,
+        },
+        'motivo': reporte.motivo.valor,
+        'descripcion': _recortar(
+          reporte.comentario,
+          NuevoReporteDeRespuesta.largoMaximoComentario,
+        ),
+      });
+
+  static String _recortar(String texto, int maximo) {
+    final limpio = texto.trim();
+    return limpio.length <= maximo ? limpio : limpio.substring(0, maximo);
+  }
+
+  Future<ReporteCreado> _crear(Map<String, Object?> cuerpo) async {
     // 422 `report_content_rejected` y 503 `report_moderation_unavailable`
     // tienen su propio mensaje (backend 043).
     final r = await enviarJson(
@@ -45,14 +79,7 @@ class ReportesRepositoryApi
       url,
       'POST',
       'reportes',
-      cuerpo: {
-        'reportadoId': reporte.reportadoId,
-        'referencia': {'tipo': 'visita', 'id': reporte.visitaId},
-        'motivo': reporte.motivo.valor,
-        'descripcion': reporte.descripcion.trim(),
-        // Sin fotos mientras no exista su entrega (spec 032).
-        'evidencia': <String>[],
-      },
+      cuerpo: cuerpo,
       aceptar: const {422, 503},
     );
     if (r.estado == 422) {

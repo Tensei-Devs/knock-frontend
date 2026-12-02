@@ -3848,4 +3848,35 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get validacionCompletaParaEnviar =>
       'Completa los datos marcados para poder enviar.';
+
+  @override
+  String get reporteRespuestaBoton => 'Reportar respuesta';
+
+  @override
+  String get reporteRespuestaTitulo => 'Reportar esta respuesta';
+
+  @override
+  String get reporteRespuestaQue => '¿Qué pasó con la respuesta?';
+
+  @override
+  String get reporteRespuestaOfensiva => 'Es ofensiva';
+
+  @override
+  String get reporteRespuestaPeligrosa => 'Es peligrosa';
+
+  @override
+  String get reporteRespuestaIncorrecta => 'Es incorrecta';
+
+  @override
+  String get reporteRespuestaOtro => 'Otra cosa';
+
+  @override
+  String get reporteRespuestaComentario =>
+      'Comentario (opcional, hasta 500 caracteres)';
+
+  @override
+  String get reporteRespuestaEnviar => 'Enviar reporte';
+
+  @override
+  String get reporteRespuestaGracias => 'Gracias, lo revisaremos';
 }

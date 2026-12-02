@@ -6625,6 +6625,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Completa los datos marcados para poder enviar.'**
   String get validacionCompletaParaEnviar;
+
+  /// No description provided for @reporteRespuestaBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar respuesta'**
+  String get reporteRespuestaBoton;
+
+  /// No description provided for @reporteRespuestaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar esta respuesta'**
+  String get reporteRespuestaTitulo;
+
+  /// No description provided for @reporteRespuestaQue.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó con la respuesta?'**
+  String get reporteRespuestaQue;
+
+  /// No description provided for @reporteRespuestaOfensiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Es ofensiva'**
+  String get reporteRespuestaOfensiva;
+
+  /// No description provided for @reporteRespuestaPeligrosa.
+  ///
+  /// In es, this message translates to:
+  /// **'Es peligrosa'**
+  String get reporteRespuestaPeligrosa;
+
+  /// No description provided for @reporteRespuestaIncorrecta.
+  ///
+  /// In es, this message translates to:
+  /// **'Es incorrecta'**
+  String get reporteRespuestaIncorrecta;
+
+  /// No description provided for @reporteRespuestaOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra cosa'**
+  String get reporteRespuestaOtro;
+
+  /// No description provided for @reporteRespuestaComentario.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario (opcional, hasta 500 caracteres)'**
+  String get reporteRespuestaComentario;
+
+  /// No description provided for @reporteRespuestaEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reporte'**
+  String get reporteRespuestaEnviar;
+
+  /// No description provided for @reporteRespuestaGracias.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias, lo revisaremos'**
+  String get reporteRespuestaGracias;
 }
 
 class _AppLocalizationsDelegate
