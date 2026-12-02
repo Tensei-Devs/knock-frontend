@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_links  # noqa: E402
-from test_landing import LANDING, analizar, enlaces_externos, leer  # noqa: E402
+from test_landing import LANDING, analizar, comprobar_scripts, enlaces_externos, leer  # noqa: E402
 
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
 # Versión vigente de cada texto legal. El aviso de privacidad sube junto con
@@ -81,7 +81,8 @@ class PaginasLegales(unittest.TestCase):
     def test_sin_scripts_formularios_ni_terceros(self):
         for nombre in PAGINAS_LEGALES:
             pagina = analizar(leer(nombre))
-            for prohibida in ("script", "style", "form", "input", "iframe"):
+            comprobar_scripts(self, leer(nombre), nombre)
+            for prohibida in ("style", "form", "input", "iframe"):
                 self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
             for tag, atributos in pagina.etiquetas:
                 self.assertNotIn("style", atributos, nombre)
@@ -99,12 +100,14 @@ class PaginasLegales(unittest.TestCase):
             "cifrad",
             "aviso de privacidad y de los términos",
             "código postal",
-            "no usa cookies ni analítica",
+            "Aviso de privacidad del sitio web",
         ):
             self.assertIn(esperado, texto)
         ids = [a["id"] for tag, a in analizar(leer("privacidad/index.html")).etiquetas if tag == "h2" and "id" in a]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue({"responsable", "datos-tratados", "alojamiento", "derechos", "contacto"} <= set(ids))
+        self.assertNotIn("no usa cookies ni analítica", texto)
+        self.assertIn('href="/privacidad/sitio/"', leer("privacidad/index.html"))
         # Afirmaciones que ninguna spec respalda no deben aparecer.
         for prohibida in ("anonimiz", "contraseña", "garantiz", "vendemos", "publicidad"):
             self.assertNotIn(prohibida, texto.lower())

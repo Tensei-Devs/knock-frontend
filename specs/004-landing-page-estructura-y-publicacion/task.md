@@ -12,6 +12,8 @@
 | T-06 | Diseño final de la página principal: una pantalla sin scroll, ilustración SVG y animaciones CSS | R-06, R-07 · CA-04, CA-05 | hecha (KNOCK-258: `landing/index.html` y `landing/css/landing.css`) |
 | T-07 | Prueba de movimiento reducido y de las ilustraciones decorativas; medición de CA-04 con las seis pantallas | R-06, R-07 · CA-04, CA-05 | parcial (KNOCK-258: `landing/tests/test_landing.py` y la medición manual de CA-04; la medición manual de CA-04 no se verificó en esta revisión) |
 | T-08 | Moodboard de fotos de personas reales con leyenda, íconos de Instagram, TikTok, X y Facebook, tope de peso de 300 KB y sus pruebas | R-09 · CA-06 | hecha (KNOCK-258: `landing/img/*.webp`, `landing/index.html`, `landing/css/landing.css`, `landing/Dockerfile` y `landing/tests/`) |
+| T-09 | Página `/terminos/` con el texto de José (versión 1.0), enlazada desde el pie de todas las páginas; pruebas de CA-E01 y CA-E02 | TER-01..03 · CA-E01, CA-E02 | hecha en estado `pendiente-de-aprobacion` (KNOCK-288: `landing/terminos/`, `landing/tests/test_terminos_y_ga4.py`); pasa a `vigente` cuando José apruebe el texto (ver `landing/README.md`) |
+| T-10 | Google Analytics 4 con consentimiento previo (`js/analitica.js`, ID por `GA_MEASUREMENT_ID` en el `Dockerfile`), CSP ampliada, aviso del sitio web en `/privacidad/sitio/` y pruebas | GA-01..06 · CA-E01..E04 | hecha en el repositorio (KNOCK-288); sin ID no mide nada. Falta: aprobar los textos, definir la variable en Railway, retención de 2 meses en la consola de GA4 y las pruebas con navegador real y el DAST con la URL publicada |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.
