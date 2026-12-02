@@ -18,6 +18,7 @@ class ConversacionItem {
     required this.estado,
     required this.ultimoMensaje,
     required this.noLeidos,
+    required this.personaEliminada,
   });
 
   String conversacionId;
@@ -39,6 +40,8 @@ class ConversacionItem {
 
   int noLeidos;
 
+  bool personaEliminada;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ConversacionItem &&
     other.conversacionId == conversacionId &&
@@ -49,7 +52,8 @@ class ConversacionItem {
     other.servicio == servicio &&
     other.estado == estado &&
     other.ultimoMensaje == ultimoMensaje &&
-    other.noLeidos == noLeidos;
+    other.noLeidos == noLeidos &&
+    other.personaEliminada == personaEliminada;
 
   @override
   int get hashCode =>
@@ -61,10 +65,11 @@ class ConversacionItem {
     (servicio.hashCode) +
     (estado.hashCode) +
     (ultimoMensaje == null ? 0 : ultimoMensaje!.hashCode) +
-    (noLeidos.hashCode);
+    (noLeidos.hashCode) +
+    (personaEliminada.hashCode);
 
   @override
-  String toString() => 'ConversacionItem[conversacionId=$conversacionId, solicitudId=$solicitudId, visitaId=$visitaId, rol=$rol, contraparte=$contraparte, servicio=$servicio, estado=$estado, ultimoMensaje=$ultimoMensaje, noLeidos=$noLeidos]';
+  String toString() => 'ConversacionItem[conversacionId=$conversacionId, solicitudId=$solicitudId, visitaId=$visitaId, rol=$rol, contraparte=$contraparte, servicio=$servicio, estado=$estado, ultimoMensaje=$ultimoMensaje, noLeidos=$noLeidos, personaEliminada=$personaEliminada]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -85,6 +90,7 @@ class ConversacionItem {
       json[r'ultimoMensaje'] = null;
     }
       json[r'noLeidos'] = this.noLeidos;
+      json[r'personaEliminada'] = this.personaEliminada;
     return json;
   }
 
@@ -113,6 +119,8 @@ class ConversacionItem {
         assert(json.containsKey(r'ultimoMensaje'), 'Required key "ConversacionItem[ultimoMensaje]" is missing from JSON.');
         assert(json.containsKey(r'noLeidos'), 'Required key "ConversacionItem[noLeidos]" is missing from JSON.');
         assert(json[r'noLeidos'] != null, 'Required key "ConversacionItem[noLeidos]" has a null value in JSON.');
+        assert(json.containsKey(r'personaEliminada'), 'Required key "ConversacionItem[personaEliminada]" is missing from JSON.');
+        assert(json[r'personaEliminada'] != null, 'Required key "ConversacionItem[personaEliminada]" has a null value in JSON.');
         return true;
       }());
 
@@ -126,6 +134,7 @@ class ConversacionItem {
         estado: ConversacionItemEstadoEnum.fromJson(json[r'estado'])!,
         ultimoMensaje: UltimoMensajeView.fromJson(json[r'ultimoMensaje']),
         noLeidos: mapValueOfType<int>(json, r'noLeidos')!,
+        personaEliminada: mapValueOfType<bool>(json, r'personaEliminada')!,
       );
     }
     return null;
@@ -180,6 +189,7 @@ class ConversacionItem {
     'estado',
     'ultimoMensaje',
     'noLeidos',
+    'personaEliminada',
   };
 }
 
