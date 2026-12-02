@@ -170,4 +170,78 @@ void main() {
     expect(find.text('El técnico no se presentó'), findsNothing);
     expect(find.text('El cliente no estaba'), findsOneWidget);
   });
+
+  VisitaAgenda item(String id, String estado, ZonaDeAgenda? zona) =>
+      VisitaAgenda(
+        id: id,
+        estado: estado,
+        modalidad: 'domicilio',
+        fechaHora: DateTime.utc(2026, 12, 1, 16),
+        dia: '2026-12-01',
+        hora: '16:30',
+        precio: null,
+        zona: zona,
+      );
+
+  test('CA_040_E01 una visita y una solicitud nueva con zona dan dos pines '
+      'con el estilo de la maqueta', () {
+    final tocados = <String>[];
+    final pines = marcadoresDeAgendaReal(
+      [
+        item('v1', 'confirmada', const ZonaDeAgenda(lat: 20.5, lng: -100.4)),
+        item('n1', 'nueva', const ZonaDeAgenda(lat: 20.6, lng: -100.5)),
+      ],
+      seleccionada: 'v1',
+      alTocar: (v) => tocados.add(v.id),
+    );
+    expect(pines.map((p) => p.id), ['v1', 'n1']);
+    // Visita: la hora, sin icono (naranja); solicitud: «Nueva» con icono.
+    expect(pines[0].texto, '16:30');
+    expect(pines[0].icono, isNull);
+    expect(pines[0].seleccionado, isTrue);
+    expect(pines[1].texto, 'Nueva');
+    expect(pines[1].icono, isNotNull);
+    expect(pines[0].posicion?.latitude, 20.5);
+    expect(pines[1].posicion?.longitude, -100.5);
+    pines[1].alTocar();
+    expect(tocados, ['n1']);
+  });
+
+  test('CA_040_E02 un elemento sin zona sigue en la lista y no en el mapa', () {
+    final pines = marcadoresDeAgendaReal(
+      [item('t1', 'confirmada', null)],
+      seleccionada: null,
+      alTocar: (_) {},
+    );
+    expect(pines, isEmpty);
+  });
+
+  testWidgets('CA_040_E02 con una zona ya no avisa que falta el mapa', (
+    tester,
+  ) async {
+    final repo = _AgendaConZona();
+    await _montar(tester, repo);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('La ubicación de las visitas no está disponible en el mapa.'),
+      findsNothing,
+    );
+    expect(find.text('${_dia(tester)} · 12:00'), findsOneWidget);
+  });
+}
+
+class _AgendaConZona extends _Agenda {
+  @override
+  Future<PaginaAgenda> listar({String? cursor}) async => PaginaAgenda([
+    VisitaAgenda(
+      id: 'v1',
+      estado: 'confirmada',
+      modalidad: 'domicilio',
+      fechaHora: DateTime.utc(2026, 11, 27, 12),
+      dia: '2026-11-27',
+      hora: '12:00',
+      precio: 100,
+      zona: const ZonaDeAgenda(lat: 20.5, lng: -100.4),
+    ),
+  ], null);
 }

@@ -7,10 +7,11 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AgendaZone } from './agenda-zone';
 
 
 /**
- * Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente.
+ * Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente. `Zona` es el centro de la colonia (AGE-01) y va siempre en la respuesta: `null` en taller o sin centro registrado (AGE-02).
  */
 export interface AgendaItem {
     id: string;
@@ -20,4 +21,5 @@ export interface AgendaItem {
     dia: string;
     hora: string;
     precio: number | null;
+    zona: AgendaZone | null;
 }

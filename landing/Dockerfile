@@ -9,12 +9,21 @@ RUN apk upgrade --no-cache brotli-libs curl libcurl libexpat \
     && rm -rf /usr/share/nginx/html/*
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html 404.html /usr/share/nginx/html/
+COPY index.html 404.html robots.txt sitemap.xml favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png /usr/share/nginx/html/
 COPY css /usr/share/nginx/html/css
+COPY js /usr/share/nginx/html/js
 COPY fonts /usr/share/nginx/html/fonts
 COPY img /usr/share/nginx/html/img
 COPY privacidad /usr/share/nginx/html/privacidad
 COPY eliminar-cuenta /usr/share/nginx/html/eliminar-cuenta
+COPY terminos /usr/share/nginx/html/terminos
+
+# GA-04: el ID de medicion llega por la variable GA_MEASUREMENT_ID del servicio de
+# Railway en la construccion; vacio o con otro formato, no hay aviso ni medicion.
+# El ID nunca se escribe en el repositorio (js/config.js trae el valor vacio).
+ARG GA_MEASUREMENT_ID=""
+RUN if printf '%s' "$GA_MEASUREMENT_ID" | grep -Eq '^G-[A-Z0-9]{4,20}$'; then ID="$GA_MEASUREMENT_ID"; else ID=""; fi \
+    && printf 'window.KNOCK_GA_ID = "%s";\n' "$ID" > /usr/share/nginx/html/js/config.js
 
 USER 101
 EXPOSE 8080

@@ -203,9 +203,20 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **Texto propuesto de CA-10:** Dada una respuesta 401 de `GET /api/v1/tecnicos/autocompletar`, que sale sin token, cuando la app la recibe, entonces muestra el error de esa pantalla con el texto del catálogo, no renueva ni cierra la sesión que hubiera y no muestra datos de la respuesta. · Verificación: prueba unitaria (`app/test/seguridad/sesion_vencida_por_ruta_test.dart`, `CA_036_10`), por escribir después de la firma.
 - **Sin cambios:** Los demás criterios de 401 de la spec no cambian: se aplican cuando la petición sale con token, también en `explorar` y `tecnicos/{id}`, que solo lo llevan si hay sesión.
 
+## Nota de enmienda (2026-12-01, dejar de ser técnico)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (dejar de ser técnico)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02 (backend 046, PRO-D01).
+- **PRO-A1:** en «Mi negocio» hay una acción «Dejar de ser técnico», con explicación de lo que ocurre (se ocultan el perfil, los servicios y las fotos de trabajo, se retiran las cotizaciones y se cancelan las visitas confirmadas, avisando a los clientes) y de que la cuenta de cliente se conserva. Exige escribir `ELIMINAR`. Llama `DELETE /api/v1/tecnicos/me`.
+- **PRO-A2:** tras el 204, la app vuelve a la vista de cliente (`esTecnico = false`), sin cerrar la sesión, y cualquier caché del perfil de técnico se borra. El 409 `deletion_not_allowed` se explica sin cambiar nada.
+- **CA-E01:** Dado un técnico, cuando confirma «Dejar de ser técnico», entonces se llama `DELETE /tecnicos/me`, la app queda como cliente y no muestra pestañas ni datos de técnico.
+- **CA-E02:** Dada la confirmación sin `ELIMINAR`, cuando se intenta, entonces el botón queda deshabilitado.
+- **No cambia:** el registro de técnico.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 (perfil propio) — nombre: Julián Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-12-01 (dejar de ser técnico) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

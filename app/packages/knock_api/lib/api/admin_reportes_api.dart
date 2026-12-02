@@ -173,4 +173,61 @@ class AdminReportesApi {
     }
     return null;
   }
+
+  /// REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] version (required):
+  Future<Response> apiVversionAdminReportesIdGetWithHttpInfo(String id, String version, { Future<void>? abortTrigger, }) async {
+    final path = r'/api/v{version}/admin/reportes/{id}'
+      .replaceAll('{id}', id)
+      .replaceAll('{version}', version);
+
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] version (required):
+  Future<ReportDetail?> apiVversionAdminReportesIdGet(String id, String version, { Future<void>? abortTrigger, }) async {
+    final response = await apiVversionAdminReportesIdGetWithHttpInfo(id, version, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReportDetail',) as ReportDetail;
+    
+    }
+    return null;
+  }
 }

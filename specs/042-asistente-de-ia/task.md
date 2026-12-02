@@ -22,6 +22,7 @@
 | T-14 | Pantalla «Iniciar trabajo»: estados, textos es/en, 48 dp y semántica | §7 · CA-25 | T-02 y su repositorio | otras pantallas | hecha: «Iniciar trabajo» abre la bitácora (`BitacoraReal`) con el `solicitudId` del resumen de Trabajo; pruebas `CA_042_25` en `asistente_navegacion_test.dart` |
 | T-15 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-05, CA-08, CA-11, CA-13, CA-15, CA-18, CA-26 a CA-28 | T-02 | — | hecha (pruebas nombradas: `asistente_test.dart`, `asistente_criterios_test.dart`, `sesion_vencida_por_ruta_test.dart`) |
 | T-16 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | hecha en local (2026-11-30): `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace 042`, `codemap.py --check` y `Memoria.md`; falta el CI |
+| T-17 | Enmienda 2026-12-01 (KNOCK-288): «Reportar respuesta» en la respuesta del asistente, el resumen, el borrador, el rango, la bitácora y la sugerencia de oficio, con `referencia` `respuesta_asistente` y sin `reportadoId` (IA-R1 e IA-R2) | §7 · IA-R1, IA-R2 · CA-E01, CA-E02 | T-02 | — | hecha (`reportar_respuesta_real_test.dart`, `asistente_test.dart`, `sugerir_oficio_real_test.dart`) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

@@ -1412,6 +1412,15 @@
   "@avisoEditarContacto": {
     "description": "Título al editar un contacto."
   },
+  "cuentaVersionDeLaApp": "Knock · versión {version}",
+  "@cuentaVersionDeLaApp": {
+    "description": "Versión de la app al final de Mi cuenta.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "avisoBorrarContacto": "Borrar a {nombre}",
   "@avisoBorrarContacto": {
     "description": "Botón para borrar un contacto.",
@@ -1557,6 +1566,10 @@
   "cuentaDescargarYaEnCurso": "Ya estamos preparando tu archivo.",
   "cuentaDescargarNoAbrio": "No pudimos abrir el enlace.",
   "cuentaReintentar": "Reintentar",
+  "cuentaVerificacionNoDisponible": "No pudimos consultar tu verificación ahora",
+  "@cuentaVerificacionNoDisponible": {
+    "description": "Etiqueta de verificación de Mi cuenta cuando GET /me/verificacion falla."
+  },
   "cuentaConsentimientosCargando": "Cargando tus consentimientos…",
   "cuentaConsentimientosVacio": "No hay consentimientos para mostrar.",
   "cuentaConsentimientoPromociones": "Promociones y novedades",
@@ -3376,6 +3389,14 @@
   "@avisoMensajeNuevoCuerpo": {
     "description": "Aviso de la cadena de solicitudes (spec 024)"
   },
+  "avisoOpinionNuevaTitulo": "Tienes una opinión nueva",
+  "@avisoOpinionNuevaTitulo": {
+    "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
+  },
+  "avisoOpinionNuevaCuerpo": "Léela en tu reputación.",
+  "@avisoOpinionNuevaCuerpo": {
+    "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
+  },
   "avisoVer": "Ver",
   "@avisoVer": {
     "description": "Aviso de la cadena de solicitudes (spec 024)"
@@ -3430,5 +3451,19 @@
   "validacionMonto": "Escribe un monto mayor a cero, solo números.",
   "validacionHora": "Escribe la hora como 09:30 (de 00:00 a 23:59).",
   "validacionCaracteres": "Quita los caracteres especiales que no se pueden usar.",
-  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar."
+  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar.",
+  "reporteRespuestaBoton": "Reportar respuesta",
+  "reporteRespuestaTitulo": "Reportar esta respuesta",
+  "reporteRespuestaQue": "¿Qué pasó con la respuesta?",
+  "reporteRespuestaOfensiva": "Es ofensiva",
+  "reporteRespuestaPeligrosa": "Es peligrosa",
+  "reporteRespuestaIncorrecta": "Es incorrecta",
+  "reporteRespuestaOtro": "Otra cosa",
+  "reporteRespuestaComentario": "Comentario (opcional, hasta 500 caracteres)",
+  "reporteRespuestaEnviar": "Enviar reporte",
+  "reporteRespuestaGracias": "Gracias, lo revisaremos",
+  "avisoNoFuiYo": "No fui yo",
+  "avisoRecuperacionRechazada": "Rechazamos la solicitud",
+  "avisoRecuperacionSolicitadaTitulo": "Piden recuperar tu cuenta",
+  "avisoRecuperacionSolicitadaCuerpo": "Si no fuiste tú, recházalo desde tus avisos."
 }

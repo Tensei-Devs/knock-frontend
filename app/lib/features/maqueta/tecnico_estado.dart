@@ -484,9 +484,13 @@ class TecEstado {
       m.user.first = first;
     }
     if (m.user.phone.isEmpty) m.user.phone = phone;
-    if (reqs.isEmpty) seed();
+    // Con API no se siembran solicitudes de ejemplo ni corre el reloj de la
+    // verificación simulada (spec 045, REAL-03).
+    if (m.conEjemplos) {
+      if (reqs.isEmpty) seed();
+      startTicker();
+    }
     syncMe();
-    startTicker();
     m.refresh();
   }
 

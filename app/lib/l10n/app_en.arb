@@ -805,6 +805,14 @@
   "avisoPrivacidad": "Your contacts are saved only on this phone",
   "avisoAgregarContacto": "Add contact",
   "avisoEditarContacto": "Edit contact",
+  "cuentaVersionDeLaApp": "Knock · version {version}",
+  "@cuentaVersionDeLaApp": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "avisoBorrarContacto": "Delete {nombre}",
   "@avisoBorrarContacto": {
     "placeholders": {
@@ -881,6 +889,10 @@
   "cuentaDescargarYaEnCurso": "We are already preparing your file.",
   "cuentaDescargarNoAbrio": "We could not open the link.",
   "cuentaReintentar": "Retry",
+  "cuentaVerificacionNoDisponible": "We could not check your verification right now",
+  "@cuentaVerificacionNoDisponible": {
+    "description": "Verification label on My account when GET /me/verificacion fails."
+  },
   "cuentaConsentimientosCargando": "Loading your consents…",
   "cuentaConsentimientosVacio": "There are no consents to show.",
   "cuentaConsentimientoPromociones": "Offers and news",
@@ -1677,6 +1689,8 @@
   "avisoCotizacionVencidaCuerpo": "The client did not choose in time.",
   "avisoMensajeNuevoTitulo": "You have a new message",
   "avisoMensajeNuevoCuerpo": "Open it in Knock.",
+  "avisoOpinionNuevaTitulo": "You have a new review",
+  "avisoOpinionNuevaCuerpo": "Read it in your reputation.",
   "avisoVer": "View",
   "avisoPublico": "You have a new notice",
   "avisoCanalCotizaciones": "Quotes and requests",
@@ -1713,5 +1727,19 @@
   "validacionMonto": "Enter an amount greater than zero, numbers only.",
   "validacionHora": "Enter the time like 09:30 (00:00 to 23:59).",
   "validacionCaracteres": "Remove the special characters that can't be used.",
-  "validacionCompletaParaEnviar": "Fill in the marked fields to be able to send."
+  "validacionCompletaParaEnviar": "Fill in the marked fields to be able to send.",
+  "reporteRespuestaBoton": "Report response",
+  "reporteRespuestaTitulo": "Report this response",
+  "reporteRespuestaQue": "What was wrong with the response?",
+  "reporteRespuestaOfensiva": "It is offensive",
+  "reporteRespuestaPeligrosa": "It is dangerous",
+  "reporteRespuestaIncorrecta": "It is incorrect",
+  "reporteRespuestaOtro": "Something else",
+  "reporteRespuestaComentario": "Comment (optional, up to 500 characters)",
+  "reporteRespuestaEnviar": "Send report",
+  "reporteRespuestaGracias": "Thank you, we will review it",
+  "avisoNoFuiYo": "It wasn't me",
+  "avisoRecuperacionRechazada": "We rejected the request",
+  "avisoRecuperacionSolicitadaTitulo": "Someone asked to recover your account",
+  "avisoRecuperacionSolicitadaCuerpo": "If it wasn't you, reject it from your notices."
 }

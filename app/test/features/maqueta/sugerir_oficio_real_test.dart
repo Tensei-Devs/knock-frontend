@@ -101,6 +101,8 @@ void main() {
     expect(api.peticiones, hasLength(1));
     expect(subidas, ['/privado/foto1.jpg']);
     expect(find.text('Plomería'), findsOneWidget);
+    // IA-R1: la sugerencia de oficio se puede reportar.
+    expect(find.text('Reportar respuesta'), findsOneWidget);
   });
 
   testWidgets('CA_051_12 en inglés los textos salen del ARB', (tester) async {

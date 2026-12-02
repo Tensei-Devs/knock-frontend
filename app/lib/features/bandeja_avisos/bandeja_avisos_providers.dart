@@ -10,3 +10,11 @@ final bandejaAvisosRepositoryProvider = Provider<BandejaAvisosRepository>(
     url: ref.watch(urlApiProvider),
   ),
 );
+
+/// Rechazo de una recuperación de acceso desde el aviso (spec 029, SEL-A3).
+final recuperacionesRepositoryProvider = Provider<RecuperacionesRepository>(
+  (ref) => RecuperacionesRepositoryApi(
+    transporte: ref.watch(transporteApiProvider),
+    url: ref.watch(urlApiProvider),
+  ),
+);

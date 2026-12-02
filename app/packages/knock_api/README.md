@@ -60,11 +60,14 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AccessRecoveryApi* | [**apiVversionRecuperacionAccesoPost**](doc//AccessRecoveryApi.md#apivversionrecuperacionaccesopost) | **POST** /api/v{version}/recuperacion-acceso | USR-05. Inicia la recuperación con el número nuevo verificado por Firebase; si existe la cuenta, crea un caso para la cola del panel. Siempre responde 202 sin revelar si la cuenta existe.
+*AdminApelacionesApi* | [**apiVversionAdminApelacionesGet**](doc//AdminApelacionesApi.md#apivversionadminapelacionesget) | **GET** /api/v{version}/admin/apelaciones | APE-01: las apelaciones de suspensión por estado (`pendiente` por omisión), de la más antigua a la más reciente, con cursor. Sin el texto de la apelación ni del reporte y sin datos de la persona. 422 con `errors.estado` si el filtro no vale.
 *AdminApelacionesApi* | [**apiVversionAdminApelacionesIdResolucionPost**](doc//AdminApelacionesApi.md#apivversionadminapelacionesidresolucionpost) | **POST** /api/v{version}/admin/apelaciones/{id}/resolucion | Acepta (reactiva la cuenta) o rechaza la apelación. 404 `appeal_not_found`; 409 `appeal_already_resolved`; 403 `self_review_not_allowed`.
 *AdminCatalogApi* | [**apiVversionAdminListaEsperaGet**](doc//AdminCatalogApi.md#apivversionadminlistaesperaget) | **GET** /api/v{version}/admin/lista-espera | Cuántas personas esperan por código postal, ordenado por código postal, con paginación por cursor. Nunca incluye celulares.
 *AdminCatalogApi* | [**apiVversionAdminOficiosPedidosGet**](doc//AdminCatalogApi.md#apivversionadminoficiospedidosget) | **GET** /api/v{version}/admin/oficios-pedidos | Oficios pedidos en «Otro oficio», agrupados por texto normalizado y contados, de más a menos pedidos, con paginación por cursor (20 por omisión, 50 como máximo).
 *AdminReportesApi* | [**apiVversionAdminReportesGet**](doc//AdminReportesApi.md#apivversionadminreportesget) | **GET** /api/v{version}/admin/reportes | REP-04: la cola por gravedad (crítica primero) y antigüedad, con cursor. Muestra motivo y texto, nunca teléfono ni dirección.
 *AdminReportesApi* | [**apiVversionAdminReportesIdDecisionPost**](doc//AdminReportesApi.md#apivversionadminreportesiddecisionpost) | **POST** /api/v{version}/admin/reportes/{id}/decision | REP-05: asigna la gravedad con motivo; la respuesta se deriva de ella. 404 `report_not_found`; 409 `report_already_decided`; 503 `audit_unavailable`.
+*AdminReportesApi* | [**apiVversionAdminReportesIdGet**](doc//AdminReportesApi.md#apivversionadminreportesidget) | **GET** /api/v{version}/admin/reportes/{id} | REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
+*AdminReviewsApi* | [**apiVversionAdminOpinionesIdGet**](doc//AdminReviewsApi.md#apivversionadminopinionesidget) | **GET** /api/v{version}/admin/opiniones/{id} | OPI-01: el detalle de la opinión (incluidas las ocultas) sin quien la escribió. Cada consulta deja `OpinionConsultada` en la bandeja, que Identidad audita como `opinion_consultada` (OPI-02). 400 identificador mal formado; 404 `review_not_found`.
 *AdminReviewsApi* | [**apiVversionAdminOpinionesIdMostrarPost**](doc//AdminReviewsApi.md#apivversionadminopinionesidmostrarpost) | **POST** /api/v{version}/admin/opiniones/{id}/mostrar | Vuelve a mostrar la opinión. Sobre una visible responde 200 sin cambios.
 *AdminReviewsApi* | [**apiVversionAdminOpinionesIdOcultarPost**](doc//AdminReviewsApi.md#apivversionadminopinionesidocultarpost) | **POST** /api/v{version}/admin/opiniones/{id}/ocultar | Oculta la opinión con un motivo de 8 a 300 caracteres. Repetirlo responde 200 sin cambios.
 *AdminTradesApi* | [**apiVversionAdminOficiosClavePut**](doc//AdminTradesApi.md#apivversionadminoficiosclaveput) | **PUT** /api/v{version}/admin/oficios/{clave} | Edición parcial de un oficio y sus parámetros de precio (OFI-05): 200 con el oficio como quedó. La clave no se puede cambiar: una `clave` distinta de la de la ruta responde 422 `errors.clave`. Un oficio que no existe responde 404 `trade_not_found`; la caché de oficios activos se invalida al escribir.
@@ -165,6 +168,7 @@ Class | Method | HTTP request | Description
 *MePendientesApi* | [**apiVversionMePendientesGet**](doc//MePendientesApi.md#apivversionmependientesget) | **GET** /api/v{version}/me/pendientes | USR-09. Lista lo que hay pendiente antes de eliminar la cuenta: citas y cotizaciones abiertas (solo conteos e identificadores propios, máximo 50).
 *MePreferenciasAvisosApi* | [**apiVversionMePreferenciasAvisosGet**](doc//MePreferenciasAvisosApi.md#apivversionmepreferenciasavisosget) | **GET** /api/v{version}/me/preferencias-avisos | Un interruptor por tipo; sin cambios guardados, todos activos salvo promociones; seguridad siempre activa y no apagable.
 *MePreferenciasAvisosApi* | [**apiVversionMePreferenciasAvisosPut**](doc//MePreferenciasAvisosApi.md#apivversionmepreferenciasavisosput) | **PUT** /api/v{version}/me/preferencias-avisos | Cambia los interruptores indicados y devuelve las preferencias vigentes. Los avisos de seguridad no se pueden apagar (422).
+*MeRecuperacionesApi* | [**apiVversionMeRecuperacionesIdRechazoPost**](doc//MeRecuperacionesApi.md#apivversionmerecuperacionesidrechazopost) | **POST** /api/v{version}/me/recuperaciones/{id}/rechazo | SEL-03. La persona titular rechaza el caso desde el aviso `recuperacion_solicitada` con su sesión: 204. 401 sin sesión; 404 `recovery_not_found` si no existe o no es suyo; 409 `recovery_not_pending` si ya se ejecutó, venció o se decidió. Deja `recuperacion_rechazada_por_titular` en la auditoría del panel.
 *MeSesionesApi* | [**apiVversionMeSesionesGet**](doc//MeSesionesApi.md#apivversionmesesionesget) | **GET** /api/v{version}/me/sesiones | Lista las sesiones no revocadas ni vencidas de la cuenta autenticada, sin exponer tokens ni huellas.
 *MeSesionesApi* | [**apiVversionMeSesionesIdDelete**](doc//MeSesionesApi.md#apivversionmesesionesiddelete) | **DELETE** /api/v{version}/me/sesiones/{id} | Revoca una sesión propia distinta de la actual y bloquea su `sid` en Redis hasta que venza el JWT.
 *MeVerificacionApi* | [**apiVversionMeVerificacionGet**](doc//MeVerificacionApi.md#apivversionmeverificacionget) | **GET** /api/v{version}/me/verificacion | Estado de la verificación más reciente; sin ninguna, `sin_verificar` (nunca 404).
@@ -236,12 +240,17 @@ Class | Method | HTTP request | Description
  - [AdjustmentBody](doc//AdjustmentBody.md)
  - [AdjustmentDecisionResponse](doc//AdjustmentDecisionResponse.md)
  - [AdjustmentResponse](doc//AdjustmentResponse.md)
+ - [AdminReviewDetail](doc//AdminReviewDetail.md)
+ - [AdminReviewPhoto](doc//AdminReviewPhoto.md)
  - [AdminTradeListResponse](doc//AdminTradeListResponse.md)
  - [AdminTradeResponse](doc//AdminTradeResponse.md)
  - [AgendaItem](doc//AgendaItem.md)
  - [AgendaResponse](doc//AgendaResponse.md)
+ - [AgendaZone](doc//AgendaZone.md)
  - [AnswerReviewBody](doc//AnswerReviewBody.md)
  - [AppealBody](doc//AppealBody.md)
+ - [AppealQueueItem](doc//AppealQueueItem.md)
+ - [AppealQueuePage](doc//AppealQueuePage.md)
  - [AppealResolutionBody](doc//AppealResolutionBody.md)
  - [AppealResolutionResult](doc//AppealResolutionResult.md)
  - [AppealResult](doc//AppealResult.md)
@@ -377,17 +386,22 @@ Class | Method | HTTP request | Description
  - [QuoteResponse](doc//QuoteResponse.md)
  - [QuoteTechnician](doc//QuoteTechnician.md)
  - [RangoPrecioResponse](doc//RangoPrecioResponse.md)
+ - [RecoveryVerificationInfo](doc//RecoveryVerificationInfo.md)
  - [RefreshRequest](doc//RefreshRequest.md)
  - [RefreshResponse](doc//RefreshResponse.md)
  - [RegisterTechnicianBody](doc//RegisterTechnicianBody.md)
  - [RegistroDispositivo](doc//RegistroDispositivo.md)
+ - [ReportAppealView](doc//ReportAppealView.md)
  - [ReportCreated](doc//ReportCreated.md)
  - [ReportDecisionBody](doc//ReportDecisionBody.md)
  - [ReportDecisionResult](doc//ReportDecisionResult.md)
+ - [ReportDetail](doc//ReportDetail.md)
+ - [ReportEvidenceLink](doc//ReportEvidenceLink.md)
  - [ReportPage](doc//ReportPage.md)
  - [ReportQueueItem](doc//ReportQueueItem.md)
  - [ReportQueuePage](doc//ReportQueuePage.md)
  - [ReportReferenceBody](doc//ReportReferenceBody.md)
+ - [ReportReferenceView](doc//ReportReferenceView.md)
  - [ReportSummary](doc//ReportSummary.md)
  - [ReputationResponse](doc//ReputationResponse.md)
  - [RequestNeighborhood](doc//RequestNeighborhood.md)

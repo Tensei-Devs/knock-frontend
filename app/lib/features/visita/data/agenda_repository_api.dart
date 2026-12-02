@@ -38,6 +38,23 @@ class AgendaRepositoryApi implements AgendaRepository {
       dia: textoObligatorio(m['dia']),
       hora: textoObligatorio(m['hora']),
       precio: numero,
+      zona: _zona(m['zona']),
     );
+  }
+
+  /// Sin `zona`, o con una que no sirve para el mapa, la visita queda solo en
+  /// la lista (spec 040, CA-E02).
+  static ZonaDeAgenda? _zona(Object? valor) {
+    if (valor is! Map) return null;
+    final lat = _numero(valor['lat']);
+    final lng = _numero(valor['lng']);
+    if (lat == null || lng == null) return null;
+    if (lat.abs() > 90 || lng.abs() > 180) return null;
+    return ZonaDeAgenda(lat: lat, lng: lng);
+  }
+
+  static double? _numero(Object? valor) {
+    final numero = valor is num ? valor.toDouble() : double.tryParse('$valor');
+    return numero != null && numero.isFinite ? numero : null;
   }
 }

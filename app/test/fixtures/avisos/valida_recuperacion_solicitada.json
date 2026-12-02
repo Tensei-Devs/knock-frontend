@@ -1,0 +1,7 @@
+{
+  "v": "1",
+  "tipo": "seguridad",
+  "evento": "recuperacion_solicitada",
+  "recurso": "777777777777777777777777",
+  "aviso": "00000000-0000-4000-8000-000000000008"
+}

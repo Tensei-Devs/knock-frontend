@@ -29,6 +29,14 @@ REDES = (
     ("https://www.facebook.com/share/1C3PA8XoUb/", "Facebook de Knock"),
 )
 URLS_REDES = [url for url, _ in REDES]
+PAGINAS_CON_SELECTOR = (
+    "index.html",
+    "404.html",
+    "privacidad/index.html",
+    "privacidad/sitio/index.html",
+    "terminos/index.html",
+    "eliminar-cuenta/index.html",
+)
 FOTOS = (
     "h6-electricidad.webp",
     "h6-familia.webp",
@@ -56,13 +64,19 @@ FOTOS = (
 TEXTO_PROXIMAMENTE = "Próximamente en Google Play"
 TEXTO_ANTIPHISHING = "Knock nunca te pedirá códigos SMS ni contraseñas en esta página"
 DESCRIPCION = (
-    "Knock te conecta con técnicos de confianza en mecánica, plomería y "
-    "electricidad, colonia por colonia."
+    "Knock te conecta con plomeros, electricistas y mecánicos de confianza en "
+    "México, colonia por colonia."
 )
+DOMINIO = "https://knock.tdevs.com.mx"
 
 CABECERAS = {
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "
+        "default-src 'none'; script-src 'self' https://www.googletagmanager.com; "
+        "style-src 'self'; font-src 'self'; "
+        "img-src 'self' https://*.google-analytics.com https://*.analytics.google.com "
+        "https://*.googletagmanager.com; "
+        "connect-src https://*.google-analytics.com https://*.analytics.google.com "
+        "https://*.googletagmanager.com; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
         "upgrade-insecure-requests"
     ),
@@ -151,6 +165,33 @@ def analizar(html):
     return pagina
 
 
+# GA-01 y PRO-01: el unico JavaScript de la landing son estos tres archivos propios, sin codigo en linea.
+# `tema.js` va primero, sin defer ni async (se aplica antes del primer pintado).
+SCRIPTS_DE_LA_LANDING = ["/js/tema.js", "/js/config.js", "/js/analitica.js"]
+LD_JSON = "application/ld+json"
+
+
+def comprobar_scripts(caso, html, nombre):
+    """Solo los tres scripts propios, con `src`, sin contenido ni manejadores en linea.
+
+    Los bloques `application/ld+json` son datos (no se ejecutan) y solo se
+    permiten en la página de inicio (spec 004, PRO-02).
+    """
+    pagina = analizar(html)
+    datos = [s for s in pagina.de("script") if s.get("type") == LD_JSON]
+    codigo = [s for s in pagina.de("script") if s.get("type") != LD_JSON]
+    caso.assertEqual([s.get("src") for s in codigo], SCRIPTS_DE_LA_LANDING, nombre)
+    if nombre != "index.html":
+        caso.assertEqual(datos, [], nombre)
+    for s in datos:
+        caso.assertEqual(sorted(s), ["type"], nombre)
+    sin_datos = re.sub(r'<script type="application/ld\+json">.*?</script>', "", html, flags=re.S)
+    caso.assertEqual(re.findall(r"<script\b[^>]*>([^<]*)</script>", sin_datos), ["", "", ""], nombre)
+    for s in codigo:
+        permitidos = ("src",) if s["src"] == "/js/tema.js" else ("src", "defer")
+        caso.assertEqual([a for a in s if a not in permitidos], [], nombre)
+
+
 def es_externo(url):
     partes = urlsplit(url)
     return bool(partes.scheme or partes.netloc)
@@ -228,18 +269,35 @@ def propiedades(cuerpo):
     return {nombre.strip(): valor.strip() for nombre, valor in pares}
 
 
+def _tokens(cuerpo):
+    return {
+        nombre: valor.lower()
+        for nombre, valor in propiedades(cuerpo).items()
+        if nombre.startswith("--color-")
+    }
+
+
 def tokens_de_color(reglas):
-    """Tokens `--color-*` resueltos para el tema claro y el oscuro."""
+    """Tokens `--color-*` resueltos para el tema claro y el oscuro.
+
+    El claro es `:root`; el oscuro es el del sistema (`prefers-color-scheme: dark`
+    sobre `:root:not([data-tema="claro"])`) encima del claro. Las elecciones
+    `[data-tema="claro"]` y `[data-tema="oscuro"]` deben dar los mismos tokens
+    (PRO-01: los colores y los pares de contraste no cambian).
+    """
     claro, oscuro = {}, {}
+    elegido = {}
     for selector, cuerpo in reglas:
-        if selector.endswith(":root"):
-            destino = oscuro if "prefers-color-scheme: dark" in selector else claro
-            destino.update(
-                (nombre, valor.lower())
-                for nombre, valor in propiedades(cuerpo).items()
-                if nombre.startswith("--color-")
-            )
-    return claro, {**claro, **oscuro}
+        if selector == ":root":
+            claro.update(_tokens(cuerpo))
+        elif selector == '@media (prefers-color-scheme: dark) :root:not([data-tema="claro"])':
+            oscuro.update(_tokens(cuerpo))
+        elif selector in (':root[data-tema="claro"]', ':root[data-tema="oscuro"]'):
+            elegido[selector] = _tokens(cuerpo)
+    resuelto = {**claro, **oscuro}
+    if elegido.get(':root[data-tema="claro"]') != claro or elegido.get(':root[data-tema="oscuro"]') != oscuro:
+        raise AssertionError("Los temas elegidos no usan los mismos tokens que el del sistema")
+    return claro, resuelto
 
 
 def pares_declarados(reglas):
@@ -295,6 +353,7 @@ def bloques_nginx(texto):
     if not server:
         raise AssertionError("nginx.conf sin bloque server")
     propias, locations, actual, cabecera, comilla = [], {}, "", None, None
+    anidados = 0  # bloques dentro de un location (p. ej. `types { }`)
     for caracter in limpio[server.end() :]:
         if comilla or caracter in "\"'":
             # Dentro de un valor entre comillas, `;` y las llaves son texto.
@@ -303,6 +362,12 @@ def bloques_nginx(texto):
             elif caracter == comilla:
                 comilla = None
             actual += caracter
+        elif caracter == "{" and cabecera is not None:
+            anidados += 1
+            actual += caracter
+        elif caracter == "}" and anidados:
+            anidados -= 1
+            actual += caracter + ";"
         elif caracter == "{":
             cabecera, actual = " ".join(actual.split()), ""
         elif caracter == "}":
@@ -400,13 +465,17 @@ class Landing(unittest.TestCase):
 
         for instruccion in instrucciones:
             palabra = instruccion.split()[0].upper()
-            self.assertNotIn(palabra, ("ENV", "ARG"), "La imagen no necesita variables")
+            self.assertNotEqual(palabra, "ENV", "La imagen no necesita variables de entorno")
+            if palabra == "ARG":
+                self.assertRegex(instruccion, r'^ARG GA_MEASUREMENT_ID=""$', "Solo el ID de medicion (GA-04)")
             if palabra in ("COPY", "ADD"):
                 origenes = [p for p in instruccion.split()[1:-1] if not p.startswith("--")]
                 for origen in origenes:
                     self.assertIn(
                         origen,
-                        ("index.html", "404.html", "css", "fonts", "img", "privacidad", "eliminar-cuenta", "nginx.conf"),
+                        ("index.html", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "favicon.svg",
+                         "apple-touch-icon.png", "icon-192.png", "icon-512.png", "css", "js", "fonts", "img",
+                         "privacidad", "eliminar-cuenta", "terminos", "nginx.conf"),
                         "Solo se copian los archivos públicos",
                     )
 
@@ -473,7 +542,7 @@ class Landing(unittest.TestCase):
                 )
             self.assertTrue(all(c.endswith(" always") for c in propias), nombre)
 
-        self.assertIn("return 204", locations["location = /favicon.ico"])
+        self.assertNotIn("location = /favicon.ico", locations, "El favicon es un archivo real (PRO-02)")
         self.assertNotRegex(conf, r"(?i)set-cookie|\$arg_|\$query_string|\brewrite\b")
         self.assertTrue(leer("404.html"))
 
@@ -481,7 +550,8 @@ class Landing(unittest.TestCase):
         for nombre in ("index.html", "404.html"):
             html = leer(nombre)
             pagina = analizar(html)
-            for prohibida in ("script", "style", "form", "input", "iframe"):
+            comprobar_scripts(self, html, nombre)
+            for prohibida in ("style", "form", "input", "iframe"):
                 self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
             for tag, atributos in pagina.etiquetas:
                 self.assertNotIn("style", atributos, f"style en <{tag}> de {nombre}")
@@ -490,7 +560,7 @@ class Landing(unittest.TestCase):
                 recurso = atributos.get("src") or (
                     atributos.get("href") if tag != "a" else None
                 )
-                if recurso:
+                if recurso and not (tag == "link" and atributos.get("rel") == "canonical"):
                     self.assertFalse(es_externo(recurso), f"{recurso} en {nombre}")
             externos = enlaces_externos(pagina)
             self.assertTrue(
@@ -563,10 +633,13 @@ class Landing(unittest.TestCase):
             ["/fonts/nunito-400-latin.woff2", "/fonts/nunito-700-latin.woff2"],
         )
         total = len(html.encode("utf-8")) + len(css.encode("utf-8"))
-        fotos = [p.stat().st_size for p in (LANDING / "img").glob("*")]
+        # La imagen de vista previa (og-knock.png) no la carga la página (PRO-02).
+        fotos = [p.stat().st_size for p in (LANDING / "img").glob("*.webp")]
         self.assertTrue(all(peso <= 24_000 for peso in fotos), "Una foto pasa de 24 KB")
         self.assertLessEqual(sum(fotos), 215_000, "Las fotos suman más de 215 KB")
         total += sum(fotos)
+        for script in (LANDING / "js").glob("*.js"):
+            total += script.stat().st_size
         for fuente in fuentes:
             ruta = LANDING / fuente.lstrip("/")
             contenido = ruta.read_bytes()
@@ -607,7 +680,7 @@ class Landing(unittest.TestCase):
                 decorativo = atributos.get("aria-hidden") == "true"
                 con_nombre = atributos.get("role") == "img" and atributos.get("aria-label")
                 self.assertTrue(decorativo or con_nombre, "<svg> sin aria-hidden ni nombre")
-        self.assertEqual(pagina.de("script"), [])
+        comprobar_scripts(self, leer("index.html"), "index.html")
 
     def test_TC_TT_WEB_01_11_instagram(self):
         """KNOCK-258 (spec 004, R-09 y CA-06): Instagram, TikTok, X y Facebook."""
@@ -661,7 +734,7 @@ class Landing(unittest.TestCase):
         self.assertTrue(grupos[0].get("aria-label", "").strip())
 
         carpeta = LANDING / "img"
-        self.assertEqual(sorted(p.name for p in carpeta.iterdir()), sorted(FOTOS))
+        self.assertEqual(sorted(p.name for p in carpeta.iterdir() if p.name != "og-knock.png"), sorted(FOTOS))
         pesos = []
         for nombre in FOTOS:
             contenido = (carpeta / nombre).read_bytes()
@@ -679,59 +752,55 @@ class Landing(unittest.TestCase):
             self.assertEqual(pagina.de(sin_texto), [], f"<{sin_texto}> en un SVG")
 
         self.assertIn('Tu técnico de confianza, a tu puerta', pagina.texto_visible())
-        for prohibida in ("script", "input", "form", "iframe"):
+        for prohibida in ("input", "form", "iframe"):
             self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}>")
         self.assertNotIn('style="', html)
         self.assertEqual(html.count("<h1"), 1)
         self.assertIn("Técnicos de", html)
 
 
-    def test_interruptor_de_tema_en_las_tres_paginas(self):
-        """KNOCK-258 (spec 004, R-08): un interruptor con dos enlaces de ancla, sin JavaScript ni formularios."""
-        for nombre in ("index.html", "privacidad/index.html", "eliminar-cuenta/index.html"):
+    def test_interruptor_de_tema_en_todas_las_paginas(self):
+        """Spec 004, PRO-01 (sustituye R-08): tres botones con rol radio, sin enlaces :target."""
+        for nombre in PAGINAS_CON_SELECTOR:
             html = leer(nombre)
             pagina = analizar(html)
-            for prohibida in ("input", "button", "script", "form", "select"):
-                self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
-            self.assertIn('<span id="tema-claro"></span><span id="tema-oscuro"></span>', html, nombre)
-            interruptores = {
-                a.get("href"): a
-                for a in (e["attrs"] for e in pagina.enlaces)
-                if "tema-sw" in a.get("class", "")
-            }
-            self.assertEqual(sorted(interruptores), ["#tema-claro", "#tema-oscuro"], nombre)
-            self.assertEqual(interruptores["#tema-oscuro"].get("aria-label"), "Cambiar a modo oscuro")
-            self.assertEqual(interruptores["#tema-claro"].get("aria-label"), "Cambiar a modo claro")
-            self.assertIn("tema-a-oscuro", interruptores["#tema-oscuro"]["class"])
-            self.assertIn("tema-a-claro", interruptores["#tema-claro"]["class"])
+            self.assertNotIn("tema-claro", html, nombre)
+            self.assertNotIn("tema-oscuro", html, nombre)
+            self.assertNotIn("tema-sw", html, nombre)
+            grupos = [a for a in pagina.de("div") if a.get("role") == "radiogroup"]
+            self.assertEqual(len(grupos), 1, nombre)
+            self.assertIn("hidden", grupos[0], f"El selector nace oculto y lo muestra tema.js: {nombre}")
+            self.assertTrue(grupos[0].get("aria-label", "").strip(), nombre)
+            botones = [a for a in pagina.de("button")]
+            self.assertEqual([b.get("data-tema-opcion") for b in botones], ["sistema", "claro", "oscuro"], nombre)
+            self.assertEqual([b.get("aria-label") for b in botones], ["Sistema", "Claro", "Oscuro"], nombre)
+            self.assertEqual([b.get("role") for b in botones], ["radio"] * 3, nombre)
+            self.assertEqual([b.get("aria-checked") for b in botones], ["true", "false", "false"], nombre)
+            self.assertEqual([b.get("tabindex") for b in botones], ["0", "-1", "-1"], nombre)
+            for b in botones:
+                self.assertEqual(b.get("type"), "button", nombre)
+                self.assertNotIn("style", b, nombre)
             for tag, atributos in pagina.etiquetas:
                 if tag == "svg" and "tema-ic" in atributos.get("class", ""):
                     self.assertEqual(atributos.get("aria-hidden"), "true", nombre)
-            for visible in ("Tema", "Claro", "Oscuro"):
-                self.assertNotIn(visible, pagina.texto_visible().split(), nombre)
-            self.assertNotIn("tema-sel", html, nombre)
+            # Solo íconos: el nombre accesible va en aria-label.
+            for contenido in re.findall(r"<button\b[^>]*>(.*?)</button>", html, flags=re.S):
+                self.assertEqual(re.sub(r"<svg\b.*?</svg>", "", contenido, flags=re.S).strip(), "", nombre)
+            self.assertEqual([e for e in pagina.enlaces if e["attrs"].get("href", "").startswith("#tema")], [], nombre)
 
         css = leer("css/landing.css")
+        self.assertNotIn(":target", css)
+        self.assertNotIn(":has(", css)
         reglas = bloques_css(css)
         selectores = [s for s, _ in reglas]
-        for esperado in (
-            ":root:has(#tema-claro:target) .tema-a-claro",
-            ":root:has(#tema-claro:target) .tema-a-oscuro",
-            ":root:has(#tema-oscuro:target) .tema-a-oscuro",
-            ":root:has(#tema-oscuro:target) .tema-a-claro",
-        ):
+        for esperado in (':root[data-tema="claro"]', ':root[data-tema="oscuro"]'):
             self.assertIn(esperado, selectores)
-        base = [propiedades(c) for s, c in reglas if s == ".tema-a-claro"]
-        self.assertEqual(base[0].get("display"), "none")
-        interruptor = [propiedades(c) for s, c in reglas if s == ".tema-sw"]
-        self.assertEqual(interruptor[0].get("min-height"), "2.75rem")
-        self.assertTrue(
-            any(
-                "prefers-color-scheme: dark" in s and ".tema-a-oscuro" in s and propiedades(c).get("display") == "none"
-                for s, c in reglas
-            ),
-            "Sin tema elegido, el interruptor sigue al del sistema",
-        )
+        # El sistema oscuro no pisa una eleccion Claro.
+        self.assertIn('@media (prefers-color-scheme: dark) :root:not([data-tema="claro"])', selectores)
+        opcion = [propiedades(c) for s, c in reglas if s == ".tema-opcion"]
+        self.assertEqual(opcion[0].get("min-height"), "2.75rem")
+        self.assertEqual(opcion[0].get("width"), "2.75rem")
+        self.assertTrue([c for s, c in reglas if s == ".tema-opcion:focus-visible"], "Sin foco visible")
 
 
 class AtribucionDeDatos(unittest.TestCase):

@@ -1,14 +1,39 @@
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
+import 'package:app/features/maqueta/mapa_google.dart' show MarcadorAgenda;
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/maqueta/visita_acciones_reales.dart';
 import 'package:app/features/visita/visita.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+/// Los pines de la agenda real (spec 040, AGE-A1 y AGE-A2): uno por elemento
+/// con `zona`, con el estilo de la pantalla 49 de la maqueta (la hora en
+/// naranja para las visitas y «Nueva» en blanco con borde naranja para las
+/// solicitudes nuevas). Los que no traen `zona` quedan solo en la lista. El
+/// pin marca el centro de la colonia: nunca se muestra ni se calcula una
+/// dirección a partir de él.
+List<MarcadorAgenda> marcadoresDeAgendaReal(
+  Iterable<VisitaAgenda> items, {
+  required String? seleccionada,
+  required void Function(VisitaAgenda) alTocar,
+}) => [
+  for (final visita in items)
+    if (visita.zona case final zona?)
+      MarcadorAgenda(
+        id: visita.id,
+        texto: visita.esSolicitudNueva ? tr('Nueva') : visita.hora,
+        icono: visita.esSolicitudNueva ? icn('sparkle') : null,
+        posicion: LatLng(zona.lat, zona.lng),
+        seleccionado: seleccionada == visita.id,
+        alTocar: () => alTocar(visita),
+      ),
+];
 
 /// La agenda real del técnico (`GET /agenda`) con las acciones de cada visita
 /// (spec 040, D-04): «Confirmar llegada» (spec 016) y «El cliente no estaba» en
@@ -16,7 +41,8 @@ import 'package:go_router/go_router.dart';
 class AgendaReal extends ConsumerWidget {
   const AgendaReal({super.key, this.avisoDeMapa = true});
 
-  /// Solo bajo el mapa de Inicio: la agenda no trae coordenadas.
+  /// Solo bajo el mapa de Inicio: explica que no hay pines cuando ningún
+  /// elemento trae `zona`.
   final bool avisoDeMapa;
 
   @override
@@ -34,7 +60,10 @@ class AgendaReal extends ConsumerWidget {
             BtnK(t.opinionesReintentar, controller.reintentar, kind: Bk.sec),
           ], gap: 8),
           data: (pagina) => stack([
-            if (avisoDeMapa) sMut(t.agendaSinMapa),
+            if (avisoDeMapa &&
+                pagina.items.isNotEmpty &&
+                pagina.items.every((v) => v.zona == null))
+              sMut(t.agendaSinMapa),
             if (pagina.items.isEmpty) sMut(t.agendaVacia),
             for (final visita in pagina.items)
               CardK(

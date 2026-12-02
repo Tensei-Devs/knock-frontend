@@ -96,6 +96,7 @@ String nombreDeCanal(AppLocalizations t, TipoAviso tipo) => {
   TipoAviso.mensajes: t.avisoCanalMensajes,
   TipoAviso.visitas: t.avisoCanalVisitas,
   TipoAviso.sistema: t.avisoCanalSistema,
+  TipoAviso.seguridad: t.avisoCanalSistema,
 }[tipo]!;
 
 /// Arma la notificación de [carga] con los textos de [textos].
