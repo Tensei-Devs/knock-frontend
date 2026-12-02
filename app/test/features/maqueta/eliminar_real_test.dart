@@ -1,12 +1,9 @@
 // Spec 029 y 045: eliminar la cuenta con la API: pendientes, confirmación,
 // verificación por SMS, errores y cancelación. Solo datos ficticios.
-import 'dart:io';
-
 import 'package:app/core/notificaciones/avisos_provider.dart';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
 import 'package:app/core/notificaciones/temas_notificacion.dart';
 import 'package:app/core/preferencias/almacen_avisos.dart';
-import 'package:app/core/preferencias/directorio_fotos_borrador.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
@@ -15,7 +12,6 @@ import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
 import 'package:app/features/maqueta/nav.dart';
-import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -25,6 +21,7 @@ import 'package:http/http.dart' as http;
 
 import '../../soporte/api_falsa.dart';
 import '../../soporte/fakes_notificaciones.dart';
+import '../../soporte/montar_pantalla_con_api.dart';
 import '../../soporte/pantalla_maqueta.dart';
 import '../../soporte/preparar_maqueta.dart';
 
@@ -58,62 +55,29 @@ Future<ProviderContainer> _montar(
   String idioma = 'es',
   List<Override> extra = const [],
   AlmacenSeguroEnMemoria? almacen,
-}) async {
-  final fotos = Directory.systemTemp.createTempSync('knock_borrador');
-  addTearDown(() => fotos.deleteSync(recursive: true));
-  final c = contenedorConApi(
-    api,
-    almacen: almacen,
-    extra: [
-      ...extra,
-      directorioFotosBorradorProvider.overrideWithValue(() async => fotos),
-      if (verificador != null)
-        verificadorCelularProvider.overrideWithValue(verificador),
-    ],
-  );
-  addTearDown(c.dispose);
-  final router = GoRouter(
-    initialLocation: '/prueba',
-    routes: [
-      GoRoute(
-        path: '/prueba',
-        builder: (_, _) => Scaffold(body: pantalla),
-      ),
-      GoRoute(path: RM.eliminado, builder: (_, _) => const Text('destino-fin')),
-      GoRoute(
-        path: Rutas.previa,
-        builder: (_, _) => const Text('destino-previa'),
-      ),
-      GoRoute(path: '/cuenta', builder: (_, _) => const Text('destino-cuenta')),
-    ],
-  );
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: c,
-      child: MaterialApp.router(
-        locale: Locale(idioma),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-      ),
+}) => montarPantallaConApi(
+  tester,
+  api,
+  pantalla,
+  idioma: idioma,
+  almacen: almacen,
+  extra: [
+    ...extra,
+    if (verificador != null)
+      verificadorCelularProvider.overrideWithValue(verificador),
+  ],
+  rutas: [
+    GoRoute(path: RM.eliminado, builder: (_, _) => const Text('destino-fin')),
+    GoRoute(
+      path: Rutas.previa,
+      builder: (_, _) => const Text('destino-previa'),
     ),
-  );
-  await asentarMaqueta(tester);
-  return c;
-}
+    GoRoute(path: '/cuenta', builder: (_, _) => const Text('destino-cuenta')),
+  ],
+);
 
-Future<void> _tocar(WidgetTester tester, String texto) async {
-  await tester.ensureVisible(find.text(texto));
-  await tester.tap(find.text(texto));
-  await asentarMaqueta(tester);
-}
-
-Future<void> _escribir(WidgetTester tester, int campo, String texto) async {
-  await tester.ensureVisible(find.byType(TextField).at(campo));
-  await tester.enterText(find.byType(TextField).at(campo), texto);
-  await asentarMaqueta(tester);
-}
+const _tocar = tocarElTexto;
+const _escribir = escribirEnCampo;
 
 http.Response _programada() =>
     jsonOk({'eliminarEn': '2026-12-03T18:00:00Z'}, estado: 202);

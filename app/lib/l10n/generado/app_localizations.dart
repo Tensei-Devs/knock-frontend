@@ -3818,6 +3818,72 @@ abstract class AppLocalizations {
   /// **'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.'**
   String get cuentaEliminadaAhora;
 
+  /// No description provided for @tecnicoDejarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de ser técnico'**
+  String get tecnicoDejarTitulo;
+
+  /// No description provided for @tecnicoDejarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar de ser técnico?'**
+  String get tecnicoDejarPregunta;
+
+  /// No description provided for @tecnicoDejarSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Conservas tu cuenta de cliente'**
+  String get tecnicoDejarSub;
+
+  /// No description provided for @tecnicoDejarOculta.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ocultan tu perfil, tus servicios y tus fotos de trabajo.'**
+  String get tecnicoDejarOculta;
+
+  /// No description provided for @tecnicoDejarCotizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Se retiran tus cotizaciones y se cancelan tus visitas confirmadas; avisamos a tus clientes.'**
+  String get tecnicoDejarCotizaciones;
+
+  /// No description provided for @tecnicoDejarConserva.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta de cliente se conserva y no se cierra tu sesión.'**
+  String get tecnicoDejarConserva;
+
+  /// No description provided for @tecnicoDejarEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe ELIMINAR para confirmar'**
+  String get tecnicoDejarEscribe;
+
+  /// No description provided for @tecnicoDejarBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de ser técnico'**
+  String get tecnicoDejarBoton;
+
+  /// No description provided for @tecnicoDejarMejorNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor no'**
+  String get tecnicoDejarMejorNo;
+
+  /// No description provided for @tecnicoDejarNoPermitido.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes dejar de ser técnico ahora: tienes una visita en curso. Termínala e inténtalo de nuevo.'**
+  String get tecnicoDejarNoPermitido;
+
+  /// No description provided for @tecnicoDejarListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejaste de ser técnico. Sigues con tu cuenta de cliente.'**
+  String get tecnicoDejarListo;
+
   /// No description provided for @cuentaEliminacionProgramada.
   ///
   /// In es, this message translates to:

@@ -2214,6 +2214,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account was deleted. We are finishing erasing your data.';
 
   @override
+  String get tecnicoDejarTitulo => 'Stop being a technician';
+
+  @override
+  String get tecnicoDejarPregunta => 'Stop being a technician?';
+
+  @override
+  String get tecnicoDejarSub => 'You keep your customer account';
+
+  @override
+  String get tecnicoDejarOculta =>
+      'Your profile, your services and your work photos are hidden.';
+
+  @override
+  String get tecnicoDejarCotizaciones =>
+      'Your quotes are withdrawn and your confirmed visits are canceled; we notify your customers.';
+
+  @override
+  String get tecnicoDejarConserva =>
+      'Your customer account is kept and you stay signed in.';
+
+  @override
+  String get tecnicoDejarEscribe => 'Type ELIMINAR to confirm';
+
+  @override
+  String get tecnicoDejarBoton => 'Stop being a technician';
+
+  @override
+  String get tecnicoDejarMejorNo => 'Never mind';
+
+  @override
+  String get tecnicoDejarNoPermitido =>
+      'You cannot stop being a technician right now: you have a visit in progress. Finish it and try again.';
+
+  @override
+  String get tecnicoDejarListo =>
+      'You stopped being a technician. You keep your customer account.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Your account is scheduled for deletion';
 

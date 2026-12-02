@@ -2219,6 +2219,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.';
 
   @override
+  String get tecnicoDejarTitulo => 'Dejar de ser técnico';
+
+  @override
+  String get tecnicoDejarPregunta => '¿Dejar de ser técnico?';
+
+  @override
+  String get tecnicoDejarSub => 'Conservas tu cuenta de cliente';
+
+  @override
+  String get tecnicoDejarOculta =>
+      'Se ocultan tu perfil, tus servicios y tus fotos de trabajo.';
+
+  @override
+  String get tecnicoDejarCotizaciones =>
+      'Se retiran tus cotizaciones y se cancelan tus visitas confirmadas; avisamos a tus clientes.';
+
+  @override
+  String get tecnicoDejarConserva =>
+      'Tu cuenta de cliente se conserva y no se cierra tu sesión.';
+
+  @override
+  String get tecnicoDejarEscribe => 'Escribe ELIMINAR para confirmar';
+
+  @override
+  String get tecnicoDejarBoton => 'Dejar de ser técnico';
+
+  @override
+  String get tecnicoDejarMejorNo => 'Mejor no';
+
+  @override
+  String get tecnicoDejarNoPermitido =>
+      'No puedes dejar de ser técnico ahora: tienes una visita en curso. Termínala e inténtalo de nuevo.';
+
+  @override
+  String get tecnicoDejarListo =>
+      'Dejaste de ser técnico. Sigues con tu cuenta de cliente.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Tu cuenta está programada para eliminarse';
 

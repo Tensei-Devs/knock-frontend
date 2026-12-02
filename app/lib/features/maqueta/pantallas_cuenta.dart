@@ -13,6 +13,7 @@ import 'package:app/core/config/bloqueo_en_chat.dart';
 import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/confianza_real.dart';
+import 'package:app/features/maqueta/dejar_de_ser_tecnico_real.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
 import 'package:app/features/maqueta/privacidad_real.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
@@ -231,6 +232,20 @@ class CuentaMaqueta extends ConsumerWidget {
                     : pv.verifLabel(),
                 onTap: () => openVerif(context),
               ),
+              if (real)
+                LiK(
+                  'x',
+                  AppLocalizations.of(context).tecnicoDejarTitulo,
+                  sub: AppLocalizations.of(context).tecnicoDejarSub,
+                  onTap: () => unawaited(
+                    hoja<void>(
+                      context,
+                      (ctx, _) => DejarDeSerTecnicoReal(
+                        alTerminar: () => Navigator.pop(ctx),
+                      ),
+                    ),
+                  ),
+                ),
             ]),
           ],
           BtnK(

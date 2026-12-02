@@ -32,6 +32,16 @@ class MiPerfilRepositoryApi implements MiPerfilRepository {
     if (r.estado == 422) throw _rechazo(r.json);
   }
 
+  /// Backend 046, PRO-D01: 204 sin cuerpo.
+  @override
+  Future<void> dejarDeSerTecnico() => enviarJsonONoEncontrado(
+    transporte,
+    url,
+    'DELETE',
+    _ruta,
+    cuerpo: const {'confirmacion': 'ELIMINAR'},
+  );
+
   /// Un oficio que el servidor ya no ofrece se distingue del resto.
   static Failure _rechazo(Object? json) {
     final code = json is Map<Object?, Object?> ? json['code'] : null;
