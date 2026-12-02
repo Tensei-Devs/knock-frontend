@@ -1,8 +1,12 @@
 import 'package:app/core/config/modo_maqueta.dart';
+import 'package:app/core/plataforma/integridad_dispositivo.dart';
 import 'package:app/core/plataforma/modo_noche_de_la_app.dart';
 import 'package:app/core/preferencias/preferencias_provider.dart';
+import 'package:app/core/red/diagnostico_app_check.dart';
+import 'package:app/core/red/observacion_tls.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/tema/tema.dart';
+import 'package:app/features/cuenta/presentation/bloqueo/guardia_de_bloqueo.dart';
 import 'package:app/features/cuenta/presentation/temas_por_consentimiento.dart';
 import 'package:app/features/maqueta/fachada_maqueta.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -23,6 +27,13 @@ class KnockApp extends ConsumerWidget {
     ref.watch(modoNocheSincronizadoProvider);
     // Los temas de campañas siguen a los consentimientos (spec 012, TEM-02).
     ref.watch(temasSincronizadosProvider);
+    // Spec 049, parte B: con el interruptor encendido calcula las señales al
+    // arrancar; sin él no lee nada.
+    ref.watch(senalesDeDispositivoProvider);
+    // Spec 049, parte A: sin el interruptor no hace nada.
+    ref.watch(observacionTlsProvider);
+    // Spec 050, §5: solo con DIAGNOSTICO_SEGURIDAD anota si hubo token.
+    ref.watch(diagnosticoAppCheckProvider);
     final maqueta = ref.watch(modoMaquetaProvider);
     final router = ref.watch(appRouterProvider);
     if (maqueta) {
@@ -42,7 +53,10 @@ class KnockApp extends ConsumerWidget {
       supportedLocales: idiomasSoportados,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
-      builder: maqueta ? RaizMaqueta.envolver : null,
+      // El bloqueo local (spec 048, parte B) va por encima de todo el contenido.
+      builder: (context, child) => GuardiaDeBloqueo(
+        child: maqueta ? RaizMaqueta.envolver(context, child) : child!,
+      ),
     );
   }
 }

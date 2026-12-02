@@ -1,9 +1,11 @@
 import 'package:app/core/config/app_check.dart';
+import 'package:app/core/config/seguridad_movil.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/red/app_check.dart';
 import 'package:app/core/red/cache_respuestas.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/espera_por_limite.dart';
+import 'package:app/core/red/fijacion_tls.dart';
 import 'package:app/core/sesion/cliente_autenticado.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -24,11 +26,24 @@ final apiConfiguradaProvider = Provider<bool>(
 /// [transporteHttpProvider].
 final clienteDeRedProvider = Provider<http.Client>(
   (ref) => conAppCheck(
-    http.Client(),
+    // Con  (enmienda de la spec 049) la salida a la API
+    // solo confía en el juego de raíces, con vencimiento y respaldo; sin
+    // definir, es la validación normal de siempre.
+    conFijacion(
+      http.Client(),
+      modo: ref.watch(modoDeFijacionProvider),
+      urlBase: ref.watch(urlApiProvider),
+      vence: venceDeFijacion(fijacionTlsVenceDeCompilacion),
+    ),
     activo: ref.watch(appCheckActivoProvider),
     proveedor: ref.watch(proveedorDeAppCheckProvider),
     urlBase: ref.watch(urlApiProvider),
   ),
+);
+
+/// El modo de fijación de esta ejecución. Las pruebas lo sustituyen.
+final modoDeFijacionProvider = Provider<ModoDeFijacion>(
+  (ref) => ModoDeFijacion.desdeTexto(fijacionTlsDeCompilacion),
 );
 
 /// Cliente HTTP de red con espera por 429 (`Retry-After`, spec 009). Las pruebas

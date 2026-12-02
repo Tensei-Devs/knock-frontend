@@ -1,5 +1,6 @@
 import 'package:app/app.dart';
 import 'package:app/core/config/notificaciones_push.dart';
+import 'package:app/core/preferencias/almacen_observacion.dart';
 import 'package:app/core/preferencias/almacen_preferencias.dart';
 import 'package:app/core/config/app_check.dart';
 import 'package:app/core/preferencias/arranque.dart';
@@ -8,6 +9,7 @@ import 'package:app/core/red/app_check_firebase.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/almacen_sesion.dart';
+import 'package:app/core/sesion/bloqueo_local.dart';
 import 'package:app/core/sesion/arranque_sesion.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
@@ -51,6 +53,8 @@ Future<void> arrancar({
       : null;
   final almacenSeguro = AlmacenSeguroFlutterSecureStorage();
   final tokens = await leerTokensGuardados(AlmacenSesion(almacenSeguro));
+  final bloqueoGuardado =
+      esTelefono && await leerBloqueoGuardado(almacenSeguro);
   runApp(
     ProviderScope(
       overrides: [
@@ -60,6 +64,10 @@ Future<void> arrancar({
         sesionInicialProvider.overrideWithValue(tokens != null),
         tokensInicialesProvider.overrideWithValue(tokens),
         almacenSeguroProvider.overrideWithValue(almacenSeguro),
+        almacenObservacionProvider.overrideWithValue(
+          AlmacenObservacionShared(),
+        ),
+        bloqueoInicialProvider.overrideWithValue(bloqueoGuardado),
         ...overridesDeNotificaciones(
           pushActivo: notificacionesPushDeCompilacion,
           firebaseListo: firebaseListo,

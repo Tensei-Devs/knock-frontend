@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/preferencias/almacen_observacion.dart';
 import 'package:app/core/preferencias/almacen_preferencias.dart';
 import 'package:app/core/preferencias/almacen_zona.dart';
 import 'package:app/core/preferencias/directorio_fotos_borrador.dart';
@@ -12,6 +13,7 @@ import 'package:app/core/sesion/datos_de_visita.dart';
 import 'package:app/core/sesion/identificador_dispositivo.dart';
 import 'package:app/core/red/cache_respuestas.dart';
 import 'package:app/core/sesion/almacen_sesion.dart';
+import 'package:app/core/sesion/bloqueo_local.dart';
 import 'package:app/core/sesion/renovador_sesion_api.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -102,6 +104,14 @@ class SesionNotifier extends Notifier<TokensSesion?> {
     // Spec 012, enmienda 2026-11-27: el id del dispositivo en el servidor se
     // borra con la sesión, termine como termine.
     await borrarIdDispositivoEnServidor(ref.read(almacenSeguroProvider));
+    // Spec 048, CA-11: el bloqueo local se apaga con la sesión.
+    await ref.read(bloqueoLocalProvider.notifier).apagar();
+    // Spec 049, §5: lo observado se borra con la sesión.
+    try {
+      await ref.read(almacenObservacionProvider).borrar();
+    } on Object {
+      // Sin registro (spec 009, R-11).
+    }
     // Ya con todo borrado: lo que muestra datos locales de la cuenta se vuelve
     // a leer (spec 022, CA-13).
     ref.read(cierresDeSesionProvider.notifier).registrar();

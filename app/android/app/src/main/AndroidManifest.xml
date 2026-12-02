@@ -8,6 +8,10 @@
     <!-- Avisos push (spec 012, R-06; spec 028, CA-E02). Se pide con una
          explicación previa y solo con NOTIFICACIONES_PUSH encendido. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Bloqueo local con el desbloqueo del teléfono (spec 048, parte B). Es un
+         permiso normal: se concede al instalar, sin diálogo. La biometría la
+         maneja el sistema; la app solo recibe sí o no. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Knock"
         android:name="${applicationName}"

@@ -36,6 +36,8 @@ void main() {
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.INTERNET',
       'android.permission.POST_NOTIFICATIONS',
+      // Spec 048 (parte B), CA-E01: único permiso que agrega esa spec.
+      'android.permission.USE_BIOMETRIC',
     });
   });
 
