@@ -130,6 +130,39 @@ Los flujos de la app tienen pruebas unitarias o de widget en `app/test`; **ning�
 | ¿Corrida en teléfono físico con evidencia? | Sí, el 27-nov en un Huawei LMU-L29 con Android 12: 7 pasan, 1 omitida y 0 fallas, sobre una versión anterior. Sin repetir con la final. `[PENDIENTE main: integration_test en teléfono]` | Registro guardado en la documentación del equipo | Parcial |
 | ¿Suite contra el backend real? | Una corrida parcial el 30-nov (8 pasos correctos, 4 fallos y 6 omitidos de 18). El recorrido ampliado a 28 pasos no se ha ejecutado. `[PENDIENTE main: recorrido en teléfono]` | `app/integration_test/recorrido_real_test.dart` | Parcial |
 
+## Decisiones, alcance, riesgos y pendientes
+
+### Decisiones de arquitectura
+
+- Inteligencia artificial con servicios de la nube: la sugerencia de oficio usa Azure AI Vision y el asistente usa Azure OpenAI. El requisito escrito (punto 19) permite usar las funciones de la nube elegida y pide crear las propias solo si la nube no las ofrece; por eso no entrenamos un modelo propio.
+- Redis dentro del entorno de contenedores, sin TLS interno: no tiene ingreso externo, exige contraseña guardada en Key Vault y no persiste datos. El tráfico entre los servicios y Redis viaja sin cifrar dentro del entorno.
+- Base de datos con acceso de red público filtrado: el plan gratuito no incluye red privada. Toda conexión exige credenciales y TLS, cada servicio tiene su propia cadena en Key Vault con permisos por secreto y el cortafuegos del clúster solo admite los servicios de Azure y las direcciones de administración.
+- Firma de tokens con llave compartida (HS256): la llave vive en Key Vault y el panel usa una llave distinta de la de la aplicación. No usamos llaves asimétricas.
+
+### Alcance de la evaluación
+
+- Requisito escrito que no cumplimos: publicar las imágenes en la CDN de la nube (punto 15). La suscripción de estudiante y el costo cero no incluyen CDN; las imágenes se sirven desde el almacenamiento de Azure con caché larga.
+- Controles de nuestra matriz que no encontramos en los requisitos escritos ni en las preguntas de evaluación: cortafuegos de aplicaciones web y prueba de penetración independiente. Siguen como no cumplidos en la matriz. Sí hacemos análisis estático, de dependencias, de secretos y de contenedores, un escaneo dinámico básico, límites de peticiones y validación de entradas, que no equivalen a una prueba de penetración.
+- Textos legales: son parte del alcance académico, están publicados y no tienen revisión de un profesional del derecho.
+
+### Riesgos residuales
+
+- Un componente comprometido dentro del entorno de contenedores podría observar el tráfico a Redis.
+- La base depende de las credenciales y de las reglas del cortafuegos: una credencial filtrada podría usarse desde una dirección permitida.
+- Quien obtenga la llave compartida podría firmar tokens; la mitigación es su custodia y rotación.
+- Si Redis se reinicia, una sesión cerrada puede seguir válida hasta 15 minutos.
+- Sin cortafuegos de aplicaciones ni prueba de penetración puede haber fallos que los análisis automáticos no detecten.
+
+### Pendientes de validación y cierre (temporales)
+
+- Publicación final en la rama principal, despliegue y comprobación de los cuatro servicios.
+- Cambio de infraestructura para eliminar cuentas en Firebase.
+- Recorrido completo en teléfono físico.
+- Activar y validar App Check y los demás controles del teléfono.
+- Reglas de protección obligatoria de las ramas.
+- Dos instancias por servicio, el paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
+- Cifras finales de SonarCloud.
+
 ## Avance del proyecto
 
 | Dato | Cifra | Cómo se comprobó |
