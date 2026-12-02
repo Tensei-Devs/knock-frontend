@@ -475,7 +475,7 @@ class Landing(unittest.TestCase):
                         origen,
                         ("index.html", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "favicon.svg",
                          "apple-touch-icon.png", "icon-192.png", "icon-512.png", "css", "js", "fonts", "img",
-                         "privacidad", "eliminar-cuenta", "terminos", "nginx.conf"),
+                         "privacidad", "eliminar-cuenta", "terminos", "nginx.conf", "google396257bea473c2b6.html"),
                         "Solo se copian los archivos públicos",
                     )
 
