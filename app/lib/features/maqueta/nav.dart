@@ -68,33 +68,31 @@ Future<void> _abrirEnNavegador(BuildContext c, Uri direccion) async {
   if (!abierto) mensajero.showSnackBar(SnackBar(content: Text(mensaje)));
 }
 
-/// Abre el aviso de privacidad vigente. Con API configurada es la página
-/// `/privacidad/` de la landing (el mismo mecanismo de la entrada anterior);
-/// sin ella, el texto de ejemplo de la maqueta (KNOCK-288).
-Future<void> abrirAvisoDePrivacidad(BuildContext c) async {
+/// Con API configurada abre [publicada] (la landing) en el navegador; sin
+/// ella, la pantalla [deEjemplo] de la maqueta (KNOCK-288).
+Future<void> _abrirTextoLegal(
+  BuildContext c,
+  Uri publicada,
+  String deEjemplo,
+) async {
   if (!ProviderScope.containerOf(
     c,
     listen: false,
   ).read(apiConfiguradaProvider)) {
-    unawaited(c.push(RM.aviso));
+    unawaited(c.push(deEjemplo));
     return;
   }
-  await _abrirEnNavegador(c, urlDelAvisoDePrivacidad);
+  await _abrirEnNavegador(c, publicada);
 }
 
-/// Abre los términos y condiciones. Con API configurada es la página
-/// `/terminos/` de la landing (spec 028, TER-A2); la pantalla con texto de la
-/// maqueta solo queda sin API.
-Future<void> abrirTerminos(BuildContext c) async {
-  if (!ProviderScope.containerOf(
-    c,
-    listen: false,
-  ).read(apiConfiguradaProvider)) {
-    unawaited(c.push(RM.terminos));
-    return;
-  }
-  await _abrirEnNavegador(c, urlDeLosTerminos);
-}
+/// Abre el aviso de privacidad vigente: la página `/privacidad/` de la landing.
+Future<void> abrirAvisoDePrivacidad(BuildContext c) =>
+    _abrirTextoLegal(c, urlDelAvisoDePrivacidad, RM.aviso);
+
+/// Abre los términos y condiciones: la página `/terminos/` de la landing
+/// (spec 028, TER-A2).
+Future<void> abrirTerminos(BuildContext c) =>
+    _abrirTextoLegal(c, urlDeLosTerminos, RM.terminos);
 
 /// Si no hay sesión, lleva a entrar y regresa a [destino]; devuelve `true`
 /// si ya había sesión y se puede continuar.
