@@ -11,11 +11,12 @@ import 'preparar_maqueta.dart';
 Future<void> montarCuerpoReal(
   WidgetTester tester,
   Override repositorio,
-  Widget hijo,
-) async {
+  Widget hijo, {
+  List<Override> otros = const [],
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [conSesion(), repositorio],
+      overrides: [conSesion(), repositorio, ...otros],
       child: MaterialApp(
         locale: const Locale('es'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,

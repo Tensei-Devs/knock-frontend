@@ -4,13 +4,12 @@ import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/reportar_respuesta_real.dart';
 import 'package:app/features/reportes/data/reportes_repository_api.dart';
 import 'package:app/features/reportes/reportes.dart';
-import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/accesibilidad.dart';
 import '../../soporte/api_falsa.dart';
+import '../../soporte/montar_con_escala.dart';
 import '../../soporte/preparar_maqueta.dart';
 
 Future<void> _montar(
@@ -24,38 +23,17 @@ Future<void> _montar(
   tester.view.physicalSize = const Size(320, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        reportesRepositoryProvider.overrideWithValue(
-          ReportesRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
-        ),
-      ],
-      child: MaterialApp(
-        locale: idioma,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(escala)),
-          child: child!,
-        ),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: BotonReportarRespuesta(texto: texto, funcion: funcion),
-          ),
-        ),
+  await montarConEscala(
+    tester,
+    overrides: [
+      reportesRepositoryProvider.overrideWithValue(
+        ReportesRepositoryApi(transporte: api.cliente, url: urlApiPrueba),
       ),
-    ),
+    ],
+    idioma: idioma,
+    escala: escala,
+    hijo: BotonReportarRespuesta(texto: texto, funcion: funcion),
   );
-  await asentarMaqueta(tester);
-}
-
-Future<void> _tocar(WidgetTester tester, String texto) async {
-  await tester.ensureVisible(find.text(texto));
-  await asentarMaqueta(tester);
-  await tester.tap(find.text(texto));
-  await asentarMaqueta(tester);
 }
 
 final _creado = jsonOk({
@@ -76,11 +54,11 @@ void main() {
     final api = ApiFalsa((_) => _creado);
     await _montar(tester, api);
 
-    await _tocar(tester, 'Reportar respuesta');
-    await _tocar(tester, 'Es ofensiva');
+    await tocarVisible(tester, 'Reportar respuesta');
+    await tocarVisible(tester, 'Es ofensiva');
     await tester.enterText(find.byType(TextField), '  Me pareció grosera  ');
     await asentarMaqueta(tester);
-    await _tocar(tester, 'Enviar reporte');
+    await tocarVisible(tester, 'Enviar reporte');
 
     final peticion = api.peticiones.single;
     expect(peticion.llamadaCompleta, 'POST /api/v1/reportes');
@@ -103,10 +81,10 @@ void main() {
   ) async {
     final api = ApiFalsa((_) => _creado);
     await _montar(tester, api, funcion: FuncionDelAsistente.sugerenciaDeOficio);
-    await _tocar(tester, 'Reportar respuesta');
+    await tocarVisible(tester, 'Reportar respuesta');
     expect(find.text('Enviar reporte'), findsOneWidget);
-    await _tocar(tester, 'Otra cosa');
-    await _tocar(tester, 'Enviar reporte');
+    await tocarVisible(tester, 'Otra cosa');
+    await tocarVisible(tester, 'Enviar reporte');
     final cuerpo = api.peticiones.single.json;
     expect((cuerpo['referencia']! as Map)['funcion'], 'sugerencia_oficio');
     expect(cuerpo['motivo'], 'otro');
@@ -118,12 +96,12 @@ void main() {
     (tester) async {
       final api = ApiFalsa((_) => _creado);
       await _montar(tester, api, texto: 'a' * 4500);
-      await _tocar(tester, 'Reportar respuesta');
+      await tocarVisible(tester, 'Reportar respuesta');
       await tester.tap(find.text('Enviar reporte'), warnIfMissed: false);
       await asentarMaqueta(tester);
       expect(api.peticiones, isEmpty);
-      await _tocar(tester, 'Es peligrosa');
-      await _tocar(tester, 'Enviar reporte');
+      await tocarVisible(tester, 'Es peligrosa');
+      await tocarVisible(tester, 'Enviar reporte');
       final referencia = api.peticiones.single.json['referencia']! as Map;
       expect((referencia['texto']! as String).length, 4000);
     },
@@ -138,16 +116,16 @@ void main() {
           : jsonOk({'code': 'report_content_rejected'}, estado: estado),
     );
     await _montar(tester, api);
-    await _tocar(tester, 'Reportar respuesta');
-    await _tocar(tester, 'Es incorrecta');
+    await tocarVisible(tester, 'Reportar respuesta');
+    await tocarVisible(tester, 'Es incorrecta');
     await tester.enterText(find.byType(TextField), 'Texto propio');
     await asentarMaqueta(tester);
-    await _tocar(tester, 'Enviar reporte');
+    await tocarVisible(tester, 'Enviar reporte');
     expect(find.text('Texto propio'), findsOneWidget);
     expect(find.text('Enviar reporte'), findsOneWidget);
 
     estado = 201;
-    await _tocar(tester, 'Enviar reporte');
+    await tocarVisible(tester, 'Enviar reporte');
     expect(api.peticiones, hasLength(2));
     expect(find.text('Enviar reporte'), findsNothing);
   });
@@ -166,7 +144,7 @@ void main() {
         escala: 2,
       );
       await expectAccesible(tester);
-      await _tocar(tester, boton);
+      await tocarVisible(tester, boton);
       await expectAccesible(tester);
       expect(tester.takeException(), isNull);
       expect(find.text(titulo), findsOneWidget);

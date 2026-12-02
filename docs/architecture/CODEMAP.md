@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T02:32:39Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T03:45:56Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -1169,7 +1169,7 @@
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/cola.ts` — type `Query`
   - `readQueue()`:16
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
-  - `report()`:10, `list()`:20, `decide()`:29
+  - `report()`:10, `list()`:30, `decide()`:39
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
   - `summary()`:11, `ticketOf()`:17, `readBlobError()`:23, `readAsDataUrl()`:39, `list()`:53, `open()`:66, `photo()`:80, `decide()`:96
 

@@ -362,7 +362,25 @@ void main() {
           'siguienteCursor': null,
         });
       });
-      await _montar(tester, api, const AvisosReales());
+      // El rechazo usa su propio repositorio: también va a la API falsa.
+      await montarCuerpoReal(
+        tester,
+        bandejaAvisosRepositoryProvider.overrideWithValue(
+          BandejaAvisosRepositoryApi(
+            transporte: api.cliente,
+            url: urlApiPrueba,
+          ),
+        ),
+        const AvisosReales(),
+        otros: [
+          recuperacionesRepositoryProvider.overrideWithValue(
+            RecuperacionesRepositoryApi(
+              transporte: api.cliente,
+              url: urlApiPrueba,
+            ),
+          ),
+        ],
+      );
       return api;
     }
 
@@ -375,10 +393,13 @@ void main() {
       final api = await montarAviso(tester, (_) => http.Response('', 204));
       await tester.tap(find.text('No fui yo'));
       await asentarMaqueta(tester);
-      final peticion = api.peticiones.last;
+      // Tras el rechazo la bandeja se vuelve a pedir: se busca el POST entre
+      // todas las peticiones, sin depender de cuál fue la última.
       expect(
-        peticion.llamadaCompleta,
-        'POST /api/v1/me/recuperaciones/aaaaaaaaaaaaaaaaaaaaaaaa/rechazo',
+        api.peticiones.map((p) => p.llamadaCompleta),
+        contains(
+          'POST /api/v1/me/recuperaciones/aaaaaaaaaaaaaaaaaaaaaaaa/rechazo',
+        ),
       );
       expect(avisos, ['Rechazamos la solicitud']);
     });
