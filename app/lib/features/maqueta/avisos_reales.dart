@@ -4,6 +4,7 @@ import 'package:app/core/config/notificaciones_push.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/notificaciones/permiso_notificaciones.dart';
+import 'package:app/core/router/rutas.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
@@ -66,14 +67,33 @@ void _avisarFalla(BuildContext context, Failure? falla) {
 };
 
 /// A dónde lleva tocar un aviso de la bandeja; `null` si no lleva a ningún
-/// lado (spec 034, AVI-A1 y CA-E02): solo `opinion_nueva` tiene destino, la
-/// reputación del técnico. Un tipo que la app no conoce no tiene.
-String? destinoDeAvisoEnBandeja(String tipo) =>
-    tipo == 'opinion_nueva' ? RT.reputacion : null;
+/// lado (spec 034, AVI-A1, AVI-A3 y CA-E02): `opinion_nueva` abre la
+/// reputación del técnico y `visita_recordatorio`, la visita ([visitaId] es la
+/// de `destino.id`; el técnico, que no tiene pantalla de la visita, abre
+/// Trabajo). `cuenta_no_disponible`, `tecnico_no_disponible` y los tipos que
+/// la app no conoce no tienen destino ni acciones.
+String? destinoDeAvisoEnBandeja(
+  String tipo, {
+  String? visitaId,
+  String? comoRol,
+}) => switch (tipo) {
+  'opinion_nueva' => RT.reputacion,
+  tipoVisitaRecordatorio when visitaId != null =>
+    comoRol == 'tecnico' ? Rutas.trabajo : Rutas.visita(visitaId),
+  _ => null,
+};
 
 /// Icono de los tipos que lo tienen; el resto se muestra sin él.
-String? iconoDeAvisoEnBandeja(String tipo) =>
-    tipo == 'opinion_nueva' ? 'star' : null;
+String? iconoDeAvisoEnBandeja(String tipo) => switch (tipo) {
+  'opinion_nueva' => 'star',
+  tipoVisitaRecordatorio => 'clock',
+  'cuenta_no_disponible' => 'lock',
+  'tecnico_no_disponible' => 'user',
+  _ => null,
+};
+
+String? _destino(AvisoEnBandeja a) =>
+    destinoDeAvisoEnBandeja(a.tipo, visitaId: a.visitaId, comoRol: a.comoRol);
 
 /// Carga, error con Reintentar y datos (CA-13 y CA-17).
 Widget _estados<D>(
@@ -124,14 +144,14 @@ class AvisosReales extends ConsumerWidget {
             for (final a in pagina.items)
               _Fila(
                 a,
-                alTocar: a.leido && destinoDeAvisoEnBandeja(a.tipo) == null
+                alTocar: a.leido && _destino(a) == null
                     ? null
                     : () async {
                         if (!a.leido) {
                           final falla = await control.marcarLeido(a.id);
                           if (context.mounted) _avisarFalla(context, falla);
                         }
-                        final destino = destinoDeAvisoEnBandeja(a.tipo);
+                        final destino = _destino(a);
                         if (destino != null && context.mounted) {
                           unawaited(context.push(destino));
                         }
