@@ -154,7 +154,7 @@ class AvisoDelSitioWeb(unittest.TestCase):
         self.assertIn(raiz.get("data-estado"), ESTADOS)
         self.assertRegex(pagina.texto_visible(), r"Versión 1\.0\b")
         app = analizar(leer("privacidad/index.html")).de("html")[0]
-        self.assertEqual((app.get("data-estado"), app.get("data-version")), ("vigente", "1.1"))
+        self.assertEqual((app.get("data-estado"), app.get("data-version")), ("vigente", "1.2"))
 
     def test_GA_06_describe_la_analitica(self):
         texto = analizar(leer("privacidad/sitio/index.html")).texto_visible()

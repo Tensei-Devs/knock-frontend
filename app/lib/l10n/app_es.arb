@@ -3451,5 +3451,19 @@
   "validacionMonto": "Escribe un monto mayor a cero, solo números.",
   "validacionHora": "Escribe la hora como 09:30 (de 00:00 a 23:59).",
   "validacionCaracteres": "Quita los caracteres especiales que no se pueden usar.",
-  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar."
+  "validacionCompletaParaEnviar": "Completa los datos marcados para poder enviar.",
+  "reporteRespuestaBoton": "Reportar respuesta",
+  "reporteRespuestaTitulo": "Reportar esta respuesta",
+  "reporteRespuestaQue": "¿Qué pasó con la respuesta?",
+  "reporteRespuestaOfensiva": "Es ofensiva",
+  "reporteRespuestaPeligrosa": "Es peligrosa",
+  "reporteRespuestaIncorrecta": "Es incorrecta",
+  "reporteRespuestaOtro": "Otra cosa",
+  "reporteRespuestaComentario": "Comentario (opcional, hasta 500 caracteres)",
+  "reporteRespuestaEnviar": "Enviar reporte",
+  "reporteRespuestaGracias": "Gracias, lo revisaremos",
+  "avisoNoFuiYo": "No fui yo",
+  "avisoRecuperacionRechazada": "Rechazamos la solicitud",
+  "avisoRecuperacionSolicitadaTitulo": "Piden recuperar tu cuenta",
+  "avisoRecuperacionSolicitadaCuerpo": "Si no fuiste tú, recházalo desde tus avisos."
 }

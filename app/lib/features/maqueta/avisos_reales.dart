@@ -149,14 +149,30 @@ class AvisosReales extends ConsumerWidget {
   }
 }
 
-class _Fila extends StatelessWidget {
+class _Fila extends ConsumerWidget {
   const _Fila(this.aviso, {required this.alTocar});
 
   final AvisoEnBandeja aviso;
   final VoidCallback? alTocar;
 
+  /// «No fui yo» (spec 029, SEL-A3): un 404 o un 409 muestran el mensaje del
+  /// catálogo y no cambian nada.
+  Future<void> _rechazar(
+    BuildContext context,
+    WidgetRef ref,
+    String caso,
+  ) async {
+    final t = AppLocalizations.of(context);
+    try {
+      await ref.read(recuperacionesRepositoryProvider).rechazar(caso);
+      maq.toast(t.avisoRecuperacionRechazada);
+    } on Failure catch (falla) {
+      maq.toast(mensajeDeError(t, falla));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context, WidgetRef ref) => InkWell(
     onTap: alTocar,
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -173,6 +189,13 @@ class _Fila extends StatelessWidget {
               children: [
                 T(aviso.titulo, w: FontWeight.w800),
                 sMut(aviso.texto, size: 13.5),
+                if (aviso.recursoId case final caso?)
+                  BtnK(
+                    AppLocalizations.of(context).avisoNoFuiYo,
+                    () => unawaited(_rechazar(context, ref, caso)),
+                    kind: Bk.sec,
+                    sm: true,
+                  ),
               ],
             ),
           ),

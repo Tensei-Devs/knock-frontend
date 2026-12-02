@@ -15,6 +15,9 @@ class VerificationDetail {
     required this.estado,
     required this.enviadaEn,
     this.fotos = const [],
+    this.actividadReciente,
+    this.verificacion,
+    this.ejecutaDespuesDe,
   });
 
   String id;
@@ -29,6 +32,12 @@ class VerificationDetail {
 
   List<VerificationPhotoLink> fotos;
 
+  bool? actividadReciente;
+
+  RecoveryVerificationInfo? verificacion;
+
+  DateTime? ejecutaDespuesDe;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is VerificationDetail &&
     other.id == id &&
@@ -36,7 +45,10 @@ class VerificationDetail {
     other.nivel == nivel &&
     other.estado == estado &&
     other.enviadaEn == enviadaEn &&
-    _deepEquality.equals(other.fotos, fotos);
+    _deepEquality.equals(other.fotos, fotos) &&
+    other.actividadReciente == actividadReciente &&
+    other.verificacion == verificacion &&
+    other.ejecutaDespuesDe == ejecutaDespuesDe;
 
   @override
   int get hashCode =>
@@ -45,10 +57,13 @@ class VerificationDetail {
     (nivel.hashCode) +
     (estado.hashCode) +
     (enviadaEn.hashCode) +
-    (fotos.hashCode);
+    (fotos.hashCode) +
+    (actividadReciente == null ? 0 : actividadReciente!.hashCode) +
+    (verificacion == null ? 0 : verificacion!.hashCode) +
+    (ejecutaDespuesDe == null ? 0 : ejecutaDespuesDe!.hashCode);
 
   @override
-  String toString() => 'VerificationDetail[id=$id, tipo=$tipo, nivel=$nivel, estado=$estado, enviadaEn=$enviadaEn, fotos=$fotos]';
+  String toString() => 'VerificationDetail[id=$id, tipo=$tipo, nivel=$nivel, estado=$estado, enviadaEn=$enviadaEn, fotos=$fotos, actividadReciente=$actividadReciente, verificacion=$verificacion, ejecutaDespuesDe=$ejecutaDespuesDe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -58,6 +73,21 @@ class VerificationDetail {
       json[r'estado'] = this.estado;
       json[r'enviadaEn'] = this.enviadaEn.toUtc().toIso8601String();
       json[r'fotos'] = this.fotos;
+    if (this.actividadReciente != null) {
+      json[r'actividadReciente'] = this.actividadReciente;
+    } else {
+      json[r'actividadReciente'] = null;
+    }
+    if (this.verificacion != null) {
+      json[r'verificacion'] = this.verificacion;
+    } else {
+      json[r'verificacion'] = null;
+    }
+    if (this.ejecutaDespuesDe != null) {
+      json[r'ejecutaDespuesDe'] = this.ejecutaDespuesDe!.toUtc().toIso8601String();
+    } else {
+      json[r'ejecutaDespuesDe'] = null;
+    }
     return json;
   }
 
@@ -93,6 +123,9 @@ class VerificationDetail {
         estado: mapValueOfType<String>(json, r'estado')!,
         enviadaEn: mapDateTime(json, r'enviadaEn', r'')!,
         fotos: VerificationPhotoLink.listFromJson(json[r'fotos']),
+        actividadReciente: mapValueOfType<bool>(json, r'actividadReciente'),
+        verificacion: RecoveryVerificationInfo.fromJson(json[r'verificacion']),
+        ejecutaDespuesDe: mapDateTime(json, r'ejecutaDespuesDe', r''),
       );
     }
     return null;

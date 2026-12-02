@@ -190,6 +190,10 @@ class ApiClient {
           return AdjustmentDecisionResponse.fromJson(value);
         case 'AdjustmentResponse':
           return AdjustmentResponse.fromJson(value);
+        case 'AdminReviewDetail':
+          return AdminReviewDetail.fromJson(value);
+        case 'AdminReviewPhoto':
+          return AdminReviewPhoto.fromJson(value);
         case 'AdminTradeListResponse':
           return AdminTradeListResponse.fromJson(value);
         case 'AdminTradeResponse':
@@ -198,10 +202,16 @@ class ApiClient {
           return AgendaItem.fromJson(value);
         case 'AgendaResponse':
           return AgendaResponse.fromJson(value);
+        case 'AgendaZone':
+          return AgendaZone.fromJson(value);
         case 'AnswerReviewBody':
           return AnswerReviewBody.fromJson(value);
         case 'AppealBody':
           return AppealBody.fromJson(value);
+        case 'AppealQueueItem':
+          return AppealQueueItem.fromJson(value);
+        case 'AppealQueuePage':
+          return AppealQueuePage.fromJson(value);
         case 'AppealResolutionBody':
           return AppealResolutionBody.fromJson(value);
         case 'AppealResolutionResult':
@@ -472,6 +482,8 @@ class ApiClient {
           return QuoteTechnician.fromJson(value);
         case 'RangoPrecioResponse':
           return RangoPrecioResponse.fromJson(value);
+        case 'RecoveryVerificationInfo':
+          return RecoveryVerificationInfo.fromJson(value);
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value);
         case 'RefreshResponse':
@@ -480,12 +492,18 @@ class ApiClient {
           return RegisterTechnicianBody.fromJson(value);
         case 'RegistroDispositivo':
           return RegistroDispositivo.fromJson(value);
+        case 'ReportAppealView':
+          return ReportAppealView.fromJson(value);
         case 'ReportCreated':
           return ReportCreated.fromJson(value);
         case 'ReportDecisionBody':
           return ReportDecisionBody.fromJson(value);
         case 'ReportDecisionResult':
           return ReportDecisionResult.fromJson(value);
+        case 'ReportDetail':
+          return ReportDetail.fromJson(value);
+        case 'ReportEvidenceLink':
+          return ReportEvidenceLink.fromJson(value);
         case 'ReportPage':
           return ReportPage.fromJson(value);
         case 'ReportQueueItem':
@@ -494,6 +512,8 @@ class ApiClient {
           return ReportQueuePage.fromJson(value);
         case 'ReportReferenceBody':
           return ReportReferenceBody.fromJson(value);
+        case 'ReportReferenceView':
+          return ReportReferenceView.fromJson(value);
         case 'ReportSummary':
           return ReportSummary.fromJson(value);
         case 'ReputationResponse':

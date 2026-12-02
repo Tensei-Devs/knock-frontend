@@ -7,10 +7,13 @@ enum TipoAviso {
   cotizaciones,
   mensajes,
   visitas,
-  sistema;
+  sistema,
+
+  /// Avisos de seguridad (recuperación de acceso): no se apagan.
+  seguridad;
 
   /// Si la persona puede apagarlo en Configuración.
-  bool get seElige => this != sistema;
+  bool get seElige => this != sistema && this != seguridad;
 }
 
 /// Dónde se conserva qué avisos recibe la persona (spec 012, R-05).

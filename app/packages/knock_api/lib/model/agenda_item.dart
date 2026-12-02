@@ -16,6 +16,7 @@ class AgendaItem {
     required this.dia,
     required this.hora,
     required this.precio,
+    required this.zona,
   });
 
   String id;
@@ -32,6 +33,8 @@ class AgendaItem {
 
   int? precio;
 
+  AgendaZone? zona;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AgendaItem &&
     other.id == id &&
@@ -40,7 +43,8 @@ class AgendaItem {
     other.fechaHora == fechaHora &&
     other.dia == dia &&
     other.hora == hora &&
-    other.precio == precio;
+    other.precio == precio &&
+    other.zona == zona;
 
   @override
   int get hashCode =>
@@ -50,10 +54,11 @@ class AgendaItem {
     (fechaHora.hashCode) +
     (dia.hashCode) +
     (hora.hashCode) +
-    (precio == null ? 0 : precio!.hashCode);
+    (precio == null ? 0 : precio!.hashCode) +
+    (zona == null ? 0 : zona!.hashCode);
 
   @override
-  String toString() => 'AgendaItem[id=$id, estado=$estado, modalidad=$modalidad, fechaHora=$fechaHora, dia=$dia, hora=$hora, precio=$precio]';
+  String toString() => 'AgendaItem[id=$id, estado=$estado, modalidad=$modalidad, fechaHora=$fechaHora, dia=$dia, hora=$hora, precio=$precio, zona=$zona]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -67,6 +72,11 @@ class AgendaItem {
       json[r'precio'] = this.precio;
     } else {
       json[r'precio'] = null;
+    }
+    if (this.zona != null) {
+      json[r'zona'] = this.zona;
+    } else {
+      json[r'zona'] = null;
     }
     return json;
   }
@@ -94,6 +104,7 @@ class AgendaItem {
         assert(json.containsKey(r'hora'), 'Required key "AgendaItem[hora]" is missing from JSON.');
         assert(json[r'hora'] != null, 'Required key "AgendaItem[hora]" has a null value in JSON.');
         assert(json.containsKey(r'precio'), 'Required key "AgendaItem[precio]" is missing from JSON.');
+        assert(json.containsKey(r'zona'), 'Required key "AgendaItem[zona]" is missing from JSON.');
         return true;
       }());
 
@@ -105,6 +116,7 @@ class AgendaItem {
         dia: mapValueOfType<String>(json, r'dia')!,
         hora: mapValueOfType<String>(json, r'hora')!,
         precio: mapValueOfType<int>(json, r'precio'),
+        zona: AgendaZone.fromJson(json[r'zona']),
       );
     }
     return null;
@@ -158,6 +170,7 @@ class AgendaItem {
     'dia',
     'hora',
     'precio',
+    'zona',
   };
 }
 
