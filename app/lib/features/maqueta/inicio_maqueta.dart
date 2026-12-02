@@ -24,6 +24,7 @@ import 'package:app/features/maqueta/cobertura.dart';
 import 'package:app/features/maqueta/mapa_google.dart';
 import 'package:app/features/maqueta/mapa_tecnicos_real.dart';
 import 'package:app/features/tecnico/tecnico.dart';
+import 'package:app/features/visita/visita.dart' show agendaControllerProvider;
 import 'package:app/features/maqueta/lista_tecnicos_reales.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:app/features/previa/presentation/panel_expertos.dart'
@@ -67,7 +68,19 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
 
   List<MarcadorAgenda> _agenda() {
     if (!_work) return const [];
-    if (ref.read(solicitudesRealesActivasProvider)) return const [];
+    if (ref.read(solicitudesRealesActivasProvider)) {
+      // Con servidor: los pines salen de `zona` de la agenda (spec 040).
+      final pagina = ref.read(agendaControllerProvider).value;
+      if (pagina == null) return const [];
+      return marcadoresDeAgendaReal(
+        pagina.items,
+        seleccionada: _selV,
+        alTocar: (visita) {
+          setState(() => _selV = visita.id);
+          _snap(TamanosPanel.mitad);
+        },
+      );
+    }
     final out = <MarcadorAgenda>[];
     for (final v in maq.pv.visits.where((x) => !x.done)) {
       final p = _cpos[v.cid] ?? (580.0, 700.0);
@@ -104,6 +117,12 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     }
     return out;
   }
+
+  /// La cámara encuadra todos los pines de «Mi agenda» (spec 040, CA-E01).
+  Future<void> _encuadrarAgenda() => _mapa.ajustar([
+    for (final a in _agenda())
+      a.posicion ?? posicionDeMundo(_centroMapa, a.x, a.y),
+  ]);
 
   bool _fuera = false;
   String? _ultimaEvaluada;
@@ -284,6 +303,16 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
         if (mounted) unawaited(_alUbicar(p));
       });
     }
+    if (_work && datosReales) {
+      ref
+        ..watch(agendaControllerProvider)
+        ..listen(agendaControllerProvider, (anterior, siguiente) {
+          // La primera vez que llegan los pines la cámara los encuadra.
+          if (anterior?.value == null && siguiente.value != null) {
+            unawaited(_encuadrarAgenda());
+          }
+        });
+    }
     final vista = _vista;
     final consulta = datosReales && vista != null
         ? consultaDeVista(vista.$1, vista.$2, _cat)
@@ -379,13 +408,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                           _work = !_work;
                           _selV = null;
                         });
-                        if (_work) {
-                          final pts = [
-                            for (final a in _agenda())
-                              posicionDeMundo(_centroMapa, a.x, a.y),
-                          ];
-                          unawaited(_mapa.ajustar(pts));
-                        }
+                        if (_work) unawaited(_encuadrarAgenda());
                       },
                     ),
                   ChipK(
