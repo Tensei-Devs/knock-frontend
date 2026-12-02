@@ -2186,6 +2186,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaEliminarMejorNo => 'Mejor no';
 
   @override
+  String get cuentaEliminarOpcionProgramada => 'Eliminar en 7 días';
+
+  @override
+  String get cuentaEliminarOpcionProgramadaSub =>
+      'Puedes cancelarlo antes de que se cumpla el plazo.';
+
+  @override
+  String get cuentaEliminarOpcionAhora => 'Eliminar ahora';
+
+  @override
+  String get cuentaEliminarOpcionAhoraSub =>
+      'Definitiva: no se puede cancelar ni deshacer.';
+
+  @override
+  String get cuentaEliminarAhoraPierdes =>
+      'Se borra de inmediato: tu perfil y tu foto, tu historial de trabajos, tus mensajes, tu casa y tu auto, y tus técnicos de confianza.';
+
+  @override
+  String get cuentaEliminarAhoraConserva =>
+      'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.';
+
+  @override
+  String get cuentaEliminarAhoraSinPlazo =>
+      'No hay plazo para arrepentirte: al confirmar cerramos tu sesión y no podrás recuperar la cuenta.';
+
+  @override
+  String get cuentaEliminarAhoraBoton => 'Eliminar mi cuenta ahora';
+
+  @override
+  String get cuentaEliminadaAhora =>
+      'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Tu cuenta está programada para eliminarse';
 

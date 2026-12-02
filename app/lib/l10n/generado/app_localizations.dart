@@ -3764,6 +3764,60 @@ abstract class AppLocalizations {
   /// **'Mejor no'**
   String get cuentaEliminarMejorNo;
 
+  /// No description provided for @cuentaEliminarOpcionProgramada.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar en 7 días'**
+  String get cuentaEliminarOpcionProgramada;
+
+  /// No description provided for @cuentaEliminarOpcionProgramadaSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cancelarlo antes de que se cumpla el plazo.'**
+  String get cuentaEliminarOpcionProgramadaSub;
+
+  /// No description provided for @cuentaEliminarOpcionAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar ahora'**
+  String get cuentaEliminarOpcionAhora;
+
+  /// No description provided for @cuentaEliminarOpcionAhoraSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Definitiva: no se puede cancelar ni deshacer.'**
+  String get cuentaEliminarOpcionAhoraSub;
+
+  /// No description provided for @cuentaEliminarAhoraPierdes.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de inmediato: tu perfil y tu foto, tu historial de trabajos, tus mensajes, tu casa y tu auto, y tus técnicos de confianza.'**
+  String get cuentaEliminarAhoraPierdes;
+
+  /// No description provided for @cuentaEliminarAhoraConserva.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.'**
+  String get cuentaEliminarAhoraConserva;
+
+  /// No description provided for @cuentaEliminarAhoraSinPlazo.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay plazo para arrepentirte: al confirmar cerramos tu sesión y no podrás recuperar la cuenta.'**
+  String get cuentaEliminarAhoraSinPlazo;
+
+  /// No description provided for @cuentaEliminarAhoraBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta ahora'**
+  String get cuentaEliminarAhoraBoton;
+
+  /// No description provided for @cuentaEliminadaAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.'**
+  String get cuentaEliminadaAhora;
+
   /// No description provided for @cuentaEliminacionProgramada.
   ///
   /// In es, this message translates to:

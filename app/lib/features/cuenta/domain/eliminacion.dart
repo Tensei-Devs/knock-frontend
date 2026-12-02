@@ -21,6 +21,12 @@ final class EliminacionProgramada extends ResultadoDeEliminacion {
   final DateTime eliminarEn;
 }
 
+/// 202 de «Eliminar ahora» (`estado: eliminando`): la cuenta ya no se puede
+/// cancelar y el borrado termina en los servicios (spec 029, ELI-A1).
+final class EliminacionInmediata extends ResultadoDeEliminacion {
+  const EliminacionInmediata();
+}
+
 /// 422 en `firebaseIdToken`: la sesión tiene más de 24 horas y hay que volver
 /// a verificar el celular. [rechazada] si ya se envió una prueba y no sirvió.
 final class PideVerificacion extends ResultadoDeEliminacion {
@@ -37,6 +43,14 @@ abstract interface class EliminacionRepository {
 
   /// Programa la eliminación. [motivo] es opcional.
   Future<ResultadoDeEliminacion> programar({
+    String? firebaseIdToken,
+    String? motivo,
+  });
+
+  /// «Eliminar ahora» (spec 029, ELI-A1): borra la cuenta sin los 7 días.
+  /// Mismas reglas de verificación que [programar]; un 409 es
+  /// `ConflictoFailure` (hay una visita en curso).
+  Future<ResultadoDeEliminacion> eliminarAhora({
     String? firebaseIdToken,
     String? motivo,
   });

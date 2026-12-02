@@ -2181,6 +2181,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cuentaEliminarMejorNo => 'Never mind';
 
   @override
+  String get cuentaEliminarOpcionProgramada => 'Delete in 7 days';
+
+  @override
+  String get cuentaEliminarOpcionProgramadaSub =>
+      'You can cancel before the period ends.';
+
+  @override
+  String get cuentaEliminarOpcionAhora => 'Delete now';
+
+  @override
+  String get cuentaEliminarOpcionAhoraSub =>
+      'Final: it cannot be canceled or undone.';
+
+  @override
+  String get cuentaEliminarAhoraPierdes =>
+      'Deleted right away: your profile and photo, your job history, your messages, your home and car, and your trusted technicians.';
+
+  @override
+  String get cuentaEliminarAhoraConserva =>
+      'Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports only for as long as the law requires.';
+
+  @override
+  String get cuentaEliminarAhoraSinPlazo =>
+      'There is no waiting period: once you confirm we sign you out and you will not be able to recover the account.';
+
+  @override
+  String get cuentaEliminarAhoraBoton => 'Delete my account now';
+
+  @override
+  String get cuentaEliminadaAhora =>
+      'Your account was deleted. We are finishing erasing your data.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Your account is scheduled for deletion';
 
