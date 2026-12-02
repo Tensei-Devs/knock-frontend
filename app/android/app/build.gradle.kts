@@ -112,6 +112,15 @@ configurations.configureEach {
 dependencies {
     // Requerido por flutter_local_notifications (spec 024, D-02).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    // Solo `debug` y `profile`: la prueba en el teléfono (integration_test) arrastra versiones con avisos de seguridad.
+    // Se suben a las corregidas; `release` no las incluye.
+    constraints {
+        for (variante in listOf("debugImplementation", "profileImplementation")) {
+            add(variante, "com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94 y anteriores") }
+            add(variante, "junit:junit:4.13.2") { because("GHSA-269g-pwp5-87pp") }
+        }
+    }
 }
 
 // Firebase (KNOCK-228). La configuración del proyecto de Firebase la entrega el
