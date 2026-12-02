@@ -22,6 +22,8 @@ final class ConfigRecorrido {
     required this.tecnicoNumero,
     required this.tecnicoCodigo,
     required this.urlApi,
+    this.nuevoNumero = '',
+    this.nuevoCodigo = '',
     this.codigoPostal = '42800',
     this.modoMaqueta = true,
   });
@@ -33,6 +35,8 @@ final class ConfigRecorrido {
     tecnicoNumero: String.fromEnvironment('E2E_TECNICO_NUMERO'),
     tecnicoCodigo: String.fromEnvironment('E2E_TECNICO_CODIGO'),
     urlApi: String.fromEnvironment('KNOCK_API_URL'),
+    nuevoNumero: String.fromEnvironment('E2E_NUEVO_NUMERO'),
+    nuevoCodigo: String.fromEnvironment('E2E_NUEVO_CODIGO'),
     codigoPostal: String.fromEnvironment('E2E_CP', defaultValue: '42800'),
     modoMaqueta: bool.fromEnvironment('MODO_MAQUETA', defaultValue: true),
   );
@@ -42,6 +46,11 @@ final class ConfigRecorrido {
   final String tecnicoNumero;
   final String tecnicoCodigo;
   final String urlApi;
+
+  /// Tercer número de prueba, opcional: solo para la cuenta desechable que el
+  /// recorrido registra y elimina. Sin él, esos pasos se omiten.
+  final String nuevoNumero;
+  final String nuevoCodigo;
   final String codigoPostal;
   final bool modoMaqueta;
 
@@ -50,11 +59,16 @@ final class ConfigRecorrido {
     clienteCodigo,
     tecnicoNumero,
     tecnicoCodigo,
+    nuevoNumero,
+    nuevoCodigo,
   ];
+
+  /// Si hay un número de prueba libre para la cuenta desechable.
+  bool get hayNumeroNuevo => nuevoNumero.isNotEmpty && nuevoCodigo.isNotEmpty;
 
   /// Por qué no corre (se omite), o `null` si se pidió correrlo. Solo se omite
   /// cuando no llega ninguno de los cuatro datos, como en el CI.
-  String? get motivoDeOmision => _secretos.every((s) => s.isEmpty)
+  String? get motivoDeOmision => _secretos.take(4).every((s) => s.isEmpty)
       ? 'Recorrido real omitido: es opcional. Faltan E2E_CLIENTE_NUMERO, '
             'E2E_CLIENTE_CODIGO, E2E_TECNICO_NUMERO y E2E_TECNICO_CODIGO '
             '(--dart-define-from-file).'
@@ -73,6 +87,16 @@ final class ConfigRecorrido {
     }
     if (!codigo.hasMatch(clienteCodigo) || !codigo.hasMatch(tecnicoCodigo)) {
       return 'Los dos códigos de prueba deben tener 6 dígitos.';
+    }
+    if (nuevoNumero.isNotEmpty || nuevoCodigo.isNotEmpty) {
+      if (!numero.hasMatch(nuevoNumero) || !codigo.hasMatch(nuevoCodigo)) {
+        return 'El número y el código de la cuenta desechable deben ser de '
+            'prueba (rango $prefijoFicticio.., código de 6 dígitos).';
+      }
+      if ({clienteNumero, tecnicoNumero}.contains(nuevoNumero)) {
+        return 'La cuenta desechable necesita un número que no usen el cliente '
+            'ni el técnico: se elimina al final.';
+      }
     }
     final url = urlApi.endsWith('/')
         ? urlApi.substring(0, urlApi.length - 1)

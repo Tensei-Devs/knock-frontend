@@ -1,4 +1,5 @@
 import 'package:app/core/config/asistente_ia.dart';
+import 'package:app/core/config/exportacion_de_datos.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/config/sugerencia_oficio.dart';
@@ -7,8 +8,10 @@ import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
-import 'package:app/features/cuenta/presentation/perfil_controller.dart';
+import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
+import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
+import 'package:app/features/maqueta/avisos_reales.dart' show textoDeTipo;
 import 'package:app/features/maqueta/campo_buscar.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/datos_reales.dart';
@@ -43,15 +46,21 @@ import 'soporte/entrada_ficticia.dart' show sinSesionGuardada;
 /// los textos con «[prueba automatizada]» y al final cancela lo que quedó
 /// abierto. Cada paso anota OK, FALLO u OMITIDO y al terminar se imprime el
 /// resumen. Ningún mensaje lleva números ni códigos.
+///
+/// Los pasos 19 a 24 prueban avisos, consentimientos, exportación, texto de IA,
+/// recordatorio y «Dejar de ser técnico». Los pasos 25 a 28 registran, programan
+/// y eliminan una cuenta desechable con un tercer número de prueba
+/// (`E2E_NUEVO_NUMERO` y `E2E_NUEVO_CODIGO`); sin él se omiten con su motivo.
 const _config = ConfigRecorrido.deCompilacion;
 
-enum _Cuenta { cliente, tecnico }
+enum _Cuenta { cliente, tecnico, nuevo }
 
 const _nombresDeCliente = [
   'Cliente Prueba Automatizada',
   'Cliente Prueba Automatica',
 ];
 const _nombreDeTecnico = 'Tecnico Prueba Automatizada';
+const _nombreDesechable = 'Cliente Prueba Desechable';
 const _oficio = 'plo';
 
 final _l = lookupAppLocalizations(const Locale('es'));
@@ -74,6 +83,8 @@ bool _elegida = false;
 bool _hayMensajeDelTecnico = false;
 bool _llegadaConfirmada = false;
 bool _terminada = false;
+bool _nuevaRegistrada = false;
+bool _nuevaEliminada = false;
 
 final _resultados = <String>[];
 
@@ -81,6 +92,13 @@ void _anotar(String paso, String estado, [String detalle = '']) {
   final linea = 'E2E [$estado] $paso${detalle.isEmpty ? '' : ' — $detalle'}';
   _resultados.add(_config.ocultar(linea));
   debugPrint(_resultados.last);
+}
+
+/// Un paso que descubre durante su ejecución que no puede probarse (no que
+/// falló): se anota OMITIDO con el motivo.
+final class _Omitir implements Exception {
+  const _Omitir(this.motivo);
+  final String motivo;
 }
 
 /// Un paso independiente: abre la app por su cuenta, anota su resultado y se
@@ -102,6 +120,9 @@ void _paso(
       final suelta = tester.takeException();
       if (suelta != null) fail('Excepción sin atrapar: $suelta');
       _anotar(nombre, 'OK');
+    } on _Omitir catch (omitido) {
+      _anotar(nombre, 'OMITIDO', omitido.motivo);
+      markTestSkipped(omitido.motivo);
     } on Object catch (error) {
       final texto = _config.ocultar('$error');
       _anotar(nombre, 'FALLO', texto.split('\n').take(4).join(' '));
@@ -111,7 +132,30 @@ void _paso(
   }, timeout: const Timeout(Duration(minutes: 6)));
 }
 
+/// Una verificación dentro de otro paso: su falla se anota aparte y no detiene
+/// al paso que la contiene. [omitir] es el motivo si no puede correr.
+Future<void> _subpaso(
+  String nombre,
+  Future<String> Function() cuerpo, {
+  String? omitir,
+}) async {
+  if (omitir != null) return _anotar(nombre, 'OMITIDO', omitir);
+  try {
+    _anotar(nombre, 'OK', await cuerpo());
+  } on TestFailure catch (falla) {
+    _anotar(nombre, 'FALLO', falla.message ?? '');
+  }
+}
+
 // ------------------------------------------------------------ ayudas
+
+/// La ruta que muestra la app.
+Uri _ruta(WidgetTester tester) =>
+    contenedor(tester)
+        .read(appRouterProvider)
+        .routerDelegate
+        .currentConfiguration
+        .uri;
 
 Future<void> _ir(WidgetTester tester, String ruta) async {
   contenedor(tester).read(appRouterProvider).go(ruta);
@@ -143,15 +187,34 @@ Future<void> _salir(WidgetTester tester) async {
   _cuenta = null;
 }
 
-/// Entrada por la interfaz con un número de prueba. Si la cuenta es nueva,
-/// completa nombre, zona y foto.
-Future<void> _entrar(WidgetTester tester, _Cuenta cuenta) async {
-  final cliente = cuenta == _Cuenta.cliente;
+/// Los datos de prueba de [cuenta] y el nombre con que se da de alta.
+(String numero, String codigo, String nombre) _datosDe(_Cuenta cuenta) =>
+    switch (cuenta) {
+      _Cuenta.cliente => (
+        _config.clienteNumero,
+        _config.clienteCodigo,
+        _nombresDeCliente.first,
+      ),
+      _Cuenta.tecnico => (
+        _config.tecnicoNumero,
+        _config.tecnicoCodigo,
+        _nombreDeTecnico,
+      ),
+      _Cuenta.nuevo => (
+        _config.nuevoNumero,
+        _config.nuevoCodigo,
+        _nombreDesechable,
+      ),
+    };
+
+/// De la previa hasta tocar «Entrar» con el código, sin esperar la sesión.
+Future<void> _pedirEntrada(WidgetTester tester, _Cuenta cuenta) async {
+  final (numero, codigo, _) = _datosDe(cuenta);
   await tocar(tester, find.text('Entrar'), 'Entrar en la previa');
   await escribir(
     tester,
     campo('Tu número de celular'),
-    cliente ? _config.clienteNumero : _config.tecnicoNumero,
+    numero,
     'el campo del celular',
   );
   await tocar(tester, boton('Enviarme el código'), 'Enviarme el código');
@@ -159,10 +222,16 @@ Future<void> _entrar(WidgetTester tester, _Cuenta cuenta) async {
   await escribir(
     tester,
     campo('Código de 6 números'),
-    cliente ? _config.clienteCodigo : _config.tecnicoCodigo,
+    codigo,
     'el campo del código',
   );
   await tocar(tester, boton('Entrar').last, 'Entrar');
+}
+
+/// Entrada por la interfaz con un número de prueba. Si la cuenta es nueva,
+/// completa nombre, zona y foto; la cuenta desechable debe llegar sin datos.
+Future<void> _entrar(WidgetTester tester, _Cuenta cuenta) async {
+  await _pedirEntrada(tester, cuenta);
   await esperarA(tester, () => _conSesion(tester), 'iniciar la sesión');
   await esperarA(
     tester,
@@ -172,10 +241,18 @@ Future<void> _entrar(WidgetTester tester, _Cuenta cuenta) async {
     'cargar el perfil (GET /me)',
   );
   await pausa(tester, const Duration(seconds: 2));
-  if (find.text('¿Cómo te llamas?').evaluate().isNotEmpty) {
+  final nueva = find.text('¿Cómo te llamas?').evaluate().isNotEmpty;
+  if (cuenta == _Cuenta.nuevo && !nueva) {
+    fail(
+      'El número de la cuenta desechable ya tenía cuenta: el alta debía '
+      'empezar sin datos (usa otro número en E2E_NUEVO_NUMERO).',
+    );
+  }
+  if (nueva) {
     await _completarCuentaNueva(
       tester,
-      cliente ? _nombresDeCliente.first : _nombreDeTecnico,
+      _datosDe(cuenta).$3,
+      vacia: cuenta == _Cuenta.nuevo,
     );
   }
   await _ir(tester, Rutas.inicio);
@@ -183,7 +260,20 @@ Future<void> _entrar(WidgetTester tester, _Cuenta cuenta) async {
   _cuenta = cuenta;
 }
 
-Future<void> _completarCuentaNueva(WidgetTester tester, String nombre) async {
+/// Falla si el campo trae algo escrito antes de que la persona lo toque.
+void _sinPrecargar(WidgetTester tester, Finder campo, String que) => expect(
+  tester.widget<TextField>(campo).controller?.text ?? '',
+  isEmpty,
+  reason: 'El alta nueva trae precargado $que.',
+);
+
+Future<void> _completarCuentaNueva(
+  WidgetTester tester,
+  String nombre, {
+  bool vacia = false,
+}) async {
+  await esperar(tester, campo('Tu nombre'), 'el campo del nombre');
+  if (vacia) _sinPrecargar(tester, campo('Tu nombre'), 'el nombre');
   await escribir(tester, campo('Tu nombre'), nombre, 'tu nombre');
   await tocar(tester, boton('Continuar'), 'Continuar con el nombre');
   await tocar(
@@ -191,6 +281,7 @@ Future<void> _completarCuentaNueva(WidgetTester tester, String nombre) async {
     boton('O escribir mi código postal'),
     'escribir el código postal',
   );
+  if (vacia) _sinPrecargar(tester, campo('Tu código postal'), 'el código');
   await escribir(
     tester,
     campo('Tu código postal'),
@@ -363,21 +454,7 @@ void main() {
     '04 cliente: asistente responde',
     (tester) async {
       await _como(tester, _Cuenta.cliente);
-      await _abrir(tester, RM.asistente);
-      await escribir(
-        tester,
-        campoMaterial(_l.asistenteEscribe),
-        '$marca Gotea la llave de la cocina desde ayer',
-        'el campo del asistente',
-      );
-      await tocar(tester, boton(_l.asistenteEnviar), 'enviar al asistente');
-      await esperarA(
-        tester,
-        () =>
-            find.text(_l.asistenteGeneradoPorIa).evaluate().isNotEmpty ||
-            find.text(_l.asistenteDePlantilla).evaluate().isNotEmpty,
-        'la respuesta del asistente',
-      );
+      await _preguntarAlAsistente(tester);
       _anotar(
         '04 origen de la respuesta',
         'DATO',
@@ -475,19 +552,13 @@ void main() {
       }
       await tocar(tester, opcion(colonia), 'elegir la dirección');
       await tocar(tester, boton('Enviar solicitud'), 'Enviar solicitud');
-      Uri ubicacion() =>
-          contenedor(tester)
-              .read(appRouterProvider)
-              .routerDelegate
-              .currentConfiguration
-              .uri;
       await esperarA(
         tester,
-        () => ubicacion().path.startsWith('/m/enviada/'),
+        () => _ruta(tester).path.startsWith('/m/enviada/'),
         'crear la solicitud (subida de la foto y POST /solicitudes)',
         max: const Duration(minutes: 2),
       );
-      _solicitudId = ubicacion().pathSegments.last;
+      _solicitudId = _ruta(tester).pathSegments.last;
     },
     falta: () =>
         subidaDeFotosDeCompilacion ? null : 'SUBIDA_DE_FOTOS está apagado',
@@ -520,6 +591,17 @@ void main() {
     );
     await _enviarMensaje(tester, _mensajeDelTecnico);
     _hayMensajeDelTecnico = true;
+    await _subpaso('10 técnico, borrador de IA al cotizar', () async {
+      await tocar(
+        tester,
+        find.widgetWithText(ActionChip, _l.asistenteBorradorTitulo),
+        'Borrador de cotización del chat',
+      );
+      await tocar(tester, boton(_l.usoIrACotizar), 'Ir a cotizar');
+      await tocar(tester, boton(_l.usoBorrador), 'Usar borrador');
+      await esperar(tester, find.text(_l.usoBorradorListo), 'el borrador');
+      return 'precio en el formulario y el resto aparte, sin enviar';
+    }, omitir: asistenteIaDeCompilacion ? null : 'ASISTENTE_IA está apagado');
   }, falta: () => _solicitudId == null ? 'no se creó la solicitud' : null);
 
   _paso('11 técnico: envía una cotización', (tester) async {
@@ -635,6 +717,17 @@ void main() {
       find.text(_mensajeDelTecnico),
       'leer el mensaje del técnico',
     );
+    await _subpaso('14 cliente, respuesta sugerida por IA', () async {
+      await tocar(
+        tester,
+        find.widgetWithText(ActionChip, _l.usoSugerir),
+        'Sugerir respuesta',
+      );
+      await tocar(tester, boton(_l.usoEnMensaje), 'Usar en el mensaje');
+      final texto = tester.widget<TextField>(campoMaterial(_l.chatEnvioCampo));
+      expect(texto.controller?.text.trim(), isNotEmpty);
+      return 'texto en el campo del mensaje, sin enviar';
+    }, omitir: asistenteIaDeCompilacion ? null : 'ASISTENTE_IA está apagado');
     await _enviarMensaje(tester, _mensajeDelCliente);
   }, falta: () => _hayMensajeDelTecnico ? null : 'no hay mensaje del técnico');
 
@@ -756,37 +849,378 @@ void main() {
     }
     await _salir(tester);
   }, falta: () => _solicitudId == null ? 'no se creó la solicitud' : null);
+
+  // ---- Cuenta, avisos y datos personales (specs 034, 012, 029, 042 y 036).
+
+  _paso('19 cliente: apaga y vuelve a encender un aviso por categoría', (
+    tester,
+  ) async {
+    await _como(tester, _Cuenta.cliente);
+    final repo = contenedor(tester).read(bandejaAvisosRepositoryProvider);
+    Future<List<PreferenciaDeAviso>> delServidor() => repo.preferencias();
+    final tipo = (await delServidor())
+        .where((p) => p.apagable)
+        .firstOrNull
+        ?.tipo;
+    if (tipo == null) {
+      fail('El servidor no ofrece avisos que se puedan apagar.');
+    }
+    final titulo = textoDeTipo(_l, tipo).titulo;
+    await _abrir(tester, RM.avisosConfig);
+    await _probarInterruptor(
+      tester,
+      'el aviso «$titulo»',
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == titulo,
+        ),
+        matching: find.byType(Sw),
+      ),
+      local: () =>
+          contenedor(tester)
+              .read(preferenciasDeAvisosControllerProvider)
+              .value
+              ?.where((p) => p.tipo == tipo)
+              .firstOrNull
+              ?.activo,
+      servidor: () async =>
+          (await delServidor()).firstWhere((p) => p.tipo == tipo).activo,
+    );
+  });
+
+  _paso('20 cliente: cambia el consentimiento de promociones y se conserva', (
+    tester,
+  ) async {
+    await _como(tester, _Cuenta.cliente);
+    const tipo = 'promociones';
+    final repo = contenedor(tester).read(privacidadRepositoryProvider);
+    Future<Consentimiento?> delServidor() async =>
+        (await repo.consentimientos())
+            .where((c) => c.tipo == tipo && !c.obligatorio)
+            .firstOrNull;
+    if (await delServidor() == null) {
+      fail('El servidor no ofrece el consentimiento opcional de $tipo.');
+    }
+    await _abrir(tester, RM.privacidad);
+    await _probarInterruptor(
+      tester,
+      'el consentimiento de $tipo',
+      find.text(_l.cuentaConsentimientoPromociones),
+      local: () =>
+          contenedor(tester)
+              .read(consentimientosControllerProvider)
+              .value
+              ?.where((c) => c.tipo == tipo)
+              .firstOrNull
+              ?.vigente,
+      servidor: () async => (await delServidor())!.vigente,
+    );
+  });
+
+  _paso(
+    '21 cliente: pide la exportación de sus datos',
+    (tester) async {
+      await _como(tester, _Cuenta.cliente);
+      await _abrir(tester, RM.privacidad);
+      Exportacion? ultima() =>
+          contenedor(tester).read(exportacionControllerProvider).value;
+      await esperarA(
+        tester,
+        () => find.text(_l.cuentaDescargarCargando).evaluate().isEmpty,
+        'consultar la última exportación',
+      );
+      if (boton(_l.cuentaDescargarPedir).evaluate().isNotEmpty) {
+        await tocar(tester, boton(_l.cuentaDescargarPedir), 'Pedir mi archivo');
+      } else {
+        _anotar('21 exportación', 'DATO', 'ya había una en curso o lista');
+      }
+      await esperarA(
+        tester,
+        () => switch (ultima()?.estado) {
+          EstadoExportacion.enPreparacion || EstadoExportacion.lista => true,
+          _ => false,
+        },
+        'ver la exportación en preparación o lista',
+      );
+    },
+    falta: () => exportacionDeDatosDeCompilacion
+        ? null
+        : 'EXPORTACION_DE_DATOS está apagado',
+  );
+
+  _paso(
+    '22 cliente: usa el texto del asistente en su solicitud',
+    (tester) async {
+      await _como(tester, _Cuenta.cliente);
+      await _preguntarAlAsistente(tester);
+      await tocar(tester, boton(_l.usoEnSolicitud), 'Usar en mi solicitud');
+      await pausa(tester);
+      if (find.text(_l.usoYaHayTexto).evaluate().isNotEmpty) {
+        await tocar(tester, boton(_l.usoReemplazar), 'Reemplazar');
+      }
+      await esperarA(
+        tester,
+        () => (maq.req?.desc ?? '').trim().isNotEmpty,
+        'poner el texto sugerido en la descripción',
+      );
+      await esperarA(
+        tester,
+        () => _ruta(tester).path == RM.solicitar,
+        'abrir «Pedir cotización» con el texto, sin enviarla',
+      );
+    },
+    falta: () => asistenteIaDeCompilacion ? null : 'ASISTENTE_IA está apagado',
+  );
+
+  _paso('23 cliente: la bandeja abre el recordatorio de su visita', (
+    tester,
+  ) async {
+    await _como(tester, _Cuenta.cliente);
+    await _abrir(tester, RM.avisos);
+    AvisoEnBandeja? recordatorio() =>
+        contenedor(tester)
+            .read(bandejaAvisosControllerProvider)
+            .value
+            ?.items
+            .where((a) => a.tipo == tipoVisitaRecordatorio)
+            .where((a) => a.visitaId == _visitaId)
+            .firstOrNull;
+    final fin = DateTime.now().add(const Duration(minutes: 3));
+    while (recordatorio() == null) {
+      if (DateTime.now().isAfter(fin)) {
+        throw const _Omitir(
+          'el servidor no generó el recordatorio de la visita en 3 minutos '
+          '(lo manda su planificador): revísalo con una visita próxima',
+        );
+      }
+      await pausa(tester, const Duration(seconds: 15));
+      contenedor(tester).invalidate(bandejaAvisosControllerProvider);
+      await pausa(tester, const Duration(seconds: 2));
+    }
+    await tocar(tester, find.text(recordatorio()!.texto), 'el recordatorio');
+    await esperarA(
+      tester,
+      () => _ruta(tester).path == Rutas.visita(_visitaId!),
+      'abrir la visita desde el recordatorio',
+    );
+  }, falta: () => _visitaId == null ? 'no hay visita' : null);
+
+  _paso(
+    '24 técnico: deja de ser técnico y conserva su cuenta de cliente',
+    (tester) async {
+      await _como(tester, _Cuenta.tecnico);
+      await _irATrabajo(tester);
+      await _ir(tester, Rutas.cuenta);
+      await tocar(
+        tester,
+        renglon(_l.tecnicoDejarTitulo),
+        'Dejar de ser técnico',
+      );
+      await escribir(
+        tester,
+        campo(_l.tecnicoDejarEscribe),
+        EliminacionRepository.confirmacion,
+        'la confirmación escrita',
+      );
+      await tocar(tester, boton(_l.tecnicoDejarBoton), 'confirmar');
+      await esperarA(
+        tester,
+        () => !contenedor(tester).read(esTecnicoProvider),
+        'volver a la vista de cliente',
+      );
+      expect(
+        _conSesion(tester),
+        isTrue,
+        reason: 'La sesión debe seguir abierta.',
+      );
+      expect(await _perfilDeTecnico(tester), isNull);
+      expect(enLaBarra(_l.tabTrabajo), findsNothing);
+    },
+    falta: () => _llegadaConfirmada && !_terminada
+        ? 'quedó una visita en curso: el servidor no deja dejar de ser técnico'
+        : null,
+  );
+
+  // La cuenta desechable usa un tercer número y se elimina al final.
+  final sinNumero = _config.hayNumeroNuevo
+      ? null
+      : 'no hay número de prueba libre: faltan E2E_NUEVO_NUMERO y '
+            'E2E_NUEVO_CODIGO en la configuración';
+
+  _paso('25 cliente nuevo: se registra sin datos precargados', (tester) async {
+    await _como(tester, _Cuenta.nuevo);
+    expect(maq.user.name, _nombreDesechable);
+    final perfil = await contenedor(tester)
+        .read(perfilRepositoryProvider)
+        .obtener();
+    expect(perfil.nombre, _nombreDesechable);
+    _nuevaRegistrada = true;
+  }, falta: () => sinNumero);
+
+  _paso(
+    '26 cliente nuevo: programa la eliminación y la cancela',
+    (tester) async {
+      await _como(tester, _Cuenta.nuevo);
+      await _abrir(tester, RM.eliminar1);
+      await tocar(tester, boton('Continuar'), 'Continuar con la eliminación');
+      await _confirmarEliminacion(tester, ahora: false);
+      await esperar(
+        tester,
+        boton(_l.cuentaEliminacionCancelar),
+        'la baja programada',
+      );
+      Future<String> estado() async => (await contenedor(
+        tester,
+      ).read(perfilRepositoryProvider).obtener()).estado;
+      expect(await estado(), Perfil.estadoEliminacionProgramada);
+      await tocar(
+        tester,
+        boton(_l.cuentaEliminacionCancelar),
+        'Cancelar la eliminación',
+      );
+      await esperarA(
+        tester,
+        () => _ruta(tester).path == Rutas.cuenta,
+        'volver a Mi cuenta tras cancelar',
+      );
+      expect(await estado(), isNot(Perfil.estadoEliminacionProgramada));
+    },
+    falta: () =>
+        sinNumero ?? (_nuevaRegistrada ? null : 'no se registró la cuenta'),
+  );
+
+  _paso(
+    '27 cliente nuevo: usa «Eliminar ahora» y se cierra su sesión',
+    (tester) async {
+      await _como(tester, _Cuenta.nuevo);
+      await _abrir(tester, RM.eliminar1);
+      await tocar(tester, boton('Continuar'), 'Continuar con la eliminación');
+      await _confirmarEliminacion(tester, ahora: true);
+      await esperarA(tester, () => !_conSesion(tester), 'cerrar la sesión');
+      await esperarA(
+        tester,
+        () => _ruta(tester).path == Rutas.previa,
+        'volver a la previa',
+      );
+      _cuenta = null;
+      _nuevaEliminada = true;
+    },
+    falta: () =>
+        sinNumero ?? (_nuevaRegistrada ? null : 'no se registró la cuenta'),
+  );
+
+  _paso(
+    '28 cliente nuevo: ya no puede iniciar sesión con esa cuenta',
+    (tester) async {
+      await lanzar(tester);
+      expect(_conSesion(tester), isFalse);
+      await _pedirEntrada(tester, _Cuenta.nuevo);
+      bool rechazada() =>
+          tester
+              .widgetList<FieldK>(find.byType(FieldK))
+              .any((w) => w.err != null) ||
+          tester
+              .widgetList<NoteK>(find.byType(NoteK))
+              .any((w) => w.kind == 'red');
+      await esperarA(
+        tester,
+        () => _conSesion(tester) || rechazada(),
+        'ver el rechazo del inicio de sesión',
+      );
+      expect(_conSesion(tester), isFalse, reason: 'La cuenta eliminada entró.');
+    },
+    falta: () =>
+        sinNumero ?? (_nuevaEliminada ? null : 'no se eliminó la cuenta'),
+  );
+}
+
+/// El asistente: abre la pantalla, escribe un caso y espera la respuesta.
+Future<void> _preguntarAlAsistente(WidgetTester tester) async {
+  await _abrir(tester, RM.asistente);
+  await escribir(
+    tester,
+    campoMaterial(_l.asistenteEscribe),
+    '$marca Gotea la llave de la cocina desde ayer',
+    'el campo del asistente',
+  );
+  await tocar(tester, boton(_l.asistenteEnviar), 'enviar al asistente');
+  await esperarA(
+    tester,
+    () =>
+        find.text(_l.asistenteGeneradoPorIa).evaluate().isNotEmpty ||
+        find.text(_l.asistenteDePlantilla).evaluate().isNotEmpty,
+    'la respuesta del asistente',
+  );
+}
+
+/// Cambia un interruptor de la pantalla abierta, comprueba con una lectura
+/// nueva al servidor que lo conservó y lo deja como estaba.
+Future<void> _probarInterruptor(
+  WidgetTester tester,
+  String que,
+  Finder interruptor, {
+  required bool? Function() local,
+  required Future<bool> Function() servidor,
+}) async {
+  await esperarA(tester, () => local() != null, 'cargar $que');
+  final inicial = local()!;
+  for (final esperado in [!inicial, inicial]) {
+    await tocar(tester, interruptor, que);
+    await esperarA(tester, () => local() == esperado, 'cambiar $que');
+    expect(
+      await servidor(),
+      esperado,
+      reason: 'El servidor no conservó el cambio de $que.',
+    );
+  }
+}
+
+/// Eliminar la cuenta desde el paso 2: escribe `ELIMINAR` y confirma.
+Future<void> _confirmarEliminacion(
+  WidgetTester tester, {
+  required bool ahora,
+}) async {
+  if (ahora) {
+    await tocar(tester, opcion(_l.cuentaEliminarOpcionAhora), 'Eliminar ahora');
+  }
+  await escribir(
+    tester,
+    campo(_l.cuentaEliminarEscribe),
+    EliminacionRepository.confirmacion,
+    'la confirmación escrita',
+  );
+  await tocar(
+    tester,
+    boton(ahora ? _l.cuentaEliminarAhoraBoton : _l.cuentaEliminarBoton),
+    'confirmar la eliminación',
+  );
 }
 
 /// Pide la sugerencia de oficio con la foto (spec 051). Su falla se anota
 /// aparte y no detiene la creación de la solicitud.
-Future<void> _sugerencia(WidgetTester tester) async {
-  const nombre = '07 sugerencia de oficio';
-  try {
-    await tocar(
-      tester,
-      boton(_l.sugerenciaOficioBoton),
-      'Sugerir oficio con mi foto',
-    );
-    await tocar(
-      tester,
-      find.widgetWithText(FilledButton, _l.sugerenciaOficioEnviar),
-      'aceptar el envío de la foto',
-    );
-    final respuestas = {
-      _l.sugerenciaOficioRotuloAzure: 'respondió Azure',
-      _l.sugerenciaOficioRotuloReglas: 'coincidencia por palabras',
-      _l.sugerenciaOficioSinSugerencia: 'sin sugerencia',
-    };
-    String? vista() => respuestas.keys
-        .where((t) => find.text(t).evaluate().isNotEmpty)
-        .firstOrNull;
-    await esperarA(tester, () => vista() != null, 'recibir la sugerencia');
-    _anotar(nombre, 'OK', respuestas[vista()]!);
-  } on TestFailure catch (falla) {
-    _anotar(nombre, 'FALLO', falla.message ?? '');
-  }
-}
+Future<void> _sugerencia(WidgetTester tester) =>
+    _subpaso('07 sugerencia de oficio', () async {
+      await tocar(
+        tester,
+        boton(_l.sugerenciaOficioBoton),
+        'Sugerir oficio con mi foto',
+      );
+      await tocar(
+        tester,
+        find.widgetWithText(FilledButton, _l.sugerenciaOficioEnviar),
+        'aceptar el envío de la foto',
+      );
+      final respuestas = {
+        _l.sugerenciaOficioRotuloAzure: 'respondió Azure',
+        _l.sugerenciaOficioRotuloReglas: 'coincidencia por palabras',
+        _l.sugerenciaOficioSinSugerencia: 'sin sugerencia',
+      };
+      String? vista() => respuestas.keys
+          .where((t) => find.text(t).evaluate().isNotEmpty)
+          .firstOrNull;
+      await esperarA(tester, () => vista() != null, 'recibir la sugerencia');
+      return respuestas[vista()]!;
+    });
 
 /// El perfil de técnico de la cuenta según el servidor, o `null` si no tiene.
 Future<MiPerfilTecnico?> _perfilDeTecnico(WidgetTester tester) async {
