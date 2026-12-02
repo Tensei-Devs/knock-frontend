@@ -178,6 +178,10 @@ class ApiClient {
           return value is DateTime ? value : DateTime.tryParse(value);
         case 'AccessRecoveryRequest':
           return AccessRecoveryRequest.fromJson(value);
+        case 'AccountEventBody':
+          return AccountEventBody.fromJson(value);
+        case 'AccountPendingResponse':
+          return AccountPendingResponse.fromJson(value);
         case 'AddressResponse':
           return AddressResponse.fromJson(value);
         case 'AdjustmentBody':
@@ -226,10 +230,14 @@ class ApiClient {
           return AvailabilityBody.fromJson(value);
         case 'AvailabilityResponse':
           return AvailabilityResponse.fromJson(value);
+        case 'AvisoInterno':
+          return AvisoInterno.fromJson(value);
         case 'BitacoraBody':
           return BitacoraBody.fromJson(value);
         case 'BitacoraResponse':
           return BitacoraResponse.fromJson(value);
+        case 'BlockEventBody':
+          return BlockEventBody.fromJson(value);
         case 'BlockedPage':
           return BlockedPage.fromJson(value);
         case 'BlockedPerson':
@@ -270,8 +278,12 @@ class ApiClient {
           return ConsentResponse.fromJson(value);
         case 'Contraparte':
           return Contraparte.fromJson(value);
+        case 'ContraparteInterna':
+          return ContraparteInterna.fromJson(value);
         case 'ConversacionBody':
           return ConversacionBody.fromJson(value);
+        case 'ConversacionExportada':
+          return ConversacionExportada.fromJson(value);
         case 'ConversacionItem':
           return ConversacionItem.fromJson(value);
         case 'ConversacionPage':
@@ -300,6 +312,8 @@ class ApiClient {
           return CreateVerificationRequest.fromJson(value);
         case 'CreatedReview':
           return CreatedReview.fromJson(value);
+        case 'CursorPageOfHistoryEntryResponse':
+          return CursorPageOfHistoryEntryResponse.fromJson(value);
         case 'CursorPageOfHistoryItemResponse':
           return CursorPageOfHistoryItemResponse.fromJson(value);
         case 'CursorPageOfMensajeView':
@@ -314,12 +328,18 @@ class ApiClient {
           return DeletionScheduledResponse.fromJson(value);
         case 'EnviarMensajeRequest':
           return EnviarMensajeRequest.fromJson(value);
+        case 'EventoDeBloqueo':
+          return EventoDeBloqueo.fromJson(value);
+        case 'EventoInterno':
+          return EventoInterno.fromJson(value);
         case 'ExploreIdea':
           return ExploreIdea.fromJson(value);
         case 'ExploreResponse':
           return ExploreResponse.fromJson(value);
         case 'ExploreService':
           return ExploreService.fromJson(value);
+        case 'ExportacionMensajeriaResponse':
+          return ExportacionMensajeriaResponse.fromJson(value);
         case 'ExtendRequestResponse':
           return ExtendRequestResponse.fromJson(value);
         case 'FinalQuoteBody':
@@ -338,6 +358,8 @@ class ApiClient {
           return FirebaseExchangeRequest.fromJson(value);
         case 'HideReviewBody':
           return HideReviewBody.fromJson(value);
+        case 'HistoryEntryResponse':
+          return HistoryEntryResponse.fromJson(value);
         case 'HistoryItemResponse':
           return HistoryItemResponse.fromJson(value);
         case 'IdDispositivo':
@@ -362,6 +384,10 @@ class ApiClient {
           return MapResponse.fromJson(value);
         case 'MarketReference':
           return MarketReference.fromJson(value);
+        case 'MensajeParaAsistente':
+          return MensajeParaAsistente.fromJson(value);
+        case 'MensajePropioExportado':
+          return MensajePropioExportado.fromJson(value);
         case 'MensajeResponse':
           return MensajeResponse.fromJson(value);
         case 'MensajeView':
@@ -382,6 +408,10 @@ class ApiClient {
           return NoLeidasView.fromJson(value);
         case 'NotFinishedBody':
           return NotFinishedBody.fromJson(value);
+        case 'NotFinishedReportEventBody':
+          return NotFinishedReportEventBody.fromJson(value);
+        case 'NotFinishedReportResponse':
+          return NotFinishedReportResponse.fromJson(value);
         case 'NotFinishedResponse':
           return NotFinishedResponse.fromJson(value);
         case 'NoticeListResponse':
@@ -398,6 +428,8 @@ class ApiClient {
           return OficioResponse.fromJson(value);
         case 'OficioSugeridoResponse':
           return OficioSugeridoResponse.fromJson(value);
+        case 'OpinionModeratedEventBody':
+          return OpinionModeratedEventBody.fromJson(value);
         case 'PanelAccesoResponse':
           return PanelAccesoResponse.fromJson(value);
         case 'PanelActivacionRequest':
@@ -408,6 +440,10 @@ class ApiClient {
           return PanelCelularRequest.fromJson(value);
         case 'PanelCelularResponse':
           return PanelCelularResponse.fromJson(value);
+        case 'PanelPermissionCheckBody':
+          return PanelPermissionCheckBody.fromJson(value);
+        case 'PanelPermissionCheckResponse':
+          return PanelPermissionCheckResponse.fromJson(value);
         case 'PanelTotpRequest':
           return PanelTotpRequest.fromJson(value);
         case 'PedirSubidaImagenRequest':
@@ -420,6 +456,8 @@ class ApiClient {
           return PendingGroupResponse.fromJson(value);
         case 'PendingResponse':
           return PendingResponse.fromJson(value);
+        case 'PermisoConversacion':
+          return PermisoConversacion.fromJson(value);
         case 'PhoneAvailabilityRequest':
           return PhoneAvailabilityRequest.fromJson(value);
         case 'PhotoConfirmedResponse':
@@ -532,6 +570,8 @@ class ApiClient {
           return SuspensionAppealView.fromJson(value);
         case 'TechnicianAbsentResponse':
           return TechnicianAbsentResponse.fromJson(value);
+        case 'TechnicianHiddenEventBody':
+          return TechnicianHiddenEventBody.fromJson(value);
         case 'TechnicianListResponse':
           return TechnicianListResponse.fromJson(value);
         case 'TechnicianProfileBody':
@@ -540,12 +580,18 @@ class ApiClient {
           return TechnicianProfileDetail.fromJson(value);
         case 'TechnicianProfileResponse':
           return TechnicianProfileResponse.fromJson(value);
+        case 'TechnicianRegisteredEventBody':
+          return TechnicianRegisteredEventBody.fromJson(value);
         case 'TechnicianResponse':
           return TechnicianResponse.fromJson(value);
         case 'TechnicianService':
           return TechnicianService.fromJson(value);
         case 'TechnicianServiceList':
           return TechnicianServiceList.fromJson(value);
+        case 'TecnicoPublicoConversacion':
+          return TecnicoPublicoConversacion.fromJson(value);
+        case 'TextoDeConversacionInterno':
+          return TextoDeConversacionInterno.fromJson(value);
         case 'TimeRangeDto':
           return TimeRangeDto.fromJson(value);
         case 'TrabajoClient':
@@ -566,6 +612,8 @@ class ApiClient {
           return TrabajoVerificationResponse.fromJson(value);
         case 'TrabajoVisitResponse':
           return TrabajoVisitResponse.fromJson(value);
+        case 'TradeChangedEventBody':
+          return TradeChangedEventBody.fromJson(value);
         case 'TradeDetailResponse':
           return TradeDetailResponse.fromJson(value);
         case 'TradeRequestBody':
