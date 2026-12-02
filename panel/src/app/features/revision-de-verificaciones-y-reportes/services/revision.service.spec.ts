@@ -104,6 +104,21 @@ describe('servicios de la revisión sobre el cliente generado', () => {
     expect(photo.startsWith('data:image/jpeg;base64,')).toBe(true);
   });
 
+  it('CA_043_27 si la foto no se puede leer, falla con un Error', async () => {
+    const read = vi
+      .spyOn(FileReader.prototype, 'readAsDataURL')
+      .mockImplementation(function (this: FileReader) {
+        this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>);
+      });
+    const reading = verifications.photo(ID, PHOTO);
+    http()
+      .expectOne((r) => r.url === `${VERIFICATIONS}/${ID}/fotos/selfie`)
+      .flush(new Blob([new Uint8Array([0xff])], { type: 'image/jpeg' }));
+
+    await expect(reading).rejects.toThrow('photo_read_failed');
+    read.mockRestore();
+  });
+
   it('CA_043_09 la decisión manda decisión y motivo y devuelve el resultado del contrato', async () => {
     const deciding = verifications.decide(ID, 'aprobada', '  ');
     const request = http().expectOne(`${VERIFICATIONS}/${ID}/decision`);

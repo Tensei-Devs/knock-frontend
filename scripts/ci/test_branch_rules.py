@@ -8,9 +8,11 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import branch_rules  # noqa: E402
+from repo_temporal import RepoTemporal  # noqa: E402
 
 BODY = """## Criterios
 | Caso | Prueba | Resultado |
@@ -22,6 +24,32 @@ BODY = """## Criterios
 - Herramienta: Claude Code
 - Qué generó: el código
 """
+
+
+class CommitRangeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repo = RepoTemporal()
+        self.addCleanup(self.repo.cerrar)
+
+    def test_only_the_commits_of_the_range_are_checked_CA_01(self) -> None:
+        base = self.repo.commit("a.txt", "Mensaje viejo sin formato")
+        self.repo.commit("b.txt", "feat(panel): add the page (KNOCK-45)")
+        self.repo.commit("c.txt", "Otro sin formato")
+        with mock.patch.object(branch_rules, "ROOT", self.repo.ruta):
+            errors = branch_rules.check_commits(f"{base}..HEAD")
+        self.assertEqual(1, len(errors))
+        self.assertIn("Otro sin formato", errors[0])
+
+    def test_the_range_goes_to_git_by_standard_input_CA_01(self) -> None:
+        with mock.patch.object(branch_rules.subprocess, "run") as run_git:
+            run_git.return_value.stdout = ""
+            branch_rules.check_commits("origin/sprint-05..HEAD")
+        self.assertNotIn("origin/sprint-05..HEAD", run_git.call_args.args[0])
+        self.assertEqual("origin/sprint-05..HEAD\n", run_git.call_args.kwargs["input"])
+
+    def test_an_option_like_range_is_rejected_CA_01(self) -> None:
+        with self.assertRaises(SystemExit):
+            branch_rules.check_commits("--output=x")
 
 
 class CommitFormatTests(unittest.TestCase):

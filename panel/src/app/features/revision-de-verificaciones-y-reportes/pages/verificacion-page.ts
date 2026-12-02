@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,7 +29,7 @@ import { VerificacionesService } from '../services/verificaciones.service';
   styleUrl: './revision.scss',
   templateUrl: './verificacion-page.html',
 })
-export class VerificacionPage implements OnDestroy {
+export class VerificacionPage implements OnInit, OnDestroy {
   private readonly service = inject(VerificacionesService);
   private readonly dialog = inject(MatDialog);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
@@ -52,7 +59,7 @@ export class VerificacionPage implements OnDestroy {
   protected readonly result = signal<VerificationDecisionResult | null>(null);
   private confirming = false;
 
-  constructor() {
+  ngOnInit(): void {
     void this.load();
   }
 
@@ -97,7 +104,9 @@ export class VerificacionPage implements OnDestroy {
   protected hide(tipo: string): void {
     clearTimeout(this.timers.get(tipo));
     this.timers.delete(tipo);
-    this.images.update((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== tipo)));
+    this.images.update((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== tipo)),
+    );
   }
 
   private hideAll(): void {
