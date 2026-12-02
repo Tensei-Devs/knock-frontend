@@ -207,6 +207,8 @@ void main() {
     await tester.tap(find.text(es['asistenteEnviar']!));
     await asentarMaqueta(tester);
     expect(find.text(es['asistenteGeneradoPorIa']!), findsOneWidget);
+    // IA-R1: cada respuesta del asistente se puede reportar.
+    expect(find.text(es['reporteRespuestaBoton']!), findsOneWidget);
     origen = 'plantilla';
     await tester.tap(find.text(es['asistenteEnviar']!));
     await asentarMaqueta(tester);
@@ -227,6 +229,7 @@ void main() {
     await tester.tap(find.text(es['asistenteReintentar']!));
     await asentarMaqueta(tester);
     expect(find.text('• Gotea'), findsOneWidget);
+    expect(find.text(es['reporteRespuestaBoton']!), findsOneWidget);
   });
 
   testWidgets('CA_042_22 borrador editable y rango en inglés', (tester) async {
@@ -244,6 +247,11 @@ void main() {
     );
     expect(find.byType(TextField), findsNWidgets(4));
     expect(find.text('From 200 to 400 MXN'), findsOneWidget);
+    // IA-R1: el borrador y el rango se pueden reportar (en inglés).
+    expect(
+      find.text(leerArb('en')['reporteRespuestaBoton']!),
+      findsNWidgets(2),
+    );
     expect(find.text(leerArb('en')['asistenteDePlantilla']!), findsOneWidget);
   });
 
@@ -258,6 +266,8 @@ void main() {
     );
     await _montar(tester, api, const BitacoraReal('s-1'));
     expect(find.text(es['asistenteBitacoraVacia']!), findsOneWidget);
+    // IA-R1: sin texto que mostrar no hay nada que reportar.
+    expect(find.text(es['reporteRespuestaBoton']!), findsNothing);
     final semantica = tester.ensureSemantics();
     await expectAccesible(tester);
     semantica.dispose();

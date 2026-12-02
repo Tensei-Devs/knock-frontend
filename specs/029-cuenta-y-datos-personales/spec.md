@@ -162,9 +162,34 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **Texto propuesto de CA-08:** Dada una respuesta 401 de `POST /api/v1/recuperacion-acceso`, que sale sin token, cuando la app la recibe, entonces muestra el error de esa pantalla con el texto del catálogo, no renueva ni cierra la sesión que hubiera y no muestra datos de la respuesta. · Verificación: prueba unitaria (`app/test/seguridad/sesion_vencida_por_ruta_test.dart`, `CA_029_08`), por escribir después de la firma.
 - **Sin cambios:** Las demás rutas de la spec exigen sesión: sus criterios de 401 (CA-02, CA-05, CA-11, CA-14, CA-16, CA-18, CA-20 y CA-23) no cambian.
 
+## Nota de enmienda (2026-12-01, cambio de número sin selfie)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (cambio de número sin selfie)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B7) y la enmienda del mismo día de la spec 039 del backend: no hay selfie validada contra la cual comparar (la spec 057 del backend destruye las fotos de la verificación), y el cambio de número ya se valida con sesión más el SMS del número nuevo. La pantalla de la maqueta tiene un paso «Comparar con mi selfie validada» que simula el resultado.
+- **SEL-A1:** se elimina ese paso del cambio de número y de la recuperación de acceso **en todas las compilaciones**. Ninguna pantalla pide, guarda ni compara una selfie para cambiar o recuperar el número, ni dice que se hizo una comparación.
+- **SEL-A3 · Aviso al titular (backend 039, SEL-03):** el aviso `recuperacion_solicitada` aparece en la bandeja y por push con la acción «No fui yo», que llama `POST /api/v1/me/recuperaciones/{id}/rechazo` y confirma «Rechazamos la solicitud». El rechazo vale mientras el caso esté pendiente o aprobado en espera e invalida la recuperación; un 404 o un 409 `recovery_not_pending` (caso ya ejecutado o vencido) muestra el mensaje del catálogo.
+- **CA-E02:** Dado el aviso `recuperacion_solicitada`, cuando la persona toca «No fui yo», entonces se envía el rechazo y se muestra la confirmación.
+- **SEL-A2:** el flujo queda como lo fija la spec 039: comprobar que el número nuevo está libre, recibir el código SMS en el número nuevo y confirmar.
+- **CA-E01:** Dado el flujo de cambio de número, cuando se recorre con y sin servidor, entonces no aparece ningún paso de selfie ni el texto «Comparar con mi selfie validada».
+- **No cambia:** el resto de la cuenta, la exportación, los consentimientos ni la eliminación.
+
+## Nota de enmienda (2026-12-01, eliminar ahora)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (eliminar ahora)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: además de la baja con 7 días, «Eliminar ahora» (backend 039, ELI-01).
+- **ELI-A1:** la pantalla de eliminar la cuenta ofrece dos opciones: «Eliminar en 7 días» (la actual, se puede cancelar) y «Eliminar ahora» (definitiva). «Eliminar ahora» muestra qué se pierde y qué se conserva, exige escribir `ELIMINAR` y, si la sesión tiene más de 24 horas, pide el código de nuevo, con las mismas reglas de la baja programada. Un 409 `deletion_not_allowed` explica que hay una visita en curso.
+- **ELI-A2:** tras el 202, la app cierra la sesión, desuscribe los temas de notificaciones y borra su almacenamiento local (preferencias, contactos de confianza, caché), y vuelve a la previa con «Tu cuenta se eliminó. Estamos terminando de borrar tus datos». No promete que el borrado haya terminado en todos los servicios.
+- **ELI-A3:** la página `/eliminar-cuenta/` de la landing describe las dos opciones, y el aviso de privacidad de la app (1.2) agrega que la eliminación inmediata borra los datos en todos los servicios y se confirma en cada uno antes de darse por completa.
+- **CA-E03:** Dada la pantalla de eliminar, cuando se elige «Eliminar ahora» y se confirma, entonces se llama `POST /api/v1/me/eliminacion/inmediata`, se cierra la sesión y se borra lo local.
+- **CA-E04:** Dado un 409 `deletion_not_allowed`, cuando se confirma, entonces la app lo explica y conserva la sesión.
+- **CA-E05:** Dada la confirmación sin el texto `ELIMINAR`, cuando se intenta enviar, entonces el botón queda deshabilitado.
+- **No cambia:** la baja con 7 días ni su cancelación.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-12-01 (cambio de número sin selfie) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (eliminar ahora) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

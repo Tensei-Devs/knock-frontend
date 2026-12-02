@@ -3,7 +3,10 @@ import 'package:app/core/validacion/validadores.dart';
 import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/actividad/actividad.dart'
+    show subidaDeFotoDePerfilProvider;
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/inicio/inicio.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
@@ -48,6 +51,8 @@ class ColoniaYGuardarReal extends ConsumerWidget {
     required this.nombreValido,
     required this.alNombreInvalido,
     required this.alGuardar,
+    this.fotoLocal,
+    this.quitarFoto = false,
   });
 
   final String nombre;
@@ -56,6 +61,13 @@ class ColoniaYGuardarReal extends ConsumerWidget {
 
   /// El servidor guardó.
   final VoidCallback alGuardar;
+
+  /// Foto elegida en el teléfono que aún no está en el servidor: se sube con el
+  /// propósito `perfil` y se guarda con `PUT /me` (spec 045, REAL-05).
+  final String? fotoLocal;
+
+  /// La persona quitó su foto.
+  final bool quitarFoto;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,9 +168,33 @@ class _FormularioState extends ConsumerState<_Formulario> {
       _guardando = true;
       _error = null;
     });
+    String? fotoUrl;
+    final foto = widget.hoja.fotoLocal;
+    if (foto != null && ref.read(subidaDeFotosActivaProvider)) {
+      try {
+        fotoUrl = await ref.read(subidaDeFotoDePerfilProvider)(foto);
+      } on Failure catch (falla) {
+        if (!mounted) return;
+        setState(() {
+          _guardando = false;
+          _error = mensajeDeError(textos, falla);
+        });
+        return;
+      }
+    }
+    final quitar = widget.hoja.quitarFoto && fotoUrl == null;
     final error = colonia == null
-        ? await control.guardarNombre(nombre)
-        : await control.guardarZonaElegida(nombre, colonia);
+        ? await control.guardarNombre(
+            nombre,
+            fotoUrl: fotoUrl,
+            quitarFoto: quitar,
+          )
+        : await control.guardarZonaElegida(
+            nombre,
+            colonia,
+            fotoUrl: fotoUrl,
+            quitarFoto: quitar,
+          );
     if (error != null) {
       if (!mounted) return;
       setState(() {

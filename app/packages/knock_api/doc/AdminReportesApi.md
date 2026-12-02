@@ -11,6 +11,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**apiVversionAdminReportesGet**](AdminReportesApi.md#apivversionadminreportesget) | **GET** /api/v{version}/admin/reportes | REP-04: la cola por gravedad (crítica primero) y antigüedad, con cursor. Muestra motivo y texto, nunca teléfono ni dirección.
 [**apiVversionAdminReportesIdDecisionPost**](AdminReportesApi.md#apivversionadminreportesiddecisionpost) | **POST** /api/v{version}/admin/reportes/{id}/decision | REP-05: asigna la gravedad con motivo; la respuesta se deriva de ella. 404 `report_not_found`; 409 `report_already_decided`; 503 `audit_unavailable`.
+[**apiVversionAdminReportesIdGet**](AdminReportesApi.md#apivversionadminreportesidget) | **GET** /api/v{version}/admin/reportes/{id} | REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
 
 
 # **apiVversionAdminReportesGet**
@@ -107,6 +108,49 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json, text/json, application/*+json
+ - **Accept**: text/plain, application/json, text/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **apiVversionAdminReportesIdGet**
+> ReportDetail apiVversionAdminReportesIdGet(id, version)
+
+REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
+
+### Example
+```dart
+import 'package:knock_api/api.dart';
+
+final api_instance = AdminReportesApi();
+final id = id_example; // String | 
+final version = version_example; // String | 
+
+try {
+    final result = api_instance.apiVversionAdminReportesIdGet(id, version);
+    print(result);
+} catch (e) {
+    print('Exception when calling AdminReportesApi->apiVversionAdminReportesIdGet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **version** | **String**|  | 
+
+### Return type
+
+[**ReportDetail**](ReportDetail.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: text/plain, application/json, text/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

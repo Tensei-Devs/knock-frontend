@@ -117,9 +117,31 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - **CA-E02** (sustituye la lista de CA-E01): Dado `app/android/app/src/main/AndroidManifest.xml`, cuando se revisa, entonces la consulta de `https` sigue declarada y los permisos declarados son únicamente de esta lista: `ACCESS_COARSE_LOCATION`, `INTERNET`, `USE_BIOMETRIC` (lo agrega la spec 048, parte B) y `POST_NOTIFICATIONS` (lo agrega el adaptador real de la spec 012). · Verificación: prueba de archivo (`CA_028_09`), que se actualiza en la misma tarea que agregue cada permiso y fija en cada momento los ya agregados.
 - **No cambia:** R-07, el comportamiento del aviso de privacidad ni la consulta de `https`. Cualquier otro permiso sigue necesitando su propia enmienda.
 
+## Nota de enmienda (2026-12-01, términos publicados)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (términos publicados)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: la app abre los términos publicados en la landing (spec 004, enmienda del mismo día) en lugar del texto fijo de la maqueta, igual que ya hace con el aviso.
+- **TER-A1:** la dirección de los términos es `https://knock-frontend-production.up.railway.app/terminos/` en una sola constante, sustituible al compilar con `KNOCK_TERMS_URL`, con las mismas reglas de R-02 a R-07 (solo `https`, navegador externo, mensaje si no abre, sin datos de la persona en la dirección).
+- **TER-A2:** con API configurada, todo enlace a los términos (entrada y Configuración) abre esa dirección. La pantalla de términos con texto de la maqueta solo queda en la compilación sin servidor (desarrollo y pruebas).
+- **TER-A3 · Versión 1.2 del aviso:** la app envía `versionAviso` `1.2` en la verificación de identidad (`versionDelAvisoBiometrico`) y se publica después del backend (backend 015, enmienda del 2026-12-01).
+- **CA-E01:** Dada la compilación con API, cuando se toca «términos», entonces se abre la dirección de TER-A1 en el navegador externo y no se muestra texto de la maqueta.
+- **CA-E02:** Dado que no se puede abrir el navegador, cuando se toca «términos», entonces aparece el mismo mensaje breve que en R-03 y la pantalla no se cierra.
+- **No cambia:** el aviso de privacidad ni los permisos.
+
+## Nota de enmienda (2026-12-01, dominio oficial)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (dominio oficial)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José configuró el dominio oficial `https://knock.tdevs.com.mx/` (2026-12-02). R-02 y TER-A1 fijan la dirección del aviso y de los términos en el dominio de Railway.
+- **DOM-A1 (precisa R-02 y TER-A1):** la dirección por omisión del aviso es `https://knock.tdevs.com.mx/privacidad/` y la de los términos `https://knock.tdevs.com.mx/terminos/`, cada una en su constante. `KNOCK_PRIVACY_URL` y `KNOCK_TERMS_URL` siguen pudiendo sustituirlas con las mismas reglas de validación.
+- **DOM-A2:** el dominio de Railway sigue sirviendo esas páginas (spec 004, PRO-04), de modo que las versiones de la app ya publicadas siguen abriéndolas.
+- **CA-E01:** Dadas las constantes de la app, cuando se leen, entonces el aviso y los términos apuntan al dominio oficial con `https`, y una variable de compilación válida las sustituye.
+- **No cambia:** el comportamiento de apertura, los mensajes de error ni los permisos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Enmienda 2026-11-29 (permiso de avisos) — nombre: Julián Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-12-01 (términos publicados) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (dominio oficial) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

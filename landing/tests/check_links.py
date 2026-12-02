@@ -6,7 +6,7 @@ Solo biblioteca estándar y sin red. Uso, desde la raíz del repositorio:
 
 Falla (código 1) si un enlace interno (`href`, `src`) no apunta a un archivo
 de la landing, si un ancla `#id` no existe en la página destino, o si un enlace
-externo no es una de las URL permitidas (Google Play e Instagram de Knock)
+externo no es una de las URL permitidas (Google Play y las redes de Knock)
 que revisa `test_landing.py`.
 Los enlaces externos no se piden por red: se comparan con la lista permitida.
 """
@@ -16,6 +16,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+DOMINIO = "https://knock.tdevs.com.mx"  # dominio canónico (spec 004, PRO-02): se revisa como ruta local
 PERMITIDOS_EXTERNOS = {
     "https://play.google.com/store/apps/details?id=app.knock.mobile"
     "&referrer=utm_source%3Dlanding%26utm_medium%3Dweb%26utm_campaign%3Dlanding",
@@ -79,6 +80,8 @@ def revisar(raiz):
     for pagina in paginas:
         nombre = pagina.relative_to(raiz).as_posix()
         for tag, atributo, valor in analizadas[pagina.resolve()].referencias:
+            if valor.startswith(DOMINIO + "/"):
+                valor = valor[len(DOMINIO):]
             partes = urlsplit(valor)
             if partes.scheme or partes.netloc:
                 if valor not in PERMITIDOS_EXTERNOS:

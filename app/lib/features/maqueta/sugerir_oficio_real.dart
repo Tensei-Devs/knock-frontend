@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart';
+import 'package:app/features/maqueta/reportar_respuesta_real.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/features/reportes/reportes.dart' show FuncionDelAsistente;
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,6 +145,10 @@ class _SugerirOficioRealState extends ConsumerState<SugerirOficioReal> {
                         onTap: () => widget.alElegir(o.oficioClave),
                       ),
                   ]),
+                  BotonReportarRespuesta(
+                    texto: oficios.map((o) => o.nombre).join(', '),
+                    funcion: FuncionDelAsistente.sugerenciaDeOficio,
+                  ),
                 ], gap: 8)
               : sMut(t.sugerenciaOficioSinSugerencia),
         ),

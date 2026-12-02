@@ -11,7 +11,11 @@ import 'package:app/features/actividad/presentation/cotizaciones_controller.dart
     show cotizacionesProvider;
 import 'package:app/features/actividad/presentation/solicitud_detalle_screen.dart'
     show solicitudDetalleProvider;
+import 'package:app/features/bandeja_avisos/bandeja_avisos.dart'
+    show bandejaAvisosControllerProvider;
 import 'package:app/features/mensajes/mensajes.dart';
+import 'package:app/features/tecnico/tecnico.dart'
+    show reputacionControllerProvider;
 import 'package:app/features/trabajo/trabajo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,6 +38,10 @@ void refrescarPorAviso(Ref ref, CargaAviso carga) {
         ..invalidate(resumenTrabajoProvider)
         ..invalidate(solicitudesRecibidasProvider)
         ..invalidate(cotizacionesEnviadasProvider);
+    case EventoAviso.opinionNueva:
+      ref.invalidate(reputacionControllerProvider);
+    case EventoAviso.recuperacionSolicitada:
+      ref.invalidate(bandejaAvisosControllerProvider);
     case EventoAviso.mensajeNuevo:
       ref.invalidate(mensajesPorSolicitudProvider);
       // Crear el globo abriría el canal: solo se actualiza el que ya existe.

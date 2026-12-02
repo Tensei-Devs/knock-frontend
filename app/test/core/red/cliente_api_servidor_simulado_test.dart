@@ -105,10 +105,11 @@ void main() {
     });
   });
 
-  test('CA-006-01 GET /health responde con el cliente generado', () async {
-    await KnockIdentityApiApi(contenedor.read(clienteApiProvider)).healthGet();
+  test('CA-006-01 GET /oficios responde con el cliente generado', () async {
+    await OficiosApi(contenedor.read(clienteApiProvider))
+        .apiVversionOficiosGet('1');
     expect(servidor.peticiones.single.metodo, 'GET');
-    expect(servidor.peticiones.single.ruta, '/health');
+    expect(servidor.peticiones.single.ruta, '/api/v1/oficios');
   });
 
   final casos = <(int, Object?, Type)>[

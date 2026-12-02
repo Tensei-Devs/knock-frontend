@@ -37,10 +37,19 @@ class PerfilRepositoryApi implements PerfilRepository {
   );
 
   @override
-  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) =>
-      conEsperaMaxima(_guardar(nombre, zona), espera);
+  Future<Perfil> guardarNombre(
+    String nombre, {
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto = false,
+  }) => conEsperaMaxima(_guardar(nombre, zona, fotoUrl, quitarFoto), espera);
 
-  Future<Perfil> _guardar(String nombre, ZonaDelPerfil? zona) async {
+  Future<Perfil> _guardar(
+    String nombre,
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto,
+  ) async {
     // El backend borra los opcionales que se omiten: se reenvían los del
     // último perfil leído (D-06). Con una zona nueva, su colonia y su código
     // postal van juntos: no se mezcla el código postal anterior (spec 017,
@@ -48,6 +57,7 @@ class PerfilRepositoryApi implements PerfilRepository {
     final base = _ultimo ?? await obtener();
     final colonia = zona?.colonia ?? base.colonia;
     final codigoPostal = zona == null ? base.codigoPostal : zona.codigoPostal;
+    final foto = quitarFoto ? null : (fotoUrl ?? base.fotoUrl);
     final respuesta = await enviarJson(
       transporte,
       url,
@@ -55,7 +65,7 @@ class PerfilRepositoryApi implements PerfilRepository {
       'me',
       cuerpo: {
         'nombre': nombre.trim(),
-        if (base.fotoUrl != null) 'fotoUrl': base.fotoUrl,
+        'fotoUrl': ?foto,
         'colonia': ?colonia,
         if (codigoPostal != null && codigoPostal.isNotEmpty)
           'codigoPostal': codigoPostal,

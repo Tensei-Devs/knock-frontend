@@ -2120,6 +2120,12 @@ abstract class AppLocalizations {
   /// **'Editar contacto'**
   String get avisoEditarContacto;
 
+  /// Versión de la app al final de Mi cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Knock · versión {version}'**
+  String cuentaVersionDeLaApp(String version);
+
   /// Botón para borrar un contacto.
   ///
   /// In es, this message translates to:
@@ -2347,6 +2353,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get cuentaReintentar;
+
+  /// Etiqueta de verificación de Mi cuenta cuando GET /me/verificacion falla.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos consultar tu verificación ahora'**
+  String get cuentaVerificacionNoDisponible;
 
   /// No description provided for @cuentaConsentimientosCargando.
   ///
@@ -6464,6 +6476,18 @@ abstract class AppLocalizations {
   /// **'Ábrelo en Knock.'**
   String get avisoMensajeNuevoCuerpo;
 
+  /// Aviso de opinión nueva (spec 034, AVI-A1)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una opinión nueva'**
+  String get avisoOpinionNuevaTitulo;
+
+  /// Aviso de opinión nueva (spec 034, AVI-A1)
+  ///
+  /// In es, this message translates to:
+  /// **'Léela en tu reputación.'**
+  String get avisoOpinionNuevaCuerpo;
+
   /// Aviso de la cadena de solicitudes (spec 024)
   ///
   /// In es, this message translates to:
@@ -6601,6 +6625,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Completa los datos marcados para poder enviar.'**
   String get validacionCompletaParaEnviar;
+
+  /// No description provided for @reporteRespuestaBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar respuesta'**
+  String get reporteRespuestaBoton;
+
+  /// No description provided for @reporteRespuestaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar esta respuesta'**
+  String get reporteRespuestaTitulo;
+
+  /// No description provided for @reporteRespuestaQue.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó con la respuesta?'**
+  String get reporteRespuestaQue;
+
+  /// No description provided for @reporteRespuestaOfensiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Es ofensiva'**
+  String get reporteRespuestaOfensiva;
+
+  /// No description provided for @reporteRespuestaPeligrosa.
+  ///
+  /// In es, this message translates to:
+  /// **'Es peligrosa'**
+  String get reporteRespuestaPeligrosa;
+
+  /// No description provided for @reporteRespuestaIncorrecta.
+  ///
+  /// In es, this message translates to:
+  /// **'Es incorrecta'**
+  String get reporteRespuestaIncorrecta;
+
+  /// No description provided for @reporteRespuestaOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra cosa'**
+  String get reporteRespuestaOtro;
+
+  /// No description provided for @reporteRespuestaComentario.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario (opcional, hasta 500 caracteres)'**
+  String get reporteRespuestaComentario;
+
+  /// No description provided for @reporteRespuestaEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reporte'**
+  String get reporteRespuestaEnviar;
+
+  /// No description provided for @reporteRespuestaGracias.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias, lo revisaremos'**
+  String get reporteRespuestaGracias;
+
+  /// No description provided for @avisoNoFuiYo.
+  ///
+  /// In es, this message translates to:
+  /// **'No fui yo'**
+  String get avisoNoFuiYo;
+
+  /// No description provided for @avisoRecuperacionRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazamos la solicitud'**
+  String get avisoRecuperacionRechazada;
+
+  /// No description provided for @avisoRecuperacionSolicitadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Piden recuperar tu cuenta'**
+  String get avisoRecuperacionSolicitadaTitulo;
+
+  /// No description provided for @avisoRecuperacionSolicitadaCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no fuiste tú, recházalo desde tus avisos.'**
+  String get avisoRecuperacionSolicitadaCuerpo;
 }
 
 class _AppLocalizationsDelegate

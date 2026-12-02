@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/core/config/modo_maqueta.dart';
 import 'package:app/core/notificaciones/carga_aviso.dart';
 import 'package:app/core/notificaciones/destino_aviso.dart';
 import 'package:app/core/notificaciones/evento_aviso.dart';
@@ -27,7 +28,9 @@ void abrirPantallaDesdeNotificaciones(Ref ref, GoRouter router) {
   BuildContext? contexto() => router.routerDelegate.navigatorKey.currentContext;
 
   void abrir(Map<String, Object?>? datos) {
-    final destino = datos == null ? null : destinoDeAviso(datos);
+    final destino = datos == null
+        ? null
+        : destinoDeAviso(datos, maqueta: ref.read(modoMaquetaProvider));
     if (destino == null || !ref.mounted) return;
     if (!ref.read(sesionIniciadaProvider)) {
       router.go(Rutas.entrar);

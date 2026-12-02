@@ -33,6 +33,9 @@ const REPORT = {
   estado: 'abierto',
   creadoEn: '2026-11-29T10:00:00Z',
   prioridad: null,
+  // PAN-01 (backend 053, enmienda del 2026-12-01): referencia y apelación, `null` si no hay.
+  referencia: { tipo: 'opinion', id: ID },
+  apelacion: null,
 };
 
 describe('servicios de la revisión sobre el cliente generado', () => {

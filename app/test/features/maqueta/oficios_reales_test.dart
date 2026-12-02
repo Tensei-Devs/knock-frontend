@@ -1,6 +1,7 @@
 // Spec 045, enmienda 1 (E-01) y spec 035: los oficios de la maqueta salen del
 // backend (`GET /oficios`), no de una lista fija. Sin inventar oficios si falla.
 import 'package:app/core/router/app_router.dart';
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/oficios/oficios.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,9 +67,9 @@ void main() {
     expect(find.text('Agua y tuberías'), findsNothing);
   });
 
-  testWidgets('CA_045_10 un oficio que la maqueta no sabe dibujar se omite', (
-    tester,
-  ) async {
+  testWidgets('CA_045_E04 un oficio que la maqueta no dibuja sale con el '
+      'nombre del servidor', (tester) async {
+    addTearDown(cats.limpiarDinamicos);
     await _abrirInicio(
       tester,
       _OficiosFalso([
@@ -76,7 +77,7 @@ void main() {
       ]),
     );
     expect(find.text('Mi auto'), findsOneWidget);
-    expect(find.text('Jardinería'), findsNothing);
+    expect(find.text('Jardinería'), findsOneWidget);
   });
 
   testWidgets('CA_045_12 si falla no se inventan oficios y Reintentar los '

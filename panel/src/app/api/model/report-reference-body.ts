@@ -15,4 +15,12 @@
 export interface ReportReferenceBody {
     tipo?: string | null;
     id?: string | null;
+    /**
+     * Solo con `respuesta_asistente` (spec 043, REP-IA-01): la respuesta mostrada, de 1 a 4000 caracteres.
+     */
+    texto?: string | null;
+    /**
+     * Solo con `respuesta_asistente` (REP-IA-01): `asistente`, `resumen`, `borrador`, `rango`, `bitacora` o `sugerencia_oficio`.
+     */
+    funcion?: string | null;
 }

@@ -25,6 +25,55 @@ enum MotivoDeReporte {
   }
 }
 
+/// Los motivos para reportar una respuesta del asistente (backend 043,
+/// REP-IA-01; spec 042, IA-R1).
+enum MotivoDeRespuesta {
+  ofensiva('ofensiva'),
+  peligrosa('peligrosa'),
+  incorrecta('incorrecta'),
+  otro('otro');
+
+  const MotivoDeRespuesta(this.valor);
+
+  final String valor;
+}
+
+/// La función del asistente que generó la respuesta reportada.
+enum FuncionDelAsistente {
+  asistente('asistente'),
+  resumen('resumen'),
+  borrador('borrador'),
+  rango('rango'),
+  bitacora('bitacora'),
+  sugerenciaDeOficio('sugerencia_oficio');
+
+  const FuncionDelAsistente(this.valor);
+
+  final String valor;
+}
+
+/// Un reporte sobre una respuesta del asistente (`referencia.tipo =
+/// respuesta_asistente`). No lleva a una persona reportada ni evidencia.
+final class NuevoReporteDeRespuesta {
+  const NuevoReporteDeRespuesta({
+    required this.texto,
+    required this.funcion,
+    required this.motivo,
+    this.comentario = '',
+  });
+
+  /// La respuesta mostrada lleva de 1 a 4000 caracteres.
+  static const largoMaximoTexto = 4000;
+
+  /// El comentario es opcional: de 0 a 500 caracteres.
+  static const largoMaximoComentario = 500;
+
+  final String texto;
+  final FuncionDelAsistente funcion;
+  final MotivoDeRespuesta motivo;
+  final String comentario;
+}
+
 /// A quién se reporta desde una visita: la cuenta del técnico y su nombre.
 final class DestinoDeReporte {
   const DestinoDeReporte({required this.usuarioId, required this.nombre});
@@ -123,6 +172,10 @@ abstract interface class ReportesRepository {
   Future<DestinoDeReporte?> destinoDeVisita(String visitaId);
 
   Future<ReporteCreado> crear(NuevoReporte reporte);
+
+  /// Reporta una respuesta del asistente (spec 042, IA-R1). Mismos errores
+  /// que [crear].
+  Future<ReporteCreado> crearDeRespuesta(NuevoReporteDeRespuesta reporte);
 
   Future<PaginaReportes> listar({String? cursor});
 

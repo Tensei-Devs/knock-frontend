@@ -153,9 +153,24 @@ Ninguna. Las de §12 las toma la persona que aprueba.
 - **CA-E06:** Dada una ubicación o un código postal sin colonias, cuando se avisa, entonces se ofrece escribir el código postal y, con código escrito, la lista de espera.
 - **CA-E07:** Dado el listado real sin filtros y sin técnicos, entonces dice «Aún no hay técnicos en tu zona».
 
+## Nota de enmienda (2026-12-01, modo real sin simulación)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (modo real sin simulación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: conservar la interfaz de la maqueta y eliminar la simulación del flujo normal. Se apoya en la auditoría del 2026-12-01 (`DIAGNOSTICO_MODO_REAL_2026-12-01.md`). Sustituye, para cualquier compilación con API configurada, lo que E-02 y E-08 dejaban simulado; E-13 ya quitó los expertos de ejemplo.
+- **REAL-01:** con `KNOCK_API_URL` válida (toda compilación de tienda), **ningún dato, respuesta, temporizador ni pantalla simulada es alcanzable**, con o sin sesión. Los datos de ejemplo solo existen sin servidor (desarrollo y pruebas) y en la «Zona de pruebas» de `debug`.
+- **REAL-02 · Registro de técnico:** iniciado sin sesión, tras verificar el SMS se canjea la sesión y se registra con `POST /api/v1/tecnicos`. Los números y códigos de demostración solo actúan sin servidor.
+- **REAL-03 · Insignias:** la de Trabajo cuenta las solicitudes reales (`GET /api/v1/tecnicos/me/solicitudes`) y la de Actividad los no leídos reales (`GET /api/v1/conversaciones/no-leidas`). El registro de técnico no siembra solicitudes de ejemplo.
+- **REAL-04 · Oficios del servidor:** la app muestra todos los oficios activos de `GET /api/v1/oficios`, sin lista fija de tres. Un oficio que la maqueta no dibuja usa su nombre del servidor con icono y color por defecto, en Inicio, Explorar, solicitud, registro de técnico y Actividad.
+- **REAL-05 · Datos que se ven guardados:** la foto de perfil del cliente se sube (propósito `perfil`) y se guarda con `PUT /api/v1/me`. La etiqueta de verificación de Mi cuenta sale de `GET /api/v1/me/verificacion`. Los contactos de «Avisar a alguien» se guardan en el almacén cifrado de la spec 022 y nunca se envían.
+- **REAL-06 · Navegación real:** sin sesión, el asistente pide entrar en lugar de responder con reglas. Las notificaciones push abren las pantallas de la maqueta. La versión que muestra Mi cuenta es la del paquete.
+- **REAL-07 · Prueba de guarda:** una prueba de router en modo tienda (maqueta encendida, API válida, sesión de cliente y de técnico) falla si se monta una pantalla simulada (`ChatScreen`, `TecChatScreen`, `TrabajoMaqueta` o cualquier rama «ejemplo») o si se programa un temporizador del estado simulado.
+- **CA-E01 a CA-E07:** una prueba por cada REAL-01 a REAL-07, con el nombre `CA_045_E0N`. Además, el recorrido real contra el backend de desarrollo (`integration_test/recorrido_real_test.dart`) termina sus 18 pasos en OK con la bitácora en la evidencia.
+- **No cambia:** la bandera `MODO_MAQUETA` (sigue encendida por omisión), el diseño ni las pantallas conectadas.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-16
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (rótulo de ejemplo) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (cobertura nacional sin datos fijos) — nombre: Julián Hernández fecha: 2026-11-30
+- [x] Enmienda 2026-12-01 (modo real sin simulación) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

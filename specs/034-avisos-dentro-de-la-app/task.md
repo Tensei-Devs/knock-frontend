@@ -20,6 +20,7 @@
 | T-12 | Pantalla «Qué avisos recibir»: estados, textos es/en, 48 dp y semántica | §7 · CA-17 | T-02 y su repositorio | otras pantallas | hecha (CA-18 y CA-19 también; pruebas nombradas: `avisos_reales_test.dart`) |
 | T-13 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-05, CA-07, CA-10, CA-12, CA-18 a CA-20 | T-02 | — | pendiente |
 | T-14 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | pendiente |
+| T-15 | Enmienda 2026-12-01 (KNOCK-288): el aviso `opinion_nueva` en la bandeja con el icono de opiniones y su texto; al tocarlo queda leído y abre la reputación del técnico, igual que la notificación push; un tipo desconocido se muestra sin destino; la preferencia `visitas` lo rige (AVI-A1, AVI-A2) | §7 · AVI-A1, AVI-A2 · CA-E01, CA-E02 | T-08 | — | hecha (`bandeja_opinion_nueva_test.dart`, `CA_034_E01` y `CA_034_E02`; `avisos_en_maqueta_test.dart` para la notificación) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

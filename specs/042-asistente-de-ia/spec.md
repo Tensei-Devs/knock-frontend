@@ -132,7 +132,33 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 ## 13. Riesgos y dudas abiertas
 - Sin dudas abiertas: todas las decisiones de esta spec quedaron resueltas en el cierre del 2026-11-13.
 
+## Nota de enmienda (2026-12-01, reportar respuestas)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (reportar respuestas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: la política de Google Play sobre contenido generado por IA pide poder reportarlo desde la app. Reutiliza `POST /api/v1/reportes` con la referencia `respuesta_asistente` (spec 043 del backend, enmienda del 2026-12-01).
+- **IA-R1:** cada respuesta del asistente del cliente y cada resultado del asistente del técnico (resumen, borrador, rango y bitácora) y la sugerencia de oficio tienen la acción «Reportar respuesta». Abre una hoja con los motivos (`ofensiva`, `peligrosa`, `incorrecta`, `otro`) y un comentario opcional, y envía el texto que se mostró y la función.
+- **IA-R2:** tras enviarlo muestra «Gracias, lo revisaremos» y no cambia la conversación. Los errores 401, 422 y 429 se tratan como en el resto de los reportes (spec 033 de la app).
+- **CA-E01:** Dada una respuesta del asistente, cuando la persona la reporta, entonces la app envía `referencia { tipo: "respuesta_asistente", texto, funcion }` sin `reportadoId` y muestra la confirmación.
+- **CA-E02:** Dada la hoja de reporte, cuando se evalúa, entonces cumple el área táctil, la lectura de pantalla y el texto al 200 % como el resto de la app.
+- **No cambia:** el asistente, sus límites ni sus interruptores.
+
+## Nota de enmienda (2026-12-01, usar el texto en los campos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (usar el texto en los campos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: el texto que genera la IA se puede **usar directamente en los campos** del chat, de las cotizaciones y de las solicitudes, editarlo y enviarlo cuando la persona quiera. Nada se envía solo.
+- **USO-01 · Solicitud:** en el asistente y en «Revisar y editar mi solicitud», la acción «Usar en mi solicitud» pone el texto sugerido en el campo de descripción de «Pedir cotización» (sin borrar lo ya escrito sin avisar: si el campo tiene texto, pregunta si reemplazar o agregar).
+- **USO-02 · Cotización:** en «Cotizar», la acción «Usar borrador» pone el precio, el tiempo y las notas del borrador de IA en los campos del formulario, editables y sin enviar la cotización; respeta los topes de importe de la app.
+- **USO-03 · Chat:** en el chat, la acción «Sugerir respuesta» abre el asistente con el contexto del chat (la app envía el texto del chat a Mercado, spec 052 del backend, que lo lee del servicio de mensajería) y devuelve un texto breve; «Usar en el mensaje» lo pone en el campo del mensaje, editable. Se agrega el texto al campo y no se envía.
+- **USO-04:** cada texto usado conserva la acción «Reportar respuesta» (enmienda del 2026-12-01) hasta que se envía; los límites 429 y los interruptores del asistente no cambian.
+- **CA-E03:** Dado un texto sugerido, cuando se toca «Usar en mi solicitud», entonces el campo de descripción lo contiene, es editable y no se envía nada.
+- **CA-E04:** Dado el borrador de cotización, cuando se toca «Usar borrador», entonces los campos del formulario lo contienen y la cotización no se envía.
+- **CA-E05:** Dada una sugerencia en el chat, cuando se toca «Usar en el mensaje», entonces el campo lo contiene, es editable y el mensaje no se envía hasta tocar «Enviar».
+- **Decisiones tomadas sin consulta:** USO-03 no tiene hoy una operación propia del backend; se resuelve con el asistente general y el resumen del chat que ya existen (spec 052 del backend, 5 resumen-chat), sin servicios nuevos.
+- **No cambia:** los demás usos del asistente.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (reportar respuestas) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (usar el texto en los campos) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

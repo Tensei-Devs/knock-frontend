@@ -40,6 +40,15 @@ abstract final class Rutas {
     queryParameters: tecnicoId == null ? null : {'tecnico': tecnicoId},
   ).toString();
 
+  /// Pantallas de la maqueta a las que abren los avisos (spec 045, REAL-06):
+  /// «Tu solicitud va en camino», la comparación y la reputación del técnico.
+  static String maquetaEnviada(String id) =>
+      '/m/enviada/${Uri.encodeComponent(id)}';
+  static String maquetaComparar(String id) =>
+      '/m/comparar/${Uri.encodeComponent(id)}';
+  static const maquetaReputacion = '/m/tecnico/reputacion';
+  static const maquetaAvisos = '/m/avisos';
+
   /// Subruta de Mi cuenta (HU-052): conserva la barra inferior.
   static const configuracion = '/cuenta/configuracion';
 

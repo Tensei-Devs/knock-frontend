@@ -1194,6 +1194,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisoEditarContacto => 'Edit contact';
 
   @override
+  String cuentaVersionDeLaApp(String version) {
+    return 'Knock · version $version';
+  }
+
+  @override
   String avisoBorrarContacto(String nombre) {
     return 'Delete $nombre';
   }
@@ -1328,6 +1333,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cuentaReintentar => 'Retry';
+
+  @override
+  String get cuentaVerificacionNoDisponible =>
+      'We could not check your verification right now';
 
   @override
   String get cuentaConsentimientosCargando => 'Loading your consents…';
@@ -3745,6 +3754,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisoMensajeNuevoCuerpo => 'Open it in Knock.';
 
   @override
+  String get avisoOpinionNuevaTitulo => 'You have a new review';
+
+  @override
+  String get avisoOpinionNuevaCuerpo => 'Read it in your reputation.';
+
+  @override
   String get avisoVer => 'View';
 
   @override
@@ -3825,4 +3840,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validacionCompletaParaEnviar =>
       'Fill in the marked fields to be able to send.';
+
+  @override
+  String get reporteRespuestaBoton => 'Report response';
+
+  @override
+  String get reporteRespuestaTitulo => 'Report this response';
+
+  @override
+  String get reporteRespuestaQue => 'What was wrong with the response?';
+
+  @override
+  String get reporteRespuestaOfensiva => 'It is offensive';
+
+  @override
+  String get reporteRespuestaPeligrosa => 'It is dangerous';
+
+  @override
+  String get reporteRespuestaIncorrecta => 'It is incorrect';
+
+  @override
+  String get reporteRespuestaOtro => 'Something else';
+
+  @override
+  String get reporteRespuestaComentario =>
+      'Comment (optional, up to 500 characters)';
+
+  @override
+  String get reporteRespuestaEnviar => 'Send report';
+
+  @override
+  String get reporteRespuestaGracias => 'Thank you, we will review it';
+
+  @override
+  String get avisoNoFuiYo => 'It wasn\'t me';
+
+  @override
+  String get avisoRecuperacionRechazada => 'We rejected the request';
+
+  @override
+  String get avisoRecuperacionSolicitadaTitulo =>
+      'Someone asked to recover your account';
+
+  @override
+  String get avisoRecuperacionSolicitadaCuerpo =>
+      'If it wasn\'t you, reject it from your notices.';
 }
