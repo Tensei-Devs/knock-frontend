@@ -4013,4 +4013,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avisoRecuperacionSolicitadaCuerpo =>
       'If it wasn\'t you, reject it from your notices.';
+
+  @override
+  String get bloqueoAjusteTitulo => 'Lock Knock with your phone’s screen lock';
+
+  @override
+  String get bloqueoAjusteExplicacion =>
+      'Knock will ask for your fingerprint, face or PIN when it opens. Your phone stores and checks your biometrics; Knock never receives them.';
+
+  @override
+  String get bloqueoSinDesbloqueo =>
+      'First set up a PIN, pattern or fingerprint on your phone.';
+
+  @override
+  String get bloqueoTitulo => 'Knock is locked';
+
+  @override
+  String get bloqueoDesbloquear => 'Unlock';
+
+  @override
+  String get bloqueoMotivo => 'Confirm it’s you to open Knock.';
+
+  @override
+  String get dispositivoAvisoTitulo => 'This phone or this app looks modified';
+
+  @override
+  String get dispositivoAvisoCuerpo =>
+      'For your safety, some actions with personal data are unavailable here. Install Knock from Google Play on an unmodified phone.';
+
+  @override
+  String get dispositivoAccionNoDisponible => 'Unavailable on a modified phone';
 }

@@ -4,6 +4,7 @@ import 'package:app/core/config/exportacion_de_datos.dart';
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/plataforma/integridad_dispositivo.dart';
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -23,7 +24,9 @@ class ExportacionReal extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       child: stack([
         T(l.cuentaDescargarTitulo, w: FontWeight.w800),
-        if (!ref.watch(exportacionDeDatosActivaProvider))
+        if (ref.watch(accionesSensiblesLimitadasProvider))
+          sMut(l.dispositivoAccionNoDisponible)
+        else if (!ref.watch(exportacionDeDatosActivaProvider))
           sMut(l.cuentaDescargarNoDisponible)
         else
           ..._estado(context, ref, l),

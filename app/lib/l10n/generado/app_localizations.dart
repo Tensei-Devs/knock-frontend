@@ -6931,6 +6931,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Si no fuiste tú, recházalo desde tus avisos.'**
   String get avisoRecuperacionSolicitadaCuerpo;
+
+  /// Título del ajuste que activa el bloqueo local (spec 048, parte B).
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear Knock con el desbloqueo de tu teléfono'**
+  String get bloqueoAjusteTitulo;
+
+  /// Explicación del ajuste del bloqueo local.
+  ///
+  /// In es, this message translates to:
+  /// **'Knock pedirá tu huella, rostro o PIN al abrirla. Tu biometría la guarda y la verifica tu teléfono; Knock no la recibe.'**
+  String get bloqueoAjusteExplicacion;
+
+  /// Se muestra cuando el teléfono no tiene ningún desbloqueo configurado.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero configura un PIN, patrón o huella en tu teléfono.'**
+  String get bloqueoSinDesbloqueo;
+
+  /// Título de la pantalla de bloqueo local.
+  ///
+  /// In es, this message translates to:
+  /// **'Knock está bloqueado'**
+  String get bloqueoTitulo;
+
+  /// Botón que vuelve a pedir el desbloqueo del teléfono.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get bloqueoDesbloquear;
+
+  /// Motivo que muestra el diálogo del sistema al pedir el desbloqueo.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma que eres tú para abrir Knock.'**
+  String get bloqueoMotivo;
+
+  /// Título del aviso de teléfono modificado (spec 049, enmienda).
+  ///
+  /// In es, this message translates to:
+  /// **'Este teléfono o esta app parecen modificados'**
+  String get dispositivoAvisoTitulo;
+
+  /// Cuerpo del aviso de teléfono modificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Por tu seguridad, algunas acciones con datos personales no están disponibles aquí. Instala Knock desde Google Play en un teléfono sin modificar.'**
+  String get dispositivoAvisoCuerpo;
+
+  /// Texto de una acción sensible limitada por la política de dispositivo.
+  ///
+  /// In es, this message translates to:
+  /// **'No disponible en un teléfono modificado'**
+  String get dispositivoAccionNoDisponible;
 }
 
 class _AppLocalizationsDelegate

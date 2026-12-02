@@ -3,13 +3,17 @@ package app.knock.mobile
 import android.app.UiModeManager
 import android.os.Build
 import android.view.WindowManager
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// FlutterFragmentActivity: lo exige local_auth para mostrar el diálogo del
+// sistema (spec 048, parte B). Los canales siguen igual.
+class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Spec 049, parte B: señales locales en su propio canal.
+        IntegridadDeDispositivo.registrar(this, flutterEngine.dartExecutor.binaryMessenger)
         // Spec 016, R-18: la pantalla de la visita apaga la miniatura de la vista
         // de tareas recientes (Android 13+) para que el código no quede ahí.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "knock/pantalla")

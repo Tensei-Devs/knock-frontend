@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/preferencias/preferencias_provider.dart';
 import 'package:app/core/widgets/pantalla_titulada.dart';
 import 'package:app/features/cuenta/presentation/widgets/seccion_avisos.dart';
+import 'package:app/features/cuenta/presentation/widgets/seccion_bloqueo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 
 /// Mi cuenta → Configuración: idioma y tema (HU-052).
@@ -62,6 +63,7 @@ class ConfiguracionScreen extends ConsumerWidget {
               ),
             ),
             const SeccionAvisos(),
+            const SeccionBloqueo(),
           ],
         ),
       ),
