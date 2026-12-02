@@ -335,7 +335,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
                 self.assertNotRegex(atributos.get("href", ""), r"(?i)^javascript:", nombre)
         codigo = js()
         self.assertNotRegex(codigo, r"\beval\(|new Function|\.innerHTML|document\.write|\.setAttribute\('style'|\.style\.")
-        self.assertEqual(sorted(p.name for p in (LANDING / "js").glob("*")), ["analitica.js", "config.js"])
+        self.assertEqual(sorted(p.name for p in (LANDING / "js").glob("*")), ["analitica.js", "config.js", "tema.js"])
 
     def test_CA_E04_el_peso_de_la_pagina_sigue_dentro_del_tope(self):
         self.assertLessEqual(len(js().encode("utf-8")), 12_000, "analitica.js pasa de 12 KB")
