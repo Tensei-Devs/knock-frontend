@@ -105,5 +105,5 @@ Consume el endpoint de registro de dispositivos del backend y fija el formato de
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas publicadas) — nombre: Julián Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 (baja del dispositivo) — nombre: Julián Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-12-01 (temas por consentimiento) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (temas por consentimiento) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
