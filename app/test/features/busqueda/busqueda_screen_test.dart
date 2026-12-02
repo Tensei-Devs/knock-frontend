@@ -148,20 +148,21 @@ void main() {
     },
   );
 
-  testWidgets('CA_021_05_06 mínimo 2 letras y contador hasta 80 caracteres', (
-    tester,
-  ) async {
-    final api = ApiFalsa((_) => jsonOk(_respuesta()));
-    await _montarBusqueda(tester, api);
+  testWidgets(
+    'CA_021_05 CA_021_06 mínimo 2 letras y contador hasta 80 caracteres',
+    (tester) async {
+      final api = ApiFalsa((_) => jsonOk(_respuesta()));
+      await _montarBusqueda(tester, api);
 
-    await _buscar(tester, 'a');
-    expect(find.text('Escribe al menos 2 letras'), findsOneWidget);
-    expect(api.peticiones, isEmpty);
+      await _buscar(tester, 'a');
+      expect(find.text('Escribe al menos 2 letras'), findsOneWidget);
+      expect(api.peticiones, isEmpty);
 
-    await tester.enterText(find.byType(TextField), 'a' * 85);
-    await tester.pump();
-    expect(find.text('80/80'), findsOneWidget);
-  });
+      await tester.enterText(find.byType(TextField), 'a' * 85);
+      await tester.pump();
+      expect(find.text('80/80'), findsOneWidget);
+    },
+  );
 
   testWidgets('CA_021_01_02_10 muestra interpretación y tarjeta sin contacto', (
     tester,

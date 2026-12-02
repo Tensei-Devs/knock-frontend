@@ -20,6 +20,7 @@ class ConversacionView {
     required this.contactoVisible,
     required this.avisoSeguridad,
     required this.noLeidos,
+    required this.personaEliminada,
   });
 
   String conversacionId;
@@ -47,6 +48,8 @@ class ConversacionView {
 
   int noLeidos;
 
+  bool personaEliminada;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ConversacionView &&
     other.conversacionId == conversacionId &&
@@ -59,7 +62,8 @@ class ConversacionView {
     other.motivoCierre == motivoCierre &&
     other.contactoVisible == contactoVisible &&
     other.avisoSeguridad == avisoSeguridad &&
-    other.noLeidos == noLeidos;
+    other.noLeidos == noLeidos &&
+    other.personaEliminada == personaEliminada;
 
   @override
   int get hashCode =>
@@ -73,10 +77,11 @@ class ConversacionView {
     (motivoCierre == null ? 0 : motivoCierre!.hashCode) +
     (contactoVisible.hashCode) +
     (avisoSeguridad.hashCode) +
-    (noLeidos.hashCode);
+    (noLeidos.hashCode) +
+    (personaEliminada.hashCode);
 
   @override
-  String toString() => 'ConversacionView[conversacionId=$conversacionId, solicitudId=$solicitudId, visitaId=$visitaId, rol=$rol, contraparte=$contraparte, servicio=$servicio, estado=$estado, motivoCierre=$motivoCierre, contactoVisible=$contactoVisible, avisoSeguridad=$avisoSeguridad, noLeidos=$noLeidos]';
+  String toString() => 'ConversacionView[conversacionId=$conversacionId, solicitudId=$solicitudId, visitaId=$visitaId, rol=$rol, contraparte=$contraparte, servicio=$servicio, estado=$estado, motivoCierre=$motivoCierre, contactoVisible=$contactoVisible, avisoSeguridad=$avisoSeguridad, noLeidos=$noLeidos, personaEliminada=$personaEliminada]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -99,6 +104,7 @@ class ConversacionView {
       json[r'contactoVisible'] = this.contactoVisible;
       json[r'avisoSeguridad'] = this.avisoSeguridad;
       json[r'noLeidos'] = this.noLeidos;
+      json[r'personaEliminada'] = this.personaEliminada;
     return json;
   }
 
@@ -130,6 +136,8 @@ class ConversacionView {
         assert(json[r'avisoSeguridad'] != null, 'Required key "ConversacionView[avisoSeguridad]" has a null value in JSON.');
         assert(json.containsKey(r'noLeidos'), 'Required key "ConversacionView[noLeidos]" is missing from JSON.');
         assert(json[r'noLeidos'] != null, 'Required key "ConversacionView[noLeidos]" has a null value in JSON.');
+        assert(json.containsKey(r'personaEliminada'), 'Required key "ConversacionView[personaEliminada]" is missing from JSON.');
+        assert(json[r'personaEliminada'] != null, 'Required key "ConversacionView[personaEliminada]" has a null value in JSON.');
         return true;
       }());
 
@@ -145,6 +153,7 @@ class ConversacionView {
         contactoVisible: mapValueOfType<bool>(json, r'contactoVisible')!,
         avisoSeguridad: mapValueOfType<String>(json, r'avisoSeguridad')!,
         noLeidos: mapValueOfType<int>(json, r'noLeidos')!,
+        personaEliminada: mapValueOfType<bool>(json, r'personaEliminada')!,
       );
     }
     return null;
@@ -200,6 +209,7 @@ class ConversacionView {
     'contactoVisible',
     'avisoSeguridad',
     'noLeidos',
+    'personaEliminada',
   };
 }
 

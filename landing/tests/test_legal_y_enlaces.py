@@ -25,10 +25,10 @@ RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Avi
 
 
 class PaginasLegales(unittest.TestCase):
-    def test_CA_03_los_enlaces_de_la_landing_no_estan_rotos(self):
+    def test_CA_004_03_los_enlaces_de_la_landing_no_estan_rotos(self):
         self.assertEqual(check_links.revisar(LANDING), [])
 
-    def test_CA_03_un_enlace_roto_hace_fallar(self):
+    def test_CA_004_03_un_enlace_roto_hace_fallar(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             (raiz / "index.html").write_text(

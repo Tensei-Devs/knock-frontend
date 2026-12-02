@@ -14,14 +14,19 @@
         <p>{{ t.panel.sinSecciones }}</p>
       } @else {
         <ul>
-          @for (item of items(); track item.permission) {
+          @for (item of items(); track item.label) {
             <li>
               @if (item.path) {
                 <a mat-button [routerLink]="item.path" routerLinkActive="active">
                   {{ t.panel.menu[item.label] }}
                 </a>
               } @else {
-                <span class="pending" [attr.title]="t.panel.pendiente">
+                <span
+                  class="pending"
+                  [attr.title]="
+                    item.label === 'opiniones' ? t.panel.opinionesDesdeReporte : t.panel.pendiente
+                  "
+                >
                   {{ t.panel.menu[item.label] }}
                 </span>
               }

@@ -11,6 +11,7 @@ export const VERIFICATION_STATES = [
 export const DECISIONS = ['aprobada', 'rechazada'] as const;
 export const SEVERITIES = ['critica', 'alta', 'media', 'baja'] as const;
 export const REPORT_STATES = ['abierto', 'decidido', 'en_apelacion'] as const;
+export const APPEAL_STATES = ['pendiente', 'aceptada', 'rechazada'] as const;
 
 export type Report = ReportQueueItem;
 
@@ -45,6 +46,8 @@ export interface VerificationSummary {
 
 export interface VerificationView extends VerificationSummary {
   readonly fotos: readonly PhotoSummary[];
+  readonly actividadReciente?: boolean | null;
+  readonly ejecutaDespuesDe?: string | null;
 }
 
 const REASON_MIN = 8;
@@ -54,4 +57,14 @@ const REASON_MAX = 300;
 export function isValidReason(text: string): boolean {
   const length = text.trim().length;
   return length >= REASON_MIN && length <= REASON_MAX;
+}
+
+/** Los enlaces de evidencias van al almacenamiento temporal del servidor. */
+export function isSecureEvidence(url: string): boolean {
+  try {
+    const link = new URL(url);
+    return link.protocol === 'https:' && !link.username && !link.password;
+  } catch {
+    return false;
+  }
 }

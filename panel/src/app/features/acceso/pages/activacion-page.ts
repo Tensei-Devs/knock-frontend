@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   OnDestroy,
+  OnInit,
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,7 +31,7 @@ type View =
   styleUrl: './activacion-page.scss',
   templateUrl: './activacion-page.html',
 })
-export class ActivacionPage implements OnDestroy {
+export class ActivacionPage implements OnInit, OnDestroy {
   private readonly session = inject(SesionPanelService);
   protected readonly t = inject(TEXTS);
 
@@ -48,7 +49,7 @@ export class ActivacionPage implements OnDestroy {
     return view.kind === 'failed' && view.offline;
   });
 
-  constructor() {
+  ngOnInit(): void {
     void this.activate();
   }
 

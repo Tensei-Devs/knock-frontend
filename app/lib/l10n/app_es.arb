@@ -3502,5 +3502,41 @@
   "avisoNoFuiYo": "No fui yo",
   "avisoRecuperacionRechazada": "Rechazamos la solicitud",
   "avisoRecuperacionSolicitadaTitulo": "Piden recuperar tu cuenta",
-  "avisoRecuperacionSolicitadaCuerpo": "Si no fuiste tú, recházalo desde tus avisos."
+  "avisoRecuperacionSolicitadaCuerpo": "Si no fuiste tú, recházalo desde tus avisos.",
+  "bloqueoAjusteTitulo": "Bloquear Knock con el desbloqueo de tu teléfono",
+  "@bloqueoAjusteTitulo": {
+    "description": "Título del ajuste que activa el bloqueo local (spec 048, parte B)."
+  },
+  "bloqueoAjusteExplicacion": "Knock pedirá tu huella, rostro o PIN al abrirla. Tu biometría la guarda y la verifica tu teléfono; Knock no la recibe.",
+  "@bloqueoAjusteExplicacion": {
+    "description": "Explicación del ajuste del bloqueo local."
+  },
+  "bloqueoSinDesbloqueo": "Primero configura un PIN, patrón o huella en tu teléfono.",
+  "@bloqueoSinDesbloqueo": {
+    "description": "Se muestra cuando el teléfono no tiene ningún desbloqueo configurado."
+  },
+  "bloqueoTitulo": "Knock está bloqueado",
+  "@bloqueoTitulo": {
+    "description": "Título de la pantalla de bloqueo local."
+  },
+  "bloqueoDesbloquear": "Desbloquear",
+  "@bloqueoDesbloquear": {
+    "description": "Botón que vuelve a pedir el desbloqueo del teléfono."
+  },
+  "bloqueoMotivo": "Confirma que eres tú para abrir Knock.",
+  "@bloqueoMotivo": {
+    "description": "Motivo que muestra el diálogo del sistema al pedir el desbloqueo."
+  },
+  "dispositivoAvisoTitulo": "Este teléfono o esta app parecen modificados",
+  "@dispositivoAvisoTitulo": {
+    "description": "Título del aviso de teléfono modificado (spec 049, enmienda)."
+  },
+  "dispositivoAvisoCuerpo": "Por tu seguridad, algunas acciones con datos personales no están disponibles aquí. Instala Knock desde Google Play en un teléfono sin modificar.",
+  "@dispositivoAvisoCuerpo": {
+    "description": "Cuerpo del aviso de teléfono modificado."
+  },
+  "dispositivoAccionNoDisponible": "No disponible en un teléfono modificado",
+  "@dispositivoAccionNoDisponible": {
+    "description": "Texto de una acción sensible limitada por la política de dispositivo."
+  }
 }

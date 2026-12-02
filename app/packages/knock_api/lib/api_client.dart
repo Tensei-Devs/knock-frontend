@@ -324,8 +324,12 @@ class ApiClient {
           return DecisionBody.fromJson(value);
         case 'DeleteAccountRequest':
           return DeleteAccountRequest.fromJson(value);
+        case 'DeleteTechnicianBody':
+          return DeleteTechnicianBody.fromJson(value);
         case 'DeletionScheduledResponse':
           return DeletionScheduledResponse.fromJson(value);
+        case 'DeletionStartedResponse':
+          return DeletionStartedResponse.fromJson(value);
         case 'EnviarMensajeRequest':
           return EnviarMensajeRequest.fromJson(value);
         case 'EventoDeBloqueo':
@@ -570,6 +574,8 @@ class ApiClient {
           return SuspensionAppealView.fromJson(value);
         case 'TechnicianAbsentResponse':
           return TechnicianAbsentResponse.fromJson(value);
+        case 'TechnicianDeletedEventBody':
+          return TechnicianDeletedEventBody.fromJson(value);
         case 'TechnicianHiddenEventBody':
           return TechnicianHiddenEventBody.fromJson(value);
         case 'TechnicianListResponse':
@@ -656,6 +662,8 @@ class ApiClient {
           return UpdateTradeBody.fromJson(value);
         case 'ValidationProblemDetails':
           return ValidationProblemDetails.fromJson(value);
+        case 'VerificacionDeEliminacion':
+          return VerificacionDeEliminacion.fromJson(value);
         case 'VerificationCreatedResponse':
           return VerificationCreatedResponse.fromJson(value);
         case 'VerificationDecisionBody':

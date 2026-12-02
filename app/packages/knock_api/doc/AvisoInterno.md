@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **rol** | **String** |  | 
 **recurso** | **String** |  | 
 **sid** | **String** |  | 
+**horas** | **int** |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

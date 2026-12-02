@@ -1,13 +1,13 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T05:59:43Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T16:38:35Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
 
 | Módulo | Capas | Archivos | Tipos | Métodos públicos |
 |---|---|---|---|---|
-| `acceso` | -, pages | 5 | 7 | 10 |
+| `acceso` | -, pages | 5 | 7 | 11 |
 | `actividad` | -, data, domain, presentation | 54 | 142 | 171 |
 | `app` | - | 3 | 2 | 5 |
 | `asistente` | -, data, domain, presentation | 5 | 14 | 13 |
@@ -15,9 +15,9 @@
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 11 | 20 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
-| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 19 |
-| `config` | core | 15 | 2 | 7 |
-| `cuenta` | -, data, domain, presentation | 28 | 44 | 58 |
+| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 20 |
+| `config` | core | 16 | 2 | 7 |
+| `cuenta` | -, data, domain, presentation | 31 | 51 | 67 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
 | `enlaces` | core | 2 | 3 | 6 |
 | `entrada` | -, domain, presentation | 9 | 14 | 27 |
@@ -38,14 +38,14 @@
 | `opiniones` | -, data, domain, presentation | 5 | 11 | 8 |
 | `panel` | -, shared | 11 | 9 | 17 |
 | `permisos` | core | 2 | 4 | 4 |
-| `plataforma` | core | 4 | 9 | 7 |
-| `preferencias` | core | 7 | 16 | 35 |
+| `plataforma` | core | 6 | 17 | 14 |
+| `preferencias` | core | 8 | 19 | 41 |
 | `previa` | domain, presentation | 13 | 27 | 41 |
-| `red` | core | 12 | 9 | 29 |
+| `red` | core | 16 | 14 | 36 |
 | `reportes` | -, data, domain, presentation | 7 | 20 | 31 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 31 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 49 |
 | `router` | core | 4 | 4 | 18 |
-| `sesion` | core | 15 | 25 | 47 |
+| `sesion` | core | 16 | 27 | 56 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
 | `tecnico` | -, data, domain, presentation | 25 | 52 | 53 |
 | `tecnicos_confianza` | -, data, domain, presentation | 6 | 6 | 11 |
@@ -64,7 +64,7 @@
 - `EstadoDeEnvio`: `app/lib/features/mensajes/presentation/envio_mensajes_controller.dart:8`, `app/lib/features/verificacion/presentation/estado_de_envio.dart:11`
 - `Franja`: `app/lib/features/actividad/domain/franja.dart:5`, `app/lib/features/tecnico/domain/horarios.dart:18`
 - `Opinion`: `app/lib/features/maqueta/tecnico_estado.dart:173`, `app/lib/features/opiniones/domain/opinion.dart:35`
-- `SesionNotifier`: `app/lib/core/sesion/sesion.dart:66`, `app/lib/core/sesion/sesion_provider.dart:26`
+- `SesionNotifier`: `app/lib/core/sesion/sesion.dart:68`, `app/lib/core/sesion/sesion_provider.dart:26`
 - `Solicitud`: `app/lib/features/actividad/domain/solicitud.dart:30`, `app/lib/features/maqueta/estado.dart:171`
 - `TipoPrecio`: `app/lib/features/actividad/domain/cotizacion.dart:6`, `app/lib/features/trabajo/domain/cotizar.dart:87`
 - `Visita`: `app/lib/features/actividad/domain/visita.dart:100`, `app/lib/features/maqueta/tecnico_estado.dart:153`
@@ -82,7 +82,7 @@
 - `panel/src/app/features/acceso/pages/acceso-page.ts` — type `Step`, type `Feedback`, class `AccesoPage`
   - `isConfigured()`:260, `ngOnDestroy()`:103, `onlyDigits()`:107, `sendSms()`:114, `confirmSms()`:122, `enter()`:129, `retry()`:136
 - `panel/src/app/features/acceso/pages/activacion-page.ts` — type `View`, class `ActivacionPage`
-  - `secretOf()`:94, `ngOnDestroy()`:55, `activate()`:60
+  - `secretOf()`:95, `ngOnInit()`:52, `ngOnDestroy()`:56, `activate()`:61
 - `panel/src/app/features/acceso/pages/sin-acceso-page.ts` — class `SinAccesoPage`
 - `panel/src/app/features/acceso/pages/sin-permiso-page.ts` — class `SinPermisoPage`
 
@@ -205,9 +205,9 @@
 **-**
 
 - `app/lib/app.dart` — class `KnockApp`
-  - `build()`:20
+  - `build()`:24
 - `app/lib/main.dart` — —
-  - `main()`:22, `arrancar()`:32
+  - `main()`:24, `arrancar()`:34
 - `app/lib/main_spike_mapa.dart` — class `SpikeMapaApp`
   - `main()`:11, `build()`:20
 
@@ -334,7 +334,7 @@
 
 - `panel/src/app/features/catalogo-de-oficios/pages/espera-page.ts` — class `EsperaPage`
 - `panel/src/app/features/catalogo-de-oficios/pages/oficios-page.ts` — interface `Editing`, class `OficiosPage`
-  - `ngOnDestroy()`:68, `load()`:73, `edit()`:80, `close()`:86, `save()`:91
+  - `ngOnInit()`:71, `ngOnDestroy()`:75, `load()`:80, `edit()`:87, `close()`:93, `save()`:98
 - `panel/src/app/features/catalogo-de-oficios/pages/pedidos-page.ts` — class `PedidosPage`
 
 **services**
@@ -356,6 +356,7 @@
 - `app/lib/core/config/exportacion_de_datos.dart` — —
 - `app/lib/core/config/modo_maqueta.dart` — —
 - `app/lib/core/config/notificaciones_push.dart` — —
+- `app/lib/core/config/seguridad_movil.dart` — —
 - `app/lib/core/config/subida_de_fotos.dart` — —
 - `app/lib/core/config/sugerencia_oficio.dart` — —
 - `app/lib/core/config/temas_prefijo.dart` — —
@@ -405,18 +406,22 @@
 
 - `app/lib/features/cuenta/presentation/avatar_iniciales.dart` — class `AvatarIniciales`
   - `build()`:12
+- `app/lib/features/cuenta/presentation/bloqueo/guardia_de_bloqueo.dart` — class `GuardiaDeBloqueo`, class `_GuardiaDeBloqueoState`
+  - `initState()`:31, `dispose()`:37, `didChangeAppLifecycleState()`:43, `build()`:59
+- `app/lib/features/cuenta/presentation/bloqueo/pantalla_de_bloqueo.dart` — class `PantallaDeBloqueo`, class `_PantallaDeBloqueoState`
+  - `initState()`:22, `build()`:37
 - `app/lib/features/cuenta/presentation/completar_perfil_screen.dart` — class `CompletarPerfilScreen`, class `_EstadoCompletar`, class `_Listo`
   - `dispose()`:37, `build()`:86, `PopScope()`:88, `build()`:150
 - `app/lib/features/cuenta/presentation/configuracion_screen.dart` — class `ConfiguracionScreen`, class `_Encabezado`, class `_Opcion`
-  - `build()`:17, `build()`:79, `build()`:96
+  - `build()`:18, `build()`:81, `build()`:98
 - `app/lib/features/cuenta/presentation/contactos_confianza_screen.dart` — class `ContactosConfianzaScreen`
   - `build()`:14
-- `app/lib/features/cuenta/presentation/cuenta_screen.dart` — class `CuentaScreen`, class `_ErrorDePerfil`, class `_TarjetaDePerfil`, class `_ConfirmarCierreDeSesion`
-  - `build()`:38, `build()`:97, `build()`:122, `build()`:172
+- `app/lib/features/cuenta/presentation/cuenta_screen.dart` — class `CuentaScreen`, class `_AvisoDeDispositivo`, class `_ErrorDePerfil`, class `_TarjetaDePerfil`, class `_ConfirmarCierreDeSesion`
+  - `build()`:39, `build()`:99, `build()`:124, `build()`:149, `build()`:199
 - `app/lib/features/cuenta/presentation/eliminacion_controller.dart` — class `PendientesController`, class `EliminacionController`
   - `build()`:14, `reintentar()`:19, `build()`:29, `programar()`:36, `eliminarAhora()`:50, `cancelar()`:83
 - `app/lib/features/cuenta/presentation/perfil_controller.dart` — class `PerfilController`
-  - `build()`:28, `guardarNombre()`:73, `guardarZonaElegida()`:97, `cerrarSesion()`:128, `reintentar()`:155, `perfilCargado()`:175
+  - `build()`:29, `guardarNombre()`:74, `guardarZonaElegida()`:98, `cerrarSesion()`:129, `reintentar()`:158, `perfilCargado()`:178
 - `app/lib/features/cuenta/presentation/privacidad_controller.dart` — class `ConsentimientosController`, class `ExportacionController`
   - `build()`:13, `reintentar()`:19, `cambiar()`:22, `build()`:47, `reintentar()`:53, `pedir()`:57
 - `app/lib/features/cuenta/presentation/sesiones_controller.dart` — class `SesionesController`
@@ -426,6 +431,8 @@
   - `build()`:15
 - `app/lib/features/cuenta/presentation/widgets/seccion_avisos.dart` — class `SeccionAvisos`
   - `build()`:14
+- `app/lib/features/cuenta/presentation/widgets/seccion_bloqueo.dart` — class `SeccionBloqueo`, class `_SeccionBloqueoState`
+  - `build()`:29, `FutureBuilder()`:32
 
 ### direcciones
 
@@ -630,7 +637,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:6941, `isSupported()`:6946, `shouldReload()`:6950, `lookupAppLocalizations()`:6953
+  - `of()`:70, `load()`:6995, `isSupported()`:7000, `shouldReload()`:7004, `lookupAppLocalizations()`:7007
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:108, `citaTope()`:113, `solicitudVenceEnHoras()`:169, `solicitudVenceEl()`:180, `busquedaContador()`:200, `busquedaBuscamos()`:217, `busquedaSinResultadosOficio()`:234, `busquedaTotal()`:255, `busquedaEspera()`:273, `busquedaCalificacion()`:278, `busquedaDistancia()`:283, `busquedaVerificado()`:288, `entradaAceptoAviso()`:559, `entradaCodigoEnviadoA()`:622, `entradaReenviarEn()`:636, `solicitudPasoDeTotal()`:739, `solicitudFotos()`:772, `solicitudFotoEtiqueta()`:790 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -643,7 +650,7 @@
 - `panel/src/app/core/layout/app-shell.component.ts` — class `AppShellComponent`
   - `logout()`:38
 - `panel/src/app/core/layout/menu.ts` — interface `MenuItem`
-  - `menuFor()`:20
+  - `menuFor()`:21
 
 ### locale
 
@@ -754,7 +761,7 @@
 - `app/lib/features/maqueta/pantalla_segun_sesion.dart` — class `PantallaSegunSesion`
   - `build()`:22
 - `app/lib/features/maqueta/pantallas_actividad.dart` — class `Marca`, class `BarraMarcaK`, class `PgTab`, class `ActividadMaqueta`, class `MensajesScreen`, class `ChatScreen`, class `_ChatScreenState`, class `VisitaMaqueta`, class `CitaScreen`, class `CalificarScreen`, class `_CalificarScreenState`, class `BloquearScreen`, class `ReportarScreen`, class `_ReportarScreenState`, class `CompartirScreen`, class `_CompartirScreenState`
-  - `build()`:40, `build()`:64, `build()`:129, `build()`:173, `MaqBuilder()`:175, `tarjeta()`:185, `msgFab()`:261, `Positioned()`:262, `GloboConversaciones()`:272, `jobCard()`:285, `marcoDeTarjeta()`:446, `jobChat()`:493, `adjustCard()`:545, `build()`:605, `InkWell()`:646, `initState()`:732, `dispose()`:747, `build()`:818, `reprogBlock()`:1254, `BtnK()`:1262, `reprogSheet()`:1271, `cancelBlock()`:1343, `cancelSheet()`:1351, `build()`:1401, `VisitaRealGate()`:1405 …
+  - `build()`:40, `build()`:64, `build()`:129, `build()`:173, `MaqBuilder()`:175, `tarjeta()`:185, `msgFab()`:261, `Positioned()`:262, `GloboConversaciones()`:272, `jobCard()`:285, `marcoDeTarjeta()`:446, `jobChat()`:493, `adjustCard()`:545, `build()`:605, `InkWell()`:646, `initState()`:732, `dispose()`:747, `build()`:818, `reprogBlock()`:1254, `BtnK()`:1262, `reprogSheet()`:1271, `cancelBlock()`:1360, `cancelSheet()`:1368, `build()`:1418, `VisitaRealGate()`:1422 …
 - `app/lib/features/maqueta/pantallas_buscar.dart` — class `BuscarScreen`, class `_BuscarScreenState`, class `PerfilScreen`, class `_PerfilScreenState`, class `OpinionesScreen`, class `_OpinionesScreenState`, class `AsistenteScreen`, class `_AsistenteScreenState`
   - `provCard()`:28, `CardK()`:30, `initState()`:92, `dispose()`:98, `build()`:162, `reviewW()`:403, `build()`:510, `PerfilTecnicoReal()`:515, `build()`:985, `initState()`:1169, `dispose()`:1188, `build()`:1287, `composerK()`:1526, `quickK()`:1532, `burbujaK()`:1534
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
@@ -762,9 +769,9 @@
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
   - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `showModalBottomSheet()`:833, `TextButton()`:1025, `FilledButton()`:1030, `build()`:1630, `CardK()`:1664, `BtnK()`:1783
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
-  - `registrarRutasTecnico()`:45, `dispose()`:163, `clean()`:243, `advErrors()`:245, `initState()`:294, `dispose()`:301, `build()`:550, `openVerif()`:941, `privacyCard()`:962, `BtnK()`:1143, `build()`:1168, `initState()`:1300, `dispose()`:1306, `build()`:1312, `build()`:1455, `build()`:1544, `visitCard()`:1638, `BtnK()`:1706, `reqCard()`:1863, `workFab()`:1914, `Positioned()`:1921, `build()`:1983, `verifRow()`:1995, `build()`:2298, `build()`:2398 …
+  - `registrarRutasTecnico()`:44, `dispose()`:162, `clean()`:242, `advErrors()`:244, `initState()`:293, `dispose()`:300, `build()`:549, `openVerif()`:940, `privacyCard()`:961, `BtnK()`:1142, `build()`:1167, `initState()`:1299, `dispose()`:1305, `build()`:1311, `build()`:1454, `build()`:1543, `visitCard()`:1637, `BtnK()`:1705, `reqCard()`:1800, `workFab()`:1851, `Positioned()`:1858, `build()`:1920, `verifRow()`:1932, `build()`:2235, `build()`:2335 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
-  - `dispose()`:41, `doSend()`:56, `build()`:67, `upd()`:105, `seg()`:110, `BtnK()`:281, `FieldK()`:369, `dispose()`:477, `build()`:483, `Pg()`:487, `check()`:573, `dispose()`:669, `build()`:731, `BtnK()`:855, `initState()`:905, `dispose()`:925, `build()`:988, `dispose()`:1204, `build()`:1210
+  - `dispose()`:41, `doSend()`:56, `build()`:67, `upd()`:105, `seg()`:110, `BtnK()`:281, `FieldK()`:369, `dispose()`:477, `build()`:483, `Pg()`:487, `check()`:573, `dispose()`:669, `build()`:731, `BtnK()`:855, `initState()`:905, `dispose()`:925, `build()`:990, `dispose()`:1206, `build()`:1212
 - `app/lib/features/maqueta/pasos_de_verificacion.dart` — class `PasoDeCaptura`, class `PasoDeRevision`, class `_Miniaturas`, class `_Miniatura`, class `_MiniaturaState`
   - `build()`:17, `build()`:53, `build()`:85, `didUpdateWidget()`:123, `dispose()`:131, `build()`:137
 - `app/lib/features/maqueta/perfil_publico_real.dart` — class `PerfilPublicoReal`, class `_Resumen`, class `_Colonia`, class `_ColoniaState`, class `_Servicios`, class `_Fotos`
@@ -776,7 +783,7 @@
 - `app/lib/features/maqueta/precio_tecnico_real.dart` — class `PrecioTecnicoReal`, class `_HojaCotizacionFinal`, class `_FinalState`, class `_HojaAjuste`, class `_AjusteState`
   - `build()`:22, `stack()`:24, `dispose()`:60, `build()`:84, `dispose()`:134, `build()`:163
 - `app/lib/features/maqueta/privacidad_real.dart` — class `ExportacionReal`, class `ConsentimientosReales`, class `_FilaConsentimiento`
-  - `build()`:20, `pedir()`:49, `fechaDeCuenta()`:81, `build()`:112, `build()`:156
+  - `build()`:21, `pedir()`:52, `fechaDeCuenta()`:84, `build()`:115, `build()`:159
 - `app/lib/features/maqueta/reportar_respuesta_real.dart` — class `BotonReportarRespuesta`, class `_HojaDeReporte`, class `_HojaDeReporteState`
   - `build()`:28, `dispose()`:69, `build()`:108
 - `app/lib/features/maqueta/reportes_reales.dart` — class `ReportarReal`, class `_Formulario`, class `_FormularioState`, class `MisReportesReales`, class `_TarjetaDeReporte`, class `_TarjetaDeReporteState`
@@ -1032,10 +1039,14 @@
 
 **core**
 
+- `app/lib/core/plataforma/autenticador_local.dart` — class `AutenticadorLocal`, class `AutenticadorLocalSistema`
+  - `disponible()`:26, `autenticar()`:36
 - `app/lib/core/plataforma/captura_en_recientes.dart` — class `CapturaEnRecientes`, class `CapturaEnRecientesAndroid`
   - `permitir()`:17
 - `app/lib/core/plataforma/compartir.dart` — class `CompartidorDeTexto`, class `CompartidorDelSistema`
   - `compartir()`:14
+- `app/lib/core/plataforma/integridad_dispositivo.dart` — enum `Senal`, class `SenalesDeDispositivo`, enum `RiesgoDeDispositivo`, enum `PoliticaDeDispositivo`, class `IntegridadDeDispositivo`, class `IntegridadDeDispositivoAndroid`
+  - `desdeTexto()`:15, `aTexto()`:65, `evaluarRiesgo()`:82, `desdeTexto()`:109, `leer()`:130
 - `app/lib/core/plataforma/modo_noche_de_la_app.dart` — class `ModoNocheDeLaApp`, class `ModoNocheDeLaAppAndroid`
   - `codigo()`:26, `fijar()`:33
 - `app/lib/core/plataforma/ventana_segura.dart` — class `VentanaSegura`, class `VentanaSeguraAndroid`, class `ContadorDeVentanaSegura`
@@ -1049,6 +1060,8 @@
   - `claveDeAviso()`:34, `leerAviso()`:40, `guardarAviso()`:46, `borrarAvisos()`:50, `leerAviso()`:61, `guardarAviso()`:64, `borrarAvisos()`:68, `leerRecepcionDeAvisosActual()`:76
 - `app/lib/core/preferencias/almacen_borrador_solicitud.dart` — class `AlmacenBorradorSolicitud`, mixin `BorradorSobreShared`, mixin `BorradorEnMemoria`
   - `leerBorrador()`:28, `guardarBorrador()`:40, `borrarBorrador()`:47, `leerBorrador()`:55, `guardarBorrador()`:58, `borrarBorrador()`:62
+- `app/lib/core/preferencias/almacen_observacion.dart` — class `AlmacenObservacion`, class `AlmacenObservacionEnMemoria`, class `AlmacenObservacionShared`
+  - `leer()`:26, `anotar()`:29, `borrar()`:39, `leer()`:50, `anotar()`:62, `borrar()`:73
 - `app/lib/core/preferencias/almacen_preferencias.dart` — class `AlmacenPreferencias`, class `AlmacenPreferenciasShared`, class `AlmacenPreferenciasEnMemoria`
   - `leerTema()`:57, `leerIdioma()`:60, `guardarTema()`:63, `guardarIdioma()`:67, `leerTema()`:83, `leerIdioma()`:86, `guardarTema()`:89, `guardarIdioma()`:92
 - `app/lib/core/preferencias/almacen_zona.dart` — typedef `ZonaGuardada`, class `AlmacenZona`, mixin `ZonaSobreShared`, mixin `ZonaEnMemoria`
@@ -1103,23 +1116,28 @@
 - `app/lib/core/red/cache_respuestas.dart` — class `EntradaCache`, class `CacheRespuestas`, class `ClienteConCache`
   - `obtener()`:38, `guardar()`:48, `borrarTodo()`:63, `send()`:85, `close()`:132
 - `app/lib/core/red/cliente_api_provider.dart` — —
-  - `usaApiReal()`:48
+  - `usaApiReal()`:63
 - `app/lib/core/red/con_espera_maxima.dart` — —
   - `conEsperaMaxima()`:9
 - `app/lib/core/red/configuracion_api.dart` — —
   - `validarConfiguracionApi()`:11, `normalizarUrlApi()`:24
 - `app/lib/core/red/contrato_json.dart` — —
   - `objetoDelContrato()`:10, `listaDelContrato()`:16, `textoObligatorio()`:22, `textoOpcional()`:30, `booleanoObligatorio()`:37, `enteroObligatorio()`:43, `fechaHoraObligatoria()`:49, `enviarJsonONoEncontrado()`:58
+- `app/lib/core/red/diagnostico_app_check.dart` — —
 - `app/lib/core/red/enviar_json.dart` — class `RespuestaJson`
   - `enviarJson()`:35
 - `app/lib/core/red/errores_api.dart` — —
   - `mapearErrorApi()`:11, `codigoDeProblema()`:36
 - `app/lib/core/red/espera_por_limite.dart` — class `ClienteConEspera`
   - `send()`:39, `close()`:87
+- `app/lib/core/red/fijacion_tls.dart` — enum `ModoDeFijacion`, class `ClienteConFijacion`, enum `ResultadoTls`, typedef `ConectorTls`
+  - `desdeTexto()`:17, `venceDeFijacion()`:23, `raicesVigentes()`:35, `ClienteConFijacion()`:93, `send()`:135, `close()`:158, `conectorTlsReal()`:186
+- `app/lib/core/red/observacion_tls.dart` — —
 - `app/lib/core/red/obtener_json.dart` — —
   - `obtenerJson()`:11
 - `app/lib/core/red/paginas_por_cursor.dart` — mixin `PaginasPorCursor`
   - `cargarMas()`:18
+- `app/lib/core/red/raices_de_confianza.dart` — class `RaizDeConfianza`
 
 ### reportes
 
@@ -1163,25 +1181,31 @@
 **models**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
-  - `isValidReason()`:54
+  - `isValidReason()`:57, `isSecureEvidence()`:63
 
 **pages**
 
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/apelaciones-page.ts` — class `ApelacionesPage`
+  - `ngOnInit()`:30, `ngOnDestroy()`:34
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/opinion-page.ts` — class `OpinionPage`
+  - `ngOnInit()`:66, `ngOnDestroy()`:78, `load()`:84, `change()`:94
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
-  - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
+  - `ngOnInit()`:97, `ngOnDestroy()`:113, `openDetail()`:121, `apply()`:132, `select()`:138, `decide()`:144, `resolveAppeal()`:168
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
-  - `ngOnDestroy()`:59, `load()`:66, `photoLabel()`:76, `show()`:80, `hide()`:97, `decide()`:109
+  - `ngOnInit()`:62, `ngOnDestroy()`:66, `load()`:73, `photoLabel()`:83, `show()`:87, `hide()`:104, `decide()`:118
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
-  - `ngOnDestroy()`:52, `apply()`:56
+  - `ngOnInit()`:48, `ngOnDestroy()`:52, `apply()`:56
 
 **services**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/cola.ts` — type `Query`
   - `readQueue()`:16
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/moderacion.service.ts` — class `ModeracionService`
+  - `listAppeals()`:16, `resolveAppeal()`:33, `review()`:40, `hideReview()`:60, `showReview()`:68
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
-  - `report()`:10, `list()`:30, `decide()`:39
+  - `report()`:11, `list()`:34, `detail()`:43, `decide()`:72
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
-  - `summary()`:11, `ticketOf()`:17, `readBlobError()`:23, `readAsDataUrl()`:39, `list()`:53, `open()`:66, `photo()`:80, `decide()`:96
+  - `summary()`:16, `ticketOf()`:22, `readBlobError()`:28, `readAsDataUrl()`:44, `list()`:58, `open()`:71, `photo()`:89, `decide()`:105
 
 ### router
 
@@ -1205,6 +1229,8 @@
   - `guardar()`:24, `leerAcceso()`:32, `leerRefresco()`:34, `cerrarSesion()`:39
 - `app/lib/core/sesion/arranque_sesion.dart` — —
   - `iniciarFirebase()`:17, `leerTokensGuardados()`:31
+- `app/lib/core/sesion/bloqueo_local.dart` — class `EstadoBloqueo`, class `BloqueoLocalNotifier`
+  - `build()`:31, `disponible()`:44, `activar()`:48, `desactivar()`:58, `alVolver()`:66, `bloquear()`:70, `desbloquear()`:78, `apagar()`:86, `leerBloqueoGuardado()`:114
 - `app/lib/core/sesion/canje_sesion.dart` — class `SesionEmitida`, class `CanjeSesion`, class `CanjeSesionApi`
   - `toString()`:24, `canjear()`:46
 - `app/lib/core/sesion/cliente_autenticado.dart` — class `ClienteAutenticado`
@@ -1222,7 +1248,7 @@
 - `app/lib/core/sesion/servicio_entrada.dart` — class `ResultadoEntrada`, class `ServicioEntrada`, class `ServicioEntradaReal`
   - `enviarCodigo()`:48, `verificarCodigo()`:54
 - `app/lib/core/sesion/sesion.dart` — class `TokensSesion`, class `RenovadorSesion`, class `RenovadorNoDisponible`, class `SesionNotifier`, class `CierresDeSesion`
-  - `toString()`:38, `renovar()`:55, `build()`:70, `iniciar()`:73, `cerrar()`:87, `renovar()`:127, `build()`:216, `registrar()`:218
+  - `toString()`:40, `renovar()`:57, `build()`:72, `iniciar()`:75, `cerrar()`:89, `renovar()`:137, `build()`:226, `registrar()`:228
 - `app/lib/core/sesion/sesion_provider.dart` — class `SesionNotifier`
   - `build()`:28, `iniciar()`:31, `cerrar()`:34, `nombreDeDispositivo()`:53
 - `app/lib/core/sesion/verificador_celular.dart` — class `SolicitudCodigo`, class `VerificadorCelular`, class `VerificadorNoConfigurado`

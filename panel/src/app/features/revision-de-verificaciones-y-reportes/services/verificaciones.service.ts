@@ -5,7 +5,12 @@ import { AdminVerificacionesService } from '../../../api/api/admin-verificacione
 import type { VerificationDecisionResult } from '../../../api/model/verification-decision-result';
 import { API_VERSION } from '../../../core/auth/sesion-panel.service';
 import type { Page } from '../../../shared/cursor-list';
-import { PhotoSummary, QueueFilters, VerificationSummary, VerificationView } from '../models/revision';
+import {
+  PhotoSummary,
+  QueueFilters,
+  VerificationSummary,
+  VerificationView,
+} from '../models/revision';
 import { readQueue } from './cola';
 
 function summary(item: VerificationSummary): VerificationSummary {
@@ -40,7 +45,7 @@ function readAsDataUrl(image: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
+    reader.onerror = () => reject(reader.error ?? new Error('photo_read_failed'));
     reader.readAsDataURL(image);
   });
 }
@@ -70,6 +75,10 @@ export class VerificacionesService {
     return {
       ...summary(detail),
       fotos: detail.fotos.map(({ tipo, url, venceEn }) => ({ tipo, venceEn, ...ticketOf(url) })),
+      ...(detail.tipo === 'recuperacion' && {
+        actividadReciente: detail.actividadReciente,
+        ejecutaDespuesDe: detail.ejecutaDespuesDe,
+      }),
     };
   }
 

@@ -1,6 +1,4 @@
 import 'package:app/core/red/cliente_api_provider.dart';
-import 'package:app/core/validacion/limites.dart';
-import 'package:app/core/validacion/formateadores.dart';
 import 'package:app/core/validacion/validadores.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
@@ -27,6 +25,7 @@ import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/oficios_reales.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantallas_actividad.dart';
+import 'package:app/features/maqueta/pantallas_buscar.dart' show composerK;
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/servicios_reales.dart';
 import 'package:app/features/maqueta/tecnico_estado.dart';
@@ -1736,75 +1735,13 @@ Widget visitCard(BuildContext context, Visita v) {
 }
 
 void _reprogT(BuildContext context, Visita v) {
-  var d = 1;
-  var t = '10:00';
   final first = cliente(v.cid).n.split(' ').first;
-  unawaited(
-    hoja<void>(context, (ctx, set) {
-      final days0 = days;
-      final k = kc(ctx);
-      return stack([
-        sheetH(ctx, 'Reprogramar la visita'),
-        sMut(
-          'Propón un nuevo día y hora a $first. Tiene que aceptarlo; mientras tanto la visita actual sigue en pie.',
-        ),
-        stack([
-          labT('Día'),
-          Row(
-            spacing: 6,
-            children: [
-              for (var i = 0; i < days0.length; i++)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => set(() => d = i),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 68),
-                      decoration: BoxDecoration(
-                        color: d == i ? k.navyBg : k.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: d == i ? k.navyBg : k.line,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 2,
-                        children: [
-                          T(
-                            days0[i].$1,
-                            size: 13,
-                            w: FontWeight.w800,
-                            color: d == i ? const Color(0xFFD5E3E8) : k.mut,
-                          ),
-                          T(
-                            '${days0[i].$2}',
-                            size: 20,
-                            w: FontWeight.w900,
-                            color: d == i ? Colors.white : k.ink,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ], gap: 8),
-        stack([
-          labT('Hora'),
-          chipsWrap([
-            for (final x in rsTimes)
-              ChipK(x, on: t == x, onTap: () => set(() => t = x)),
-          ]),
-        ], gap: 8),
-        BtnK('Enviar cambio', () {
-          Navigator.pop(ctx);
-          pv.reprogVisit(v.id, d, t);
-        }),
-      ]);
-    }),
+  hojaDeReprogramacion(
+    context,
+    titulo: 'Reprogramar la visita',
+    detalle:
+        'Propón un nuevo día y hora a $first. Tiene que aceptarlo; mientras tanto la visita actual sigue en pie.',
+    alEnviar: (d, t) => pv.reprogVisit(v.id, d, t),
   );
 }
 
@@ -2846,7 +2783,7 @@ class _TecChatState extends State<TecChatScreen> {
                 ),
               ),
             ),
-          _composerT(context, _c, () => _send(_c.text)),
+          composerK(context, 'Escribe un mensaje', _c, () => _send(_c.text)),
         ],
       ),
     );
@@ -2902,74 +2839,4 @@ class _TecChatState extends State<TecChatScreen> {
       icon: 'doc',
     );
   }
-}
-
-Widget _composerT(
-  BuildContext c,
-  TextEditingController ctl,
-  VoidCallback onSend,
-) {
-  final k = kc(c);
-  return Container(
-    padding: EdgeInsets.fromLTRB(
-      12,
-      10,
-      12,
-      12 + MediaQuery.of(c).padding.bottom,
-    ),
-    decoration: BoxDecoration(
-      color: k.surface,
-      border: Border(top: BorderSide(color: k.line2)),
-    ),
-    child: Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: TextField(
-            controller: ctl,
-            inputFormatters: formateadoresDeTexto(limiteMensajeChat),
-            onSubmitted: (_) => onSend(),
-            style: TextStyle(
-              fontFamily: 'Nunito',
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: k.ink,
-            ),
-            decoration: InputDecoration(
-              hintText: tr('Escribe un mensaje'),
-              hintStyle: TextStyle(
-                fontFamily: 'Nunito',
-                color: k.mut.withAlpha(160),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: BorderSide(color: k.line, width: 2),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: BorderSide(color: k.navy, width: 2),
-              ),
-            ),
-          ),
-        ),
-        Material(
-          color: k.amber,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onSend,
-            child: const SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.send, color: Color(0xFF231A15), size: 22),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
