@@ -61,4 +61,22 @@ class FuenteFcmFalsa implements FuenteFcm {
 
   @override
   Future<void> abrirAjustes() async => ajustesAbiertos++;
+
+  /// Temas a los que el teléfono quedó suscrito.
+  final temas = <String>{};
+
+  /// Si es verdadero, suscribir y desuscribir fallan (sin red).
+  bool temasFallan = false;
+
+  @override
+  Future<void> suscribirTema(String tema) async {
+    if (temasFallan) throw Exception('sin red');
+    temas.add(tema);
+  }
+
+  @override
+  Future<void> desuscribirTema(String tema) async {
+    if (temasFallan) throw Exception('sin red');
+    temas.remove(tema);
+  }
 }

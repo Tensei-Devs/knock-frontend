@@ -3,6 +3,7 @@ import 'package:app/core/plataforma/modo_noche_de_la_app.dart';
 import 'package:app/core/preferencias/preferencias_provider.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/tema/tema.dart';
+import 'package:app/features/cuenta/presentation/temas_por_consentimiento.dart';
 import 'package:app/features/maqueta/fachada_maqueta.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ class KnockApp extends ConsumerWidget {
     final preferencias = ref.watch(preferenciasProvider);
     // El mapa nativo sigue el modo de noche de Android: se iguala al ajuste.
     ref.watch(modoNocheSincronizadoProvider);
+    // Los temas de campañas siguen a los consentimientos (spec 012, TEM-02).
+    ref.watch(temasSincronizadosProvider);
     final maqueta = ref.watch(modoMaquetaProvider);
     final router = ref.watch(appRouterProvider);
     if (maqueta) {

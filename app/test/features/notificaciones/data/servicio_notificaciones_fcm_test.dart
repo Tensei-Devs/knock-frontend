@@ -183,4 +183,18 @@ void main() {
       expect(fuente.ajustesAbiertos, 1);
     });
   });
+
+  group('temas', () {
+    test(
+      'CA_012_E05 el servicio suscribe y desuscribe por la fuente',
+      () async {
+        final fuente = FuenteFcmFalsa();
+        final servicio = ServicioNotificacionesFcm(fuente);
+        await servicio.suscribirTema('promociones');
+        expect(fuente.temas, {'promociones'});
+        await servicio.desuscribirTema('promociones');
+        expect(fuente.temas, isEmpty);
+      },
+    );
+  });
 }
