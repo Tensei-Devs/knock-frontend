@@ -1,13 +1,24 @@
 <main class="screen">
-  <h1>{{ t.revision.reportes }}</h1>
-  <app-filtros-cola
-    [classLabel]="t.revision.gravedad"
-    [classes]="severities"
-    [states]="states"
-    (apply)="apply($event)"
-  />
+  @if (detailId() !== null) {
+    <a mat-button [routerLink]="inAppeals ? '/revision/apelaciones' : '/revision/reportes'">{{
+      t.comun.volver
+    }}</a>
+    <h1>{{ inAppeals ? t.revision.detalleApelacion : t.revision.detalleReporte }}</h1>
+    @if (!validId()) {
+      <p role="alert">{{ t.revision.errores.noExisteReporte }}</p>
+    }
+    <app-request-status [state]="details" [codes]="codes" (retry)="openDetail()" />
+  } @else {
+    <h1>{{ t.revision.reportes }}</h1>
+    <app-filtros-cola
+      [classLabel]="t.revision.gravedad"
+      [classes]="severities"
+      [states]="states"
+      (apply)="apply($event)"
+    />
+  }
 
-  @for (report of list.items(); track report.id) {
+  @for (report of visibleReports(); track report.id) {
     <mat-card appearance="outlined">
       <mat-card-content>
         <h2>{{ report.motivo }}</h2>
@@ -27,13 +38,104 @@
           <dd>{{ report.prioridad ? t.revision.valores[report.prioridad] : '—' }}</dd>
           <dt>{{ t.revision.creado }}</dt>
           <dd>{{ report.creadoEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          @if (report.referencia; as reference) {
+            <dt>{{ t.revision.referencia }}</dt>
+            <dd>
+              {{ t.revision.valores[reference.tipo] || reference.tipo }}
+              @if (reference.id) {
+                · {{ reference.id }}
+              }
+            </dd>
+          }
         </dl>
+        @if (detail(); as full) {
+          @if (full.referencia; as reference) {
+            @if (reference.tipo === 'opinion' && reference.id && canOpenReview()) {
+              <a mat-stroked-button [routerLink]="['/revision/opiniones', reference.id]">{{
+                t.revision.verOpinion
+              }}</a>
+            }
+            @if (reference.tipo === 'respuesta_asistente') {
+              <h3>{{ t.revision.respuestaReportada }}</h3>
+              <p>{{ reference.funcion }}</p>
+              <p class="text">{{ reference.texto }}</p>
+              <p>{{ t.revision.sinEfectoCuenta }}</p>
+            }
+          }
+          <h3>{{ t.revision.evidencia }}</h3>
+          @if (full.evidencia.length > 0) {
+            <ul>
+              @for (photo of full.evidencia; track $index) {
+                @if (secureEvidence(photo.url)) {
+                  <li>
+                    <a mat-button [href]="photo.url" target="_blank" rel="noopener noreferrer">
+                      {{ t.revision.verFoto }} {{ $index + 1 }}
+                    </a>
+                    {{ t.revision.venceEnlace }} {{ photo.venceEn | date: 'yyyy-MM-dd HH:mm' }}
+                  </li>
+                }
+              }
+            </ul>
+          } @else {
+            <p>{{ t.revision.sinFotos }}</p>
+          }
+          @if (full.apelacion; as appeal) {
+            <h3>{{ t.revision.detalleApelacion }}</h3>
+            <p>
+              {{ t.revision.valores[appeal.origen] || appeal.origen }} ·
+              {{ t.revision.valores[appeal.estado] || appeal.estado }} ·
+              {{ appeal.presentadaEn | date: 'yyyy-MM-dd HH:mm' }}
+            </p>
+            <p class="text">{{ appeal.texto }}</p>
+          }
+        } @else {
+          <a
+            mat-stroked-button
+            [routerLink]="[report.id]"
+            [attr.aria-label]="t.revision.abrir + ' ' + report.id"
+          >
+            {{ t.revision.abrir }}
+          </a>
+        }
 
-        @if (selected() !== report.id) {
+        @if (inAppeals) {
+          @if (appealResult(); as done) {
+            <p role="status">
+              {{ t.revision.registrada }} {{ t.revision.valores[done.decision] || done.decision }}
+            </p>
+          } @else if (
+            report.apelacion?.origen === 'suspension' && report.apelacion.estado === 'pendiente'
+          ) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="confirming() || sending.busy() || sending.wait.active()"
+              (click)="resolveAppeal(report.id, 'aceptar')"
+            >
+              {{ t.revision.valores['aceptar'] }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="confirming() || sending.busy() || sending.wait.active()"
+              (click)="resolveAppeal(report.id, 'rechazar')"
+            >
+              {{ t.revision.valores['rechazar'] }}
+            </button>
+            <app-request-status [state]="sending" [codes]="codes" [retryable]="false" />
+          }
+        } @else if (
+          report.apelacion?.origen === 'suspension' && report.apelacion.estado === 'pendiente'
+        ) {
+          <a mat-stroked-button [routerLink]="['/revision/apelaciones', report.id]">
+            {{ t.revision.resolverApelacion }}
+          </a>
+        } @else if (selected() !== report.id) {
           <button
             mat-stroked-button
             type="button"
             [attr.aria-label]="t.revision.resolver + ' ' + report.id"
+            [disabled]="confirming() || sending.busy() || sending.wait.active()"
             (click)="select(report.id)"
           >
             {{ t.revision.resolver }}
@@ -54,13 +156,15 @@
               <dd>{{ t.revision.valores[done.prioridad] || done.prioridad }}</dd>
             </dl>
           </div>
-        } @else {
+        } @else if (
+          detailId() === null || report.estado === 'abierto' || report.estado === 'en_apelacion'
+        ) {
           <app-decision-form
             [legend]="t.revision.gravedad"
             [choices]="severities"
             [missingChoice]="t.revision.gravedadRequerida"
             [reasonRequiredFor]="severities"
-            [disabled]="sending.busy() || sending.wait.active()"
+            [disabled]="confirming() || sending.busy() || sending.wait.active()"
             (decide)="decide(report.id, $event)"
           />
           <app-request-status [state]="sending" [codes]="codes" [retryable]="false" />
@@ -69,15 +173,17 @@
     </mat-card>
   }
 
-  <app-request-status
-    [state]="list.state"
-    [empty]="list.empty()"
-    [emptyText]="t.revision.sinReportes"
-    (retry)="list.next()"
-  />
-  @if (list.hasMore() && !list.state.failure()) {
-    <button mat-stroked-button type="button" [disabled]="list.state.busy()" (click)="list.next()">
-      {{ t.comun.cargarMas }}
-    </button>
+  @if (detailId() === null) {
+    <app-request-status
+      [state]="list.state"
+      [empty]="list.empty()"
+      [emptyText]="t.revision.sinReportes"
+      (retry)="list.next()"
+    />
+    @if (list.hasMore() && !list.state.failure()) {
+      <button mat-stroked-button type="button" [disabled]="list.state.busy()" (click)="list.next()">
+        {{ t.comun.cargarMas }}
+      </button>
+    }
   }
 </main>

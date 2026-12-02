@@ -2,8 +2,7 @@ import { Routes } from '@angular/router';
 import { permisosGuard, sessionGuard } from './core/auth/permisos.guard';
 
 const acceso = () => import('./features/acceso/acceso.routes');
-const revision = () =>
-  import('./features/revision-de-verificaciones-y-reportes/revision.routes');
+const revision = () => import('./features/revision-de-verificaciones-y-reportes/revision.routes');
 
 /** Cada función del panel se carga bajo demanda; no se importa ninguna página de forma directa. */
 const catalogo = () => import('./features/catalogo-de-oficios/catalogo.routes');
@@ -26,6 +25,18 @@ export const routes: Routes = [
     canActivate: [permisosGuard],
     data: { permiso: 'reports:resolve' },
     loadChildren: () => revision().then((module) => module.REPORTES_ROUTES),
+  },
+  {
+    path: 'revision/apelaciones',
+    canActivate: [permisosGuard],
+    data: { permiso: 'reports:resolve' },
+    loadChildren: () => revision().then((module) => module.APELACIONES_ROUTES),
+  },
+  {
+    path: 'revision/opiniones',
+    canActivate: [permisosGuard],
+    data: { permiso: 'reviews:moderate' },
+    loadChildren: () => revision().then((module) => module.OPINIONES_ROUTES),
   },
   {
     path: 'catalogo',
