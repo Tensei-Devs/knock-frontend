@@ -560,7 +560,6 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
   }
   var step = recuperar ? 'old' : 'new';
   var old = '', nphone = '', note = '', err = '';
-  var selfie = false, failed = false;
 
   final cOld = TextEditingController();
   final cNew = TextEditingController();
@@ -676,7 +675,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
                       }
                       set(() {
                         err = '';
-                        step = pv.verified ? 'selfie' : 'soporte';
+                        step = 'soporte';
                       });
                     }
                   : null,
@@ -690,86 +689,6 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
               }),
               kind: Bk.ghost,
             ),
-          ]);
-        case 'selfie':
-          return stack([
-            sheetH(ctx, 'Confirma que eres tú', big: true),
-            mutT(
-              'Como ya verificaste tu identidad, tómate una selfie: la comparamos con la que validamos antes. La borramos en cuanto termina la comparación.',
-            ),
-            Column(
-              spacing: 12,
-              children: [
-                Av(
-                  ini: '?',
-                  color: selfie ? kc(ctx).navy : const Color(0xFF6B5D52),
-                  size: 96,
-                ),
-                BtnK(
-                  selfie ? 'Repetir selfie' : 'Tomar selfie',
-                  () async {
-                    final f = await elegirFotos(varias: false);
-                    if (f.isNotEmpty) {
-                      set(() {
-                        selfie = true;
-                        err = '';
-                      });
-                    }
-                  },
-                  kind: Bk.sec,
-                  sm: true,
-                  auto: true,
-                  icon: 'camera',
-                ),
-
-                if (err.isNotEmpty)
-                  Row(
-                    spacing: 6,
-                    children: [
-                      Icon(Icons.close, size: 16, color: kc(ctx).red),
-                      Expanded(
-                        child: T(
-                          err,
-                          size: 14,
-                          w: FontWeight.w800,
-                          color: kc(ctx).red,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            BtnK(
-              'Comparar con mi selfie validada',
-              selfie
-                  ? () {
-                      if (digits(nphone).endsWith('72')) {
-                        set(() {
-                          err = 'La selfie no coincide con la que validamos. Prueba de nuevo con buena luz o habla con soporte.';
-                          failed = true;
-                          selfie = false;
-                        });
-                        return;
-                      }
-                      _aplicarNumero(
-                        ctx,
-                        nphone,
-                        recuperar,
-                        set,
-                        (s) => step = s,
-                      );
-                    }
-                  : null,
-            ),
-            if (failed)
-              BtnK(
-                'Hablar con soporte',
-                () => set(() {
-                  step = 'soporte';
-                  err = '';
-                }),
-                kind: Bk.ghost,
-              ),
           ]);
         case 'soporte':
           return stack([
