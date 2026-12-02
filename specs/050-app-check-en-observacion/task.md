@@ -1,6 +1,6 @@
 # Tareas 050 — App Check en la app
 
-> **Estado:** en curso (2026-11-30). Dependencia `firebase_app_check` agregada (EXC-002 ampliada con autorización de José); falta la configuración manual en Firebase y el recorrido con microG.
+> **Estado:** en curso (2026-11-30). Dependencia `firebase_app_check` agregada (EXC-002 ampliada con autorización de José); falta la configuración manual en Firebase y el recorrido con microG. 2026-12-02: con `DIAGNOSTICO_SEGURIDAD=true` la app anota en `knock.observacion` si hubo token (spec 050, §5; pruebas en `test/core/plataforma/integridad_dispositivo_test.dart`). El código de App Check no se reescribió; para activarlo basta `--dart-define=APP_CHECK=true` y que el servidor tenga `AppCheck__Modo`.
 
 | Tarea | Qué se hace | Cubre | Depende de | Estado |
 |---|---|---|---|---|
