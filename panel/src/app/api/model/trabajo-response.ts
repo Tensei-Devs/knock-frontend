@@ -1,5 +1,5 @@
 /**
- * Knock.Api | v1
+ * Knock API
  *
  *
  *

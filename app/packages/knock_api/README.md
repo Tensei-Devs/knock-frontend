@@ -60,11 +60,14 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AccessRecoveryApi* | [**apiVversionRecuperacionAccesoPost**](doc//AccessRecoveryApi.md#apivversionrecuperacionaccesopost) | **POST** /api/v{version}/recuperacion-acceso | USR-05. Inicia la recuperación con el número nuevo verificado por Firebase; si existe la cuenta, crea un caso para la cola del panel. Siempre responde 202 sin revelar si la cuenta existe.
+*AdminApelacionesApi* | [**apiVversionAdminApelacionesGet**](doc//AdminApelacionesApi.md#apivversionadminapelacionesget) | **GET** /api/v{version}/admin/apelaciones | APE-01: las apelaciones de suspensión por estado (`pendiente` por omisión), de la más antigua a la más reciente, con cursor. Sin el texto de la apelación ni del reporte y sin datos de la persona. 422 con `errors.estado` si el filtro no vale.
 *AdminApelacionesApi* | [**apiVversionAdminApelacionesIdResolucionPost**](doc//AdminApelacionesApi.md#apivversionadminapelacionesidresolucionpost) | **POST** /api/v{version}/admin/apelaciones/{id}/resolucion | Acepta (reactiva la cuenta) o rechaza la apelación. 404 `appeal_not_found`; 409 `appeal_already_resolved`; 403 `self_review_not_allowed`.
 *AdminCatalogApi* | [**apiVversionAdminListaEsperaGet**](doc//AdminCatalogApi.md#apivversionadminlistaesperaget) | **GET** /api/v{version}/admin/lista-espera | Cuántas personas esperan por código postal, ordenado por código postal, con paginación por cursor. Nunca incluye celulares.
 *AdminCatalogApi* | [**apiVversionAdminOficiosPedidosGet**](doc//AdminCatalogApi.md#apivversionadminoficiospedidosget) | **GET** /api/v{version}/admin/oficios-pedidos | Oficios pedidos en «Otro oficio», agrupados por texto normalizado y contados, de más a menos pedidos, con paginación por cursor (20 por omisión, 50 como máximo).
 *AdminReportesApi* | [**apiVversionAdminReportesGet**](doc//AdminReportesApi.md#apivversionadminreportesget) | **GET** /api/v{version}/admin/reportes | REP-04: la cola por gravedad (crítica primero) y antigüedad, con cursor. Muestra motivo y texto, nunca teléfono ni dirección.
 *AdminReportesApi* | [**apiVversionAdminReportesIdDecisionPost**](doc//AdminReportesApi.md#apivversionadminreportesiddecisionpost) | **POST** /api/v{version}/admin/reportes/{id}/decision | REP-05: asigna la gravedad con motivo; la respuesta se deriva de ella. 404 `report_not_found`; 409 `report_already_decided`; 503 `audit_unavailable`.
+*AdminReportesApi* | [**apiVversionAdminReportesIdGet**](doc//AdminReportesApi.md#apivversionadminreportesidget) | **GET** /api/v{version}/admin/reportes/{id} | REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado; 404 `report_not_found`; 503 `audit_unavailable`.
+*AdminReviewsApi* | [**apiVversionAdminOpinionesIdGet**](doc//AdminReviewsApi.md#apivversionadminopinionesidget) | **GET** /api/v{version}/admin/opiniones/{id} | OPI-01: el detalle de la opinión (incluidas las ocultas) sin quien la escribió. Cada consulta deja `OpinionConsultada` en la bandeja, que Identidad audita como `opinion_consultada` (OPI-02). 400 identificador mal formado; 404 `review_not_found`.
 *AdminReviewsApi* | [**apiVversionAdminOpinionesIdMostrarPost**](doc//AdminReviewsApi.md#apivversionadminopinionesidmostrarpost) | **POST** /api/v{version}/admin/opiniones/{id}/mostrar | Vuelve a mostrar la opinión. Sobre una visible responde 200 sin cambios.
 *AdminReviewsApi* | [**apiVversionAdminOpinionesIdOcultarPost**](doc//AdminReviewsApi.md#apivversionadminopinionesidocultarpost) | **POST** /api/v{version}/admin/opiniones/{id}/ocultar | Oculta la opinión con un motivo de 8 a 300 caracteres. Repetirlo responde 200 sin cambios.
 *AdminTradesApi* | [**apiVversionAdminOficiosClavePut**](doc//AdminTradesApi.md#apivversionadminoficiosclaveput) | **PUT** /api/v{version}/admin/oficios/{clave} | Edición parcial de un oficio y sus parámetros de precio (OFI-05): 200 con el oficio como quedó. La clave no se puede cambiar: una `clave` distinta de la de la ruta responde 422 `errors.clave`. Un oficio que no existe responde 404 `trade_not_found`; la caché de oficios activos se invalida al escribir.
@@ -108,7 +111,6 @@ Class | Method | HTTP request | Description
 *ConversacionesApi* | [**apiVversionConversacionesIdGet**](doc//ConversacionesApi.md#apivversionconversacionesidget) | **GET** /api/v{version}/conversaciones/{id} | Una conversación, solo para sus dos participantes; para cualquier otra persona, 404.
 *ConversacionesApi* | [**apiVversionConversacionesNoLeidasGet**](doc//ConversacionesApi.md#apivversionconversacionesnoleidasget) | **GET** /api/v{version}/conversaciones/no-leidas | La suma de los no leídos de la persona en todas sus conversaciones.
 *ConversacionesApi* | [**apiVversionConversacionesPost**](doc//ConversacionesApi.md#apivversionconversacionespost) | **POST** /api/v{version}/conversaciones | Crea la conversación del par (solicitud, técnico) o devuelve la que ya existe: 201 la primera vez y 200 después. 409 `conversation_closed` si está cerrada; 20 por hora por persona.
-*ConversationPermissionApi* | [**apiVversionSolicitudesIdConversacionGet**](doc//ConversationPermissionApi.md#apivversionsolicitudesidconversacionget) | **GET** /api/v{version}/solicitudes/{id}/conversacion | El permiso del par (solicitud, técnico) para quien pide: el cliente dueño debe mandar `tecnicoId`; el técnico no (se ignora si lo manda). Cualquier otro caso es 404 uniforme.
 *CotizacionesApi* | [**apiVversionSolicitudesIdCotizacionesPost**](doc//CotizacionesApi.md#apivversionsolicitudesidcotizacionespost) | **POST** /api/v{version}/solicitudes/{id}/cotizaciones | 
 *DescarteApi* | [**apiVversionSolicitudesIdDescartarPost**](doc//DescarteApi.md#apivversionsolicitudesiddescartarpost) | **POST** /api/v{version}/solicitudes/{id}/descartar | 
 *DispositivosApi* | [**apiVversionDispositivosIdDelete**](doc//DispositivosApi.md#apivversiondispositivosiddelete) | **DELETE** /api/v{version}/dispositivos/{id} | Borra el dispositivo de la persona (spec 037, R-02): 204 también si ya no existe o es de otra persona.
@@ -124,24 +126,6 @@ Class | Method | HTTP request | Description
 *FotosVerificacionApi* | [**apiVversionMeVerificacionIdFotosTipoConfirmarPost**](doc//FotosVerificacionApi.md#apivversionmeverificacionidfotostipoconfirmarpost) | **POST** /api/v{version}/me/verificacion/{id}/fotos/{tipo}/confirmar | 
 *ImagenesApi* | [**apiVversionImagenesSubidasIdConfirmarPost**](doc//ImagenesApi.md#apivversionimagenessubidasidconfirmarpost) | **POST** /api/v{version}/imagenes/subidas/{id}/confirmar | 
 *ImagenesApi* | [**apiVversionImagenesSubidasPost**](doc//ImagenesApi.md#apivversionimagenessubidaspost) | **POST** /api/v{version}/imagenes/subidas | 
-*InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdCancelacionesPost**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidcancelacionespost) | **POST** /api/v{version}/interno/cuentas/{usuarioId}/cancelaciones | Cancela las solicitudes abiertas y retira las cotizaciones pendientes de la persona, avisando a la otra parte.
-*InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdEliminadaPost**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioideliminadapost) | **POST** /api/v{version}/interno/cuentas/{usuarioId}/eliminada | Consume `CuentaEliminada`: responde 202 cuando Mercado ya cerró y anonimizó lo de la persona (repetirlo no cambia nada).
-*InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdExportacionGet**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidexportacionget) | **GET** /api/v{version}/interno/cuentas/{usuarioId}/exportacion | Datos de la persona en Mercado para su exportación (un JSON).
-*InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdPendientesGet**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidpendientesget) | **GET** /api/v{version}/interno/cuentas/{usuarioId}/pendientes | Citas y cotizaciones abiertas de la persona, con conteos e identificadores propios (máximo 50 por grupo).
-*InternalBlocksApi* | [**apiVversionInternoBloqueosPost**](doc//InternalBlocksApi.md#apivversioninternobloqueospost) | **POST** /api/v{version}/interno/bloqueos | 
-*InternalEventsApi* | [**apiVversionInternoEventosPost**](doc//InternalEventsApi.md#apivversioninternoeventospost) | **POST** /api/v{version}/interno/eventos | 
-*InternalHistoryApi* | [**apiVversionInternoHistorialGet**](doc//InternalHistoryApi.md#apivversioninternohistorialget) | **GET** /api/v{version}/interno/historial | Visitas terminadas del cliente ligadas al elemento, de la más reciente a la más antigua, por cursor. Sin precios ni direcciones.
-*InternalNotFinishedReportApi* | [**apiVversionInternoVisitasVisitaIdReporteNoTerminadoGet**](doc//InternalNotFinishedReportApi.md#apivversioninternovisitasvisitaidreportenoterminadoget) | **GET** /api/v{version}/interno/visitas/{visitaId}/reporte-no-terminado | 
-*InternalNotFinishedReportsApi* | [**apiVversionInternoReportesNoTerminadosPost**](doc//InternalNotFinishedReportsApi.md#apivversioninternoreportesnoterminadospost) | **POST** /api/v{version}/interno/reportes-no-terminados | 
-*InternalOpinionModeratedApi* | [**apiVversionInternoOpinionesModeradasPost**](doc//InternalOpinionModeratedApi.md#apivversioninternoopinionesmoderadaspost) | **POST** /api/v{version}/interno/opiniones-moderadas | 
-*InternalPanelPermissionApi* | [**apiVversionInternoPermisosDelPanelPost**](doc//InternalPanelPermissionApi.md#apivversioninternopermisosdelpanelpost) | **POST** /api/v{version}/interno/permisos-del-panel | 
-*InternalTechnicianHiddenApi* | [**apiVversionInternoTecnicosOcultadosPost**](doc//InternalTechnicianHiddenApi.md#apivversioninternotecnicosocultadospost) | **POST** /api/v{version}/interno/tecnicos-ocultados | 
-*InternalTechnicianRegisteredApi* | [**apiVversionInternoTecnicosRegistradosPost**](doc//InternalTechnicianRegisteredApi.md#apivversioninternotecnicosregistradospost) | **POST** /api/v{version}/interno/tecnicos-registrados | 
-*InternalTradeChangedApi* | [**apiVversionInternoCambiosDeOficioPost**](doc//InternalTradeChangedApi.md#apivversioninternocambiosdeoficiopost) | **POST** /api/v{version}/interno/cambios-de-oficio | 
-*InternoAvisosApi* | [**apiVversionInternoAvisosPost**](doc//InternoAvisosApi.md#apivversioninternoavisospost) | **POST** /api/v{version}/interno/avisos | Recibe el evento de un servicio emisor y responde 202, también si ya lo recibió. 401 con token inválido o vencido; 403 `service_not_allowed` si el emisor no tiene el tipo en `permisos`; 422 con un tipo o cuerpo fuera del catálogo.
-*InternoContraparteApi* | [**apiVversionInternoConversacionesConversacionIdContraparteGet**](doc//InternoContraparteApi.md#apivversioninternoconversacionesconversacionidcontraparteget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/contraparte | 
-*InternoTextoApi* | [**apiVversionInternoConversacionesConversacionIdTextoGet**](doc//InternoTextoApi.md#apivversioninternoconversacionesconversacionidtextoget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/texto | 200 con los mensajes; 401 sin credencial válida; 403 `service_not_allowed` si el emisor no es Mercado, falta el permiso o la persona; 404 uniforme.
-*KnockIdentityApiApi* | [**healthGet**](doc//KnockIdentityApiApi.md#healthget) | **GET** /health | 
 *LecturaApi* | [**apiVversionConversacionesIdLeidoPost**](doc//LecturaApi.md#apivversionconversacionesidleidopost) | **POST** /api/v{version}/conversaciones/{id}/leido | Marca como leído hasta `hasta` (acotado al último mensaje). Repetirlo o mandar una fecha anterior responde 204 sin cambios.
 *LecturaApi* | [**apiVversionConversacionesIdMensajesGet**](doc//LecturaApi.md#apivversionconversacionesidmensajesget) | **GET** /api/v{version}/conversaciones/{id}/mensajes | Los mensajes de la conversación del más reciente al más antiguo, con paginación por cursor (`limit` de 1 a 50, 30 por omisión).
 *ListaEsperaApi* | [**apiVversionZonasListaEsperaPost**](doc//ListaEsperaApi.md#apivversionzonaslistaesperapost) | **POST** /api/v{version}/zonas/lista-espera | 
@@ -165,6 +149,7 @@ Class | Method | HTTP request | Description
 *MePendientesApi* | [**apiVversionMePendientesGet**](doc//MePendientesApi.md#apivversionmependientesget) | **GET** /api/v{version}/me/pendientes | USR-09. Lista lo que hay pendiente antes de eliminar la cuenta: citas y cotizaciones abiertas (solo conteos e identificadores propios, máximo 50).
 *MePreferenciasAvisosApi* | [**apiVversionMePreferenciasAvisosGet**](doc//MePreferenciasAvisosApi.md#apivversionmepreferenciasavisosget) | **GET** /api/v{version}/me/preferencias-avisos | Un interruptor por tipo; sin cambios guardados, todos activos salvo promociones; seguridad siempre activa y no apagable.
 *MePreferenciasAvisosApi* | [**apiVversionMePreferenciasAvisosPut**](doc//MePreferenciasAvisosApi.md#apivversionmepreferenciasavisosput) | **PUT** /api/v{version}/me/preferencias-avisos | Cambia los interruptores indicados y devuelve las preferencias vigentes. Los avisos de seguridad no se pueden apagar (422).
+*MeRecuperacionesApi* | [**apiVversionMeRecuperacionesIdRechazoPost**](doc//MeRecuperacionesApi.md#apivversionmerecuperacionesidrechazopost) | **POST** /api/v{version}/me/recuperaciones/{id}/rechazo | SEL-03. La persona titular rechaza el caso desde el aviso `recuperacion_solicitada` con su sesión: 204. 401 sin sesión; 404 `recovery_not_found` si no existe o no es suyo; 409 `recovery_not_pending` si ya se ejecutó, venció o se decidió. Deja `recuperacion_rechazada_por_titular` en la auditoría del panel.
 *MeSesionesApi* | [**apiVversionMeSesionesGet**](doc//MeSesionesApi.md#apivversionmesesionesget) | **GET** /api/v{version}/me/sesiones | Lista las sesiones no revocadas ni vencidas de la cuenta autenticada, sin exponer tokens ni huellas.
 *MeSesionesApi* | [**apiVversionMeSesionesIdDelete**](doc//MeSesionesApi.md#apivversionmesesionesiddelete) | **DELETE** /api/v{version}/me/sesiones/{id} | Revoca una sesión propia distinta de la actual y bloquea su `sid` en Redis hasta que venza el JWT.
 *MeVerificacionApi* | [**apiVversionMeVerificacionGet**](doc//MeVerificacionApi.md#apivversionmeverificacionget) | **GET** /api/v{version}/me/verificacion | Estado de la verificación más reciente; sin ninguna, `sin_verificar` (nunca 404).
@@ -230,18 +215,21 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AccessRecoveryRequest](doc//AccessRecoveryRequest.md)
- - [AccountEventBody](doc//AccountEventBody.md)
- - [AccountPendingResponse](doc//AccountPendingResponse.md)
  - [AddressResponse](doc//AddressResponse.md)
  - [AdjustmentBody](doc//AdjustmentBody.md)
  - [AdjustmentDecisionResponse](doc//AdjustmentDecisionResponse.md)
  - [AdjustmentResponse](doc//AdjustmentResponse.md)
+ - [AdminReviewDetail](doc//AdminReviewDetail.md)
+ - [AdminReviewPhoto](doc//AdminReviewPhoto.md)
  - [AdminTradeListResponse](doc//AdminTradeListResponse.md)
  - [AdminTradeResponse](doc//AdminTradeResponse.md)
  - [AgendaItem](doc//AgendaItem.md)
  - [AgendaResponse](doc//AgendaResponse.md)
+ - [AgendaZone](doc//AgendaZone.md)
  - [AnswerReviewBody](doc//AnswerReviewBody.md)
  - [AppealBody](doc//AppealBody.md)
+ - [AppealQueueItem](doc//AppealQueueItem.md)
+ - [AppealQueuePage](doc//AppealQueuePage.md)
  - [AppealResolutionBody](doc//AppealResolutionBody.md)
  - [AppealResolutionResult](doc//AppealResolutionResult.md)
  - [AppealResult](doc//AppealResult.md)
@@ -251,10 +239,8 @@ Class | Method | HTTP request | Description
  - [AutocompleteResponse](doc//AutocompleteResponse.md)
  - [AvailabilityBody](doc//AvailabilityBody.md)
  - [AvailabilityResponse](doc//AvailabilityResponse.md)
- - [AvisoInterno](doc//AvisoInterno.md)
  - [BitacoraBody](doc//BitacoraBody.md)
  - [BitacoraResponse](doc//BitacoraResponse.md)
- - [BlockEventBody](doc//BlockEventBody.md)
  - [BlockedPage](doc//BlockedPage.md)
  - [BlockedPerson](doc//BlockedPerson.md)
  - [BorradorCotizacionResponse](doc//BorradorCotizacionResponse.md)
@@ -275,9 +261,7 @@ Class | Method | HTTP request | Description
  - [ConfirmPhoneChangeRequest](doc//ConfirmPhoneChangeRequest.md)
  - [ConsentResponse](doc//ConsentResponse.md)
  - [Contraparte](doc//Contraparte.md)
- - [ContraparteInterna](doc//ContraparteInterna.md)
  - [ConversacionBody](doc//ConversacionBody.md)
- - [ConversacionExportada](doc//ConversacionExportada.md)
  - [ConversacionItem](doc//ConversacionItem.md)
  - [ConversacionPage](doc//ConversacionPage.md)
  - [ConversacionView](doc//ConversacionView.md)
@@ -292,7 +276,6 @@ Class | Method | HTTP request | Description
  - [CreateTradeBody](doc//CreateTradeBody.md)
  - [CreateVerificationRequest](doc//CreateVerificationRequest.md)
  - [CreatedReview](doc//CreatedReview.md)
- - [CursorPageOfHistoryEntryResponse](doc//CursorPageOfHistoryEntryResponse.md)
  - [CursorPageOfHistoryItemResponse](doc//CursorPageOfHistoryItemResponse.md)
  - [CursorPageOfMensajeView](doc//CursorPageOfMensajeView.md)
  - [DayScheduleDto](doc//DayScheduleDto.md)
@@ -300,12 +283,9 @@ Class | Method | HTTP request | Description
  - [DeleteAccountRequest](doc//DeleteAccountRequest.md)
  - [DeletionScheduledResponse](doc//DeletionScheduledResponse.md)
  - [EnviarMensajeRequest](doc//EnviarMensajeRequest.md)
- - [EventoDeBloqueo](doc//EventoDeBloqueo.md)
- - [EventoInterno](doc//EventoInterno.md)
  - [ExploreIdea](doc//ExploreIdea.md)
  - [ExploreResponse](doc//ExploreResponse.md)
  - [ExploreService](doc//ExploreService.md)
- - [ExportacionMensajeriaResponse](doc//ExportacionMensajeriaResponse.md)
  - [ExtendRequestResponse](doc//ExtendRequestResponse.md)
  - [FinalQuoteBody](doc//FinalQuoteBody.md)
  - [FinalQuoteDecisionResponse](doc//FinalQuoteDecisionResponse.md)
@@ -315,7 +295,6 @@ Class | Method | HTTP request | Description
  - [FinishVisitResponse](doc//FinishVisitResponse.md)
  - [FirebaseExchangeRequest](doc//FirebaseExchangeRequest.md)
  - [HideReviewBody](doc//HideReviewBody.md)
- - [HistoryEntryResponse](doc//HistoryEntryResponse.md)
  - [HistoryItemResponse](doc//HistoryItemResponse.md)
  - [IdDispositivo](doc//IdDispositivo.md)
  - [ImagenConfirmadaResponse](doc//ImagenConfirmadaResponse.md)
@@ -328,8 +307,6 @@ Class | Method | HTTP request | Description
  - [MapGroup](doc//MapGroup.md)
  - [MapResponse](doc//MapResponse.md)
  - [MarketReference](doc//MarketReference.md)
- - [MensajeParaAsistente](doc//MensajeParaAsistente.md)
- - [MensajePropioExportado](doc//MensajePropioExportado.md)
  - [MensajeResponse](doc//MensajeResponse.md)
  - [MensajeView](doc//MensajeView.md)
  - [MyQuote](doc//MyQuote.md)
@@ -340,8 +317,6 @@ Class | Method | HTTP request | Description
  - [NeighborhoodExistsResponse](doc//NeighborhoodExistsResponse.md)
  - [NoLeidasView](doc//NoLeidasView.md)
  - [NotFinishedBody](doc//NotFinishedBody.md)
- - [NotFinishedReportEventBody](doc//NotFinishedReportEventBody.md)
- - [NotFinishedReportResponse](doc//NotFinishedReportResponse.md)
  - [NotFinishedResponse](doc//NotFinishedResponse.md)
  - [NoticeListResponse](doc//NoticeListResponse.md)
  - [NoticePreferenceChange](doc//NoticePreferenceChange.md)
@@ -350,21 +325,17 @@ Class | Method | HTTP request | Description
  - [NoticeResponse](doc//NoticeResponse.md)
  - [OficioResponse](doc//OficioResponse.md)
  - [OficioSugeridoResponse](doc//OficioSugeridoResponse.md)
- - [OpinionModeratedEventBody](doc//OpinionModeratedEventBody.md)
  - [PanelAccesoResponse](doc//PanelAccesoResponse.md)
  - [PanelActivacionRequest](doc//PanelActivacionRequest.md)
  - [PanelActivacionResponse](doc//PanelActivacionResponse.md)
  - [PanelCelularRequest](doc//PanelCelularRequest.md)
  - [PanelCelularResponse](doc//PanelCelularResponse.md)
- - [PanelPermissionCheckBody](doc//PanelPermissionCheckBody.md)
- - [PanelPermissionCheckResponse](doc//PanelPermissionCheckResponse.md)
  - [PanelTotpRequest](doc//PanelTotpRequest.md)
  - [PedirSubidaImagenRequest](doc//PedirSubidaImagenRequest.md)
  - [PendingAdjustmentItem](doc//PendingAdjustmentItem.md)
  - [PendingAdjustmentsResponse](doc//PendingAdjustmentsResponse.md)
  - [PendingGroupResponse](doc//PendingGroupResponse.md)
  - [PendingResponse](doc//PendingResponse.md)
- - [PermisoConversacion](doc//PermisoConversacion.md)
  - [PhoneAvailabilityRequest](doc//PhoneAvailabilityRequest.md)
  - [PhotoConfirmedResponse](doc//PhotoConfirmedResponse.md)
  - [PhotoPermissionBody](doc//PhotoPermissionBody.md)
@@ -377,17 +348,22 @@ Class | Method | HTTP request | Description
  - [QuoteResponse](doc//QuoteResponse.md)
  - [QuoteTechnician](doc//QuoteTechnician.md)
  - [RangoPrecioResponse](doc//RangoPrecioResponse.md)
+ - [RecoveryVerificationInfo](doc//RecoveryVerificationInfo.md)
  - [RefreshRequest](doc//RefreshRequest.md)
  - [RefreshResponse](doc//RefreshResponse.md)
  - [RegisterTechnicianBody](doc//RegisterTechnicianBody.md)
  - [RegistroDispositivo](doc//RegistroDispositivo.md)
+ - [ReportAppealView](doc//ReportAppealView.md)
  - [ReportCreated](doc//ReportCreated.md)
  - [ReportDecisionBody](doc//ReportDecisionBody.md)
  - [ReportDecisionResult](doc//ReportDecisionResult.md)
+ - [ReportDetail](doc//ReportDetail.md)
+ - [ReportEvidenceLink](doc//ReportEvidenceLink.md)
  - [ReportPage](doc//ReportPage.md)
  - [ReportQueueItem](doc//ReportQueueItem.md)
  - [ReportQueuePage](doc//ReportQueuePage.md)
  - [ReportReferenceBody](doc//ReportReferenceBody.md)
+ - [ReportReferenceView](doc//ReportReferenceView.md)
  - [ReportSummary](doc//ReportSummary.md)
  - [ReputationResponse](doc//ReputationResponse.md)
  - [RequestNeighborhood](doc//RequestNeighborhood.md)
@@ -416,17 +392,13 @@ Class | Method | HTTP request | Description
  - [SuspensionAppealBody](doc//SuspensionAppealBody.md)
  - [SuspensionAppealView](doc//SuspensionAppealView.md)
  - [TechnicianAbsentResponse](doc//TechnicianAbsentResponse.md)
- - [TechnicianHiddenEventBody](doc//TechnicianHiddenEventBody.md)
  - [TechnicianListResponse](doc//TechnicianListResponse.md)
  - [TechnicianProfileBody](doc//TechnicianProfileBody.md)
  - [TechnicianProfileDetail](doc//TechnicianProfileDetail.md)
  - [TechnicianProfileResponse](doc//TechnicianProfileResponse.md)
- - [TechnicianRegisteredEventBody](doc//TechnicianRegisteredEventBody.md)
  - [TechnicianResponse](doc//TechnicianResponse.md)
  - [TechnicianService](doc//TechnicianService.md)
  - [TechnicianServiceList](doc//TechnicianServiceList.md)
- - [TecnicoPublicoConversacion](doc//TecnicoPublicoConversacion.md)
- - [TextoDeConversacionInterno](doc//TextoDeConversacionInterno.md)
  - [TimeRangeDto](doc//TimeRangeDto.md)
  - [TrabajoClient](doc//TrabajoClient.md)
  - [TrabajoFinishedItem](doc//TrabajoFinishedItem.md)
@@ -437,7 +409,6 @@ Class | Method | HTTP request | Description
  - [TrabajoSummary](doc//TrabajoSummary.md)
  - [TrabajoVerificationResponse](doc//TrabajoVerificationResponse.md)
  - [TrabajoVisitResponse](doc//TrabajoVisitResponse.md)
- - [TradeChangedEventBody](doc//TradeChangedEventBody.md)
  - [TradeDetailResponse](doc//TradeDetailResponse.md)
  - [TradeRequestBody](doc//TradeRequestBody.md)
  - [TradeRequestGroup](doc//TradeRequestGroup.md)

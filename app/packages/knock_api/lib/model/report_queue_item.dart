@@ -15,7 +15,9 @@ class ReportQueueItem {
     required this.gravedad,
     required this.estado,
     required this.creadoEn,
-    this.prioridad,
+    required this.prioridad,
+    required this.referencia,
+    required this.apelacion,
   });
 
   String id;
@@ -32,6 +34,10 @@ class ReportQueueItem {
 
   String? prioridad;
 
+  ReportReferenceView? referencia;
+
+  ReportAppealView? apelacion;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ReportQueueItem &&
     other.id == id &&
@@ -40,7 +46,9 @@ class ReportQueueItem {
     other.gravedad == gravedad &&
     other.estado == estado &&
     other.creadoEn == creadoEn &&
-    other.prioridad == prioridad;
+    other.prioridad == prioridad &&
+    other.referencia == referencia &&
+    other.apelacion == apelacion;
 
   @override
   int get hashCode =>
@@ -50,10 +58,12 @@ class ReportQueueItem {
     (gravedad == null ? 0 : gravedad!.hashCode) +
     (estado.hashCode) +
     (creadoEn.hashCode) +
-    (prioridad == null ? 0 : prioridad!.hashCode);
+    (prioridad == null ? 0 : prioridad!.hashCode) +
+    (referencia == null ? 0 : referencia!.hashCode) +
+    (apelacion == null ? 0 : apelacion!.hashCode);
 
   @override
-  String toString() => 'ReportQueueItem[id=$id, motivo=$motivo, descripcion=$descripcion, gravedad=$gravedad, estado=$estado, creadoEn=$creadoEn, prioridad=$prioridad]';
+  String toString() => 'ReportQueueItem[id=$id, motivo=$motivo, descripcion=$descripcion, gravedad=$gravedad, estado=$estado, creadoEn=$creadoEn, prioridad=$prioridad, referencia=$referencia, apelacion=$apelacion]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -71,6 +81,16 @@ class ReportQueueItem {
       json[r'prioridad'] = this.prioridad;
     } else {
       json[r'prioridad'] = null;
+    }
+    if (this.referencia != null) {
+      json[r'referencia'] = this.referencia;
+    } else {
+      json[r'referencia'] = null;
+    }
+    if (this.apelacion != null) {
+      json[r'apelacion'] = this.apelacion;
+    } else {
+      json[r'apelacion'] = null;
     }
     return json;
   }
@@ -96,6 +116,9 @@ class ReportQueueItem {
         assert(json[r'estado'] != null, 'Required key "ReportQueueItem[estado]" has a null value in JSON.');
         assert(json.containsKey(r'creadoEn'), 'Required key "ReportQueueItem[creadoEn]" is missing from JSON.');
         assert(json[r'creadoEn'] != null, 'Required key "ReportQueueItem[creadoEn]" has a null value in JSON.');
+        assert(json.containsKey(r'prioridad'), 'Required key "ReportQueueItem[prioridad]" is missing from JSON.');
+        assert(json.containsKey(r'referencia'), 'Required key "ReportQueueItem[referencia]" is missing from JSON.');
+        assert(json.containsKey(r'apelacion'), 'Required key "ReportQueueItem[apelacion]" is missing from JSON.');
         return true;
       }());
 
@@ -107,6 +130,8 @@ class ReportQueueItem {
         estado: mapValueOfType<String>(json, r'estado')!,
         creadoEn: mapDateTime(json, r'creadoEn', r'')!,
         prioridad: mapValueOfType<String>(json, r'prioridad'),
+        referencia: ReportReferenceView.fromJson(json[r'referencia']),
+        apelacion: ReportAppealView.fromJson(json[r'apelacion']),
       );
     }
     return null;
@@ -159,6 +184,9 @@ class ReportQueueItem {
     'gravedad',
     'estado',
     'creadoEn',
+    'prioridad',
+    'referencia',
+    'apelacion',
   };
 }
 

@@ -1,5 +1,5 @@
 /**
- * Knock.Api | v1
+ * Knock API
  *
  *
  *
@@ -7,9 +7,13 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { RecoveryVerificationInfo } from './recovery-verification-info';
 import { VerificationPhotoLink } from './verification-photo-link';
 
 
+/**
+ * Detalle de una verificación o de un caso de recuperación. Un caso de recuperación no trae fotos; trae `ActividadReciente` (sí o no, sin fechas ni dispositivos), la verificación de la persona técnica y, si espera sus 24 horas, `EjecutaDespuesDe` (spec 039, SEL-01 y SEL-03).
+ */
 export interface VerificationDetail {
     id: string;
     tipo: string;
@@ -17,4 +21,7 @@ export interface VerificationDetail {
     estado: string;
     enviadaEn: string;
     fotos: Array<VerificationPhotoLink>;
+    actividadReciente?: boolean | null;
+    verificacion?: RecoveryVerificationInfo | null;
+    ejecutaDespuesDe?: string | null;
 }
