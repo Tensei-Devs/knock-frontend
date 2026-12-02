@@ -10,8 +10,8 @@ HTML y CSS sin build y sin más JavaScript que los dos archivos propios de la me
 | `/` | `index.html` | Inicio, bloque de Google Play y pie con la versión |
 | `/privacidad/` | `privacidad/index.html` | Aviso de privacidad **vigente** (`data-estado="vigente"`, versión 1.1, indexable) |
 | `/eliminar-cuenta/` | `eliminar-cuenta/index.html` | Eliminación de cuenta y datos **vigente** (`data-estado="vigente"`, versión 1.0, indexable); sin formularios |
-| `/terminos/` | `terminos/index.html` | Términos y condiciones, versión 1.0 (la que Identidad registra). **`data-estado="pendiente-de-aprobacion"`** hasta que José apruebe el texto (ver «Términos y aviso del sitio web: cómo pasan a vigente») |
-| `/privacidad/sitio/` | `privacidad/sitio/index.html` | Aviso de privacidad del sitio web, versión propia 1.0 (no cambia la 1.1 del aviso de la app). Mismo estado pendiente |
+| `/terminos/` | `terminos/index.html` | Términos y condiciones **vigentes** (`data-estado="vigente"`, versión 1.0, la que registra Identidad; aprobados por José el 1 de diciembre de 2026) |
+| `/privacidad/sitio/` | `privacidad/sitio/index.html` | Aviso de privacidad del sitio web **vigente**, versión propia 1.0 (aprobado el 1 de diciembre de 2026; no cambia el aviso de la app) |
 | `/js/config.js`, `/js/analitica.js` | `js/` | Único JavaScript del sitio: ID de medición (lo genera el `Dockerfile`) y consentimiento y eventos de GA4 |
 | cualquier otra | `404.html` | 404 propio (también para carpetas sin `index.html`) |
 | `/favicon.ico` | — | 204 hasta tener el icono de la app |
@@ -129,3 +129,6 @@ El job `landing` de `.github/workflows/ci-pr.yml` corre en cada PR: pruebas de `
 
 ## Plan B
 La imagen es portátil: corre igual en cualquier hosting de contenedores. También sirven los mismos archivos en un hosting estático que permita cabeceras propias (p. ej. Azure Static Web Apps con `staticwebapp.config.json`; confirmar). GitHub Pages solo como último recurso, porque no permite cabeceras. Cambiar de URL obliga a actualizarla en Play Console y en la app.
+
+## Revisión jurídica
+Los términos (1.0), el aviso del sitio web (1.0) y el aviso de la app los aprobó José el 1 de diciembre de 2026 para la entrega académica, sin revisión jurídica profesional. Antes de una explotación comercial conviene hacerla. Esa limitación no exime de las obligaciones legales aplicables.
