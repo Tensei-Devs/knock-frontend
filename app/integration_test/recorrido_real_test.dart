@@ -149,13 +149,16 @@ Future<void> _subpaso(
 
 // ------------------------------------------------------------ ayudas
 
-/// La ruta que muestra la app.
-Uri _ruta(WidgetTester tester) =>
-    contenedor(tester)
-        .read(appRouterProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri;
+/// La ruta de la pantalla que se ve arriba. Con `push`, go_router no cambia
+/// el `uri` de la configuración (sigue el de la base): se lee la última ruta.
+Uri _ruta(WidgetTester tester) {
+  final rutas = contenedor(tester)
+      .read(appRouterProvider)
+      .routerDelegate
+      .currentConfiguration;
+  final arriba = rutas.lastOrNull;
+  return arriba == null ? rutas.uri : Uri(path: arriba.matchedLocation);
+}
 
 Future<void> _ir(WidgetTester tester, String ruta) async {
   contenedor(tester).read(appRouterProvider).go(ruta);
@@ -353,6 +356,15 @@ Future<void> _guardarDatos(WidgetTester tester, String nombre) async {
   await _ir(tester, Rutas.cuenta);
   await tocar(tester, renglon('Mis datos'), 'Mis datos');
   await escribir(tester, campo('Nombre'), nombre, 'el nombre');
+  // «Guardar cambios» envía el nombre de la última vez que se dibujó la hoja.
+  // Con la app en segundo plano no se dibuja y se guardaría el anterior.
+  await esperarA(
+    tester,
+    () => tester
+        .widgetList<ColoniaYGuardarReal>(find.byType(ColoniaYGuardarReal))
+        .any((hoja) => hoja.nombre == nombre),
+    'tomar el nombre nuevo en «Mis datos» (la app debe estar a la vista)',
+  );
   await escribir(
     tester,
     campo(_l.zonaCodigoPostal),
