@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
@@ -32,7 +39,7 @@ interface Editing {
   styleUrl: './catalogo.scss',
   templateUrl: './oficios-page.html',
 })
-export class OficiosPage implements OnDestroy {
+export class OficiosPage implements OnInit, OnDestroy {
   private readonly service = inject(CatalogoService);
   private readonly dialog = inject(MatDialog);
   protected readonly t = inject(TEXTS);
@@ -61,7 +68,7 @@ export class OficiosPage implements OnDestroy {
   protected readonly saved = signal('');
   private confirming = false;
 
-  constructor() {
+  ngOnInit(): void {
     void this.load();
   }
 

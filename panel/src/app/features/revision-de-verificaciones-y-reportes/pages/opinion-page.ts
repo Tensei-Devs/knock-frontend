@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnDestroy,
+  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,9 +39,11 @@ import { ModeracionService } from '../services/moderacion.service';
   styleUrl: './revision.scss',
   templateUrl: './opinion-page.html',
 })
-export class OpinionPage implements OnDestroy {
+export class OpinionPage implements OnInit, OnDestroy {
   private readonly service = inject(ModeracionService);
   private readonly dialog = inject(MatDialog);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly id = signal('');
   protected readonly t = inject(TEXTS);
   protected readonly validId = computed(() => ID_PATTERN.test(this.id()));
@@ -59,18 +63,16 @@ export class OpinionPage implements OnDestroy {
   });
   protected readonly hideForm = new FormGroup({ reason: this.reason });
 
-  constructor() {
-    inject(ActivatedRoute)
-      .paramMap.pipe(takeUntilDestroyed())
-      .subscribe((params) => {
-        this.loading.discard();
-        this.sending.discard();
-        this.review.set(null);
-        this.updated.set(false);
-        this.reason.reset();
-        this.id.set(params.get('id') ?? '');
-        void this.load();
-      });
+  ngOnInit(): void {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.loading.discard();
+      this.sending.discard();
+      this.review.set(null);
+      this.updated.set(false);
+      this.reason.reset();
+      this.id.set(params.get('id') ?? '');
+      void this.load();
+    });
   }
 
   ngOnDestroy(): void {
