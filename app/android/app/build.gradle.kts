@@ -94,6 +94,21 @@ flutter {
     source = "../.."
 }
 
+// Bloqueo de versiones de las dependencias (SonarCloud text:S8569). El archivo `android/gradle.lockfile` se versiona y la
+// compilación falla si lo resuelto no coincide. Para actualizarlo, ver app/README.md («Bloqueo de dependencias de Android»).
+// Quedan fuera los artefactos del motor de Flutter (`io.flutter:*`): su versión la fija la versión de Flutter.
+dependencyLocking {
+    lockFile.set(rootProject.file("gradle.lockfile"))
+    ignoredDependencies.add("io.flutter:*")
+}
+
+configurations.configureEach {
+    // Lo que entra en la app: las rutas de compilación y de ejecución de cada variante.
+    if (name.matches(Regex("(debug|profile|release)(Compile|Runtime)Classpath"))) {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
 dependencies {
     // Requerido por flutter_local_notifications (spec 024, D-02).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
