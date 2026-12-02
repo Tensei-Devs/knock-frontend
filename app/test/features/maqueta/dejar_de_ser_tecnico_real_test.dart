@@ -74,7 +74,7 @@ void main() {
     ]);
   });
 
-  testWidgets('CA_036_E03 un 409 se explica y no cambia nada', (tester) async {
+  testWidgets('PRO-A2 un 409 se explica y no cambia nada', (tester) async {
     final api = ApiFalsa(
       (_) => jsonOk({'code': 'deletion_not_allowed'}, estado: 409),
     );
@@ -89,7 +89,7 @@ void main() {
     expect(cerrada, isFalse);
   });
 
-  testWidgets('CA_036_E04 un 404 (ya era cliente) deja la vista de cliente', (
+  testWidgets('PRO-A2 un 404 (ya era cliente) deja la vista de cliente', (
     tester,
   ) async {
     final api = ApiFalsa(

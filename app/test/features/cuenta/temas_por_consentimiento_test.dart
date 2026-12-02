@@ -167,7 +167,7 @@ void main() {
     },
   );
 
-  test('CA_012_E04 sin red la desuscripción se reintenta en la siguiente '
+  test('TEM-03 sin red la desuscripción se reintenta en la siguiente '
       'apertura (TEM-03)', () async {
     final almacen = AlmacenSeguroEnMemoria();
     final m = _montar(almacen: almacen);
@@ -189,14 +189,11 @@ void main() {
     expect(almacen.contenido, isNot(contains(claveTemasSuscritos)));
   });
 
-  test(
-    'CA_012_E04 sin poder leer los consentimientos no cambia nada',
-    () async {
-      final m = _montar();
-      await _reconciliar(m.c);
-      m.privacidad.falla = true;
-      await _reconciliar(m.c);
-      expect(m.servicio.temas, {'promociones'});
-    },
-  );
+  test('TEM-03 sin poder leer los consentimientos no cambia nada', () async {
+    final m = _montar();
+    await _reconciliar(m.c);
+    m.privacidad.falla = true;
+    await _reconciliar(m.c);
+    expect(m.servicio.temas, {'promociones'});
+  });
 }

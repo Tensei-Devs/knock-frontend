@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/features/notificaciones/data/servicio_notificaciones_fcm.dart';
 
+import 'temas_suscritos_falsos.dart';
+
 /// FCM de prueba: identificador, permiso y toques a mano. Sin Firebase.
-class FuenteFcmFalsa implements FuenteFcm {
+class FuenteFcmFalsa with TemasSuscritosFalsos implements FuenteFcm {
   FuenteFcmFalsa({
     this.identificador = 'fcm-prueba-1',
     this.estadoPermiso = EstadoPermiso.sinPedir,
@@ -61,22 +63,4 @@ class FuenteFcmFalsa implements FuenteFcm {
 
   @override
   Future<void> abrirAjustes() async => ajustesAbiertos++;
-
-  /// Temas a los que el teléfono quedó suscrito.
-  final temas = <String>{};
-
-  /// Si es verdadero, suscribir y desuscribir fallan (sin red).
-  bool temasFallan = false;
-
-  @override
-  Future<void> suscribirTema(String tema) async {
-    if (temasFallan) throw Exception('sin red');
-    temas.add(tema);
-  }
-
-  @override
-  Future<void> desuscribirTema(String tema) async {
-    if (temasFallan) throw Exception('sin red');
-    temas.remove(tema);
-  }
 }

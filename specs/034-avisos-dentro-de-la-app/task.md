@@ -21,6 +21,7 @@
 | T-13 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-05, CA-07, CA-10, CA-12, CA-18 a CA-20 | T-02 | — | pendiente |
 | T-14 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | pendiente |
 | T-15 | Enmienda 2026-12-01 (KNOCK-288): el aviso `opinion_nueva` en la bandeja con el icono de opiniones y su texto; al tocarlo queda leído y abre la reputación del técnico, igual que la notificación push; un tipo desconocido se muestra sin destino; la preferencia `visitas` lo rige (AVI-A1, AVI-A2) | §7 · AVI-A1, AVI-A2 · CA-E01, CA-E02 | T-08 | — | hecha (`bandeja_opinion_nueva_test.dart`, `CA_034_E01` y `CA_034_E02`; `avisos_en_maqueta_test.dart` para la notificación) |
+| T-16 | Enmienda 2026-12-01 (KNOCK-288): `visita_recordatorio` (abre la visita), `cuenta_no_disponible` y `tecnico_no_disponible` (solo texto e icono, sin acciones) en la bandeja; las preferencias por categoría siguen siendo `GET/PUT /me/preferencias-avisos` (AVI-A3 y AVI-A4) | §7 · AVI-A3, AVI-A4 · CA-E03, CA-E04 | T-15 | — | hecha en la bandeja (`bandeja_avisos_nuevos_test.dart`, `CA_034_E03` y `CA_034_E04`); el push de `visita_recordatorio` no tiene evento en la carga |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

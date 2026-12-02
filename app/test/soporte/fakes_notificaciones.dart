@@ -3,8 +3,12 @@ import 'dart:async';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
 
+import 'temas_suscritos_falsos.dart';
+
 /// Servicio de notificaciones de prueba: identificador fijo y toques a mano.
-class ServicioNotificacionesFalso implements ServicioNotificaciones {
+class ServicioNotificacionesFalso
+    with TemasSuscritosFalsos
+    implements ServicioNotificaciones {
   ServicioNotificacionesFalso({this.identificador = 'id-prueba-1'});
 
   String? identificador;
@@ -33,24 +37,6 @@ class ServicioNotificacionesFalso implements ServicioNotificaciones {
 
   @override
   Stream<Map<String, Object?>> get toques => _toques.stream;
-
-  /// Temas a los que el teléfono quedó suscrito.
-  final temas = <String>{};
-
-  /// Si es verdadero, suscribir y desuscribir fallan (sin red).
-  bool temasFallan = false;
-
-  @override
-  Future<void> suscribirTema(String tema) async {
-    if (temasFallan) throw Exception('sin red');
-    temas.add(tema);
-  }
-
-  @override
-  Future<void> desuscribirTema(String tema) async {
-    if (temasFallan) throw Exception('sin red');
-    temas.remove(tema);
-  }
 
   @override
   Future<Map<String, Object?>?> toqueInicial() async => inicial;
