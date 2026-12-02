@@ -151,5 +151,5 @@ CA-01 a CA-12 con pruebas en verde, CI en verde, revisión de una persona, recor
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (decisiones pendientes) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-29 (decisiones aceptadas) — nombre: Julián Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-02 (fijación activable y política de teléfono modificado) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-02 (fijación activable y política de teléfono modificado) — nombre: Julián Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
