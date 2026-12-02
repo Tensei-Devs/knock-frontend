@@ -1,13 +1,13 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T07:38:12Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T15:48:10Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
 
 | Módulo | Capas | Archivos | Tipos | Métodos públicos |
 |---|---|---|---|---|
-| `acceso` | -, pages | 5 | 7 | 10 |
+| `acceso` | -, pages | 5 | 7 | 11 |
 | `actividad` | -, data, domain, presentation | 54 | 142 | 171 |
 | `app` | - | 3 | 2 | 5 |
 | `asistente` | -, data, domain, presentation | 5 | 14 | 13 |
@@ -15,7 +15,7 @@
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 11 | 20 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
-| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 19 |
+| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 20 |
 | `config` | core | 15 | 2 | 7 |
 | `cuenta` | -, data, domain, presentation | 28 | 44 | 58 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
@@ -43,7 +43,7 @@
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 12 | 9 | 29 |
 | `reportes` | -, data, domain, presentation | 7 | 20 | 31 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 44 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 49 |
 | `router` | core | 4 | 4 | 18 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -82,7 +82,7 @@
 - `panel/src/app/features/acceso/pages/acceso-page.ts` — type `Step`, type `Feedback`, class `AccesoPage`
   - `isConfigured()`:260, `ngOnDestroy()`:103, `onlyDigits()`:107, `sendSms()`:114, `confirmSms()`:122, `enter()`:129, `retry()`:136
 - `panel/src/app/features/acceso/pages/activacion-page.ts` — type `View`, class `ActivacionPage`
-  - `secretOf()`:94, `ngOnDestroy()`:55, `activate()`:60
+  - `secretOf()`:95, `ngOnInit()`:52, `ngOnDestroy()`:56, `activate()`:61
 - `panel/src/app/features/acceso/pages/sin-acceso-page.ts` — class `SinAccesoPage`
 - `panel/src/app/features/acceso/pages/sin-permiso-page.ts` — class `SinPermisoPage`
 
@@ -334,7 +334,7 @@
 
 - `panel/src/app/features/catalogo-de-oficios/pages/espera-page.ts` — class `EsperaPage`
 - `panel/src/app/features/catalogo-de-oficios/pages/oficios-page.ts` — interface `Editing`, class `OficiosPage`
-  - `ngOnDestroy()`:68, `load()`:73, `edit()`:80, `close()`:86, `save()`:91
+  - `ngOnInit()`:71, `ngOnDestroy()`:75, `load()`:80, `edit()`:87, `close()`:93, `save()`:98
 - `panel/src/app/features/catalogo-de-oficios/pages/pedidos-page.ts` — class `PedidosPage`
 
 **services**
@@ -1168,15 +1168,15 @@
 **pages**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/apelaciones-page.ts` — class `ApelacionesPage`
-  - `ngOnDestroy()`:34
+  - `ngOnInit()`:30, `ngOnDestroy()`:34
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/opinion-page.ts` — class `OpinionPage`
-  - `ngOnDestroy()`:76, `load()`:82, `change()`:92
+  - `ngOnInit()`:66, `ngOnDestroy()`:78, `load()`:84, `change()`:94
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
-  - `ngOnDestroy()`:110, `openDetail()`:118, `apply()`:129, `select()`:135, `decide()`:141, `resolveAppeal()`:165
+  - `ngOnInit()`:97, `ngOnDestroy()`:113, `openDetail()`:121, `apply()`:132, `select()`:138, `decide()`:144, `resolveAppeal()`:168
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
-  - `ngOnDestroy()`:59, `load()`:66, `photoLabel()`:76, `show()`:80, `hide()`:97, `decide()`:109
+  - `ngOnInit()`:62, `ngOnDestroy()`:66, `load()`:73, `photoLabel()`:83, `show()`:87, `hide()`:104, `decide()`:118
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
-  - `ngOnDestroy()`:52, `apply()`:56
+  - `ngOnInit()`:48, `ngOnDestroy()`:52, `apply()`:56
 
 **services**
 
