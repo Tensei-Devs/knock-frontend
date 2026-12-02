@@ -142,10 +142,21 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **CA-E02:** Dado un tipo de aviso desconocido, cuando llega, entonces se muestra con su texto y sin destino, como hoy.
 - **No cambia:** los demás tipos ni el contador.
 
+## Nota de enmienda (2026-12-01, avisos de eliminación y recordatorio)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (avisos de eliminación y recordatorio)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02 (backend 037, PRE-02).
+- **AVI-A3:** la bandeja muestra `cuenta_no_disponible`, `tecnico_no_disponible` y `visita_recordatorio` con el texto que manda el servidor. `visita_recordatorio` abre la visita o la cita; los otros dos abren la actividad sin destino.
+- **AVI-A4:** las preferencias por categoría de «Avisos» siguen siendo las del servidor; tras esta enmienda del backend (PRE-01) surten efecto en el push.
+- **CA-E03:** Dado un aviso `visita_recordatorio`, cuando se toca, entonces se abre la visita.
+- **CA-E04:** Dado un aviso `tecnico_no_disponible`, cuando llega, entonces se muestra con su texto y no ofrece acciones.
+- **No cambia:** los demás tipos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-30 (estados del contador) — nombre: Julián Hernández fecha: 2026-11-30
 - [x] Enmienda 2026-12-01 (opinión nueva) — nombre: Julián Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (avisos de eliminación y recordatorio) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
