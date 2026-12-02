@@ -37,6 +37,10 @@ const _esperados = {
       'Tienes una opinión nueva',
       'Léela en tu reputación.',
     ),
+    EventoAviso.recuperacionSolicitada: (
+      'Piden recuperar tu cuenta',
+      'Si no fuiste tú, recházalo desde tus avisos.',
+    ),
   },
   'en': {
     EventoAviso.solicitudNueva: (
@@ -60,6 +64,10 @@ const _esperados = {
     EventoAviso.opinionNueva: (
       'You have a new review',
       'Read it in your reputation.',
+    ),
+    EventoAviso.recuperacionSolicitada: (
+      'Someone asked to recover your account',
+      "If it wasn't you, reject it from your notices.",
     ),
   },
 };

@@ -1737,5 +1737,9 @@
   "reporteRespuestaOtro": "Something else",
   "reporteRespuestaComentario": "Comment (optional, up to 500 characters)",
   "reporteRespuestaEnviar": "Send report",
-  "reporteRespuestaGracias": "Thank you, we will review it"
+  "reporteRespuestaGracias": "Thank you, we will review it",
+  "avisoNoFuiYo": "It wasn't me",
+  "avisoRecuperacionRechazada": "We rejected the request",
+  "avisoRecuperacionSolicitadaTitulo": "Someone asked to recover your account",
+  "avisoRecuperacionSolicitadaCuerpo": "If it wasn't you, reject it from your notices."
 }

@@ -56,6 +56,7 @@ class CargaNotificacion {
     TipoAviso.mensajes: DestinoNotificacion.actividad,
     TipoAviso.visitas: DestinoNotificacion.actividad,
     TipoAviso.sistema: DestinoNotificacion.inicio,
+    TipoAviso.seguridad: DestinoNotificacion.cuenta,
   };
 
   final TipoAviso tipo;

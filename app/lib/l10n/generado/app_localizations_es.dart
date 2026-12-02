@@ -3879,4 +3879,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reporteRespuestaGracias => 'Gracias, lo revisaremos';
+
+  @override
+  String get avisoNoFuiYo => 'No fui yo';
+
+  @override
+  String get avisoRecuperacionRechazada => 'Rechazamos la solicitud';
+
+  @override
+  String get avisoRecuperacionSolicitadaTitulo => 'Piden recuperar tu cuenta';
+
+  @override
+  String get avisoRecuperacionSolicitadaCuerpo =>
+      'Si no fuiste tú, recházalo desde tus avisos.';
 }

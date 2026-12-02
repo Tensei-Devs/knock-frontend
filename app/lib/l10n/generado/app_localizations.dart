@@ -6685,6 +6685,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Gracias, lo revisaremos'**
   String get reporteRespuestaGracias;
+
+  /// No description provided for @avisoNoFuiYo.
+  ///
+  /// In es, this message translates to:
+  /// **'No fui yo'**
+  String get avisoNoFuiYo;
+
+  /// No description provided for @avisoRecuperacionRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazamos la solicitud'**
+  String get avisoRecuperacionRechazada;
+
+  /// No description provided for @avisoRecuperacionSolicitadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Piden recuperar tu cuenta'**
+  String get avisoRecuperacionSolicitadaTitulo;
+
+  /// No description provided for @avisoRecuperacionSolicitadaCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no fuiste tú, recházalo desde tus avisos.'**
+  String get avisoRecuperacionSolicitadaCuerpo;
 }
 
 class _AppLocalizationsDelegate

@@ -17,7 +17,11 @@ enum EventoAviso {
 
   /// Opinión nueva sobre el técnico (spec 034, AVI-A1); la rige la preferencia
   /// de visitas (AVI-A2).
-  opinionNueva('opinion_nueva', TipoAviso.visitas);
+  opinionNueva('opinion_nueva', TipoAviso.visitas),
+
+  /// Alguien pidió recuperar el acceso a la cuenta (spec 029, SEL-A3): abre
+  /// los avisos, donde está «No fui yo».
+  recuperacionSolicitada('recuperacion_solicitada', TipoAviso.seguridad);
 
   const EventoAviso(this.contrato, this.tipo);
 
@@ -43,5 +47,6 @@ enum EventoAviso {
       maqueta ? Rutas.maquetaComparar(recurso) : Rutas.cotizaciones(recurso),
     mensajeNuevo => Rutas.conversacion(recurso),
     opinionNueva => maqueta ? Rutas.maquetaReputacion : Rutas.trabajo,
+    recuperacionSolicitada => maqueta ? Rutas.maquetaAvisos : Rutas.cuenta,
   };
 }

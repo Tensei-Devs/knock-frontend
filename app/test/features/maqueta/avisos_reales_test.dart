@@ -7,6 +7,7 @@ import 'package:app/features/actividad/actividad.dart'
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/bandeja_avisos/data/bandeja_avisos_repository_api.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
+import 'package:app/features/maqueta/estado.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -339,4 +340,76 @@ void main() {
       expect(find.text('marca'), findsNothing);
     });
   }
+
+  group('SEL-A3 recuperacion_solicitada', () {
+    Future<ApiFalsa> montarAviso(
+      WidgetTester tester,
+      http.Response Function(PeticionApi) rechazo,
+    ) async {
+      final api = ApiFalsa((p) {
+        if (p.metodo == 'POST') return rechazo(p);
+        return jsonOk({
+          'items': [
+            {
+              ..._aviso('a-1'),
+              'tipo': 'recuperacion_solicitada',
+              'destino': {
+                'pantalla': 'recuperacion',
+                'id': 'aaaaaaaaaaaaaaaaaaaaaaaa',
+              },
+            },
+          ],
+          'siguienteCursor': null,
+        });
+      });
+      await _montar(tester, api, const AvisosReales());
+      return api;
+    }
+
+    testWidgets('CA_029_E02 «No fui yo» envía el rechazo y confirma', (
+      tester,
+    ) async {
+      final avisos = <String>[];
+      final sub = maq.avisos.stream.listen((a) => avisos.add(a.msg));
+      addTearDown(sub.cancel);
+      final api = await montarAviso(tester, (_) => http.Response('', 204));
+      await tester.tap(find.text('No fui yo'));
+      await asentarMaqueta(tester);
+      final peticion = api.peticiones.last;
+      expect(
+        peticion.llamadaCompleta,
+        'POST /api/v1/me/recuperaciones/aaaaaaaaaaaaaaaaaaaaaaaa/rechazo',
+      );
+      expect(avisos, ['Rechazamos la solicitud']);
+    });
+
+    for (final estado in [404, 409]) {
+      testWidgets('CA_029_E02 un $estado muestra el mensaje del catálogo', (
+        tester,
+      ) async {
+        final avisos = <String>[];
+        final sub = maq.avisos.stream.listen((a) => avisos.add(a.msg));
+        addTearDown(sub.cancel);
+        await montarAviso(
+          tester,
+          (_) => jsonOk({'code': 'recovery_not_pending'}, estado: estado),
+        );
+        await tester.tap(find.text('No fui yo'));
+        await asentarMaqueta(tester);
+        expect(avisos, hasLength(1));
+        expect(avisos.single, isNot('Rechazamos la solicitud'));
+      });
+    }
+
+    testWidgets('un aviso común no ofrece «No fui yo»', (tester) async {
+      final api = ApiFalsa(
+        (_) => jsonOk({
+          'items': [_aviso('a-1')],
+          'siguienteCursor': null,
+        }),
+      );
+      await _montar(tester, api, const AvisosReales());
+      expect(find.text('No fui yo'), findsNothing);
+    });
+  });
 }

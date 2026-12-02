@@ -3461,5 +3461,9 @@
   "reporteRespuestaOtro": "Otra cosa",
   "reporteRespuestaComentario": "Comentario (opcional, hasta 500 caracteres)",
   "reporteRespuestaEnviar": "Enviar reporte",
-  "reporteRespuestaGracias": "Gracias, lo revisaremos"
+  "reporteRespuestaGracias": "Gracias, lo revisaremos",
+  "avisoNoFuiYo": "No fui yo",
+  "avisoRecuperacionRechazada": "Rechazamos la solicitud",
+  "avisoRecuperacionSolicitadaTitulo": "Piden recuperar tu cuenta",
+  "avisoRecuperacionSolicitadaCuerpo": "Si no fuiste tú, recházalo desde tus avisos."
 }

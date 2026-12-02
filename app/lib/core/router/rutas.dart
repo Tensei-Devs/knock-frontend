@@ -47,6 +47,7 @@ abstract final class Rutas {
   static String maquetaComparar(String id) =>
       '/m/comparar/${Uri.encodeComponent(id)}';
   static const maquetaReputacion = '/m/tecnico/reputacion';
+  static const maquetaAvisos = '/m/avisos';
 
   /// Subruta de Mi cuenta (HU-052): conserva la barra inferior.
   static const configuracion = '/cuenta/configuracion';

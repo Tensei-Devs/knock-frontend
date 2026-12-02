@@ -31,6 +31,10 @@ import 'package:app/l10n/generado/app_localizations.dart';
     titulo: t.avisoMensajeNuevoTitulo,
     cuerpo: t.avisoMensajeNuevoCuerpo,
   ),
+  EventoAviso.recuperacionSolicitada => (
+    titulo: t.avisoRecuperacionSolicitadaTitulo,
+    cuerpo: t.avisoRecuperacionSolicitadaCuerpo,
+  ),
   EventoAviso.opinionNueva => (
     titulo: t.avisoOpinionNuevaTitulo,
     cuerpo: t.avisoOpinionNuevaCuerpo,
