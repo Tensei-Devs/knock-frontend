@@ -177,7 +177,16 @@ GoRoute rutaMaqueta() => GoRoute(
       builder: (c, s) => const AvisosConfigScreen(),
     ),
     GoRoute(path: 'aviso-privacidad', builder: (c, s) => const AvisoScreen()),
-    GoRoute(path: 'terminos', builder: (c, s) => const TerminosScreen()),
+    GoRoute(
+      path: 'terminos',
+      // Con API los términos son la página de la landing; la pantalla con el
+      // texto de la maqueta solo existe sin servidor (spec 028, TER-A2).
+      builder: (c, s) => Consumer(
+        builder: (c, ref, _) => ref.watch(apiConfiguradaProvider)
+            ? const _TerminosEnLaLanding()
+            : const TerminosScreen(),
+      ),
+    ),
     // Datos de la cuenta, exportación y eliminación: ventana segura (spec 048,
     // §7).
     GoRoute(
@@ -314,6 +323,33 @@ class _DesvioDelAsistenteState extends State<_DesvioDelAsistente> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (pedirCuenta(context, RM.asistente)) context.go(RM.solicitar);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Con API, una ruta directa a `/m/terminos` abre la landing y regresa.
+class _TerminosEnLaLanding extends StatefulWidget {
+  const _TerminosEnLaLanding();
+
+  @override
+  State<_TerminosEnLaLanding> createState() => _TerminosEnLaLandingState();
+}
+
+class _TerminosEnLaLandingState extends State<_TerminosEnLaLanding> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(abrirTerminos(context));
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(Rutas.inicio);
+      }
     });
   }
 

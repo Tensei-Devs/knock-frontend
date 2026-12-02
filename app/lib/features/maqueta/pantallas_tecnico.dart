@@ -848,7 +848,7 @@ class _TecRegistroState extends ConsumerState<TecRegistroScreen> {
             spacing: 16,
             children: [
               InkWell(
-                onTap: () => context.push(RM.terminos),
+                onTap: () => unawaited(abrirTerminos(context)),
                 child: T(
                   'Leer los términos',
                   size: 14,

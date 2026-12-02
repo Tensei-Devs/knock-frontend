@@ -1087,7 +1087,7 @@ class ConfigMaqueta extends ConsumerWidget {
           LiK(
             'doc',
             'Términos y condiciones',
-            onTap: () => context.push(RM.terminos),
+            onTap: () => unawaited(abrirTerminos(context)),
           ),
         ]),
         const _Gl('Cuenta'),

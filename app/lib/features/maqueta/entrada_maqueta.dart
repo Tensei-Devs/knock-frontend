@@ -437,7 +437,7 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
           children: [
             sMut('Al continuar aceptas los ', size: 14),
             InkWell(
-              onTap: () => context.push(RM.terminos),
+              onTap: () => unawaited(abrirTerminos(context)),
               child: T('Términos', size: 14, w: FontWeight.w800, color: k.navy),
             ),
             sMut(' y el ', size: 14),

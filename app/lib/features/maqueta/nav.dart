@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/config/aviso_de_privacidad.dart';
+import 'package:app/core/config/terminos.dart';
 import 'package:app/core/enlaces/abridor_de_enlaces.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/router/rutas.dart';
@@ -54,22 +55,45 @@ abstract final class RM {
 bool hayCuenta(BuildContext c) =>
     ProviderScope.containerOf(c, listen: false).read(sesionIniciadaProvider);
 
-/// Abre el aviso de privacidad vigente. Con API configurada es la página
-/// `/privacidad/` de la landing (el mismo mecanismo de la entrada anterior);
-/// sin ella, el texto de ejemplo de la maqueta (KNOCK-288).
-Future<void> abrirAvisoDePrivacidad(BuildContext c) async {
+/// Abre [direccion] en el navegador externo con el mismo mecanismo del aviso de
+/// privacidad; si no abre, lo dice sin bloquear.
+Future<void> _abrirEnNavegador(BuildContext c, Uri direccion) async {
   final contenedor = ProviderScope.containerOf(c, listen: false);
-  if (!contenedor.read(apiConfiguradaProvider)) {
-    unawaited(c.push(RM.aviso));
-    return;
-  }
   // Se toma antes del `await`: el mensaje sale aunque la pantalla cambie.
   final mensajero = ScaffoldMessenger.of(c);
   final mensaje = AppLocalizations.of(c).entradaAvisoNoSeAbrio;
   final abierto = await contenedor
       .read(abridorDeEnlacesProvider)
-      .abrir(urlDelAvisoDePrivacidad);
+      .abrir(direccion);
   if (!abierto) mensajero.showSnackBar(SnackBar(content: Text(mensaje)));
+}
+
+/// Abre el aviso de privacidad vigente. Con API configurada es la página
+/// `/privacidad/` de la landing (el mismo mecanismo de la entrada anterior);
+/// sin ella, el texto de ejemplo de la maqueta (KNOCK-288).
+Future<void> abrirAvisoDePrivacidad(BuildContext c) async {
+  if (!ProviderScope.containerOf(
+    c,
+    listen: false,
+  ).read(apiConfiguradaProvider)) {
+    unawaited(c.push(RM.aviso));
+    return;
+  }
+  await _abrirEnNavegador(c, urlDelAvisoDePrivacidad);
+}
+
+/// Abre los términos y condiciones. Con API configurada es la página
+/// `/terminos/` de la landing (spec 028, TER-A2); la pantalla con texto de la
+/// maqueta solo queda sin API.
+Future<void> abrirTerminos(BuildContext c) async {
+  if (!ProviderScope.containerOf(
+    c,
+    listen: false,
+  ).read(apiConfiguradaProvider)) {
+    unawaited(c.push(RM.terminos));
+    return;
+  }
+  await _abrirEnNavegador(c, urlDeLosTerminos);
 }
 
 /// Si no hay sesión, lleva a entrar y regresa a [destino]; devuelve `true`
