@@ -1,7 +1,8 @@
 /// Dirección del aviso de privacidad que abre la pantalla de entrada
-/// (spec 028, R-02): la página `/privacidad/` de la landing.
+/// (spec 028, R-02 y DOM-A1): la página `/privacidad/` de la landing en el
+/// dominio oficial. El dominio anterior de Railway sigue sirviéndola (DOM-A2).
 const String avisoDePrivacidadPorDefecto =
-    'https://knock-frontend-production.up.railway.app/privacidad/';
+    'https://knock.tdevs.com.mx/privacidad/';
 
 /// Dirección elegida al compilar con `--dart-define=KNOCK_PRIVACY_URL=...`.
 /// Vacía si no se definió.

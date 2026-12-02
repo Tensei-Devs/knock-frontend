@@ -1,9 +1,8 @@
 import 'package:app/core/config/aviso_de_privacidad.dart';
 
-/// Dirección de los términos y condiciones (spec 028, TER-A1): la página
-/// `/terminos/` de la landing.
-const String terminosPorDefecto =
-    'https://knock-frontend-production.up.railway.app/terminos/';
+/// Dirección de los términos y condiciones (spec 028, TER-A1 y DOM-A1): la
+/// página `/terminos/` de la landing en el dominio oficial.
+const String terminosPorDefecto = 'https://knock.tdevs.com.mx/terminos/';
 
 /// Dirección elegida al compilar con `--dart-define=KNOCK_TERMS_URL=...`.
 /// Vacía si no se definió.

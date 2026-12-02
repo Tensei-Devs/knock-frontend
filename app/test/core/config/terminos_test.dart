@@ -4,10 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('CA_028_E01 por defecto es la página https de los términos', () {
-    expect(
-      terminosPorDefecto,
-      'https://knock-frontend-production.up.railway.app/terminos/',
-    );
+    expect(terminosPorDefecto, 'https://knock.tdevs.com.mx/terminos/');
     expect(direccionDeLosTerminos(), terminosPorDefecto);
     expect(urlDeLosTerminos.scheme, 'https');
     expect(urlDeLosTerminos.path, '/terminos/');
