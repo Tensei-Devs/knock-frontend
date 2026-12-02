@@ -658,7 +658,7 @@ class Landing(unittest.TestCase):
         self.assertTrue(any(d.startswith("gzip_types") and "text/css" in d for d in servidor))
 
 
-    def test_TC_TT_WEB_01_10_una_pantalla_y_movimiento_reducido(self):
+    def test_TC_TT_WEB_01_10_CA_004_05_una_pantalla_y_movimiento_reducido(self):
         """KNOCK-258 (spec 004, R-06 y R-07, CA-05). CA-04 se mide en un navegador."""
         css = leer("css/landing.css")
         reglas = bloques_css(css)
@@ -682,7 +682,7 @@ class Landing(unittest.TestCase):
                 self.assertTrue(decorativo or con_nombre, "<svg> sin aria-hidden ni nombre")
         comprobar_scripts(self, leer("index.html"), "index.html")
 
-    def test_TC_TT_WEB_01_11_instagram(self):
+    def test_TC_TT_WEB_01_11_CA_004_06_instagram(self):
         """KNOCK-258 (spec 004, R-09 y CA-06): Instagram, TikTok, X y Facebook."""
         html = leer("index.html")
         pagina = analizar(html)
