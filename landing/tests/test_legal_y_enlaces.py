@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_links  # noqa: E402
-from test_landing import LANDING, analizar, comprobar_scripts, enlaces_externos, leer  # noqa: E402
+from test_landing import DOMINIO, LANDING, analizar, comprobar_scripts, enlaces_externos, leer  # noqa: E402
 
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
 # Versión vigente de cada texto legal. El aviso de privacidad sube junto con
@@ -73,7 +73,8 @@ class PaginasLegales(unittest.TestCase):
             self.assertNotRegex(html, r"\b(TT|HU|KNOCK)-[A-Za-z0-9]", nombre)
             # El único contacto es el correo de soporte del proyecto, en texto (un mailto: contaría como enlace externo).
             self.assertEqual(set(re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", html)), {CORREO}, nombre)
-            self.assertNotRegex(html, r"https?://", nombre)
+            # Solo el dominio oficial (canonical, og:url, og:image); nada de terceros.
+            self.assertNotRegex(html.replace(DOMINIO, ""), r"https?://", nombre)
         privacidad = analizar(leer("privacidad/index.html")).texto_visible()
         for dato in RESPONSABLE:
             self.assertIn(dato, privacidad)

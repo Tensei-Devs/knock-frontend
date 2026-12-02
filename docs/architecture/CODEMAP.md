@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T03:45:56Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T04:52:02Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -349,7 +349,7 @@
 - `app/lib/core/config/app_check.dart` — —
 - `app/lib/core/config/asistente_ia.dart` — —
 - `app/lib/core/config/aviso_de_privacidad.dart` — —
-  - `direccionHttpsOPorDefecto()`:15, `direccionDelAvisoDePrivacidad()`:30
+  - `direccionHttpsOPorDefecto()`:16, `direccionDelAvisoDePrivacidad()`:31
 - `app/lib/core/config/bloqueo_de_capturas.dart` — —
 - `app/lib/core/config/bloqueo_en_chat.dart` — —
 - `app/lib/core/config/envio_de_verificacion.dart` — —
@@ -359,7 +359,7 @@
 - `app/lib/core/config/subida_de_fotos.dart` — —
 - `app/lib/core/config/sugerencia_oficio.dart` — —
 - `app/lib/core/config/terminos.dart` — —
-  - `direccionDeLosTerminos()`:17
+  - `direccionDeLosTerminos()`:16
 - `app/lib/core/config/version_de_la_app.dart` — —
 - `panel/src/app/core/config/panel-config.ts` — interface `FirebaseWebConfig`, interface `PanelConfig`
   - `apiOrigin()`:21, `firebaseConfig()`:34, `parsePanelConfig()`:40, `loadPanelConfig()`:46
