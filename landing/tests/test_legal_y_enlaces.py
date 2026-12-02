@@ -129,9 +129,16 @@ class PaginasLegales(unittest.TestCase):
             "Azure AI Vision",
             "Firebase App Check",
             "Play Integrity",
-            "Hoy no está activa",
+            # Enmienda 2026-12-02 de la spec 004 (CA-E08): activa en la versión publicada, sin exigencia.
+            "La versión publicada de la aplicación para Android la activa",
+            "puede no estar activa todavía en la versión que tengas instalada",
+            "nuestros servidores no la exigen",
+            "la petición se envía igual",
+            "Nuestros servidores no guardan la prueba",
         ):
             self.assertIn(esperado, texto)
+        for falsa in ("Hoy no está activa", "si se activa", "fijación de certificado", "teléfono modificado"):
+            self.assertNotIn(falsa, texto)
 
     def test_el_aviso_dice_lo_que_la_app_hace_con_notificaciones_y_descarga_de_datos(self):
         texto = analizar(leer("privacidad/index.html")).texto_visible()
