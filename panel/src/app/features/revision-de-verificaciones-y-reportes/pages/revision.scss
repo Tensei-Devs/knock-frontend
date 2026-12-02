@@ -1,6 +1,10 @@
 mat-card {
   margin-block: 1.25rem;
 
+  [mat-stroked-button] + [mat-stroked-button] {
+    margin-inline-start: 0.5rem;
+  }
+
   h2:first-child {
     margin-top: 0.25rem;
   }
@@ -28,6 +32,17 @@ dt {
 dd {
   margin: 0 0 0.5rem;
   overflow-wrap: anywhere;
+}
+
+.opinion-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: 36rem;
+
+  mat-form-field {
+    width: 100%;
+  }
 }
 
 .text {
