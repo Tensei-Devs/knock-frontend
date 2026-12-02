@@ -1398,3 +1398,10 @@
 - **Qué cambió:** `avisoDePrivacidadPorDefecto` y `terminosPorDefecto` apuntan a `https://knock.tdevs.com.mx/privacidad/` y `https://knock.tdevs.com.mx/terminos/`; `KNOCK_PRIVACY_URL` y `KNOCK_TERMS_URL` siguen sustituyéndolas con las mismas reglas (solo `https`, con servidor y sin credenciales). Prueba `CA_028_E01` de la enmienda y las dos que esperaban el dominio de Railway.
 - **Decisión:** el dominio de Railway sigue sirviendo esas páginas (spec 004, PRO-04 y DOM-A2), así que las versiones de la app ya publicadas siguen abriéndolas.
 - **A evitar:** cambiar las constantes sin que el dominio oficial sirva las dos páginas.
+## 2026-12-02 — SonarCloud: hallazgos, cobertura real y bloqueo de dependencias de Android (KNOCK-297)
+- **Qué cambió:** las pantallas del panel cargan en `ngOnInit`; los scripts del CI entregan las revisiones a `git` por la entrada estándar; `android/gradle.lockfile` fija las dependencias de la app (cómo actualizarlo en `app/README.md`); `sonar-project.properties` saca del cálculo de cobertura las pruebas, `panel/tool` y dos configuraciones; prueba que toca cada control de las pantallas de la demostración; la landing sirve el archivo de verificación de Search Console.
+- **Dependencias:** al fijar las versiones, OSV-Scanner vio `guava` 28.1 y `junit` 4.12 en `debug` y `profile` (las arrastra `integration_test`); se subieron con restricciones a 33.7.2-android y 4.13.2. `release` no cambia.
+- **Por qué:** SonarCloud dejó de atender `sonar.tests` y contaba las pruebas como código sin cobertura (51.2 %). Autorizado el 2026-12-02.
+- **Defecto corregido:** una fila de servicio vacía en «Tu perfil público» se guardaba y rompía la vista previa.
+- **Pendiente:** agregar `test_branch_rules.py`, `test_rutas_seguras.py` y `test_expresiones.py` a `_governance.yml` (archivo protegido, lo aplica una persona). Las cifras de SonarCloud se confirman al llegar a `main`.
+- **A evitar:** cambiar `pubspec.lock` o la versión de Flutter sin actualizar `android/gradle.lockfile`; excluir de la cobertura código de la app o del panel.

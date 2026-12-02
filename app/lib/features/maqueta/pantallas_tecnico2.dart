@@ -971,13 +971,15 @@ class _PerfilEditarState extends State<PerfilEditarScreen> {
       ..photo = photo;
     m.svcs = [
       for (var i = 0; i < svcs.length; i++)
-        [
-          svcs[i].n.text.trim(),
-          (i < prev.length && prev[i][0] == svcs[i].n.text.trim())
-              ? prev[i][1]
-              : '',
-          '\$${digits(svcs[i].p.text)}',
-        ],
+        // Una fila vacía no es un servicio (como en el registro).
+        if (svcs[i].n.text.trim().isNotEmpty)
+          [
+            svcs[i].n.text.trim(),
+            (i < prev.length && prev[i][0] == svcs[i].n.text.trim())
+                ? prev[i][1]
+                : '',
+            '\$${digits(svcs[i].p.text)}',
+          ],
     ];
     pv.syncMe();
     maq.refresh();

@@ -100,6 +100,20 @@ Corre de día (la visita se pide y se confirma para el mismo día), con la panta
 
 **No automatiza:** el SMS real y reCAPTCHA/Play Integrity, la cámara y el selector de fotos del sistema (se entrega una imagen generada; la subida sí es real), los permisos del sistema, ubicación y mapa, notificaciones push (también la suscripción a los temas de FCM y el recordatorio como push), abrir mapas, teléfono o WhatsApp y la verificación de identidad (selfie e INE). Esas verificaciones se hacen a mano; `_herramientas\evaluacion\ejecutar_evaluacion.ps1 -Interactivo` las guía y anota el resultado.
 
+## Bloqueo de dependencias de Android
+
+Las versiones que entran en la app están fijadas en `android/gradle.lockfile` (rutas de compilación y de ejecución de `debug`, `profile` y `release`). Si lo que resuelve Gradle no coincide, la compilación falla. El archivo guarda solo grupo, nombre y versión, así que sirve igual en Windows y en Linux. Los artefactos del motor de Flutter (`io.flutter:*`) quedan fuera: los fija la versión de Flutter.
+
+Hay que actualizarlo cuando cambia `pubspec.lock` (un complemento puede traer otras dependencias), la versión de Flutter, la de los complementos de Gradle o las dependencias de `android/app/build.gradle.kts`:
+
+```bash
+cd app && flutter pub get && flutter build apk --debug --config-only
+cd android && ./gradlew :app:dependencies --write-locks   # en Windows: .\gradlew.bat
+cd .. && flutter build apk --debug                        # comprobación
+```
+
+Se revisa el cambio de `android/gradle.lockfile` y se versiona junto con lo que lo provocó.
+
 ## API y cliente generado (spec 006)
 - El contrato vive en `../contracts/openapi.v1.json` (copiado de knock-backend) y el cliente Dart en `packages/knock_api/`. **Ninguno se edita a mano.**
 - Regenerar tras actualizar el contrato (desde la raíz del repositorio; Python 3.11+ y Java 11+):
