@@ -126,5 +126,5 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-12-01 (página de términos) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (Google Analytics 4) — nombre: Julián Hernández fecha: 2026-12-01
-- [ ] Enmienda 2026-12-01 (landing de producción) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (landing de producción) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
