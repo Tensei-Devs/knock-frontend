@@ -15,6 +15,7 @@ class AvisoInterno {
     required this.rol,
     required this.recurso,
     required this.sid,
+    this.horas,
   });
 
   String? eventoId;
@@ -29,6 +30,8 @@ class AvisoInterno {
 
   String? sid;
 
+  int? horas;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AvisoInterno &&
     other.eventoId == eventoId &&
@@ -36,7 +39,8 @@ class AvisoInterno {
     other.destinatarioId == destinatarioId &&
     other.rol == rol &&
     other.recurso == recurso &&
-    other.sid == sid;
+    other.sid == sid &&
+    other.horas == horas;
 
   @override
   int get hashCode =>
@@ -45,10 +49,11 @@ class AvisoInterno {
     (destinatarioId == null ? 0 : destinatarioId!.hashCode) +
     (rol == null ? 0 : rol!.hashCode) +
     (recurso == null ? 0 : recurso!.hashCode) +
-    (sid == null ? 0 : sid!.hashCode);
+    (sid == null ? 0 : sid!.hashCode) +
+    (horas == null ? 0 : horas!.hashCode);
 
   @override
-  String toString() => 'AvisoInterno[eventoId=$eventoId, tipo=$tipo, destinatarioId=$destinatarioId, rol=$rol, recurso=$recurso, sid=$sid]';
+  String toString() => 'AvisoInterno[eventoId=$eventoId, tipo=$tipo, destinatarioId=$destinatarioId, rol=$rol, recurso=$recurso, sid=$sid, horas=$horas]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -82,6 +87,11 @@ class AvisoInterno {
     } else {
       json[r'sid'] = null;
     }
+    if (this.horas != null) {
+      json[r'horas'] = this.horas;
+    } else {
+      json[r'horas'] = null;
+    }
     return json;
   }
 
@@ -111,6 +121,7 @@ class AvisoInterno {
         rol: mapValueOfType<String>(json, r'rol'),
         recurso: mapValueOfType<String>(json, r'recurso'),
         sid: mapValueOfType<String>(json, r'sid'),
+        horas: mapValueOfType<int>(json, r'horas'),
       );
     }
     return null;

@@ -98,7 +98,9 @@ doc/CursorPageOfMensajeView.md
 doc/DayScheduleDto.md
 doc/DecisionBody.md
 doc/DeleteAccountRequest.md
+doc/DeleteTechnicianBody.md
 doc/DeletionScheduledResponse.md
+doc/DeletionStartedResponse.md
 doc/DescarteApi.md
 doc/DispositivosApi.md
 doc/EnviarMensajeRequest.md
@@ -137,11 +139,13 @@ doc/InternalNotFinishedReportApi.md
 doc/InternalNotFinishedReportsApi.md
 doc/InternalOpinionModeratedApi.md
 doc/InternalPanelPermissionApi.md
+doc/InternalTechnicianDeletedApi.md
 doc/InternalTechnicianHiddenApi.md
 doc/InternalTechnicianRegisteredApi.md
 doc/InternalTradeChangedApi.md
 doc/InternoAvisosApi.md
 doc/InternoContraparteApi.md
+doc/InternoTecnicoApi.md
 doc/InternoTextoApi.md
 doc/ItemResponse.md
 doc/KnockIdentityApiApi.md
@@ -273,6 +277,7 @@ doc/SuspensionAppealApi.md
 doc/SuspensionAppealBody.md
 doc/SuspensionAppealView.md
 doc/TechnicianAbsentResponse.md
+doc/TechnicianDeletedEventBody.md
 doc/TechnicianHiddenEventBody.md
 doc/TechnicianListResponse.md
 doc/TechnicianProfileBody.md
@@ -282,6 +287,7 @@ doc/TechnicianRegisteredEventBody.md
 doc/TechnicianResponse.md
 doc/TechnicianService.md
 doc/TechnicianServiceList.md
+doc/TecnicoPerfilEliminacionApi.md
 doc/TecnicoPublicoConversacion.md
 doc/TecnicosApi.md
 doc/TecnicosMeApi.md
@@ -322,6 +328,7 @@ doc/UpdateServiceBody.md
 doc/UpdateTechnicianBody.md
 doc/UpdateTradeBody.md
 doc/ValidationProblemDetails.md
+doc/VerificacionDeEliminacion.md
 doc/VerificationCreatedResponse.md
 doc/VerificationDecisionBody.md
 doc/VerificationDecisionResult.md
@@ -388,11 +395,13 @@ lib/api/internal_not_finished_report_api.dart
 lib/api/internal_not_finished_reports_api.dart
 lib/api/internal_opinion_moderated_api.dart
 lib/api/internal_panel_permission_api.dart
+lib/api/internal_technician_deleted_api.dart
 lib/api/internal_technician_hidden_api.dart
 lib/api/internal_technician_registered_api.dart
 lib/api/internal_trade_changed_api.dart
 lib/api/interno_avisos_api.dart
 lib/api/interno_contraparte_api.dart
+lib/api/interno_tecnico_api.dart
 lib/api/interno_texto_api.dart
 lib/api/knock_identity_api_api.dart
 lib/api/lectura_api.dart
@@ -425,6 +434,7 @@ lib/api/servicios_api.dart
 lib/api/solicitudes_api.dart
 lib/api/sugerencia_oficio_api.dart
 lib/api/suspension_appeal_api.dart
+lib/api/tecnico_perfil_eliminacion_api.dart
 lib/api/tecnicos_api.dart
 lib/api/tecnicos_me_api.dart
 lib/api/trabajo_api.dart
@@ -516,7 +526,9 @@ lib/model/cursor_page_of_mensaje_view.dart
 lib/model/day_schedule_dto.dart
 lib/model/decision_body.dart
 lib/model/delete_account_request.dart
+lib/model/delete_technician_body.dart
 lib/model/deletion_scheduled_response.dart
+lib/model/deletion_started_response.dart
 lib/model/enviar_mensaje_request.dart
 lib/model/evento_de_bloqueo.dart
 lib/model/evento_interno.dart
@@ -639,6 +651,7 @@ lib/model/suggestion.dart
 lib/model/suspension_appeal_body.dart
 lib/model/suspension_appeal_view.dart
 lib/model/technician_absent_response.dart
+lib/model/technician_deleted_event_body.dart
 lib/model/technician_hidden_event_body.dart
 lib/model/technician_list_response.dart
 lib/model/technician_profile_body.dart
@@ -682,6 +695,7 @@ lib/model/update_service_body.dart
 lib/model/update_technician_body.dart
 lib/model/update_trade_body.dart
 lib/model/validation_problem_details.dart
+lib/model/verificacion_de_eliminacion.dart
 lib/model/verification_created_response.dart
 lib/model/verification_decision_body.dart
 lib/model/verification_decision_result.dart

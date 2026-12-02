@@ -128,6 +128,7 @@ Class | Method | HTTP request | Description
 *ImagenesApi* | [**apiVversionImagenesSubidasIdConfirmarPost**](doc//ImagenesApi.md#apivversionimagenessubidasidconfirmarpost) | **POST** /api/v{version}/imagenes/subidas/{id}/confirmar | 
 *ImagenesApi* | [**apiVversionImagenesSubidasPost**](doc//ImagenesApi.md#apivversionimagenessubidaspost) | **POST** /api/v{version}/imagenes/subidas | 
 *InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdCancelacionesPost**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidcancelacionespost) | **POST** /api/v{version}/interno/cuentas/{usuarioId}/cancelaciones | Cancela las solicitudes abiertas y retira las cotizaciones pendientes de la persona, avisando a la otra parte.
+*InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdEliminacionVerificacionGet**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioideliminacionverificacionget) | **GET** /api/v{version}/interno/cuentas/{usuarioId}/eliminacion/verificacion | Responde `{ pendiente: false }` solo si Mercado ya no guarda datos personales ni archivos de la persona (spec 039, ELI-02).
 *InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdEliminadaPost**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioideliminadapost) | **POST** /api/v{version}/interno/cuentas/{usuarioId}/eliminada | Consume `CuentaEliminada`: responde 202 cuando Mercado ya cerró y anonimizó lo de la persona (repetirlo no cambia nada).
 *InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdExportacionGet**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidexportacionget) | **GET** /api/v{version}/interno/cuentas/{usuarioId}/exportacion | Datos de la persona en Mercado para su exportación (un JSON).
 *InternalAccountApi* | [**apiVversionInternoCuentasUsuarioIdPendientesGet**](doc//InternalAccountApi.md#apivversioninternocuentasusuarioidpendientesget) | **GET** /api/v{version}/interno/cuentas/{usuarioId}/pendientes | Citas y cotizaciones abiertas de la persona, con conteos e identificadores propios (máximo 50 por grupo).
@@ -138,11 +139,13 @@ Class | Method | HTTP request | Description
 *InternalNotFinishedReportsApi* | [**apiVversionInternoReportesNoTerminadosPost**](doc//InternalNotFinishedReportsApi.md#apivversioninternoreportesnoterminadospost) | **POST** /api/v{version}/interno/reportes-no-terminados | 
 *InternalOpinionModeratedApi* | [**apiVversionInternoOpinionesModeradasPost**](doc//InternalOpinionModeratedApi.md#apivversioninternoopinionesmoderadaspost) | **POST** /api/v{version}/interno/opiniones-moderadas | 
 *InternalPanelPermissionApi* | [**apiVversionInternoPermisosDelPanelPost**](doc//InternalPanelPermissionApi.md#apivversioninternopermisosdelpanelpost) | **POST** /api/v{version}/interno/permisos-del-panel | 
+*InternalTechnicianDeletedApi* | [**apiVversionInternoTecnicosEliminadosPost**](doc//InternalTechnicianDeletedApi.md#apivversioninternotecnicoseliminadospost) | **POST** /api/v{version}/interno/tecnicos-eliminados | 
 *InternalTechnicianHiddenApi* | [**apiVversionInternoTecnicosOcultadosPost**](doc//InternalTechnicianHiddenApi.md#apivversioninternotecnicosocultadospost) | **POST** /api/v{version}/interno/tecnicos-ocultados | 
 *InternalTechnicianRegisteredApi* | [**apiVversionInternoTecnicosRegistradosPost**](doc//InternalTechnicianRegisteredApi.md#apivversioninternotecnicosregistradospost) | **POST** /api/v{version}/interno/tecnicos-registrados | 
 *InternalTradeChangedApi* | [**apiVversionInternoCambiosDeOficioPost**](doc//InternalTradeChangedApi.md#apivversioninternocambiosdeoficiopost) | **POST** /api/v{version}/interno/cambios-de-oficio | 
 *InternoAvisosApi* | [**apiVversionInternoAvisosPost**](doc//InternoAvisosApi.md#apivversioninternoavisospost) | **POST** /api/v{version}/interno/avisos | Recibe el evento de un servicio emisor y responde 202, también si ya lo recibió. 401 con token inválido o vencido; 403 `service_not_allowed` si el emisor no tiene el tipo en `permisos`; 422 con un tipo o cuerpo fuera del catálogo.
 *InternoContraparteApi* | [**apiVversionInternoConversacionesConversacionIdContraparteGet**](doc//InternoContraparteApi.md#apivversioninternoconversacionesconversacionidcontraparteget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/contraparte | 
+*InternoTecnicoApi* | [**apiVversionInternoTecnicosUsuarioIdEliminadoPost**](doc//InternoTecnicoApi.md#apivversioninternotecnicosusuarioideliminadopost) | **POST** /api/v{version}/interno/tecnicos/{usuarioId}/eliminado | Responde 202 cuando las conversaciones del técnico ya están cerradas (repetirlo no cambia nada).
 *InternoTextoApi* | [**apiVversionInternoConversacionesConversacionIdTextoGet**](doc//InternoTextoApi.md#apivversioninternoconversacionesconversacionidtextoget) | **GET** /api/v{version}/interno/conversaciones/{conversacionId}/texto | 200 con los mensajes; 401 sin credencial válida; 403 `service_not_allowed` si el emisor no es Mercado, falta el permiso o la persona; 404 uniforme.
 *KnockIdentityApiApi* | [**healthGet**](doc//KnockIdentityApiApi.md#healthget) | **GET** /health | 
 *LecturaApi* | [**apiVversionConversacionesIdLeidoPost**](doc//LecturaApi.md#apivversionconversacionesidleidopost) | **POST** /api/v{version}/conversaciones/{id}/leido | Marca como leído hasta `hasta` (acotado al último mensaje). Repetirlo o mandar una fecha anterior responde 204 sin cambios.
@@ -162,6 +165,7 @@ Class | Method | HTTP request | Description
 *MeDireccionesApi* | [**apiVversionMeDireccionesIdPut**](doc//MeDireccionesApi.md#apivversionmedireccionesidput) | **PUT** /api/v{version}/me/direcciones/{id} | Edita los campos enviados de una dirección propia. Una dirección ajena responde 404 igual que una que no existe (R-14).
 *MeDireccionesApi* | [**apiVversionMeDireccionesPost**](doc//MeDireccionesApi.md#apivversionmedireccionespost) | **POST** /api/v{version}/me/direcciones | Guarda una dirección nueva. Un valor inválido responde 422 con `errors.&lt;campo&gt;` sin repetirlo; una colonia que no está en el catálogo, 422 en `errors.colonia`.
 *MeEliminacionApi* | [**apiVversionMeEliminacionCancelarPost**](doc//MeEliminacionApi.md#apivversionmeeliminacioncancelarpost) | **POST** /api/v{version}/me/eliminacion/cancelar | USR-11. Cancela la eliminación durante los 7 días de gracia.
+*MeEliminacionApi* | [**apiVversionMeEliminacionInmediataPost**](doc//MeEliminacionApi.md#apivversionmeeliminacioninmediatapost) | **POST** /api/v{version}/me/eliminacion/inmediata | ELI-01 (spec 039, enmienda del 2026-12-01). Elimina la cuenta de inmediato y de forma definitiva: mismo texto de confirmación `ELIMINAR` y misma re-autenticación que la baja con gracia. Responde 202 `eliminando`; la eliminación solo se completa cuando Identidad, Mercado y Mensajería confirman. Repetir la llamada es idempotente.
 *MeEliminacionApi* | [**apiVversionMeEliminacionPost**](doc//MeEliminacionApi.md#apivversionmeeliminacionpost) | **POST** /api/v{version}/me/eliminacion | USR-10. Programa la eliminación con 7 días de gracia y cancela de inmediato las solicitudes abiertas y las cotizaciones pendientes. Se confirma con el texto `ELIMINAR`; con una sesión de más de 24 horas pide además el token de Firebase.
 *MeExportacionesApi* | [**apiVversionMeExportacionesPost**](doc//MeExportacionesApi.md#apivversionmeexportacionespost) | **POST** /api/v{version}/me/exportaciones | USR-06. Pide la descarga de todos los datos propios; se entrega en 48 horas. Una sola en curso por persona.
 *MeExportacionesApi* | [**apiVversionMeExportacionesUltimaGet**](doc//MeExportacionesApi.md#apivversionmeexportacionesultimaget) | **GET** /api/v{version}/me/exportaciones/ultima | USR-06b. La app lo llama al abrir el aviso `exportacion_lista`: `en_preparacion`, `vencida` o `lista` con un enlace firmado de 24 horas que se genera en este momento. 404 `export_not_found` si nunca pidió una; 503 `export_unavailable` si el contenedor no responde. Solo la persona del token; sin caché y el enlace no se registra.
@@ -200,6 +204,7 @@ Class | Method | HTTP request | Description
 *SugerenciaOficioApi* | [**apiVversionAsistenteSugerenciaOficioPost**](doc//SugerenciaOficioApi.md#apivversionasistentesugerenciaoficiopost) | **POST** /api/v{version}/asistente/sugerencia-oficio | Hasta tres oficios sugeridos: `azure_vision` (modelo preentrenado de Azure más reglas) o `sinonimos` (reglas).
 *SuspensionAppealApi* | [**apiVversionSuspensionApelacionGet**](doc//SuspensionAppealApi.md#apivversionsuspensionapelacionget) | **GET** /api/v{version}/suspension/apelacion | Estado de la apelación (R-09). 200 con estado y fechas; 401; 404 uniforme; 429.
 *SuspensionAppealApi* | [**apiVversionSuspensionApelacionPost**](doc//SuspensionAppealApi.md#apivversionsuspensionapelacionpost) | **POST** /api/v{version}/suspension/apelacion | Presenta la apelación de la suspensión vigente (R-01 a R-05). 200 con el estado; 401, 404 uniforme, 409 `appeal_not_allowed`.
+*TecnicoPerfilEliminacionApi* | [**apiVversionTecnicosMeDelete**](doc//TecnicoPerfilEliminacionApi.md#apivversiontecnicosmedelete) | **DELETE** /api/v{version}/tecnicos/me | 204 al quitar el perfil; 404 `not_a_technician` si la cuenta no tiene perfil (también la segunda llamada); 409 `deletion_not_allowed` con una visita en curso; 422 si falta la confirmación.
 *TecnicosApi* | [**apiVversionTecnicosAutocompletarGet**](doc//TecnicosApi.md#apivversiontecnicosautocompletarget) | **GET** /api/v{version}/tecnicos/autocompletar | Sugerencias de oficios y negocios mientras se escribe (TEC-03): hasta 8, públicas y sin registrar el texto.
 *TecnicosApi* | [**apiVversionTecnicosGet**](doc//TecnicosApi.md#apivversiontecnicosget) | **GET** /api/v{version}/tecnicos | Busca técnicos por filtros, orden y cursor (TEC-02, spec 046, R-04): solo técnicos `activo` y visibles; es pública y la respuesta no se cachea (ninguna clave lleva datos de otra persona). `radioKm` es 3, 5, 8 o 12; por defecto devuelve 20 técnicos (máx. 50) y el cursor de la página siguiente; un cursor mal formado o `limite` fuera de rango responde 422.
 *TecnicosApi* | [**apiVversionTecnicosIdFotosTrabajosGet**](doc//TecnicosApi.md#apivversiontecnicosidfotostrabajosget) | **GET** /api/v{version}/tecnicos/{id}/fotos-trabajos | Fotos de trabajos terminados que el cliente permitió publicar y que pasaron la moderación (TEC-07), por cursor (20 por defecto, máx. 50). 404 si el técnico no existe o está oculto; el servidor guarda cada página 1 minuto.
@@ -307,7 +312,9 @@ Class | Method | HTTP request | Description
  - [DayScheduleDto](doc//DayScheduleDto.md)
  - [DecisionBody](doc//DecisionBody.md)
  - [DeleteAccountRequest](doc//DeleteAccountRequest.md)
+ - [DeleteTechnicianBody](doc//DeleteTechnicianBody.md)
  - [DeletionScheduledResponse](doc//DeletionScheduledResponse.md)
+ - [DeletionStartedResponse](doc//DeletionStartedResponse.md)
  - [EnviarMensajeRequest](doc//EnviarMensajeRequest.md)
  - [EventoDeBloqueo](doc//EventoDeBloqueo.md)
  - [EventoInterno](doc//EventoInterno.md)
@@ -430,6 +437,7 @@ Class | Method | HTTP request | Description
  - [SuspensionAppealBody](doc//SuspensionAppealBody.md)
  - [SuspensionAppealView](doc//SuspensionAppealView.md)
  - [TechnicianAbsentResponse](doc//TechnicianAbsentResponse.md)
+ - [TechnicianDeletedEventBody](doc//TechnicianDeletedEventBody.md)
  - [TechnicianHiddenEventBody](doc//TechnicianHiddenEventBody.md)
  - [TechnicianListResponse](doc//TechnicianListResponse.md)
  - [TechnicianProfileBody](doc//TechnicianProfileBody.md)
@@ -473,6 +481,7 @@ Class | Method | HTTP request | Description
  - [UpdateTechnicianBody](doc//UpdateTechnicianBody.md)
  - [UpdateTradeBody](doc//UpdateTradeBody.md)
  - [ValidationProblemDetails](doc//ValidationProblemDetails.md)
+ - [VerificacionDeEliminacion](doc//VerificacionDeEliminacion.md)
  - [VerificationCreatedResponse](doc//VerificationCreatedResponse.md)
  - [VerificationDecisionBody](doc//VerificationDecisionBody.md)
  - [VerificationDecisionResult](doc//VerificationDecisionResult.md)
