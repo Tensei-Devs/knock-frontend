@@ -11,6 +11,7 @@ import 'package:app/features/maqueta/actividad_real.dart';
 import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/carga_k.dart';
+import 'package:app/features/maqueta/datos_reales.dart' show AlDesmontar;
 import 'package:app/features/maqueta/conversaciones_reales.dart';
 import 'package:app/features/maqueta/pantalla_segun_sesion.dart';
 import 'package:app/features/maqueta/estado.dart';
@@ -31,12 +32,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
-String _catIcon(String id) => id == 'mec'
-    ? 'car'
-    : id == 'plo'
-    ? 'drop'
-    : 'bolt';
 
 /// Logo de Knock (icono y letras).
 class Marca extends StatelessWidget {
@@ -470,7 +465,7 @@ Widget marcoDeTarjeta(
               color: c.bg,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icn(_catIcon(c.id)), color: c.fg),
+            child: Icon(icn(iconoDeOficio(c.id)), color: c.fg),
           ),
           Expanded(
             child: Column(
@@ -2278,13 +2273,16 @@ class CompartirScreen extends ConsumerStatefulWidget {
 class _CompartirScreenState extends ConsumerState<CompartirScreen> {
   int c = 0;
 
+  /// Con sesión y API los contactos viven en el almacén seguro (spec 022).
+  bool get _conAlmacen => ref.read(act.solicitudesRealesActivasProvider);
+
   void _add() {
     final n = TextEditingController();
     final ph = TextEditingController();
     unawaited(
       hoja<void>(context, (ctx, set) {
         final ok = n.text.trim().length >= 2 && digits(ph.text).length == 10;
-        return stack([
+        final contenido = stack([
           sheetH(ctx, 'Agregar contacto'),
           FieldK(
             label: 'Nombre',
@@ -2305,18 +2303,47 @@ class _CompartirScreenState extends ConsumerState<CompartirScreen> {
           BtnK(
             'Guardar',
             ok
-                ? () {
-                    maq.addContact(n.text.trim(), ph.text.trim());
-                    Navigator.pop(ctx);
-                    setState(() => c = maq.contacts.length - 1);
+                ? () async {
+                    if (_conAlmacen) {
+                      // Con API: almacén cifrado del teléfono (spec 022); los
+                      // contactos nunca se envían (spec 045, REAL-05).
+                      final error = await ref
+                          .read(act.contactosProvider.notifier)
+                          .guardar(nombre: n.text, celular: ph.text);
+                      if (!ctx.mounted) return;
+                      if (error != null) {
+                        maq.toast(
+                          act.mensajeErrorContacto(
+                            AppLocalizations.of(ctx),
+                            error,
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.pop(ctx);
+                      setState(
+                        () => c =
+                            (ref.read(act.contactosProvider).value?.length ??
+                                1) -
+                            1,
+                      );
+                    } else {
+                      maq.addContact(n.text.trim(), ph.text.trim());
+                      Navigator.pop(ctx);
+                      setState(() => c = maq.contacts.length - 1);
+                    }
                     maq.toast('Contacto guardado');
                   }
                 : null,
           ),
         ]);
-      }).whenComplete(() {
-        n.dispose();
-        ph.dispose();
+        return AlDesmontar(
+          liberar: () {
+            n.dispose();
+            ph.dispose();
+          },
+          child: contenido,
+        );
       }),
     );
   }
@@ -2342,7 +2369,19 @@ class _CompartirScreenState extends ConsumerState<CompartirScreen> {
     // Visita real: el texto lo escribe el servidor (spec 022) y nunca lleva el
     // código ni la dirección; se pide una vez al abrir la hoja.
     final aviso = real ? ref.watch(act.avisoRealProvider(j.visitaId!)) : null;
-    final cs = maq.contacts;
+    final cs = _conAlmacen
+        ? [
+            for (final (i, contacto)
+                in (ref.watch(act.contactosProvider).value ??
+                        const <act.ContactoConfianza>[])
+                    .indexed)
+              Contacto(
+                contacto.nombre,
+                contacto.celular,
+                i % contactColors.length,
+              ),
+          ]
+        : maq.contacts;
     final ci = cs.isEmpty ? 0 : c.clamp(0, cs.length - 1);
     final ct = cs.isEmpty ? null : cs[ci];
     return Pg(

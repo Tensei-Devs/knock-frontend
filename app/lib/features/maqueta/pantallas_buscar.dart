@@ -259,11 +259,7 @@ class _BuscarScreenState extends State<BuscarScreen> {
             for (final id in maq.oficios)
               ChipK(
                 cats[id]!.short,
-                icon: cats[id]!.id == 'mec'
-                    ? 'car'
-                    : cats[id]!.id == 'plo'
-                    ? 'drop'
-                    : 'bolt',
+                icon: iconoDeOficio(id),
                 on: !maq.sNone && maq.sCat == id,
                 onTap: () {
                   maq.sCat = id;

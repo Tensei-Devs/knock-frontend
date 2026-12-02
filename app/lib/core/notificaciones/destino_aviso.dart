@@ -10,10 +10,16 @@ typedef DestinoAviso = ({String ruta, CargaAviso? carga});
 /// Una carga con `v` o `evento` que no cumple §4.1 cae en la pestaña natural
 /// de su tipo (CA-08): su `destino` no se usa. Sin esos campos es la carga de
 /// la spec 012.
-DestinoAviso? destinoDeAviso(Map<String, Object?> datos) {
+DestinoAviso? destinoDeAviso(
+  Map<String, Object?> datos, {
+  bool maqueta = false,
+}) {
   final carga = CargaAviso.desde(datos);
   if (carga != null) {
-    return (ruta: carga.evento.ruta(carga.recurso.valor), carga: carga);
+    return (
+      ruta: carga.evento.ruta(carga.recurso.valor, maqueta: maqueta),
+      carga: carga,
+    );
   }
   final esDeEvento = datos.containsKey('v') || datos.containsKey('evento');
   final basica = CargaNotificacion.desde(

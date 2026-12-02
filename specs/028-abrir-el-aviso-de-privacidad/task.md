@@ -15,6 +15,7 @@
 | P-3 | Prueba de archivo del AndroidManifest | T-06 | CA-09 | hecha |
 | T-07 | Humo manual en teléfono con la app instalada y captura al PR | T-05, T-06 | CA-10 | pendiente (lo hace el Tech Lead) |
 | T-08 | Puertas de CI y Memoria: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace 028`, `codemap.py`, `Memoria.md` | T-07 | Definición de terminado | hecha |
+| T-09 | Enmienda 2026-12-01 (KNOCK-288): constante `KNOCK_TERMS_URL` con `https://knock-frontend-production.up.railway.app/terminos/` y mismas reglas que el aviso (TER-A1); con API los enlaces de términos abren esa página con el mismo mecanismo que el aviso y la pantalla de términos de la maqueta solo queda sin API (TER-A2) | T-05 | TER-A1, TER-A2 · CA-E01 | hecha (pruebas `terminos_test.dart` y `aviso_con_api_test.dart`, `CA_028_E01` y `CA_028_E02`); TER-A3 (`versionAviso` 1.2) pendiente: se publica después del backend 015 |
 
 ## Paralelismo
 - Se pueden empezar a la vez: T-01, T-02, T-04 y T-06.

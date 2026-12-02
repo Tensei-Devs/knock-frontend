@@ -58,8 +58,12 @@ class _PerfilQueMiraElServidor implements PerfilRepository {
   Future<Perfil> obtener() async => Perfil.nuevo;
 
   @override
-  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async =>
-      Perfil.nuevo;
+  Future<Perfil> guardarNombre(
+    String nombre, {
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto = false,
+  }) async => Perfil.nuevo;
 
   @override
   Future<void> cerrarSesion() async =>

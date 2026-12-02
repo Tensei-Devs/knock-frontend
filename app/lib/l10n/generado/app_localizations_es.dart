@@ -1199,6 +1199,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisoEditarContacto => 'Editar contacto';
 
   @override
+  String cuentaVersionDeLaApp(String version) {
+    return 'Knock · versión $version';
+  }
+
+  @override
   String avisoBorrarContacto(String nombre) {
     return 'Borrar a $nombre';
   }
@@ -1333,6 +1338,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaReintentar => 'Reintentar';
+
+  @override
+  String get cuentaVerificacionNoDisponible =>
+      'No pudimos consultar tu verificación ahora';
 
   @override
   String get cuentaConsentimientosCargando => 'Cargando tus consentimientos…';
@@ -3750,6 +3759,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisoMensajeNuevoCuerpo => 'Ábrelo en Knock.';
+
+  @override
+  String get avisoOpinionNuevaTitulo => 'Tienes una opinión nueva';
+
+  @override
+  String get avisoOpinionNuevaCuerpo => 'Léela en tu reputación.';
 
   @override
   String get avisoVer => 'Ver';

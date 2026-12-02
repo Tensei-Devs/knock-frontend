@@ -10,8 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 /// Pasa las solicitudes reales (`GET /solicitudes`, spec 015 y backend 020) al
 /// modelo de la maqueta (spec 045, enmienda 1): una [Job] marcada como real.
 
-/// La clave de oficio (`mec`, `plo`, `ele`) que la maqueta sabe dibujar para
-/// el [nombre] que trae la lista, o `null` si no la reconoce.
+/// La clave de oficio ya conocida (los tres dibujados o los que mandó el
+/// servidor) para el [nombre] que trae la lista, o `null` si no la reconoce.
 ///
 /// La lista de solicitudes no trae la clave (solo el detalle); se busca en el
 /// catálogo de oficios que ya cargó la app y, si no está, en los nombres de
@@ -53,12 +53,27 @@ String preferenciaDeSolicitud(act.Solicitud s) {
   return '${longDate(s.dia)}, $franja';
 }
 
-/// La solicitud como [Job] real, o `null` si su oficio no se puede dibujar.
-Job? jobDeSolicitud(act.Solicitud s, {required Map<String, String> catalogo}) {
-  final cat = s.oficioClave != null && cats.containsKey(s.oficioClave)
-      ? s.oficioClave!
+/// La clave del oficio de [s]: la del servidor, la del catálogo por nombre o,
+/// si ninguna se conoce, una derivada del nombre. Un oficio que la maqueta no
+/// dibuja se registra con su nombre y el icono por defecto (REAL-04).
+String _claveRegistrada(act.Solicitud s, Map<String, String> catalogo) {
+  final conocida = s.oficioClave != null && cats.containsKey(s.oficioClave)
+      ? s.oficioClave
       : claveDeOficio(s.oficioNombre, catalogo);
-  if (cat == null) return null;
+  if (conocida != null) return conocida;
+  final nombre = s.oficioNombre.trim();
+  final clave =
+      s.oficioClave ??
+      catalogo[nombre.toLowerCase()] ??
+      nombre.toLowerCase().replaceAll(RegExp(r'\s+'), '-');
+  cats.registrar(clave, nombre);
+  return clave;
+}
+
+/// La solicitud como [Job] real. Cualquier oficio se muestra con el nombre que
+/// manda el servidor (spec 045, REAL-04).
+Job jobDeSolicitud(act.Solicitud s, {required Map<String, String> catalogo}) {
+  final cat = _claveRegistrada(s, catalogo);
   final descripcion = s.descripcion.trim();
   final job = Job(
     id: s.id,
@@ -283,7 +298,6 @@ Future<Job> crearSolicitudReal(
     rethrow;
   }
   final job = jobDeSolicitud(creada, catalogo: const {});
-  if (job == null) throw const DatosInvalidosFailure();
   job.sent = 'Hoy, ahora';
   return job;
 }

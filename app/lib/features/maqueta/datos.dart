@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 
 /// Datos de demostración de la maqueta (`maqueta-knock/js/knock.js`): categorías,
@@ -25,9 +27,67 @@ class Cat {
   /// `true` = el cliente va al taller; `false` = el técnico va a su casa.
   final bool taller;
   final List<String> chips;
+
+  /// Oficio que la maqueta no dibuja (spec 045, REAL-04): lleva el nombre que
+  /// manda el servidor, un icono y colores por defecto, y ningún ejemplo.
+  factory Cat.porDefecto(String clave, String nombre, {bool taller = false}) =>
+      Cat(
+        id: clave,
+        name: nombre,
+        short: nombre,
+        plain: nombre,
+        hint: '',
+        icon: Icons.handyman_outlined,
+        bg: const Color(0xFFE6E9EF),
+        fg: const Color(0xFF34405A),
+        taller: taller,
+        people: 'técnicos',
+        chips: const [],
+        single: 'técnico',
+      );
 }
 
-const cats = <String, Cat>{
+/// Catálogo de oficios de la maqueta: los tres que sabe dibujar y los que
+/// manda el servidor (`GET /oficios`), sin lista fija (spec 045, REAL-04).
+class CatalogoDeOficios extends MapBase<String, Cat> {
+  CatalogoDeOficios(this._base);
+
+  final Map<String, Cat> _base;
+  final _dinamicos = <String, Cat>{};
+
+  /// Agrega un oficio que la maqueta no dibuja; uno conocido no se toca.
+  Cat registrar(String clave, String nombre, {bool taller = false}) =>
+      this[clave] ??
+      (_dinamicos[clave] = Cat.porDefecto(clave, nombre, taller: taller));
+
+  /// Olvida los oficios agregados (las pruebas lo usan para limpiar).
+  void limpiarDinamicos() => _dinamicos.clear();
+
+  @override
+  Cat? operator [](Object? key) => _base[key] ?? _dinamicos[key];
+
+  @override
+  void operator []=(String key, Cat value) => _dinamicos[key] = value;
+
+  @override
+  void clear() => _dinamicos.clear();
+
+  @override
+  Iterable<String> get keys => [..._base.keys, ..._dinamicos.keys];
+
+  @override
+  Cat? remove(Object? key) => _dinamicos.remove(key);
+}
+
+/// Nombre del icono (`icn`) de un oficio; los que no se dibujan usan la llave.
+String iconoDeOficio(String id) => switch (id) {
+  'mec' => 'car',
+  'plo' => 'drop',
+  'ele' => 'bolt',
+  _ => 'wrench',
+};
+
+const _catsBase = <String, Cat>{
   'mec': Cat(
     id: 'mec',
     name: 'Mecánica automotriz',
@@ -89,6 +149,8 @@ const cats = <String, Cat>{
     ],
   ),
 };
+
+final cats = CatalogoDeOficios(_catsBase);
 
 const kw = <String, List<String>>{
   'mec': [
