@@ -20,6 +20,9 @@ final class _Copia {
   (Reputacion, DateTime)? valor;
 }
 
+/// Olvida la última reputación guardada (la cuenta dejó de ser de técnico).
+void olvidarCopiaDeReputacion(Ref ref) => ref.invalidate(_copiaProvider);
+
 class ReputacionController extends AsyncNotifier<VistaReputacion> {
   @override
   Future<VistaReputacion> build() async {

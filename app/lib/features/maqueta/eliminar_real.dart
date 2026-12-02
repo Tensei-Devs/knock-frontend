@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/router/rutas.dart';
+import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/core/sesion/verificador_celular.dart';
 import 'package:app/features/cuenta/cuenta.dart';
@@ -73,6 +75,9 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
   final _codigo = TextEditingController();
   bool _pideCodigo = false;
   bool _ocupado = false;
+
+  /// «Eliminar ahora» (spec 029, ELI-A1) en vez de la baja con 7 días.
+  bool _ahora = false;
   SolicitudCodigo? _solicitud;
 
   /// Prueba de Firebase ya obtenida: un reintento (sin red, 429) no gasta otro
@@ -140,10 +145,19 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
         // Sin registro: podría llevar datos.
       }
     }
-    final resultado = await control.programar(firebaseIdToken: _prueba);
+    // Tras el 202 de «Eliminar ahora» la sesión se cierra y esta pantalla se
+    // va: lo que sigue usa lo que se tomó antes.
+    final almacen = ref.read(almacenSeguroProvider);
+    final resultado = _ahora
+        ? await control.eliminarAhora(firebaseIdToken: _prueba)
+        : await control.programar(firebaseIdToken: _prueba);
     switch (resultado) {
       case EliminacionProgramada():
         if (mounted) context.go(RM.eliminado);
+      case EliminacionInmediata():
+        await maq.olvidarTelefono(almacen);
+        maq.toast(l.cuentaEliminadaAhora);
+        if (mounted) context.go(Rutas.previa);
       case PideVerificacion(:final rechazada):
         _pideCodigo = true;
         if (rechazada) {
@@ -164,7 +178,26 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
       body: stack([
         const Prog(2, 2),
         h1(l.cuentaEliminarPregunta),
-        T(l.cuentaEliminarGracia),
+        ChoiceK(
+          on: !_ahora,
+          minH: 56,
+          title: l.cuentaEliminarOpcionProgramada,
+          sub: l.cuentaEliminarOpcionProgramadaSub,
+          onTap: () => setState(() => _ahora = false),
+        ),
+        ChoiceK(
+          on: _ahora,
+          minH: 56,
+          title: l.cuentaEliminarOpcionAhora,
+          sub: l.cuentaEliminarOpcionAhoraSub,
+          onTap: () => setState(() => _ahora = true),
+        ),
+        if (_ahora) ...[
+          NoteK('red', 'x', l.cuentaEliminarAhoraPierdes),
+          NoteK('blue', 'star', l.cuentaEliminarAhoraConserva),
+          T(l.cuentaEliminarAhoraSinPlazo),
+        ] else
+          T(l.cuentaEliminarGracia),
         FieldK(
           label: l.cuentaEliminarEscribe,
           c: _confirmacion,
@@ -207,7 +240,7 @@ class _EliminarCuentaRealState extends ConsumerState<EliminarCuentaReal> {
       ]),
       cta: ctaCol([
         BtnK(
-          l.cuentaEliminarBoton,
+          _ahora ? l.cuentaEliminarAhoraBoton : l.cuentaEliminarBoton,
           _listo ? () => unawaited(_eliminar()) : null,
           kind: Bk.danger,
         ),

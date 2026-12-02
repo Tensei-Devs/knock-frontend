@@ -1,8 +1,11 @@
 import 'package:app/core/validacion/validadores.dart';
+import 'package:app/core/config/version_de_la_app.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
+import 'package:app/features/verificacion/verificacion.dart'
+    show verificacionControllerProvider;
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/numero_real.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
@@ -10,6 +13,7 @@ import 'package:app/core/config/bloqueo_en_chat.dart';
 import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/confianza_real.dart';
+import 'package:app/features/maqueta/dejar_de_ser_tecnico_real.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
 import 'package:app/features/maqueta/privacidad_real.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
@@ -22,6 +26,9 @@ import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/datos_reales.dart';
+import 'package:app/features/maqueta/verificacion_real.dart'
+    show etiquetaDeVerificacion;
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:app/features/maqueta/direcciones_reales.dart';
 import 'package:app/features/maqueta/casa_y_auto_real.dart';
 import 'package:app/features/maqueta/estado.dart';
@@ -114,6 +121,7 @@ class CuentaMaqueta extends ConsumerWidget {
                   color: const Color(0xFF2A5568),
                   size: 64,
                   photo: u.photoPath,
+                  photoUrl: real ? _fotoHttps(perfil?.fotoUrl) : null,
                 ),
                 Expanded(
                   child: Column(
@@ -209,9 +217,35 @@ class CuentaMaqueta extends ConsumerWidget {
               LiK(
                 'shield',
                 'Verificación de identidad',
-                sub: pv.verifLabel(),
+                sub: real
+                    ? ref
+                          .watch(verificacionControllerProvider)
+                          .when(
+                            data: etiquetaDeVerificacion,
+                            loading: () =>
+                                AppLocalizations.of(context)
+                                    .verificacionCargando,
+                            error: (_, _) =>
+                                AppLocalizations.of(context)
+                                    .cuentaVerificacionNoDisponible,
+                          )
+                    : pv.verifLabel(),
                 onTap: () => openVerif(context),
               ),
+              if (real)
+                LiK(
+                  'x',
+                  AppLocalizations.of(context).tecnicoDejarTitulo,
+                  sub: AppLocalizations.of(context).tecnicoDejarSub,
+                  onTap: () => unawaited(
+                    hoja<void>(
+                      context,
+                      (ctx, _) => DejarDeSerTecnicoReal(
+                        alTerminar: () => Navigator.pop(ctx),
+                      ),
+                    ),
+                  ),
+                ),
             ]),
           ],
           BtnK(
@@ -362,6 +396,10 @@ class _Gl extends StatelessWidget {
 
 // ------------------------------------------------------------ Mis datos
 
+/// La foto del servidor solo se pinta si es una dirección `https`.
+String? _fotoHttps(String? url) =>
+    url != null && Uri.tryParse(url)?.scheme == 'https' ? url : null;
+
 void editarDatos(BuildContext context) {
   final u = maq.user;
   // Con sesión y API, las direcciones son las del servidor (spec 030) y el
@@ -373,6 +411,18 @@ void editarDatos(BuildContext context) {
   final name = TextEditingController(text: u.name);
   final addr = TextEditingController(text: u.addr);
   String? photo = u.photoPath;
+  // La foto que ya guardó el servidor (`GET /me`) y si la persona la quitó.
+  final enServidor = conServidor
+      ? _fotoHttps(
+          perfilCargado(
+            ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(perfilControllerProvider),
+          )?.fotoUrl,
+        )
+      : null;
+  var quitada = false;
   var err = false;
   unawaited(
     hoja<void>(context, (ctx, set) {
@@ -394,25 +444,36 @@ void editarDatos(BuildContext context) {
               color: const Color(0xFF2A5568),
               size: 64,
               photo: photo,
+              photoUrl: quitada ? null : enServidor,
             ),
             Wrap(
               spacing: 8,
               children: [
                 BtnK(
-                  photo != null ? 'Cambiar' : 'Agregar foto',
+                  photo != null || (enServidor != null && !quitada)
+                      ? 'Cambiar'
+                      : 'Agregar foto',
                   () async {
                     final f = await elegirFotos(varias: false);
-                    if (f.isNotEmpty) set(() => photo = f.first);
+                    if (f.isNotEmpty) {
+                      set(() {
+                        photo = f.first;
+                        quitada = false;
+                      });
+                    }
                   },
                   kind: Bk.sec,
                   sm: true,
                   auto: true,
                   icon: 'camera',
                 ),
-                if (photo != null)
+                if (photo != null || (enServidor != null && !quitada))
                   BtnK(
                     'Quitar',
-                    () => set(() => photo = null),
+                    () => set(() {
+                      photo = null;
+                      quitada = true;
+                    }),
                     kind: Bk.ghost,
                     sm: true,
                     auto: true,
@@ -455,6 +516,8 @@ void editarDatos(BuildContext context) {
             nombre: nm,
             nombreValido: okN,
             alNombreInvalido: () => set(() => err = true),
+            fotoLocal: photo != u.photoPath ? photo : null,
+            quitarFoto: quitada,
             alGuardar: () {
               u.photoPath = photo;
               Navigator.pop(ctx);
@@ -512,7 +575,6 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
   }
   var step = recuperar ? 'old' : 'new';
   var old = '', nphone = '', note = '', err = '';
-  var selfie = false, failed = false;
 
   final cOld = TextEditingController();
   final cNew = TextEditingController();
@@ -628,7 +690,7 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
                       }
                       set(() {
                         err = '';
-                        step = pv.verified ? 'selfie' : 'soporte';
+                        step = 'soporte';
                       });
                     }
                   : null,
@@ -642,86 +704,6 @@ void cambiarNumero(BuildContext context, {required bool recuperar}) {
               }),
               kind: Bk.ghost,
             ),
-          ]);
-        case 'selfie':
-          return stack([
-            sheetH(ctx, 'Confirma que eres tú', big: true),
-            mutT(
-              'Como ya verificaste tu identidad, tómate una selfie: la comparamos con la que validamos antes. La borramos en cuanto termina la comparación.',
-            ),
-            Column(
-              spacing: 12,
-              children: [
-                Av(
-                  ini: '?',
-                  color: selfie ? kc(ctx).navy : const Color(0xFF6B5D52),
-                  size: 96,
-                ),
-                BtnK(
-                  selfie ? 'Repetir selfie' : 'Tomar selfie',
-                  () async {
-                    final f = await elegirFotos(varias: false);
-                    if (f.isNotEmpty) {
-                      set(() {
-                        selfie = true;
-                        err = '';
-                      });
-                    }
-                  },
-                  kind: Bk.sec,
-                  sm: true,
-                  auto: true,
-                  icon: 'camera',
-                ),
-
-                if (err.isNotEmpty)
-                  Row(
-                    spacing: 6,
-                    children: [
-                      Icon(Icons.close, size: 16, color: kc(ctx).red),
-                      Expanded(
-                        child: T(
-                          err,
-                          size: 14,
-                          w: FontWeight.w800,
-                          color: kc(ctx).red,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            BtnK(
-              'Comparar con mi selfie validada',
-              selfie
-                  ? () {
-                      if (digits(nphone).endsWith('72')) {
-                        set(() {
-                          err = 'La selfie no coincide con la que validamos. Prueba de nuevo con buena luz o habla con soporte.';
-                          failed = true;
-                          selfie = false;
-                        });
-                        return;
-                      }
-                      _aplicarNumero(
-                        ctx,
-                        nphone,
-                        recuperar,
-                        set,
-                        (s) => step = s,
-                      );
-                    }
-                  : null,
-            ),
-            if (failed)
-              BtnK(
-                'Hablar con soporte',
-                () => set(() {
-                  step = 'soporte';
-                  err = '';
-                }),
-                kind: Bk.ghost,
-              ),
           ]);
         case 'soporte':
           return stack([
@@ -1115,12 +1097,12 @@ class ConfigMaqueta extends ConsumerWidget {
           LiK(
             'doc',
             'Aviso de privacidad',
-            onTap: () => context.push(RM.aviso),
+            onTap: () => abrirAvisoDePrivacidad(context),
           ),
           LiK(
             'doc',
             'Términos y condiciones',
-            onTap: () => context.push(RM.terminos),
+            onTap: () => unawaited(abrirTerminos(context)),
           ),
         ]),
         const _Gl('Cuenta'),
@@ -1133,7 +1115,7 @@ class ConfigMaqueta extends ConsumerWidget {
           ),
         ]),
         T(
-          'Knock · versión 1.0',
+          AppLocalizations.of(context).cuentaVersionDeLaApp(versionDeLaApp),
           size: 14,
           w: FontWeight.w700,
           color: k.mut,
@@ -1380,7 +1362,7 @@ Widget _legal(BuildContext c, List<(String, String)> secs, String upd) {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 8,
     children: [
-      sMut(upd),
+      if (upd.isNotEmpty) sMut(upd),
       for (final s in secs) ...[
         if (s.$1.isNotEmpty)
           T(s.$1, size: 16, w: FontWeight.w900, color: k.ink),
@@ -1390,10 +1372,13 @@ Widget _legal(BuildContext c, List<(String, String)> secs, String upd) {
   );
 }
 
-class AvisoScreen extends StatelessWidget {
+/// Con API configurada la maqueta no muestra la fecha de ejemplo del texto: el
+/// aviso vigente es el de la landing (KNOCK-288).
+class AvisoScreen extends ConsumerWidget {
   const AvisoScreen({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conApi = ref.watch(apiConfiguradaProvider);
     final auth = hayCuenta(context);
     return Pg(
       title: 'Aviso de privacidad',
@@ -1412,7 +1397,9 @@ class AvisoScreen extends StatelessWidget {
         FoldK(
           k: 'lg-aviso',
           title: 'Leer el aviso completo',
-          summary: '7 secciones · actualizado el 15 de sep 2026',
+          summary: conApi
+              ? '7 secciones'
+              : '7 secciones · actualizado el 15 de sep 2026',
           icon: 'doc',
           child: _legal(context, const [
             (
@@ -1447,7 +1434,7 @@ class AvisoScreen extends StatelessWidget {
               '7. Contacto',
               'Responsable de privacidad: el responsable indicado al inicio de este aviso.',
             ),
-          ], 'Última actualización: 15 de septiembre de 2026'),
+          ], conApi ? '' : 'Última actualización: 15 de septiembre de 2026'),
         ),
       ]),
       cta: auth
@@ -1461,59 +1448,64 @@ class AvisoScreen extends StatelessWidget {
   }
 }
 
-class TerminosScreen extends StatelessWidget {
+class TerminosScreen extends ConsumerWidget {
   const TerminosScreen({super.key});
   @override
-  Widget build(BuildContext context) => Pg(
-    title: 'Términos y condiciones',
-    body: stack([
-      CardK(
-        child: stack([
-          h3('En pocas palabras'),
-          _bullets(context, const [
-            'Knock conecta; el trato lo haces directo con el experto.',
-            'No cobramos, no recibimos ni guardamos pagos.',
-            'Verificamos la identidad de cada experto (INE, selfie y teléfono). La calidad del trabajo es responsabilidad de quien lo hace.',
-            'Solo quien tuvo un servicio puede dejar opinión.',
-            'Si reportas un problema, suspendemos la cuenta del proveedor mientras revisamos.',
-            'Puedes borrar tu cuenta cuando quieras.',
-          ]),
-        ], gap: 10),
-      ),
-      FoldK(
-        k: 'lg-term',
-        title: 'Leer los términos completos',
-        summary: '6 secciones · vigentes desde el 15 de sep 2026',
-        icon: 'doc',
-        child: _legal(context, const [
-          (
-            '1. Qué es Knock',
-            'Knock es una plataforma que pone en contacto a personas que necesitan un servicio de mecánica automotriz, plomería o electricidad con proveedores independientes. Knock no presta esos servicios ni es parte del acuerdo entre cliente y proveedor.',
-          ),
-          (
-            '2. Tu cuenta',
-            'Te registras con tu número de celular. Eres responsable de mantenerlo actualizado y de no compartir tus códigos de acceso.',
-          ),
-          (
-            '3. Cotizaciones y acuerdos',
-            'Las cotizaciones son estimaciones del proveedor y pueden cambiar si el trabajo no coincide con la descripción. El pago se acuerda y realiza fuera de Knock.',
-          ),
-          (
-            '4. Opiniones',
-            'Solo pueden opinar clientes con un servicio registrado en Knock. Retiramos opiniones con insultos, datos personales o contenido falso.',
-          ),
-          (
-            '5. Conducta y reportes',
-            'Podemos suspender o cerrar cuentas que pongan en riesgo a otras personas. Los reportes de seguridad se conservan el tiempo que exige la ley.',
-          ),
-          (
-            '6. Cambios a estos términos',
-            'Te avisaremos dentro de la app antes de que un cambio importante entre en vigor.',
-          ),
-        ], 'Vigentes desde el 15 de septiembre de 2026'),
-      ),
-    ]),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conApi = ref.watch(apiConfiguradaProvider);
+    return Pg(
+      title: 'Términos y condiciones',
+      body: stack([
+        CardK(
+          child: stack([
+            h3('En pocas palabras'),
+            _bullets(context, const [
+              'Knock conecta; el trato lo haces directo con el experto.',
+              'No cobramos, no recibimos ni guardamos pagos.',
+              'Verificamos la identidad de cada experto (INE, selfie y teléfono). La calidad del trabajo es responsabilidad de quien lo hace.',
+              'Solo quien tuvo un servicio puede dejar opinión.',
+              'Si reportas un problema, suspendemos la cuenta del proveedor mientras revisamos.',
+              'Puedes borrar tu cuenta cuando quieras.',
+            ]),
+          ], gap: 10),
+        ),
+        FoldK(
+          k: 'lg-term',
+          title: 'Leer los términos completos',
+          summary: conApi
+              ? '6 secciones'
+              : '6 secciones · vigentes desde el 15 de sep 2026',
+          icon: 'doc',
+          child: _legal(context, const [
+            (
+              '1. Qué es Knock',
+              'Knock es una plataforma que pone en contacto a personas que necesitan un servicio de mecánica automotriz, plomería o electricidad con proveedores independientes. Knock no presta esos servicios ni es parte del acuerdo entre cliente y proveedor.',
+            ),
+            (
+              '2. Tu cuenta',
+              'Te registras con tu número de celular. Eres responsable de mantenerlo actualizado y de no compartir tus códigos de acceso.',
+            ),
+            (
+              '3. Cotizaciones y acuerdos',
+              'Las cotizaciones son estimaciones del proveedor y pueden cambiar si el trabajo no coincide con la descripción. El pago se acuerda y realiza fuera de Knock.',
+            ),
+            (
+              '4. Opiniones',
+              'Solo pueden opinar clientes con un servicio registrado en Knock. Retiramos opiniones con insultos, datos personales o contenido falso.',
+            ),
+            (
+              '5. Conducta y reportes',
+              'Podemos suspender o cerrar cuentas que pongan en riesgo a otras personas. Los reportes de seguridad se conservan el tiempo que exige la ley.',
+            ),
+            (
+              '6. Cambios a estos términos',
+              'Te avisaremos dentro de la app antes de que un cambio importante entre en vigor.',
+            ),
+          ], conApi ? '' : 'Vigentes desde el 15 de septiembre de 2026'),
+        ),
+      ]),
+    );
+  }
 }
 
 // ------------------------------------------------------------ privacidad y datos
@@ -1628,7 +1620,7 @@ class PrivacidadScreen extends ConsumerWidget {
           children: [
             sMut('Lo necesario para darte el servicio no se puede apagar. '),
             InkWell(
-              onTap: () => context.push(RM.aviso),
+              onTap: () => abrirAvisoDePrivacidad(context),
               child: T(
                 'Ver aviso de privacidad',
                 size: 14,

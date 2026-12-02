@@ -52,15 +52,21 @@ LatLng posicionDeExperto(LatLng centro, Prov p) {
 class MarcadorAgenda {
   const MarcadorAgenda({
     required this.id,
-    required this.x,
-    required this.y,
     required this.texto,
     required this.icono,
     required this.alTocar,
+    this.x = 0,
+    this.y = 0,
+    this.posicion,
     this.seleccionado = false,
   });
   final String id, texto;
+
+  /// Posición del mundo dibujado de la maqueta; no se usa si hay [posicion].
   final double x, y;
+
+  /// La zona real (centro de la colonia) de la agenda del servidor.
+  final LatLng? posicion;
   final IconData? icono;
   final VoidCallback alTocar;
   final bool seleccionado;
@@ -456,7 +462,7 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       out.add(
         Marker(
           markerId: MarkerId('agenda_${a.id}'),
-          position: posicionDeMundo(_centro, a.x, a.y),
+          position: a.posicion ?? posicionDeMundo(_centro, a.x, a.y),
           icon: icono,
           anchor: const Offset(.5, 1),
           zIndexInt: 4,

@@ -1,19 +1,27 @@
 // Spec 029 y 045: eliminar la cuenta con la API: pendientes, confirmación,
 // verificación por SMS, errores y cancelación. Solo datos ficticios.
+import 'package:app/core/notificaciones/avisos_provider.dart';
+import 'package:app/core/notificaciones/servicio_notificaciones.dart';
+import 'package:app/core/notificaciones/temas_notificacion.dart';
+import 'package:app/core/preferencias/almacen_avisos.dart';
+import 'package:app/core/router/rutas.dart';
+import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/core/sesion/verificador_celular.dart';
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/eliminar_real.dart';
 import 'package:app/features/maqueta/nav.dart';
-import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 
 import '../../soporte/api_falsa.dart';
+import '../../soporte/fakes_notificaciones.dart';
+import '../../soporte/montar_pantalla_con_api.dart';
 import '../../soporte/pantalla_maqueta.dart';
 import '../../soporte/preparar_maqueta.dart';
 
@@ -45,53 +53,31 @@ Future<ProviderContainer> _montar(
   Widget pantalla, {
   VerificadorCelular? verificador,
   String idioma = 'es',
-}) async {
-  final c = contenedorConApi(
-    api,
-    extra: [
-      if (verificador != null)
-        verificadorCelularProvider.overrideWithValue(verificador),
-    ],
-  );
-  addTearDown(c.dispose);
-  final router = GoRouter(
-    initialLocation: '/prueba',
-    routes: [
-      GoRoute(
-        path: '/prueba',
-        builder: (_, _) => Scaffold(body: pantalla),
-      ),
-      GoRoute(path: RM.eliminado, builder: (_, _) => const Text('destino-fin')),
-      GoRoute(path: '/cuenta', builder: (_, _) => const Text('destino-cuenta')),
-    ],
-  );
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: c,
-      child: MaterialApp.router(
-        locale: Locale(idioma),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-      ),
+  List<Override> extra = const [],
+  AlmacenSeguroEnMemoria? almacen,
+}) => montarPantallaConApi(
+  tester,
+  api,
+  pantalla,
+  idioma: idioma,
+  almacen: almacen,
+  extra: [
+    ...extra,
+    if (verificador != null)
+      verificadorCelularProvider.overrideWithValue(verificador),
+  ],
+  rutas: [
+    GoRoute(path: RM.eliminado, builder: (_, _) => const Text('destino-fin')),
+    GoRoute(
+      path: Rutas.previa,
+      builder: (_, _) => const Text('destino-previa'),
     ),
-  );
-  await asentarMaqueta(tester);
-  return c;
-}
+    GoRoute(path: '/cuenta', builder: (_, _) => const Text('destino-cuenta')),
+  ],
+);
 
-Future<void> _tocar(WidgetTester tester, String texto) async {
-  await tester.ensureVisible(find.text(texto));
-  await tester.tap(find.text(texto));
-  await asentarMaqueta(tester);
-}
-
-Future<void> _escribir(WidgetTester tester, int campo, String texto) async {
-  await tester.ensureVisible(find.byType(TextField).at(campo));
-  await tester.enterText(find.byType(TextField).at(campo), texto);
-  await asentarMaqueta(tester);
-}
+const _tocar = tocarElTexto;
+const _escribir = escribirEnCampo;
 
 http.Response _programada() =>
     jsonOk({'eliminarEn': '2026-12-03T18:00:00Z'}, estado: 202);
@@ -213,6 +199,121 @@ void main() {
 
     expect(find.textContaining('No pudimos confirmar'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
+  });
+
+  testWidgets('CA_029_E05 sin escribir ELIMINAR el botón de eliminar ahora '
+      'queda deshabilitado', (tester) async {
+    final api = ApiFalsa((_) => jsonOk(perfilJson()));
+    await _montar(tester, api, const EliminarCuentaReal());
+
+    await _tocar(tester, 'Eliminar ahora');
+    await _escribir(tester, 0, 'eliminar');
+    await _tocar(tester, 'Eliminar mi cuenta ahora');
+    expect(api.peticiones, isEmpty);
+  });
+
+  testWidgets('CA_029_E03 eliminar ahora llama a la ruta, cierra la sesión y '
+      'borra lo local', (tester) async {
+    maq.user.phone = '7710000000';
+    final servicio = ServicioNotificacionesFalso();
+    final almacen = AlmacenSeguroEnMemoria();
+    final api = ApiFalsa(
+      (p) => p.ruta == 'me/eliminacion/inmediata'
+          ? jsonOk({'estado': 'eliminando'}, estado: 202)
+          : http.Response('', 200),
+    );
+    final c = await _montar(
+      tester,
+      api,
+      const EliminarCuentaReal(),
+      extra: [servicioNotificacionesProvider.overrideWithValue(servicio)],
+      almacen: almacen,
+    );
+    await c.read(temasNotificacionControllerProvider.notifier).reconciliar({
+      'promociones',
+    });
+    await c
+        .read(almacenAvisosProvider)
+        .guardarAviso(TipoAviso.mensajes, recibir: false);
+    expect(servicio.temas, {'promociones'});
+    final avisos = <String>[];
+    final escucha = maq.avisos.stream.listen((a) => avisos.add(a.msg));
+    addTearDown(escucha.cancel);
+
+    await _tocar(tester, 'Eliminar ahora');
+    await _escribir(tester, 0, 'ELIMINAR');
+    await _tocar(tester, 'Eliminar mi cuenta ahora');
+
+    final pedida = api.peticiones.firstWhere(
+      (p) => p.ruta == 'me/eliminacion/inmediata',
+    );
+    expect(pedida.metodo, 'POST');
+    expect(pedida.json['confirmacion'], 'ELIMINAR');
+    expect(c.read(sesionIniciadaProvider), isFalse);
+    expect(servicio.temas, isEmpty);
+    expect(almacen.contenido, isEmpty);
+    expect(c.read(almacenAvisosProvider).leerAviso(TipoAviso.mensajes), isNull);
+    expect(maq.user.phone, isEmpty);
+    expect(avisos, [
+      'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.',
+    ]);
+    expect(find.text('destino-previa'), findsOneWidget);
+  });
+
+  testWidgets('CA_029_E04 un 409 se explica y conserva la sesión', (
+    tester,
+  ) async {
+    final api = ApiFalsa(
+      (p) => p.ruta == 'me/eliminacion/inmediata'
+          ? jsonOk({'code': 'deletion_not_allowed'}, estado: 409)
+          : jsonOk(perfilJson()),
+    );
+    final c = await _montar(tester, api, const EliminarCuentaReal());
+
+    await _tocar(tester, 'Eliminar ahora');
+    await _escribir(tester, 0, 'ELIMINAR');
+    await _tocar(tester, 'Eliminar mi cuenta ahora');
+
+    expect(find.textContaining('visita en curso'), findsOneWidget);
+    expect(find.text('ELIMINAR'), findsOneWidget);
+    expect(c.read(sesionIniciadaProvider), isTrue);
+    expect(find.text('destino-previa'), findsNothing);
+  });
+
+  testWidgets('CA_029_E03 con la sesión de más de 24 horas pide el SMS antes '
+      'de eliminar ahora', (tester) async {
+    maq.user.phone = '7710000000';
+    final api = ApiFalsa((p) {
+      if (p.ruta != 'me/eliminacion/inmediata') return jsonOk(perfilJson());
+      if (p.json['firebaseIdToken'] == null) {
+        return jsonOk({
+          'errors': {
+            'firebaseIdToken': ['Is required.'],
+          },
+        }, estado: 422);
+      }
+      return jsonOk({'estado': 'eliminando'}, estado: 202);
+    });
+    await _montar(
+      tester,
+      api,
+      const EliminarCuentaReal(),
+      verificador: _Verificador(),
+    );
+    await _tocar(tester, 'Eliminar ahora');
+    await _escribir(tester, 0, 'ELIMINAR');
+    await _tocar(tester, 'Eliminar mi cuenta ahora');
+    await _tocar(tester, 'Enviarme el código');
+    await _escribir(tester, 2, '123456');
+    await _tocar(tester, 'Eliminar mi cuenta ahora');
+
+    expect(
+      api.peticiones
+          .lastWhere((p) => p.ruta == 'me/eliminacion/inmediata')
+          .json['firebaseIdToken'],
+      'prueba-123456',
+    );
+    expect(find.text('destino-previa'), findsOneWidget);
   });
 
   testWidgets('CA_029_30 sin eliminación programada lo dice', (tester) async {

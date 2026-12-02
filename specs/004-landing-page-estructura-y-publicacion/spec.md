@@ -65,7 +65,75 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - «Sin scroll» se mide con las seis pantallas de CA-04; en una pantalla más baja o con el texto ampliado, la página puede hacer scroll antes que recortar contenido.
 - Ninguna otra duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-12-01, página de términos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (página de términos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: los términos tienen una página propia en la landing y la app abre esa versión publicada (spec 028, enmienda del mismo día). Hoy la landing no tiene `/terminos/` (el README lo dice) y la app muestra un texto fijo de la maqueta.
+- **TER-01:** ruta nueva `/terminos/` (archivo `landing/terminos/index.html`) con los términos y condiciones vigentes, versión 1.0, la misma que Identidad registra en el consentimiento de términos (spec 015 del backend). Usa la estructura y el estilo de `/privacidad/`, con `data-estado` y `data-version`.
+- **TER-02:** el texto lo entrega y aprueba José. El texto de términos que hoy tiene la app es solo el punto de partida y no se publica sin su aprobación. Mientras no esté aprobado, la página no se publica (sin borradores en producción) y queda marcado «pendiente de revisión legal», como el aviso.
+- **TER-03:** el pie de todas las páginas enlaza a `/terminos/`. El `Dockerfile` copia la carpeta. Las pruebas de enlaces y de contenido legal cubren la ruta nueva. La CSP y las cabeceras no cambian.
+- **CA-E01:** Dada la landing publicada, cuando se abre `/terminos/`, entonces responde 200 con la versión 1.0 y el estado vigente, y el pie de `/`, `/privacidad/` y `/eliminar-cuenta/` la enlaza.
+- **CA-E02:** Dada la prueba de contenido legal, cuando corre, entonces falla si `/terminos/` contiene marcadores de borrador.
+- **No cambia:** las demás rutas, el diseño ni las cabeceras.
+
+## Nota de enmienda (2026-12-01, Google Analytics 4)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (Google Analytics 4)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José fijó la integración de Google Analytics 4 en la landing como requisito de publicación. Hoy está prohibida por R-01 (sin JavaScript innecesario), por R-03 (CSP `default-src 'none'`, sin scripts), por la prueba de cabeceras exactas y por el aviso («no usa cookies ni analítica»).
+- **GA-01 (precisa R-01):** se permite **un** script propio del mismo origen (`/js/analitica.js`), sin código en línea, solo para el consentimiento y la medición.
+- **GA-02 (precisa R-03):** la CSP agrega solo `script-src 'self' https://www.googletagmanager.com`, `connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com` e `img-src` con esos dominios. Sin `unsafe-inline`. La prueba de cabeceras se actualiza a la política nueva.
+- **GA-03 · Consentimiento previo:** por omisión todo va denegado (modo de consentimiento v2: `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied`). `gtag.js` se carga solo después de que la persona acepta en un aviso con «Aceptar» y «Rechazar» del mismo peso. Sin elección no se envía nada. La elección se guarda en el navegador.
+- **GA-04 · Identificador por configuración:** el ID de medición llega por la variable `GA_MEASUREMENT_ID` del servicio de Railway en la construcción. Vacía, no se carga el script ni el aviso. El ID nunca se escribe en el repositorio.
+- **GA-05 · Datos:** se mide `page_view` y los eventos `descarga_play` (parámetro `boton`: `tienda` o `beta_web`), `clic_red_social` (`red`), `ver_privacidad`, `ver_terminos` y `ver_eliminar_cuenta`. `page_location` va sin consulta ni fragmento; sin User-ID, sin señales de Google y sin personalización de anuncios. Nunca se envía teléfono, nombre, correo, token ni dato personal. La landing no tiene registro, inicio de sesión ni contacto; si se agregan, cada uno trae su evento en su propia enmienda.
+- **GA-06 · Aviso:** se publica un «Aviso de privacidad del sitio web» (sección o página propia con versión propia) que describe la analítica (proveedor, datos, finalidad, consentimiento, cómo retirarlo y plazo de retención). El aviso de la app (versión 1.1) no cambia, para no obligar a cambiar la versión en Identidad ni en la app. La frase «no usa cookies ni analítica» se corrige antes de activar el ID.
+- **CA-E01:** Dado un ID vacío, cuando se abre cualquier página, entonces no hay aviso de consentimiento ni peticiones a dominios de Google.
+- **CA-E02:** Dado un ID configurado y sin elección, cuando se navega, entonces no hay peticiones a `googletagmanager.com` ni a `google-analytics.com` ni cookies de Google.
+- **CA-E03:** Dado que la persona acepta, cuando toca un botón de Google Play, entonces se envía `descarga_play` con su `boton` y ningún dato personal; tras rechazar o retirar, no se envía nada.
+- **CA-E04:** Dada la CSP nueva, cuando corren las pruebas de la landing y el DAST, entonces pasan sin `unsafe-inline` y el peso de la página sigue dentro del tope.
+- **Decisiones tomadas sin consulta:** (1) aviso del sitio web separado del aviso de la app (alternativa: versión 1.2 única en landing, Identidad y app); (2) consentimiento previo para cualquier medición (alternativa: medición sin cookies antes de aceptar). Lo que exige la ley para la analítica debe confirmarlo la revisión legal pendiente.
+- **No cambia:** el diseño, las rutas existentes ni el resto de cabeceras.
+
+## Nota de enmienda (2026-12-01, landing de producción)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (landing de producción)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José configuró el dominio oficial `https://knock.tdevs.com.mx/` (2026-12-02) y pidió dejar la landing como página de producción: tema claro, oscuro o del sistema, posicionamiento orgánico, analítica con consentimiento y seguridad. Esta enmienda precisa R-01 y R-08 y no cambia R-06 (`/` sigue cabiendo en una pantalla sin scroll).
+- **PRO-01 · Tema (sustituye R-08):** cada página ofrece tres opciones, **Sistema** (predeterminada), **Claro** y **Oscuro**, como un grupo de tres botones accesible (rol `radiogroup`, `aria-checked`, al menos 44 px de alto, operable con teclado). Un script propio del mismo origen, `/js/tema.js`, sin código en línea y sin `defer` ni `async`, va en el `<head>` **antes** de la hoja de estilos para aplicar el tema guardado antes del primer pintado (sin parpadeo). Guarda la elección en `localStorage` (clave `knock-tema`; valores `claro` u `oscuro`; con Sistema no se guarda nada) y la refleja en el atributo `data-tema` de `<html>`. Con Sistema, la página sigue `prefers-color-scheme` y cambia al vuelo si cambia el sistema. Sin JavaScript o sin almacenamiento, rige `prefers-color-scheme` y el selector no se muestra. Se retira el mecanismo de enlaces `:target`. Los colores y los pares de contraste de TT-MOB-02 no cambian y se prueban en los dos temas en todas las páginas.
+- **PRO-02 · Posicionamiento:**
+  - **Dominio canónico:** `https://knock.tdevs.com.mx/`. Cada página lleva `<link rel="canonical">` con su URL absoluta y `og:url`.
+  - **Títulos y descripciones:** únicos por página. El título de `/` incluye «técnicos de confianza» y «México» y no pasa de 60 caracteres; la descripción no pasa de 160.
+  - **Rastreo:** `/robots.txt` (permite todo y declara el sitemap) y `/sitemap.xml` (`/`, `/privacidad/`, `/privacidad/sitio/`, `/terminos/` y `/eliminar-cuenta/`, con `lastmod`), servidos con su tipo de contenido. Ninguna cabecera ni etiqueta `noindex` en las páginas públicas; solo el 404 lleva `noindex`.
+  - **Vista previa:** Open Graph y Twitter Card (`summary_large_image`) con la imagen `/img/og-knock.png` de 1200×630 hecha con el logotipo oficial.
+  - **Iconos:** `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png` (180 px) y los de 192 y 512 px, hechos con el ícono real de la app. Sustituyen al 204 actual de `/favicon.ico`.
+  - **Datos estructurados (JSON-LD, bloques `application/ld+json`, que no se ejecutan y no cambian la CSP):** `Organization` (nombre, URL, logotipo, correo `soporte@tdevs.com.mx` y las cuatro redes de `sameAs`), `WebSite` (nombre, URL, `inLanguage: es-MX`) y `SoftwareApplication` (nombre, `operatingSystem: Android`, categoría, precio 0 MXN y la ficha de Google Play). Solo datos reales: sin calificaciones, reseñas ni cifras inventadas.
+  - **Contenido:** el texto visible de `/` menciona, sin repetirse de más ni ocultarse, que Knock conecta con plomeros, electricistas y mecánicos de confianza en México. No se agregan páginas nuevas.
+  - **Peso:** el tope de 300 KB (TC-TT-WEB-01-09) mide lo que carga la página de inicio. La imagen de vista previa y los iconos grandes no la cargan y cada uno pesa 100 KB como máximo.
+- **PRO-03 · Analítica (precisa GA-01 a GA-05):** se conserva **GA4 directo** (`gtag.js` cargado por `/js/analitica.js` solo tras el consentimiento). **No se instala Google Tag Manager** (contenedor `GTM-MFTWZ9BX`): obligaría a cargar `gtm.js`, a un fragmento en línea y a un `iframe` de respaldo que debilitan la CSP, cargaría etiquetas antes del consentimiento y duplicaría eventos. El ID de medición es el `G-…` de la corriente web de GA4 (Administrar → Flujos de datos → Web → «ID de medición») y entra por `GA_MEASUREMENT_ID` en Railway. En la corriente web se **desactiva la medición mejorada** (clics salientes, desplazamiento, búsqueda interna, descargas de archivos, video y cambios de historial), porque los eventos acordados ya se miden a mano y se duplicarían. Retención de datos de eventos y de usuarios en 2 meses. Una prueba verifica que el repositorio no contiene `gtm.js`, `GTM-` ni el `iframe` de Tag Manager.
+- **PRO-04 · Dominio anterior:** `https://knock-frontend-production.up.railway.app/` sigue sirviendo el sitio para no romper las referencias de las versiones ya publicadas de la app. Sus páginas declaran como canónica la URL del dominio oficial. No se redirige todavía.
+- **PRO-05 · Seguridad:** la CSP y las cabeceras de R-03 y GA-02 no cambian (el único script nuevo es del mismo origen). HSTS se queda en `max-age=31536000` sin `includeSubDomains` ni `preload`, porque `tdevs.com.mx` tiene otros subdominios. Las pruebas comprueban que `/robots.txt`, `/sitemap.xml` y los iconos se sirven con las mismas cabeceras.
+- **PRO-06 · Aviso del sitio web:** el aviso `/privacidad/sitio/` (versión 1.0) agrega que el sitio guarda en el navegador la preferencia de tema, sin datos personales y sin enviarla a nadie. José firma esta frase al firmar esta enmienda; no cambia la versión del aviso.
+- **PRO-07 · Search Console:** sin código. La propiedad se verifica con un registro DNS TXT y se envía `https://knock.tdevs.com.mx/sitemap.xml`.
+- **CA-E01:** Dado un sistema en modo claro u oscuro, cuando se abre cualquier página con Sistema, entonces se ve en ese tema; al elegir Claro u Oscuro se conserva al recargar y en las demás páginas.
+- **CA-E02:** Dada la carga de cualquier página, cuando se inspecciona el `<head>`, entonces `/js/tema.js` va antes de la hoja de estilos, sin `defer`, `async` ni código en línea.
+- **CA-E03:** Dados los dos temas, cuando se evalúan todas las páginas, entonces los pares de color cumplen contraste AA y el selector se opera con teclado con foco visible.
+- **CA-E04:** Dada cada página pública, cuando se lee su `<head>`, entonces tiene un `canonical` con su URL absoluta del dominio oficial, título y descripción propios, Open Graph, Twitter Card y ningún `noindex`.
+- **CA-E05:** Dado `https://knock.tdevs.com.mx/`, cuando se piden `/robots.txt`, `/sitemap.xml`, `/favicon.ico` y `/img/og-knock.png`, entonces responden 200 con su tipo de contenido y sin `X-Robots-Tag` bloqueante.
+- **CA-E06:** Dada la página de inicio, cuando se leen sus JSON-LD, entonces son válidos, contienen solo datos reales de este repositorio y no incluyen calificaciones.
+- **CA-E07:** Dado el repositorio, cuando se busca, entonces no hay `gtm.js`, `GTM-` ni el `iframe` de Tag Manager, y no hay eventos duplicados.
+- **No cambia:** R-06, el diseño de `/`, las cabeceras de seguridad, el consentimiento previo ni los eventos de GA-05.
+
+## Nota de enmienda (2026-12-02, textos de eliminación y Firebase)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (textos de eliminación y Firebase)» de la sección Aprobación.
+- **Motivo:** completar ELI-A3 (spec 029) y TEM-04 (spec 012) y la frase del UID de Firebase por la eliminación inmediata (backend 039).
+- **LEG-E1:** `/eliminar-cuenta/` (versión 1.2) describe «Eliminar en 7 días» y «Eliminar ahora», el borrado confirmado en cada servicio, el borrado de la cuenta en Firebase Authentication y la baja solo del perfil de técnico.
+- **LEG-E2:** el aviso de la app (`/privacidad/`, sigue en 1.2) agrega la frase de temas de Firebase Cloud Messaging (TEM-04), la eliminación inmediata verificada por servicio y que Knock guarda cifrado el UID de Firebase para borrar esa cuenta, y lo borra con los demás datos.
+- **CA-E01:** Dadas las dos páginas, cuando se leen, entonces contienen esas frases y sus versiones coinciden con `data-version`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (página de términos) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (Google Analytics 4) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (landing de producción) — nombre: Julián Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-02 (textos de eliminación y Firebase) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

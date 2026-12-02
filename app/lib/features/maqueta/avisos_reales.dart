@@ -4,14 +4,17 @@ import 'package:app/core/config/notificaciones_push.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/notificaciones/permiso_notificaciones.dart';
+import 'package:app/core/router/rutas.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 void _avisarFalla(BuildContext context, Failure? falla) {
   if (falla == null || !context.mounted) return;
@@ -63,6 +66,35 @@ void _avisarFalla(BuildContext context, Failure? falla) {
   _ => (titulo: t.avisosTipoOtros, detalle: t.avisosTipoOtrosDetalle),
 };
 
+/// A dónde lleva tocar un aviso de la bandeja; `null` si no lleva a ningún
+/// lado (spec 034, AVI-A1, AVI-A3 y CA-E02): `opinion_nueva` abre la
+/// reputación del técnico y `visita_recordatorio`, la visita ([visitaId] es la
+/// de `destino.id`; el técnico, que no tiene pantalla de la visita, abre
+/// Trabajo). `cuenta_no_disponible`, `tecnico_no_disponible` y los tipos que
+/// la app no conoce no tienen destino ni acciones.
+String? destinoDeAvisoEnBandeja(
+  String tipo, {
+  String? visitaId,
+  String? comoRol,
+}) => switch (tipo) {
+  'opinion_nueva' => RT.reputacion,
+  tipoVisitaRecordatorio when visitaId != null =>
+    comoRol == 'tecnico' ? Rutas.trabajo : Rutas.visita(visitaId),
+  _ => null,
+};
+
+/// Icono de los tipos que lo tienen; el resto se muestra sin él.
+String? iconoDeAvisoEnBandeja(String tipo) => switch (tipo) {
+  'opinion_nueva' => 'star',
+  tipoVisitaRecordatorio => 'clock',
+  'cuenta_no_disponible' => 'lock',
+  'tecnico_no_disponible' => 'user',
+  _ => null,
+};
+
+String? _destino(AvisoEnBandeja a) =>
+    destinoDeAvisoEnBandeja(a.tipo, visitaId: a.visitaId, comoRol: a.comoRol);
+
 /// Carga, error con Reintentar y datos (CA-13 y CA-17).
 Widget _estados<D>(
   BuildContext context,
@@ -85,7 +117,7 @@ Widget _estados<D>(
 );
 
 /// La bandeja de «Avisos» con datos reales (spec 034, backend 044). Tocar un
-/// aviso lo marca como leído; todavía no abre un destino.
+/// aviso lo marca como leído y, si tiene destino (`opinion_nueva`), lo abre.
 class AvisosReales extends ConsumerWidget {
   const AvisosReales({super.key});
 
@@ -112,11 +144,17 @@ class AvisosReales extends ConsumerWidget {
             for (final a in pagina.items)
               _Fila(
                 a,
-                alTocar: a.leido
+                alTocar: a.leido && _destino(a) == null
                     ? null
                     : () async {
-                        final falla = await control.marcarLeido(a.id);
-                        if (context.mounted) _avisarFalla(context, falla);
+                        if (!a.leido) {
+                          final falla = await control.marcarLeido(a.id);
+                          if (context.mounted) _avisarFalla(context, falla);
+                        }
+                        final destino = _destino(a);
+                        if (destino != null && context.mounted) {
+                          unawaited(context.push(destino));
+                        }
                       },
               ),
           ]),
@@ -131,14 +169,30 @@ class AvisosReales extends ConsumerWidget {
   }
 }
 
-class _Fila extends StatelessWidget {
+class _Fila extends ConsumerWidget {
   const _Fila(this.aviso, {required this.alTocar});
 
   final AvisoEnBandeja aviso;
   final VoidCallback? alTocar;
 
+  /// «No fui yo» (spec 029, SEL-A3): un 404 o un 409 muestran el mensaje del
+  /// catálogo y no cambian nada.
+  Future<void> _rechazar(
+    BuildContext context,
+    WidgetRef ref,
+    String caso,
+  ) async {
+    final t = AppLocalizations.of(context);
+    try {
+      await ref.read(recuperacionesRepositoryProvider).rechazar(caso);
+      maq.toast(t.avisoRecuperacionRechazada);
+    } on Failure catch (falla) {
+      maq.toast(mensajeDeError(t, falla));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context, WidgetRef ref) => InkWell(
     onTap: alTocar,
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -146,6 +200,8 @@ class _Fila extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 14,
         children: [
+          if (iconoDeAvisoEnBandeja(aviso.tipo) case final icono?)
+            ExcludeSemantics(child: Icon(icn(icono), color: kc(context).mut)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,6 +209,13 @@ class _Fila extends StatelessWidget {
               children: [
                 T(aviso.titulo, w: FontWeight.w800),
                 sMut(aviso.texto, size: 13.5),
+                if (aviso.recursoId case final caso?)
+                  BtnK(
+                    AppLocalizations.of(context).avisoNoFuiYo,
+                    () => unawaited(_rechazar(context, ref, caso)),
+                    kind: Bk.sec,
+                    sm: true,
+                  ),
               ],
             ),
           ),

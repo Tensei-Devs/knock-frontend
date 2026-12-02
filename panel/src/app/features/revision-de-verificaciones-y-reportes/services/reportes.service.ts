@@ -8,8 +8,18 @@ import { QueueFilters, Report } from '../models/revision';
 import { readQueue } from './cola';
 
 function report(item: Report): Report {
-  const { id, motivo, descripcion, gravedad, estado, creadoEn, prioridad } = item;
-  return { id, motivo, descripcion, gravedad, estado, creadoEn, prioridad: prioridad ?? null };
+  const { id, motivo, descripcion, gravedad, estado, creadoEn, prioridad, referencia, apelacion } = item;
+  return {
+    id,
+    motivo,
+    descripcion,
+    gravedad,
+    estado,
+    creadoEn,
+    prioridad: prioridad ?? null,
+    referencia: referencia ?? null,
+    apelacion: apelacion ?? null,
+  };
 }
 
 /** Cola y decisión de reportes (spec 043); solo pasan los campos del contrato (CA-14 y CA-18). */

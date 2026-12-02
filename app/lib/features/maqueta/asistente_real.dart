@@ -12,6 +12,10 @@ import 'package:app/features/asistente/asistente.dart';
 import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/nav.dart';
+import 'package:app/features/maqueta/reportar_respuesta_real.dart';
+import 'package:app/features/maqueta/rutas_tecnico.dart';
+import 'package:app/features/maqueta/usar_texto_ia.dart';
+import 'package:app/features/reportes/reportes.dart' show FuncionDelAsistente;
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +52,7 @@ class NotaIaDeEjemplo extends ConsumerWidget {
 
 /// El límite diario de IA (backend 052, R-17) tiene su propio texto; otro 429
 /// usa el común.
-String _mensaje(AppLocalizations t, Object error) =>
+String mensajeDelAsistente(AppLocalizations t, Object error) =>
     error is DemasiadosIntentosFailure &&
         error.codigo == 'ai_daily_limit_reached'
     ? t.asistenteLimite
@@ -137,7 +141,7 @@ Widget _estados<D>(
     skipLoadingOnRefresh: false,
     loading: () => sMut(t.asistenteCargando),
     error: (e, _) => stack([
-      NoteK('red', 'help', _mensaje(t, e)),
+      NoteK('red', 'help', mensajeDelAsistente(t, e)),
       BtnK(t.asistenteReintentar, reintentar, kind: Bk.sec),
     ], gap: 12),
     data: datos,
@@ -206,12 +210,60 @@ class _ChatState extends ConsumerState<AsistenteChatReal> {
   /// válido, empieza por elegirlo (el paso 2 necesita un oficio).
   void _armar(String categoria) {
     final conOficio = cats.containsKey(categoria);
+    ref.read(textoDeIaEnSolicitudProvider.notifier).olvidar();
     maq.startReq(
       cat: conOficio ? categoria : null,
       desc: _c.text.trim(),
       photos: const [],
     );
     unawaited(context.push(RM.solicitar));
+  }
+
+  /// Si «Pedir cotización» ya está abierta debajo de esta pantalla.
+  bool _solicitudAbajo() {
+    try {
+      return GoRouter.of(context).routerDelegate.currentConfiguration.matches
+          .any((m) => m.matchedLocation == RM.solicitar);
+    } on Object {
+      return false;
+    }
+  }
+
+  /// USO-01: el texto sugerido pasa a la descripción de la solicitud. Si ya
+  /// hay texto se pregunta si reemplazar o agregar; nada se envía.
+  Future<void> _usarEnSolicitud(TurnoAsistente r) async {
+    final t = AppLocalizations.of(context);
+    final actual = maq.req?.desc ?? '';
+    var uso = UsoDeTexto.reemplazar;
+    if (actual.trim().isNotEmpty) {
+      final elegido = await preguntarReemplazarOAgregar(context);
+      if (elegido == null || !mounted) return;
+      uso = elegido;
+    }
+    final texto = combinarTextoDeIa(
+      actual: actual,
+      nuevo: r.mensaje,
+      uso: uso,
+      maximo: limiteTextoLargo,
+    );
+    ref.read(textoDeIaEnSolicitudProvider.notifier).usar(r.mensaje);
+    final abierta = maq.req;
+    if (abierta == null) {
+      maq.startReq(
+        cat: cats.containsKey(r.categoria) ? r.categoria : null,
+        desc: texto,
+        photos: const [],
+      );
+    } else {
+      abierta.desc = texto;
+      maq.refresh();
+    }
+    maq.toast(t.usoSolicitudListo);
+    if (_solicitudAbajo()) {
+      context.pop();
+    } else {
+      unawaited(context.push(RM.solicitar));
+    }
   }
 
   @override
@@ -235,7 +287,16 @@ class _ChatState extends ConsumerState<AsistenteChatReal> {
                   if (r.seguridad case final aviso?)
                     NoteK('red', 'flag', aviso),
                   CardK(child: Text(r.mensaje)),
+                  BotonReportarRespuesta(
+                    texto: r.mensaje,
+                    funcion: FuncionDelAsistente.asistente,
+                  ),
                   if (r.pideFoto) sMut(t.asistentePideFoto),
+                  BtnK(
+                    t.usoEnSolicitud,
+                    () => unawaited(_usarEnSolicitud(r)),
+                    icon: 'sparkle',
+                  ),
                   BtnK(
                     t.asistenteArmarSolicitud,
                     () => _armar(r.categoria),
@@ -252,6 +313,12 @@ Widget _lista(String titulo, List<String> elementos) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [labT(titulo), for (final e in elementos) Text('• $e')],
 );
+
+/// El texto de varias listas con su título, como se ve en pantalla.
+String _textoDeListas(Map<String, List<String>> listas) => [
+  for (final MapEntry(:key, :value) in listas.entries)
+    if (value.isNotEmpty) '$key\n${value.map((e) => '• $e').join('\n')}',
+].join('\n\n');
 
 /// ASI-02.
 class ResumenReal extends ConsumerWidget {
@@ -274,6 +341,14 @@ class ResumenReal extends ConsumerWidget {
               _lista(t.asistenteSabe, r.sabe),
               _lista(t.asistentePorConfirmar, r.porConfirmar),
               _lista(t.asistenteQueLlevar, r.queLlevar),
+              BotonReportarRespuesta(
+                texto: _textoDeListas({
+                  t.asistenteSabe: r.sabe,
+                  t.asistentePorConfirmar: r.porConfirmar,
+                  t.asistenteQueLlevar: r.queLlevar,
+                }),
+                funcion: FuncionDelAsistente.resumen,
+              ),
             ], gap: 12),
     );
   }
@@ -288,19 +363,36 @@ class BorradorReal extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = borradorControllerProvider(conversacionId);
+    final origen = ref.watch(origenDelBorradorProvider);
+    final solicitudId = origen?.conversacionId == conversacionId
+        ? origen?.solicitudId
+        : null;
     return _estados(
       context,
       ref.watch(p),
       reintentar: () => ref.invalidate(p),
-      datos: _BorradorEditable.new,
+      datos: (b) => _BorradorEditable(
+        b,
+        alCotizar: solicitudId == null
+            ? null
+            : (editado) {
+                ref
+                    .read(borradorParaCotizarProvider.notifier)
+                    .guardar(solicitudId, editado);
+                unawaited(context.push(RT.cotizar(solicitudId)));
+              },
+      ),
     );
   }
 }
 
 class _BorradorEditable extends StatefulWidget {
-  const _BorradorEditable(this.borrador);
+  const _BorradorEditable(this.borrador, {this.alCotizar});
 
   final BorradorCotizacionIa borrador;
+
+  /// Lleva lo que se ve (ya editado) a «Cotizar»; sin la solicitud no hay.
+  final void Function(BorradorCotizacionIa editado)? alCotizar;
 
   @override
   State<_BorradorEditable> createState() => _BorradorState();
@@ -335,6 +427,33 @@ class _BorradorState extends State<_BorradorEditable> {
       _campo(_dia, t.asistenteDia),
       _campo(_nota, t.asistenteNota, lineas: 3),
       sMut(t.asistenteNadaSeEnvia),
+      if (widget.alCotizar case final alCotizar?)
+        BtnK(
+          t.usoIrACotizar,
+          () => alCotizar(
+            BorradorCotizacionIa(
+              precioSugerido:
+                  num.tryParse(_precio.text.trim()) ??
+                  widget.borrador.precioSugerido,
+              tiempoEstimado: _tiempo.text.trim(),
+              dia: _dia.text.trim(),
+              nota: _nota.text.trim(),
+              explicacion: widget.borrador.explicacion,
+              deIa: widget.borrador.deIa,
+            ),
+          ),
+          icon: 'sparkle',
+        ),
+      BotonReportarRespuesta(
+        texto: [
+          widget.borrador.explicacion,
+          '${t.asistentePrecio}: ${widget.borrador.precioSugerido}',
+          '${t.asistenteTiempo}: ${widget.borrador.tiempoEstimado}',
+          '${t.asistenteDia}: ${widget.borrador.dia}',
+          '${t.asistenteNota}: ${widget.borrador.nota}',
+        ].join('\n'),
+        funcion: FuncionDelAsistente.borrador,
+      ),
     ], gap: 12);
   }
 }
@@ -373,6 +492,12 @@ class RangoReal extends ConsumerWidget {
               ],
               h3(t.asistenteRango('${r.minimo}', '${r.maximo}')),
               sMut(t.asistenteMuestras('${r.muestras}', r.fuente)),
+              BotonReportarRespuesta(
+                texto:
+                    '${t.asistenteRango('${r.minimo}', '${r.maximo}')}\n'
+                    '${t.asistenteMuestras('${r.muestras}', r.fuente)}',
+                funcion: FuncionDelAsistente.rango,
+              ),
             ], gap: 12),
     );
   }
@@ -478,9 +603,21 @@ class _BitacoraState extends ConsumerState<_BitacoraEditable> {
       _campo(_sabe, t.asistenteSabe, lineas: 3),
       _campo(_porConfirmar, t.asistentePorConfirmar, lineas: 3),
       _campo(_queLlevar, t.asistenteQueLlevar, lineas: 3),
-      if (_error case final error?) NoteK('red', 'help', _mensaje(t, error)),
+      if (_error case final error?)
+        NoteK('red', 'help', mensajeDelAsistente(t, error)),
       if (_guardada) NoteK('blue', 'check', t.asistenteGuardada),
       BtnK(t.asistenteGuardar, _guardando ? null : _guardar),
+      ListenableBuilder(
+        listenable: Listenable.merge([_sabe, _porConfirmar, _queLlevar]),
+        builder: (context, _) => BotonReportarRespuesta(
+          texto: _textoDeListas({
+            t.asistenteSabe: _lineas(_sabe),
+            t.asistentePorConfirmar: _lineas(_porConfirmar),
+            t.asistenteQueLlevar: _lineas(_queLlevar),
+          }),
+          funcion: FuncionDelAsistente.bitacora,
+        ),
+      ),
     ], gap: 12);
   }
 }

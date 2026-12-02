@@ -14,7 +14,9 @@ Name | Type | Description | Notes
 **gravedad** | **String** |  | 
 **estado** | **String** |  | 
 **creadoEn** | [**DateTime**](DateTime.md) |  | 
-**prioridad** | **String** |  | [optional] 
+**prioridad** | **String** |  | 
+**referencia** | [**ReportReferenceView**](ReportReferenceView.md) |  | 
+**apelacion** | [**ReportAppealView**](ReportAppealView.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

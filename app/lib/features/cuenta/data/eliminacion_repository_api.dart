@@ -28,12 +28,43 @@ class EliminacionRepositoryApi implements EliminacionRepository {
   Future<ResultadoDeEliminacion> programar({
     String? firebaseIdToken,
     String? motivo,
+  }) => _pedir(
+    _eliminacion,
+    firebaseIdToken: firebaseIdToken,
+    motivo: motivo,
+    aceptada: (json) => EliminacionProgramada(
+      fechaHoraObligatoria(objetoDelContrato(json)['eliminarEn']),
+    ),
+  );
+
+  /// Backend 039, ELI-01: 202 `{estado: eliminando}`.
+  @override
+  Future<ResultadoDeEliminacion> eliminarAhora({
+    String? firebaseIdToken,
+    String? motivo,
+  }) => _pedir(
+    '$_eliminacion/inmediata',
+    firebaseIdToken: firebaseIdToken,
+    motivo: motivo,
+    aceptada: (json) {
+      if (textoObligatorio(objetoDelContrato(json)['estado']) != 'eliminando') {
+        throw const DatosInvalidosFailure();
+      }
+      return const EliminacionInmediata();
+    },
+  );
+
+  Future<ResultadoDeEliminacion> _pedir(
+    String ruta, {
+    required String? firebaseIdToken,
+    required String? motivo,
+    required ResultadoDeEliminacion Function(Object? json) aceptada,
   }) async {
     final r = await enviarJson(
       transporte,
       url,
       'POST',
-      _eliminacion,
+      ruta,
       cuerpo: {
         'confirmacion': EliminacionRepository.confirmacion,
         'firebaseIdToken': ?firebaseIdToken,
@@ -41,11 +72,7 @@ class EliminacionRepositoryApi implements EliminacionRepository {
       },
       aceptar: const {422},
     );
-    if (r.estado != 422) {
-      return EliminacionProgramada(
-        fechaHoraObligatoria(objetoDelContrato(r.json)['eliminarEn']),
-      );
-    }
+    if (r.estado != 422) return aceptada(r.json);
     if (r.json case {'errors': {'firebaseIdToken': _}}) {
       return PideVerificacion(rechazada: firebaseIdToken != null);
     }

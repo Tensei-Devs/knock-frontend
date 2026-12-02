@@ -14,12 +14,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_links  # noqa: E402
-from test_landing import LANDING, analizar, enlaces_externos, leer  # noqa: E402
+from test_landing import DOMINIO, LANDING, analizar, comprobar_scripts, enlaces_externos, leer  # noqa: E402
 
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
 # Versión vigente de cada texto legal. El aviso de privacidad sube junto con
 # `versionDelAvisoBiometrico` (app) y `Consentimientos:*` / `Verificacion:AvisoVersion` (backend).
-VERSIONES = {"privacidad/index.html": "1.1", "eliminar-cuenta/index.html": "1.1"}
+VERSIONES = {"privacidad/index.html": "1.2", "eliminar-cuenta/index.html": "1.2"}
 CORREO = "soporte@tdevs.com.mx"
 RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Aviación", "42506", "Actopan", "Hidalgo")
 
@@ -73,7 +73,8 @@ class PaginasLegales(unittest.TestCase):
             self.assertNotRegex(html, r"\b(TT|HU|KNOCK)-[A-Za-z0-9]", nombre)
             # El único contacto es el correo de soporte del proyecto, en texto (un mailto: contaría como enlace externo).
             self.assertEqual(set(re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", html)), {CORREO}, nombre)
-            self.assertNotRegex(html, r"https?://", nombre)
+            # Solo el dominio oficial (canonical, og:url, og:image); nada de terceros.
+            self.assertNotRegex(html.replace(DOMINIO, ""), r"https?://", nombre)
         privacidad = analizar(leer("privacidad/index.html")).texto_visible()
         for dato in RESPONSABLE:
             self.assertIn(dato, privacidad)
@@ -81,7 +82,8 @@ class PaginasLegales(unittest.TestCase):
     def test_sin_scripts_formularios_ni_terceros(self):
         for nombre in PAGINAS_LEGALES:
             pagina = analizar(leer(nombre))
-            for prohibida in ("script", "style", "form", "input", "iframe"):
+            comprobar_scripts(self, leer(nombre), nombre)
+            for prohibida in ("style", "form", "input", "iframe"):
                 self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
             for tag, atributos in pagina.etiquetas:
                 self.assertNotIn("style", atributos, nombre)
@@ -99,12 +101,14 @@ class PaginasLegales(unittest.TestCase):
             "cifrad",
             "aviso de privacidad y de los términos",
             "código postal",
-            "no usa cookies ni analítica",
+            "Aviso de privacidad del sitio web",
         ):
             self.assertIn(esperado, texto)
         ids = [a["id"] for tag, a in analizar(leer("privacidad/index.html")).etiquetas if tag == "h2" and "id" in a]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue({"responsable", "datos-tratados", "alojamiento", "derechos", "contacto"} <= set(ids))
+        self.assertNotIn("no usa cookies ni analítica", texto)
+        self.assertIn('href="/privacidad/sitio/"', leer("privacidad/index.html"))
         # Afirmaciones que ninguna spec respalda no deben aparecer.
         for prohibida in ("anonimiz", "contraseña", "garantiz", "vendemos", "publicidad"):
             self.assertNotIn(prohibida, texto.lower())

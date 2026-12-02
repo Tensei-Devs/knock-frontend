@@ -11,24 +11,36 @@ class ReportReferenceBody {
   ReportReferenceBody({
     this.tipo,
     this.id,
+    this.texto,
+    this.funcion,
   });
 
   String? tipo;
 
   String? id;
 
+  /// Solo con `respuesta_asistente` (spec 043, REP-IA-01): la respuesta mostrada, de 1 a 4000 caracteres.
+  String? texto;
+
+  /// Solo con `respuesta_asistente` (REP-IA-01): `asistente`, `resumen`, `borrador`, `rango`, `bitacora` o `sugerencia_oficio`.
+  String? funcion;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ReportReferenceBody &&
     other.tipo == tipo &&
-    other.id == id;
+    other.id == id &&
+    other.texto == texto &&
+    other.funcion == funcion;
 
   @override
   int get hashCode =>
     (tipo == null ? 0 : tipo!.hashCode) +
-    (id == null ? 0 : id!.hashCode);
+    (id == null ? 0 : id!.hashCode) +
+    (texto == null ? 0 : texto!.hashCode) +
+    (funcion == null ? 0 : funcion!.hashCode);
 
   @override
-  String toString() => 'ReportReferenceBody[tipo=$tipo, id=$id]';
+  String toString() => 'ReportReferenceBody[tipo=$tipo, id=$id, texto=$texto, funcion=$funcion]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -41,6 +53,16 @@ class ReportReferenceBody {
       json[r'id'] = this.id;
     } else {
       json[r'id'] = null;
+    }
+    if (this.texto != null) {
+      json[r'texto'] = this.texto;
+    } else {
+      json[r'texto'] = null;
+    }
+    if (this.funcion != null) {
+      json[r'funcion'] = this.funcion;
+    } else {
+      json[r'funcion'] = null;
     }
     return json;
   }
@@ -61,6 +83,8 @@ class ReportReferenceBody {
       return ReportReferenceBody(
         tipo: mapValueOfType<String>(json, r'tipo'),
         id: mapValueOfType<String>(json, r'id'),
+        texto: mapValueOfType<String>(json, r'texto'),
+        funcion: mapValueOfType<String>(json, r'funcion'),
       );
     }
     return null;

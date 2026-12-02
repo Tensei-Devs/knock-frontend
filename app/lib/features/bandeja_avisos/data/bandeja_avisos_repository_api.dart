@@ -108,6 +108,44 @@ class BandejaAvisosRepositoryApi implements BandejaAvisosRepository {
       texto: textoObligatorio(m['texto']),
       leido: booleanoObligatorio(m['leido']),
       creadoEn: fechaHoraObligatoria(m['creadoEn']),
+      recursoId: _idDeDestino(m, tipoRecuperacionSolicitada),
+      visitaId: _idDeDestino(m, tipoVisitaRecordatorio),
+      comoRol: textoOpcional(m['comoRol']),
     );
+  }
+
+  /// `destino.id` de los avisos que lo usan: el caso de `recuperacion_solicitada`
+  /// (spec 029, SEL-A3) y la visita de `visita_recordatorio` (spec 034,
+  /// AVI-A3). La forma de `destino` no está en el contrato, así que cualquier
+  /// otra cosa se ignora.
+  static String? _idDeDestino(Map<Object?, Object?> m, String tipo) {
+    final destino = m['destino'];
+    if (m['tipo'] != tipo || destino is! Map) return null;
+    final id = destino['id'];
+    return id is String && id.isNotEmpty ? id : null;
+  }
+}
+
+/// REAL: `POST /api/v1/me/recuperaciones/{id}/rechazo` (backend 039, SEL-03).
+class RecuperacionesRepositoryApi implements RecuperacionesRepository {
+  const RecuperacionesRepositoryApi({
+    required this.transporte,
+    required this.url,
+  });
+
+  final http.Client transporte;
+  final String url;
+
+  @override
+  Future<void> rechazar(String casoId) async {
+    final r = await enviarJson(
+      transporte,
+      url,
+      'POST',
+      'me/recuperaciones/${Uri.encodeComponent(casoId)}/rechazo',
+      aceptar: const {404, 409},
+    );
+    if (r.estado == 404) throw const NoEncontradoFailure();
+    if (r.estado == 409) throw const ConflictoFailure();
   }
 }

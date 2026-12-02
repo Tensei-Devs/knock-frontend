@@ -13,7 +13,15 @@ enum EventoAviso {
   cotizacionNueva('cotizacion_nueva', TipoAviso.cotizaciones),
   cotizacionAceptada('cotizacion_aceptada', TipoAviso.visitas),
   cotizacionVencida('cotizacion_vencida', TipoAviso.cotizaciones),
-  mensajeNuevo('mensaje_nuevo', TipoAviso.mensajes);
+  mensajeNuevo('mensaje_nuevo', TipoAviso.mensajes),
+
+  /// Opinión nueva sobre el técnico (spec 034, AVI-A1); la rige la preferencia
+  /// de visitas (AVI-A2).
+  opinionNueva('opinion_nueva', TipoAviso.visitas),
+
+  /// Alguien pidió recuperar el acceso a la cuenta (spec 029, SEL-A3): abre
+  /// los avisos, donde está «No fui yo».
+  recuperacionSolicitada('recuperacion_solicitada', TipoAviso.seguridad);
 
   const EventoAviso(this.contrato, this.tipo);
 
@@ -27,10 +35,18 @@ enum EventoAviso {
   /// lista cerrada y nunca de un texto recibido.
   ///
   /// La visita del técnico no tiene pantalla propia todavía: abre Trabajo.
-  String ruta(String recurso) => switch (this) {
+  ///
+  /// Con [maqueta] abre las pantallas de la maqueta, que es la interfaz de la
+  /// app (spec 045, REAL-06); la opinión nueva lleva a la reputación del
+  /// técnico (spec 034, AVI-A1).
+  String ruta(String recurso, {bool maqueta = false}) => switch (this) {
     solicitudNueva || cotizacionAceptada || cotizacionVencida => Rutas.trabajo,
-    solicitudSinTecnicos => Rutas.solicitud(recurso),
-    cotizacionNueva => Rutas.cotizaciones(recurso),
+    solicitudSinTecnicos =>
+      maqueta ? Rutas.maquetaEnviada(recurso) : Rutas.solicitud(recurso),
+    cotizacionNueva =>
+      maqueta ? Rutas.maquetaComparar(recurso) : Rutas.cotizaciones(recurso),
     mensajeNuevo => Rutas.conversacion(recurso),
+    opinionNueva => maqueta ? Rutas.maquetaReputacion : Rutas.trabajo,
+    recuperacionSolicitada => maqueta ? Rutas.maquetaAvisos : Rutas.cuenta,
   };
 }

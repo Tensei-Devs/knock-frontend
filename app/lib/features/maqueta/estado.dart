@@ -310,6 +310,10 @@ class MaquetaEstado extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Si hay un temporizador del estado de ejemplo en marcha (lo revisa la
+  /// prueba del modo tienda, spec 045, REAL-07).
+  bool get tieneTemporizadores => _timers.any((t) => t.isActive);
+
   void after(int ms, VoidCallback f) {
     _timers.add(
       Timer(Duration(milliseconds: ms), () {

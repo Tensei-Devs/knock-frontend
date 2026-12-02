@@ -87,9 +87,23 @@ Consume el endpoint de registro de dispositivos del backend y fija el formato de
 - **CA-B01:** Dado un borrado que falla, cuando la persona cierra sesión, entonces la sesión local se cierra y no queda el `id` guardado. · Verificación: prueba unitaria del controlador.
 - **CA-B02:** Dado un registro exitoso, cuando la app se reinicia con la sesión, entonces el `id` sigue disponible desde el almacén seguro. · Verificación: prueba unitaria.
 
+## Nota de enmienda (2026-12-01, temas por consentimiento)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (temas por consentimiento)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: promociones, novedades y recomendaciones se envían como campañas desde la consola de Firebase, respetando el consentimiento de cada persona (backend 037, PRE-04).
+- **TEM-01:** con el permiso de notificaciones concedido y la sesión iniciada, la app suscribe el dispositivo a los temas de FCM `promociones`, `encuestas` y `recomendaciones` **solo** de los consentimientos opcionales vigentes de `GET /api/v1/me/consentimientos`, y desuscribe de los demás. Un valor `KNOCK_TEMAS_PREFIJO` de compilación (vacío por omisión) antepone un prefijo para no mezclar entornos.
+- **TEM-02:** se reconcilia al abrir la app, al iniciar sesión y tras cada `PUT /api/v1/me/consentimientos`. Al retirar un consentimiento, cerrar sesión, eliminar la cuenta o dejar de conceder el permiso, se desuscribe de los temas.
+- **TEM-03:** sin red al retirar un consentimiento, la app reintenta la desuscripción en la siguiente apertura y mientras tanto no considera la suscripción vigente.
+- **TEM-04:** el aviso de privacidad de la app (1.2) agrega: «Si aceptas recibir promociones, encuestas o recomendaciones, el identificador de tu dispositivo se suscribe a un tema de Firebase Cloud Messaging (Google) para enviarte esos avisos; se cancela al retirar tu consentimiento, cerrar sesión o eliminar tu cuenta.»
+- **CA-E01:** Dado un consentimiento `promociones` vigente, cuando se abre la app con permiso, entonces el dispositivo queda suscrito a `promociones` y no a `encuestas`.
+- **CA-E02:** Dado el retiro del consentimiento, cuando se guarda, entonces se desuscribe del tema.
+- **CA-E03:** Dado el cierre de sesión o la eliminación de la cuenta, cuando termina, entonces el dispositivo no queda suscrito a ningún tema.
+- **No cambia:** los avisos transaccionales ni el registro del dispositivo.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas publicadas) — nombre: Julián Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 (baja del dispositivo) — nombre: Julián Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-12-01 (temas por consentimiento) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

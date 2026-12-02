@@ -7,10 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ReportAppealView } from './report-appeal-view';
+import { ReportReferenceView } from './report-reference-view';
 
 
 /**
- * Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19).
+ * Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19), con su referencia y su apelación, o `null` si no tiene (PAN-01).
  */
 export interface ReportQueueItem {
     id: string;
@@ -19,5 +21,7 @@ export interface ReportQueueItem {
     gravedad: string | null;
     estado: string;
     creadoEn: string;
-    prioridad?: string | null;
+    prioridad: string | null;
+    referencia: ReportReferenceView | null;
+    apelacion: ReportAppealView | null;
 }

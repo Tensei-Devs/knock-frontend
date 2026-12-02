@@ -10,6 +10,9 @@ final class AvisoEnBandeja {
     required this.texto,
     required this.leido,
     required this.creadoEn,
+    this.recursoId,
+    this.visitaId,
+    this.comoRol,
   });
 
   final String id;
@@ -21,6 +24,16 @@ final class AvisoEnBandeja {
   final bool leido;
   final DateTime creadoEn;
 
+  /// El caso de `recuperacion_solicitada` (`destino.id`); `null` en el resto.
+  final String? recursoId;
+
+  /// La visita de `visita_recordatorio` (`destino.id`); `null` en el resto
+  /// (spec 034, AVI-A3).
+  final String? visitaId;
+
+  /// Con qué rol le toca el aviso (`cliente` o `tecnico`), si el servidor lo dice.
+  final String? comoRol;
+
   AvisoEnBandeja comoLeido() => AvisoEnBandeja(
     id: id,
     tipo: tipo,
@@ -28,6 +41,9 @@ final class AvisoEnBandeja {
     texto: texto,
     leido: true,
     creadoEn: creadoEn,
+    recursoId: recursoId,
+    visitaId: visitaId,
+    comoRol: comoRol,
   );
 
   @override
@@ -66,6 +82,20 @@ final class AvisosSinLeer {
   final bool masDe99;
 
   String get texto => masDe99 ? '99+' : '$cantidad';
+}
+
+/// Tipo del aviso de seguridad cuando alguien pide recuperar el acceso
+/// (spec 029, SEL-A3).
+const tipoRecuperacionSolicitada = 'recuperacion_solicitada';
+
+/// Recordatorio de una visita próxima (spec 034, AVI-A3).
+const tipoVisitaRecordatorio = 'visita_recordatorio';
+
+/// `POST /me/recuperaciones/{id}/rechazo` (spec 029, SEL-A3).
+abstract interface class RecuperacionesRepository {
+  /// `NoEncontradoFailure` (404) o `ConflictoFailure` (409
+  /// `recovery_not_pending`) si el caso ya no se puede rechazar.
+  Future<void> rechazar(String casoId);
 }
 
 abstract interface class BandejaAvisosRepository {

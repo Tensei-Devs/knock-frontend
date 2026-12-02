@@ -235,7 +235,7 @@ void main() {
 
   test('solo una visita terminada y sin opinión se puede calificar', () {
     bool porCalificar(EstadoSolicitud e) =>
-        jobDeSolicitud(_solicitud(e), catalogo: const {})!.porCalificar;
+        jobDeSolicitud(_solicitud(e), catalogo: const {}).porCalificar;
     expect(porCalificar(EstadoSolicitud.terminada), isTrue);
     expect(porCalificar(EstadoSolicitud.calificada), isFalse);
     expect(porCalificar(EstadoSolicitud.citaConfirmada), isFalse);

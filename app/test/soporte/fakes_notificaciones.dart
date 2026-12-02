@@ -3,8 +3,12 @@ import 'dart:async';
 import 'package:app/core/notificaciones/servicio_notificaciones.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
 
+import 'temas_suscritos_falsos.dart';
+
 /// Servicio de notificaciones de prueba: identificador fijo y toques a mano.
-class ServicioNotificacionesFalso implements ServicioNotificaciones {
+class ServicioNotificacionesFalso
+    with TemasSuscritosFalsos
+    implements ServicioNotificaciones {
   ServicioNotificacionesFalso({this.identificador = 'id-prueba-1'});
 
   String? identificador;

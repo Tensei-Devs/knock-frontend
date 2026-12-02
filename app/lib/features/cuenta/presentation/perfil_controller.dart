@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
+import 'package:app/core/notificaciones/temas_notificacion.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
@@ -66,10 +67,23 @@ class PerfilController extends AsyncNotifier<Perfil> {
   /// 017, R-06). Devuelve el error si falla (`null` si salió bien); en ese caso
   /// el estado no cambia y el perfil que se mostraba sigue igual (spec 026,
   /// CA-04).
-  Future<Object?> guardarNombre(String nombre, {ZonaDelPerfil? zona}) async {
+  ///
+  /// [fotoUrl] es la foto ya subida con el propósito `perfil`; [quitarFoto]
+  /// la borra del perfil (spec 045, REAL-05).
+  Future<Object?> guardarNombre(
+    String nombre, {
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto = false,
+  }) async {
     try {
       final repositorio = ref.read(perfilRepositoryProvider);
-      final guardado = await repositorio.guardarNombre(nombre, zona: zona);
+      final guardado = await repositorio.guardarNombre(
+        nombre,
+        zona: zona,
+        fotoUrl: fotoUrl,
+        quitarFoto: quitarFoto,
+      );
       state = AsyncData(guardado);
       return null;
     } on Object catch (error) {
@@ -80,11 +94,18 @@ class PerfilController extends AsyncNotifier<Perfil> {
   /// La persona confirmó su [colonia] (spec 017, R-06, R-10 y D-09): se
   /// guarda en el perfil y, solo si el servidor la aceptó, en el teléfono, para
   /// que las dos copias digan lo mismo. Devuelve el error del perfil o `null`.
-  Future<Object?> guardarZonaElegida(String nombre, Colonia colonia) async {
+  Future<Object?> guardarZonaElegida(
+    String nombre,
+    Colonia colonia, {
+    String? fotoUrl,
+    bool quitarFoto = false,
+  }) async {
     final habiaSesion = ref.read(sesionIniciadaProvider);
     final error = await guardarNombre(
       nombre,
       zona: (colonia: colonia.nombre, codigoPostal: colonia.cp),
+      fotoUrl: fotoUrl,
+      quitarFoto: quitarFoto,
     );
     // Si la sesión se cerró mientras tanto, la zona no se queda en el
     // teléfono (CA-13).
@@ -105,6 +126,14 @@ class PerfilController extends AsyncNotifier<Perfil> {
   /// dependía de la cuenta (spec 001 §6: sin datos de la sesión anterior). La
   /// bandera de sesión pasa a falso y el router lleva a `/entrar` (spec 026).
   Future<void> cerrarSesion() async {
+    // Spec 012, TEM-02: al cerrar la sesión no queda ningún tema suscrito.
+    try {
+      await ref
+          .read(temasNotificacionControllerProvider.notifier)
+          .desuscribirTodos();
+    } on Object {
+      // El cierre de sesión sigue; la desuscripción se reintenta al abrir.
+    }
     // Con la sesión aún válida se da de baja el dispositivo (spec 012, R-01).
     // No lanza y no bloquea el cierre si el servidor falla.
     try {

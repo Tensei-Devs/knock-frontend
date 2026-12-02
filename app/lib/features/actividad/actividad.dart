@@ -5,7 +5,7 @@ export 'package:app/features/actividad/domain/aviso.dart'
 export 'package:app/features/actividad/presentation/aviso_controller.dart'
     show contactosProvider;
 export 'package:app/features/actividad/presentation/widgets/formulario_contacto.dart'
-    show mostrarFormularioContacto;
+    show mensajeErrorContacto, mostrarFormularioContacto;
 export 'package:app/features/actividad/actividad_providers.dart'
     show
         ampliarSolicitudApiProvider,
