@@ -2120,6 +2120,12 @@ abstract class AppLocalizations {
   /// **'Editar contacto'**
   String get avisoEditarContacto;
 
+  /// Versión de la app al final de Mi cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Knock · versión {version}'**
+  String cuentaVersionDeLaApp(String version);
+
   /// Botón para borrar un contacto.
   ///
   /// In es, this message translates to:
@@ -6469,6 +6475,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ábrelo en Knock.'**
   String get avisoMensajeNuevoCuerpo;
+
+  /// Aviso de opinión nueva (spec 034, AVI-A1)
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes una opinión nueva'**
+  String get avisoOpinionNuevaTitulo;
+
+  /// Aviso de opinión nueva (spec 034, AVI-A1)
+  ///
+  /// In es, this message translates to:
+  /// **'Léela en tu reputación.'**
+  String get avisoOpinionNuevaCuerpo;
 
   /// Aviso de la cadena de solicitudes (spec 024)
   ///

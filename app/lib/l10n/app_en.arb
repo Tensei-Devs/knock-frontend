@@ -805,6 +805,14 @@
   "avisoPrivacidad": "Your contacts are saved only on this phone",
   "avisoAgregarContacto": "Add contact",
   "avisoEditarContacto": "Edit contact",
+  "cuentaVersionDeLaApp": "Knock · version {version}",
+  "@cuentaVersionDeLaApp": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "avisoBorrarContacto": "Delete {nombre}",
   "@avisoBorrarContacto": {
     "placeholders": {
@@ -1681,6 +1689,8 @@
   "avisoCotizacionVencidaCuerpo": "The client did not choose in time.",
   "avisoMensajeNuevoTitulo": "You have a new message",
   "avisoMensajeNuevoCuerpo": "Open it in Knock.",
+  "avisoOpinionNuevaTitulo": "You have a new review",
+  "avisoOpinionNuevaCuerpo": "Read it in your reputation.",
   "avisoVer": "View",
   "avisoPublico": "You have a new notice",
   "avisoCanalCotizaciones": "Quotes and requests",

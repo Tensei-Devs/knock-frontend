@@ -1,4 +1,5 @@
 import 'package:app/core/validacion/validadores.dart';
+import 'package:app/core/config/version_de_la_app.dart';
 import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/actividad/actividad.dart'
@@ -1180,7 +1181,7 @@ class ConfigMaqueta extends ConsumerWidget {
           ),
         ]),
         T(
-          'Knock · versión 1.0',
+          AppLocalizations.of(context).cuentaVersionDeLaApp(versionDeLaApp),
           size: 14,
           w: FontWeight.w700,
           color: k.mut,

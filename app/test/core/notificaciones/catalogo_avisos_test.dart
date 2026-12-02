@@ -33,6 +33,10 @@ const _esperados = {
       'El cliente no eligió a tiempo.',
     ),
     EventoAviso.mensajeNuevo: ('Tienes un mensaje nuevo', 'Ábrelo en Knock.'),
+    EventoAviso.opinionNueva: (
+      'Tienes una opinión nueva',
+      'Léela en tu reputación.',
+    ),
   },
   'en': {
     EventoAviso.solicitudNueva: (
@@ -53,6 +57,10 @@ const _esperados = {
       'The client did not choose in time.',
     ),
     EventoAviso.mensajeNuevo: ('You have a new message', 'Open it in Knock.'),
+    EventoAviso.opinionNueva: (
+      'You have a new review',
+      'Read it in your reputation.',
+    ),
   },
 };
 

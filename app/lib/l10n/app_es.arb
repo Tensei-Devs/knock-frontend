@@ -1412,6 +1412,15 @@
   "@avisoEditarContacto": {
     "description": "Título al editar un contacto."
   },
+  "cuentaVersionDeLaApp": "Knock · versión {version}",
+  "@cuentaVersionDeLaApp": {
+    "description": "Versión de la app al final de Mi cuenta.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "avisoBorrarContacto": "Borrar a {nombre}",
   "@avisoBorrarContacto": {
     "description": "Botón para borrar un contacto.",
@@ -3379,6 +3388,14 @@
   "avisoMensajeNuevoCuerpo": "Ábrelo en Knock.",
   "@avisoMensajeNuevoCuerpo": {
     "description": "Aviso de la cadena de solicitudes (spec 024)"
+  },
+  "avisoOpinionNuevaTitulo": "Tienes una opinión nueva",
+  "@avisoOpinionNuevaTitulo": {
+    "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
+  },
+  "avisoOpinionNuevaCuerpo": "Léela en tu reputación.",
+  "@avisoOpinionNuevaCuerpo": {
+    "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
   },
   "avisoVer": "Ver",
   "@avisoVer": {

@@ -113,6 +113,10 @@ GoRoute rutaMaqueta() => GoRoute(
         return Consumer(
           builder: (c, ref, _) => ref.watch(asistenteDisponibleProvider)
               ? AsistenteChatReal(texto: texto)
+              // Con API el asistente simulado no existe (spec 045, REAL-06):
+              // sin sesión se pide entrar y se regresa aquí.
+              : ref.watch(apiConfiguradaProvider)
+              ? const _DesvioDelAsistente()
               : AsistenteScreen(
                   texto: texto,
                   cat: e is Map ? e['cat'] as String? : null,
@@ -292,6 +296,30 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
   ],
 );
+
+/// Con API, `/m/asistente` sin el asistente real no responde con reglas: sin
+/// sesión lleva a entrar y regresa al asistente; con sesión y el asistente
+/// apagado lleva a pedir la cotización a mano.
+class _DesvioDelAsistente extends StatefulWidget {
+  const _DesvioDelAsistente();
+
+  @override
+  State<_DesvioDelAsistente> createState() => _DesvioDelAsistenteState();
+}
+
+class _DesvioDelAsistenteState extends State<_DesvioDelAsistente> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (pedirCuenta(context, RM.asistente)) context.go(RM.solicitar);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
 /// Cascarón con la barra inferior de la maqueta: iconos propios e insignias
 /// (mensajes sin leer en Actividad, solicitudes nuevas en Trabajo).
