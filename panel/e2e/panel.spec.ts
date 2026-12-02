@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, mockPanel, session, storedKeys } from './api-simulada';
+import {
+  attachPanelScreenshot,
+  expectAccessible,
+  mockPanel,
+  session,
+  storedKeys,
+} from './api-simulada';
 
 const RENEW = 'POST /api/v1/panel/sesion/renovar';
 const CLOSE = 'POST /api/v1/panel/sesion/cerrar';
@@ -62,11 +68,58 @@ test('CA_023_21 @smoke la activación borra el token de la URL y no guarda el se
   await expectAccessible(page);
 });
 
-test('CA_023_04 @smoke «Sin permiso» y «Sin acceso» son accesibles', async ({ page }) => {
+test('CA_023_04 @smoke «Sin permiso» y «Sin acceso» son accesibles', async ({ page }, testInfo) => {
   await mockPanel(page, {});
   for (const path of ['/sin-permiso', '/sin-acceso']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectAccessible(page);
+    await attachPanelScreenshot(page, testInfo, path.slice(1));
   }
 });
+
+for (const scenario of [
+  { name: 'claro-portatil', colorScheme: 'light', width: 1366, height: 900 },
+  { name: 'oscuro-angosto', colorScheme: 'dark', width: 390, height: 844 },
+] as const) {
+  test(`CA_023_12 @smoke identidad y controles del panel en ${scenario.name}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: scenario.width, height: scenario.height });
+    await page.emulateMedia({ colorScheme: scenario.colorScheme, reducedMotion: 'reduce' });
+    await mockPanel(page, {});
+
+    await page.goto('/acceso');
+    await expect(page.getByRole('heading', { name: 'Entrar al panel' })).toBeVisible();
+    const sendCode = page.getByRole('button', { name: 'Enviar código' });
+    const buttonBounds = await sendCode.boundingBox();
+    expect(buttonBounds?.height).toBeGreaterThanOrEqual(44);
+    expect(buttonBounds?.width).toBeGreaterThanOrEqual(44);
+    await expectAccessible(page);
+    await attachPanelScreenshot(page, testInfo, `acceso-${scenario.name}`);
+
+    await page.goto('/activar');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectAccessible(page);
+    await attachPanelScreenshot(page, testInfo, `activacion-${scenario.name}`);
+
+    await mockPanel(page, {
+      [RENEW]: session([
+        'verification:review',
+        'reports:resolve',
+        'reviews:moderate',
+        'catalog:manage',
+        'metrics:read',
+      ]),
+    });
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
+    await expect(menu.getByRole('link', { name: 'Verificaciones' })).toBeVisible();
+    const horizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(horizontalOverflow).toBe(false);
+    await expectAccessible(page);
+    await attachPanelScreenshot(page, testInfo, `inicio-${scenario.name}`);
+  });
+}

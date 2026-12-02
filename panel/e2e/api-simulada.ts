@@ -1,6 +1,6 @@
 // API del panel simulada para el E2E: datos ficticios, sin red externa.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, Page } from '@playwright/test';
+import { expect, Page, TestInfo } from '@playwright/test';
 
 export const API = 'https://api.knock.test';
 const ORIGIN = 'http://localhost:4300';
@@ -63,4 +63,16 @@ export async function storedKeys(page: Page): Promise<string[]> {
     ...(await indexedDB.databases()).map((database) => database.name ?? ''),
     ...(document.cookie ? [document.cookie] : []),
   ]);
+}
+
+/** Attach the rendered panel using the fictitious fixtures from the smoke test. */
+export async function attachPanelScreenshot(
+  page: Page,
+  testInfo: TestInfo,
+  label: string,
+): Promise<void> {
+  await testInfo.attach(label, {
+    body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+    contentType: 'image/png',
+  });
 }

@@ -4,11 +4,6 @@ form {
   gap: 0.25rem 1rem;
   max-width: 44rem;
   margin: 1rem 0;
-  padding: 1rem 1.25rem 1.25rem;
-  background: var(--k-card);
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius);
-  box-shadow: var(--k-shadow);
 }
 
 h2,
@@ -24,6 +19,7 @@ h2 {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 

@@ -9,7 +9,7 @@ import { TEXTS } from '../../../core/i18n/texts';
   imports: [MatButtonModule, RouterLink, RouterLinkActive],
   selector: 'app-catalogo-nav',
   standalone: true,
-  template: `<nav [attr.aria-label]="t.catalogo.secciones">
+  template: `<nav class="section-nav" [attr.aria-label]="t.catalogo.secciones">
     <a
       mat-button
       routerLink="/catalogo"
@@ -33,7 +33,6 @@ import { TEXTS } from '../../../core/i18n/texts';
       >{{ t.catalogo.espera }}</a
     >
   </nav>`,
-  styles: '.active { background: var(--mat-sys-secondary-container); }',
 })
 export class CatalogoNavComponent {
   protected readonly t = inject(TEXTS);

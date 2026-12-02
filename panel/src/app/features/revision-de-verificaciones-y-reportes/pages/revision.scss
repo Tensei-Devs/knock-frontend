@@ -1,17 +1,24 @@
-.screen {
-  padding: 1.5rem;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-}
-
 mat-card {
-  margin-bottom: 1rem;
+  margin-block: 1.25rem;
+
+  h2:first-child {
+    margin-top: 0.25rem;
+  }
+
+  dl:first-child {
+    margin-top: 0.5rem;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  [aria-pressed='true'] {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
 }
 
 dt {

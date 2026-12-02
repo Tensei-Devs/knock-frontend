@@ -1,6 +1,6 @@
 <main class="screen">
   <h1>{{ t.revision.apelaciones }}</h1>
-  <div [attr.aria-label]="t.revision.estado" role="group">
+  <div class="filter-actions" [attr.aria-label]="t.revision.estado" role="group">
     @for (state of states; track state) {
       <button
         mat-stroked-button

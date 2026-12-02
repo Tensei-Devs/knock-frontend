@@ -1,13 +1,13 @@
 .qr {
   display: block;
+  max-width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  border-radius: var(--k-radius-sm);
   background: #fff;
   padding: 0.5rem;
 }
 
 code {
   overflow-wrap: anywhere;
-}
-
-.error {
-  color: var(--mat-sys-error);
 }

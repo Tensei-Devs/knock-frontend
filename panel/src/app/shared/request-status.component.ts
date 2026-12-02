@@ -17,22 +17,26 @@ import { RequestState } from './request-state';
     }
     <div aria-live="polite">
       @if (state().busy()) {
-        <p>{{ t.comun.cargando }}</p>
+        <p class="request-message">{{ t.comun.cargando }}</p>
       }
       @if (message()) {
-        <p class="error">{{ message() }}</p>
+        <p class="request-message error">{{ message() }}</p>
       }
       @if (empty() && !state().busy() && !message()) {
-        <p>{{ emptyText() }}</p>
+        <p class="request-message">{{ emptyText() }}</p>
       }
     </div>
     @if (message() && retryable()) {
-      <button mat-stroked-button type="button" [disabled]="state().wait.active()" (click)="retry.emit()">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="state().wait.active()"
+        (click)="retry.emit()"
+      >
         {{ t.comun.reintentar }}
       </button>
     }
   `,
-  styles: '.error { color: var(--mat-sys-error); }',
 })
 export class RequestStatusComponent {
   protected readonly t = inject(TEXTS);

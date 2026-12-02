@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
+<form class="form-surface" [formGroup]="form" (ngSubmit)="submit()">
   <fieldset>
     <legend>{{ legend() }}</legend>
     <mat-radio-group formControlName="choice" [attr.aria-label]="legend()">
