@@ -128,10 +128,20 @@ Las pruebas citan el caso como `CA-028-NN` en el nombre (para `python scripts/sd
 - **CA-E02:** Dado que no se puede abrir el navegador, cuando se toca «términos», entonces aparece el mismo mensaje breve que en R-03 y la pantalla no se cierra.
 - **No cambia:** el aviso de privacidad ni los permisos.
 
+## Nota de enmienda (2026-12-01, dominio oficial)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (dominio oficial)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José configuró el dominio oficial `https://knock.tdevs.com.mx/` (2026-12-02). R-02 y TER-A1 fijan la dirección del aviso y de los términos en el dominio de Railway.
+- **DOM-A1 (precisa R-02 y TER-A1):** la dirección por omisión del aviso es `https://knock.tdevs.com.mx/privacidad/` y la de los términos `https://knock.tdevs.com.mx/terminos/`, cada una en su constante. `KNOCK_PRIVACY_URL` y `KNOCK_TERMS_URL` siguen pudiendo sustituirlas con las mismas reglas de validación.
+- **DOM-A2:** el dominio de Railway sigue sirviendo esas páginas (spec 004, PRO-04), de modo que las versiones de la app ya publicadas siguen abriéndolas.
+- **CA-E01:** Dadas las constantes de la app, cuando se leen, entonces el aviso y los términos apuntan al dominio oficial con `https`, y una variable de compilación válida las sustituye.
+- **No cambia:** el comportamiento de apertura, los mensajes de error ni los permisos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 (permiso de huella) — nombre: Julián Hernández fecha: 2026-11-28
 - [x] Enmienda 2026-11-29 (permiso de avisos) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-01 (términos publicados) — nombre: Julián Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (dominio oficial) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
