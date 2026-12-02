@@ -173,10 +173,23 @@ Puertas de CI: `flutter analyze` sin advertencias, `dart format`, `flutter test`
 - **CA-E01:** Dado el flujo de cambio de número, cuando se recorre con y sin servidor, entonces no aparece ningún paso de selfie ni el texto «Comparar con mi selfie validada».
 - **No cambia:** el resto de la cuenta, la exportación, los consentimientos ni la eliminación.
 
+## Nota de enmienda (2026-12-01, eliminar ahora)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (eliminar ahora)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: además de la baja con 7 días, «Eliminar ahora» (backend 039, ELI-01).
+- **ELI-A1:** la pantalla de eliminar la cuenta ofrece dos opciones: «Eliminar en 7 días» (la actual, se puede cancelar) y «Eliminar ahora» (definitiva). «Eliminar ahora» muestra qué se pierde y qué se conserva, exige escribir `ELIMINAR` y, si la sesión tiene más de 24 horas, pide el código de nuevo, con las mismas reglas de la baja programada. Un 409 `deletion_not_allowed` explica que hay una visita en curso.
+- **ELI-A2:** tras el 202, la app cierra la sesión, desuscribe los temas de notificaciones y borra su almacenamiento local (preferencias, contactos de confianza, caché), y vuelve a la previa con «Tu cuenta se eliminó. Estamos terminando de borrar tus datos». No promete que el borrado haya terminado en todos los servicios.
+- **ELI-A3:** la página `/eliminar-cuenta/` de la landing describe las dos opciones, y el aviso de privacidad de la app (1.2) agrega que la eliminación inmediata borra los datos en todos los servicios y se confirma en cada uno antes de darse por completa.
+- **CA-E03:** Dada la pantalla de eliminar, cuando se elige «Eliminar ahora» y se confirma, entonces se llama `POST /api/v1/me/eliminacion/inmediata`, se cierra la sesión y se borra lo local.
+- **CA-E04:** Dado un 409 `deletion_not_allowed`, cuando se confirma, entonces la app lo explica y conserva la sesión.
+- **CA-E05:** Dada la confirmación sin el texto `ELIMINAR`, cuando se intenta enviar, entonces el botón queda deshabilitado.
+- **No cambia:** la baja con 7 días ni su cancelación.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-29 (401 sin token) — nombre: Julián Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-01 (cambio de número sin selfie) — nombre: Julián Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (eliminar ahora) — nombre: Julián Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
