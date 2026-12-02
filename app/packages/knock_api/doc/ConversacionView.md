@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **contactoVisible** | **bool** |  | 
 **avisoSeguridad** | **String** | Texto fijo de seguridad que la app muestra tal cual (cadena no vacía, nunca null). | 
 **noLeidos** | **int** |  | 
+**personaEliminada** | **bool** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

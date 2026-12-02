@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/config/envio_de_verificacion.dart';
+import 'package:app/core/plataforma/integridad_dispositivo.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/verificacion/data/foto_local_repository.dart';
@@ -38,9 +39,12 @@ final subidaDeVerificacionProvider = Provider<SubidaDeVerificacion?>((ref) {
 });
 
 /// Solo se ofrece enviar con el interruptor encendido **y** con la subida
-/// disponible: sin ella no se pide la CURP ni se abre la cámara.
+/// disponible: sin ella no se pide la CURP ni se abre la cámara. Con la
+/// política `limitar` y un teléfono de riesgo alto tampoco (enmienda de la
+/// spec 049): la identidad y la CURP no se capturan en un teléfono modificado.
 final envioDeVerificacionDisponibleProvider = Provider<bool>(
   (ref) =>
       ref.watch(envioDeVerificacionActivoProvider) &&
-      ref.watch(subidaDeVerificacionProvider) != null,
+      ref.watch(subidaDeVerificacionProvider) != null &&
+      !ref.watch(accionesSensiblesLimitadasProvider),
 );

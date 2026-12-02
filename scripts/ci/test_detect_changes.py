@@ -16,6 +16,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import detect_changes  # noqa: E402
 import gate  # noqa: E402
+from repo_temporal import RepoTemporal  # noqa: E402
 
 EXISTS_ALL = {"app/pubspec.yaml", "panel/angular.json", "contracts/openapi.v1.json"}
 
@@ -66,6 +67,26 @@ class DetectChangesTests(unittest.TestCase):
         with redirect_stderr(err):
             self.assertEqual(2, detect_changes.main(["--event", "pull_request"]))
         self.assertIn("--base", err.getvalue())
+
+
+class ChangedFilesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repo = RepoTemporal()
+        self.addCleanup(self.repo.cerrar)
+
+    def test_the_files_between_the_base_and_head_are_listed_CA_007_02(self) -> None:
+        base = self.repo.commit("README.md", "uno")
+        self.repo.commit("app/lib/main.dart", "dos")
+        self.repo.commit("panel/src/main.ts", "tres")
+        with mock.patch.object(detect_changes, "ROOT", self.repo.ruta):
+            self.assertEqual(["app/lib/main.dart", "panel/src/main.ts"], detect_changes.changed_files(base))
+
+    def test_a_base_that_is_not_a_full_sha_never_reaches_git_CA_007_02(self) -> None:
+        for base in ("--output=x", "HEAD~1", "main", "abc123", "a" * 40 + " --all"):
+            with self.subTest(base=base), mock.patch.object(detect_changes.subprocess, "run") as run_git:
+                with self.assertRaises(SystemExit):
+                    detect_changes.changed_files(base)
+                run_git.assert_not_called()
 
 
 class GateTests(unittest.TestCase):

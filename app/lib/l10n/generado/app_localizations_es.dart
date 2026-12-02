@@ -4020,4 +4020,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get avisoRecuperacionSolicitadaCuerpo =>
       'Si no fuiste tú, recházalo desde tus avisos.';
+
+  @override
+  String get bloqueoAjusteTitulo =>
+      'Bloquear Knock con el desbloqueo de tu teléfono';
+
+  @override
+  String get bloqueoAjusteExplicacion =>
+      'Knock pedirá tu huella, rostro o PIN al abrirla. Tu biometría la guarda y la verifica tu teléfono; Knock no la recibe.';
+
+  @override
+  String get bloqueoSinDesbloqueo =>
+      'Primero configura un PIN, patrón o huella en tu teléfono.';
+
+  @override
+  String get bloqueoTitulo => 'Knock está bloqueado';
+
+  @override
+  String get bloqueoDesbloquear => 'Desbloquear';
+
+  @override
+  String get bloqueoMotivo => 'Confirma que eres tú para abrir Knock.';
+
+  @override
+  String get dispositivoAvisoTitulo =>
+      'Este teléfono o esta app parecen modificados';
+
+  @override
+  String get dispositivoAvisoCuerpo =>
+      'Por tu seguridad, algunas acciones con datos personales no están disponibles aquí. Instala Knock desde Google Play en un teléfono sin modificar.';
+
+  @override
+  String get dispositivoAccionNoDisponible =>
+      'No disponible en un teléfono modificado';
 }

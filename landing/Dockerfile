@@ -10,6 +10,8 @@ RUN apk upgrade --no-cache brotli-libs curl libcurl libexpat \
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html 404.html robots.txt sitemap.xml favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png /usr/share/nginx/html/
+# Verificación de la propiedad en Google Search Console: Google pide este archivo, tal cual, en la raíz del sitio.
+COPY google396257bea473c2b6.html /usr/share/nginx/html/
 COPY css /usr/share/nginx/html/css
 COPY js /usr/share/nginx/html/js
 COPY fonts /usr/share/nginx/html/fonts

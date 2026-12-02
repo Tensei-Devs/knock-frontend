@@ -72,7 +72,7 @@ def js():
 
 
 class ControlesDeLasAyudas(unittest.TestCase):
-    def test_CA_E02_el_detector_de_borradores_rechaza_lo_incorrecto(self):
+    def test_CA_004_E02_el_detector_de_borradores_rechaza_lo_incorrecto(self):
         self.assertEqual(marcadores_de_borrador("<html><body><p>Texto final</p></body></html>"), [])
         borrador = '<meta name="robots" content="noindex"><p>Vigentes desde: [fecha de publicación]</p>'
         self.assertIn("marcador entre corchetes", marcadores_de_borrador(borrador))
@@ -81,7 +81,7 @@ class ControlesDeLasAyudas(unittest.TestCase):
 
 
 class Terminos(unittest.TestCase):
-    def test_CA_E01_la_ruta_existe_con_version_1_0_y_estructura_de_privacidad(self):
+    def test_CA_004_E01_la_ruta_existe_con_version_1_0_y_estructura_de_privacidad(self):
         html = leer("terminos/index.html")
         pagina = analizar(html)
         raiz = pagina.de("html")[0]
@@ -98,18 +98,18 @@ class Terminos(unittest.TestCase):
         self.assertIn("Términos y condiciones de Knock", pagina.texto_visible())
         self.assertIn("/privacidad/", [e["attrs"].get("href") for e in pagina.enlaces])
 
-    def test_CA_E01_el_pie_de_todas_las_paginas_enlaza_a_terminos(self):
+    def test_CA_004_E01_el_pie_de_todas_las_paginas_enlaza_a_terminos(self):
         for nombre in PAGINAS:
             html = leer(nombre)
             pie = html[html.index("<footer>") : html.index("</footer>")]
             hrefs = [e["attrs"].get("href") for e in analizar(pie).enlaces]
             self.assertIn("/terminos/", hrefs, nombre)
 
-    def test_CA_E01_el_dockerfile_y_el_contexto_de_build_incluyen_la_carpeta(self):
+    def test_CA_004_E01_el_dockerfile_y_el_contexto_de_build_incluyen_la_carpeta(self):
         self.assertIn("COPY terminos /usr/share/nginx/html/terminos", leer("Dockerfile"))
         self.assertIn("!terminos/", leer(".dockerignore"))
 
-    def test_CA_E02_solo_se_publica_como_vigente_si_no_quedan_marcadores_de_borrador(self):
+    def test_CA_004_E02_solo_se_publica_como_vigente_si_no_quedan_marcadores_de_borrador(self):
         html = leer("terminos/index.html")
         estado = estado_de(html)
         marcas = marcadores_de_borrador(html)
@@ -124,7 +124,7 @@ class Terminos(unittest.TestCase):
                 self.assertIn(esperada, marcas)
             self.assertIn("PENDIENTE DE APROBACION", html)
 
-    def test_CA_E02_publicable_como_vigente(self):
+    def test_CA_004_E02_publicable_como_vigente(self):
         """Se activa cuando José aprueba: data-estado pasa a «vigente» (ver README)."""
         for nombre in TEXTOS_DE_JOSE:
             if estado_de(leer(nombre)) != "vigente":
@@ -192,7 +192,7 @@ class AvisoDelSitioWeb(unittest.TestCase):
 
 
 class ConsentimientoYMedicion(unittest.TestCase):
-    def test_CA_E01_con_id_vacio_no_hay_aviso_ni_peticiones_a_google(self):
+    def test_CA_004_E01_con_id_vacio_no_hay_aviso_ni_peticiones_a_google(self):
         config = leer("js/config.js")
         self.assertRegex(config, r'window\.KNOCK_GA_ID = "";')
         self.assertNotRegex(config, r"G-[A-Z0-9]{4,}")
@@ -215,14 +215,14 @@ class ConsentimientoYMedicion(unittest.TestCase):
         self.assertIn("/usr/share/nginx/html/js/config.js", dockerfile)
         self.assertIn("!js/", leer(".dockerignore"))
 
-    def test_CA_E01_el_repositorio_no_trae_ningun_id_de_medicion(self):
+    def test_CA_004_E01_el_repositorio_no_trae_ningun_id_de_medicion(self):
         for ruta in LANDING.rglob("*"):
             if ruta.suffix in (".html", ".js", ".css", ".conf", ".md", ".json", ".py") or ruta.name == "Dockerfile":
                 contenido = ruta.read_text(encoding="utf-8")
                 ids = re.findall(r"\bG-(?!X+\b)[A-Z0-9]{8,12}\b", contenido)
                 self.assertEqual(ids, [], f"ID de medición en {ruta}")
 
-    def test_CA_E02_con_id_y_sin_eleccion_no_se_carga_gtag_ni_se_guardan_cookies(self):
+    def test_CA_004_E02_con_id_y_sin_eleccion_no_se_carga_gtag_ni_se_guardan_cookies(self):
         codigo = js()
         # Todo denegado por omisión (consentimiento v2).
         defecto = re.search(r"gtag\('consent', 'default', \{(.*?)\}\);", codigo, re.S).group(1)
@@ -240,7 +240,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
         self.assertIn("expires=Thu, 01 Jan 1970", codigo)
         self.assertEqual(codigo.count("setItem("), 1)
 
-    def test_CA_E02_el_aviso_tiene_aceptar_y_rechazar_del_mismo_peso_y_accesibles_por_teclado(self):
+    def test_CA_004_E02_el_aviso_tiene_aceptar_y_rechazar_del_mismo_peso_y_accesibles_por_teclado(self):
         codigo = js()
         self.assertIn("boton('Aceptar', ACEPTADA)", codigo)
         self.assertIn("boton('Rechazar', RECHAZADA)", codigo)
@@ -266,7 +266,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
             antes = html[: html.index('id="preferencias-medicion"')]
             self.assertRegex(antes[-60:], r"<(li|p) hidden><a $", nombre)  # oculto hasta que haya ID
 
-    def test_CA_E03_eventos_parametros_y_privacidad_de_los_datos(self):
+    def test_CA_004_E03_eventos_parametros_y_privacidad_de_los_datos(self):
         codigo = js()
         for evento in ("descarga_play", "clic_red_social", "ver_privacidad", "ver_terminos", "ver_eliminar_cuenta"):
             self.assertIn(evento, codigo)
@@ -292,7 +292,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
         play = [e["attrs"]["href"] for e in index.enlaces if "play.google.com" in e["attrs"].get("href", "")]
         self.assertEqual(len(play), 2)
 
-    def test_CA_E03_comportamiento_en_node_con_un_navegador_simulado(self):
+    def test_CA_004_E03_comportamiento_en_node_con_un_navegador_simulado(self):
         node = shutil.which("node")
         if not node:
             self.skipTest("node no está instalado")
@@ -306,7 +306,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
         resultado = json.loads(salida.stdout)
         self.assertTrue(all(resultado.values()), resultado)
 
-    def test_CA_E04_csp_ampliada_solo_con_lo_de_ga_02_y_sin_unsafe(self):
+    def test_CA_004_E04_csp_ampliada_solo_con_lo_de_ga_02_y_sin_unsafe(self):
         conf = leer("nginx.conf")
         servidor, locations = bloques_nginx(conf)
         csp = [d for d in cabeceras_declaradas(servidor) if "Content-Security-Policy" in d]
@@ -323,7 +323,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
         for nombre, dirs in locations.items():
             self.assertFalse([d for d in dirs if "Content-Security-Policy" in d], nombre)
 
-    def test_CA_E04_sin_codigo_en_linea_y_un_solo_script_propio(self):
+    def test_CA_004_E04_sin_codigo_en_linea_y_un_solo_script_propio(self):
         for nombre in PAGINAS:
             html = leer(nombre)
             comprobar_scripts(self, html, nombre)
@@ -337,7 +337,7 @@ class ConsentimientoYMedicion(unittest.TestCase):
         self.assertNotRegex(codigo, r"\beval\(|new Function|\.innerHTML|document\.write|\.setAttribute\('style'|\.style\.")
         self.assertEqual(sorted(p.name for p in (LANDING / "js").glob("*")), ["analitica.js", "config.js", "tema.js"])
 
-    def test_CA_E04_el_peso_de_la_pagina_sigue_dentro_del_tope(self):
+    def test_CA_004_E04_el_peso_de_la_pagina_sigue_dentro_del_tope(self):
         self.assertLessEqual(len(js().encode("utf-8")), 12_000, "analitica.js pasa de 12 KB")
         self.assertLessEqual(len(leer("js/config.js").encode("utf-8")), 400)
         html = leer("index.html")

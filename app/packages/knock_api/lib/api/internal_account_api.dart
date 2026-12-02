@@ -61,6 +61,63 @@ class InternalAccountApi {
     }
   }
 
+  /// Responde `{ pendiente: false }` solo si Mercado ya no guarda datos personales ni archivos de la persona (spec 039, ELI-02).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] usuarioId (required):
+  ///
+  /// * [String] version (required):
+  Future<Response> apiVversionInternoCuentasUsuarioIdEliminacionVerificacionGetWithHttpInfo(String usuarioId, String version, { Future<void>? abortTrigger, }) async {
+    final path = r'/api/v{version}/interno/cuentas/{usuarioId}/eliminacion/verificacion'
+      .replaceAll('{usuarioId}', usuarioId)
+      .replaceAll('{version}', version);
+
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Responde `{ pendiente: false }` solo si Mercado ya no guarda datos personales ni archivos de la persona (spec 039, ELI-02).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] usuarioId (required):
+  ///
+  /// * [String] version (required):
+  Future<VerificacionDeEliminacion?> apiVversionInternoCuentasUsuarioIdEliminacionVerificacionGet(String usuarioId, String version, { Future<void>? abortTrigger, }) async {
+    final response = await apiVversionInternoCuentasUsuarioIdEliminacionVerificacionGetWithHttpInfo(usuarioId, version, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'VerificacionDeEliminacion',) as VerificacionDeEliminacion;
+    
+    }
+    return null;
+  }
+
   /// Consume `CuentaEliminada`: responde 202 cuando Mercado ya cerró y anonimizó lo de la persona (repetirlo no cambia nada).
   ///
   /// Note: This method returns the HTTP [Response].

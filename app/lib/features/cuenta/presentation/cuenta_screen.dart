@@ -1,4 +1,5 @@
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/core/plataforma/integridad_dispositivo.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/tema/colores.dart';
@@ -56,6 +57,10 @@ class CuentaScreen extends ConsumerWidget {
             ),
             const SizedBox(height: Espaciado.bloque),
           ],
+          if (ref.watch(avisoDeDispositivoVisibleProvider)) ...[
+            const _AvisoDeDispositivo(),
+            const SizedBox(height: Espaciado.bloque),
+          ],
           GrupoDeFilas(
             filas: [
               FilaKnock(
@@ -80,6 +85,28 @@ class CuentaScreen extends ConsumerWidget {
           // Se retira cuando la sesión real dé el rol (TT-MOB-01).
           if (ref.watch(interruptorDePruebaProvider)) const MenuDePrueba(),
         ],
+      ),
+    );
+  }
+}
+
+/// Aviso de teléfono o app modificados (enmienda de la spec 049). Solo con la
+/// política `aviso` o `limitar` y riesgo alto; informa, no bloquea nada.
+class _AvisoDeDispositivo extends StatelessWidget {
+  const _AvisoDeDispositivo();
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Card(
+        child: ListTile(
+          leading: const ExcludeSemantics(child: Icon(Icons.warning_amber)),
+          title: Text(textos.dispositivoAvisoTitulo),
+          subtitle: Text(textos.dispositivoAvisoCuerpo),
+        ),
       ),
     );
   }

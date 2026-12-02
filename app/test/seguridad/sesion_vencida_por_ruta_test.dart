@@ -20,6 +20,7 @@ import 'package:app/features/tecnico/domain/servicios.dart';
 import 'package:app/features/tecnico/tecnico_providers.dart';
 import 'package:app/features/tecnicos_confianza/tecnicos_confianza_providers.dart';
 import 'package:app/features/trabajo/cotizar_providers.dart';
+import 'package:app/features/trabajo/domain/cotizar.dart';
 import 'package:app/features/visita/visita_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,6 +170,13 @@ final _casos = <_Caso>[
     'CA_038_02',
     'POST solicitudes/$_id/ampliar',
     (c) => c.read(ampliarSolicitudApiProvider).ampliar(_id),
+  ),
+  _caso(
+    'CA_038_05',
+    'GET cotizaciones/referencia-mercado',
+    (c) => c
+        .read(cotizarRepositoryProvider)
+        .referenciaDeMercado(oficio: 'plomeria', tipo: TipoPrecio.fijo),
   ),
   _caso(
     'CA_038_09',

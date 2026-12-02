@@ -56,6 +56,62 @@ class MeEliminacionApi {
     }
   }
 
+  /// ELI-01 (spec 039, enmienda del 2026-12-01). Elimina la cuenta de inmediato y de forma definitiva: mismo texto de confirmación `ELIMINAR` y misma re-autenticación que la baja con gracia. Responde 202 `eliminando`; la eliminación solo se completa cuando Identidad, Mercado y Mensajería confirman. Repetir la llamada es idempotente.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] version (required):
+  ///
+  /// * [DeleteAccountRequest] deleteAccountRequest (required):
+  Future<Response> apiVversionMeEliminacionInmediataPostWithHttpInfo(String version, DeleteAccountRequest deleteAccountRequest, { Future<void>? abortTrigger, }) async {
+    final path = r'/api/v{version}/me/eliminacion/inmediata'
+      .replaceAll('{version}', version);
+
+    Object? postBody = deleteAccountRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json', 'text/json', 'application/*+json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// ELI-01 (spec 039, enmienda del 2026-12-01). Elimina la cuenta de inmediato y de forma definitiva: mismo texto de confirmación `ELIMINAR` y misma re-autenticación que la baja con gracia. Responde 202 `eliminando`; la eliminación solo se completa cuando Identidad, Mercado y Mensajería confirman. Repetir la llamada es idempotente.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] version (required):
+  ///
+  /// * [DeleteAccountRequest] deleteAccountRequest (required):
+  Future<DeletionStartedResponse?> apiVversionMeEliminacionInmediataPost(String version, DeleteAccountRequest deleteAccountRequest, { Future<void>? abortTrigger, }) async {
+    final response = await apiVversionMeEliminacionInmediataPostWithHttpInfo(version, deleteAccountRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeletionStartedResponse',) as DeletionStartedResponse;
+    
+    }
+    return null;
+  }
+
   /// USR-10. Programa la eliminación con 7 días de gracia y cancela de inmediato las solicitudes abiertas y las cotizaciones pendientes. Se confirma con el texto `ELIMINAR`; con una sesión de más de 24 horas pide además el token de Firebase.
   ///
   /// Note: This method returns the HTTP [Response].

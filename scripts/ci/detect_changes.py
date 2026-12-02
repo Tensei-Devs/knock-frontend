@@ -17,9 +17,6 @@ import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rutas_seguras import rango_seguro  # noqa: E402  (la misma validación que knock-backend)
-
 ROOT = Path(__file__).resolve().parents[2]
 # Proyecto → (archivo que prueba que existe, carpetas que lo disparan).
 PROJECTS: dict[str, tuple[str, re.Pattern[str]]] = {
@@ -27,6 +24,7 @@ PROJECTS: dict[str, tuple[str, re.Pattern[str]]] = {
     "panel": ("panel/angular.json", re.compile(r"^(panel/|contracts/)")),
 }
 CONTRACT_FILE = "contracts/openapi.v1.json"
+FULL_SHA = re.compile(r"\A(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
 
 def detect(changed: Iterable[str] | None, exists: Callable[[str], bool]) -> dict[str, bool]:
@@ -41,7 +39,12 @@ def detect(changed: Iterable[str] | None, exists: Callable[[str], bool]) -> dict
 
 
 def changed_files(base: str) -> list[str]:
-    out = subprocess.run(["git", "diff", "--name-only", rango_seguro(base), "HEAD", "--"], cwd=ROOT, capture_output=True, text=True, check=True)
+    if not FULL_SHA.match(base):
+        raise SystemExit(f"base inválida: se espera el SHA completo del commit, no «{base}»")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    # Los commits llegan a git por la entrada estándar («commit base»), nunca como argumentos (SonarCloud S8705).
+    out = subprocess.run(["git", "diff-tree", "-r", "--name-only", "--no-commit-id", "--stdin"], input=f"{head} {base}\n", cwd=ROOT,
+                         capture_output=True, text=True, check=True)
     return [line.strip() for line in out.stdout.splitlines() if line.strip()]
 
 

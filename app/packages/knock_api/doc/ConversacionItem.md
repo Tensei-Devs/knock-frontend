@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **estado** | **String** | Estado de la conversación: abierta o cerrada. | 
 **ultimoMensaje** | [**UltimoMensajeView**](UltimoMensajeView.md) |  | 
 **noLeidos** | **int** |  | 
+**personaEliminada** | **bool** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

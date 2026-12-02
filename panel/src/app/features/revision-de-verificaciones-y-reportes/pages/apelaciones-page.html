@@ -1,0 +1,59 @@
+<main class="screen">
+  <h1>{{ t.revision.apelaciones }}</h1>
+  <div [attr.aria-label]="t.revision.estado" role="group">
+    @for (state of states; track state) {
+      <button
+        mat-stroked-button
+        type="button"
+        [attr.aria-pressed]="selectedState === state"
+        [disabled]="list.state.wait.active()"
+        (click)="filter(state)"
+      >
+        {{ t.revision.valores[state] }}
+      </button>
+    }
+  </div>
+  @for (appeal of list.items(); track appeal.id) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <dl>
+          <dt>{{ t.revision.identificador }}</dt>
+          <dd>{{ appeal.id }}</dd>
+          <dt>{{ t.revision.estado }}</dt>
+          <dd>{{ t.revision.valores[appeal.estado] || appeal.estado }}</dd>
+          <dt>{{ t.revision.enviada }}</dt>
+          <dd>{{ appeal.presentadaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          @if (appeal.resueltaEn) {
+            <dt>{{ t.revision.decidida }}</dt>
+            <dd>{{ appeal.resueltaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          }
+          @if (appeal.gravedad) {
+            <dt>{{ t.revision.gravedad }}</dt>
+            <dd>{{ t.revision.valores[appeal.gravedad] || appeal.gravedad }}</dd>
+          }
+        </dl>
+        @if (appeal.mismaPersona) {
+          <p>{{ t.revision.mismaPersona }}</p>
+        }
+        <a
+          mat-stroked-button
+          [routerLink]="[appeal.id]"
+          [attr.aria-label]="t.revision.abrir + ' ' + appeal.id"
+        >
+          {{ t.revision.abrir }}
+        </a>
+      </mat-card-content>
+    </mat-card>
+  }
+  <app-request-status
+    [state]="list.state"
+    [empty]="list.empty()"
+    [emptyText]="t.revision.sinApelaciones"
+    (retry)="list.next()"
+  />
+  @if (list.hasMore() && !list.state.failure()) {
+    <button mat-stroked-button type="button" [disabled]="list.state.busy()" (click)="list.next()">
+      {{ t.comun.cargarMas }}
+    </button>
+  }
+</main>
