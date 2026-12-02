@@ -881,6 +881,10 @@
   "cuentaDescargarYaEnCurso": "We are already preparing your file.",
   "cuentaDescargarNoAbrio": "We could not open the link.",
   "cuentaReintentar": "Retry",
+  "cuentaVerificacionNoDisponible": "We could not check your verification right now",
+  "@cuentaVerificacionNoDisponible": {
+    "description": "Verification label on My account when GET /me/verificacion fails."
+  },
   "cuentaConsentimientosCargando": "Loading your consents…",
   "cuentaConsentimientosVacio": "There are no consents to show.",
   "cuentaConsentimientoPromociones": "Offers and news",

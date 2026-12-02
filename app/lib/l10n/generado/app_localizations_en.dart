@@ -1330,6 +1330,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cuentaReintentar => 'Retry';
 
   @override
+  String get cuentaVerificacionNoDisponible =>
+      'We could not check your verification right now';
+
+  @override
   String get cuentaConsentimientosCargando => 'Loading your consents…';
 
   @override

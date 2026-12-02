@@ -3,6 +3,8 @@ import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
+import 'package:app/features/verificacion/verificacion.dart'
+    show verificacionControllerProvider;
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/maqueta/numero_real.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
@@ -22,6 +24,9 @@ import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/datos_reales.dart';
+import 'package:app/features/maqueta/verificacion_real.dart'
+    show etiquetaDeVerificacion;
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:app/features/maqueta/direcciones_reales.dart';
 import 'package:app/features/maqueta/casa_y_auto_real.dart';
 import 'package:app/features/maqueta/estado.dart';
@@ -114,6 +119,7 @@ class CuentaMaqueta extends ConsumerWidget {
                   color: const Color(0xFF2A5568),
                   size: 64,
                   photo: u.photoPath,
+                  photoUrl: real ? _fotoHttps(perfil?.fotoUrl) : null,
                 ),
                 Expanded(
                   child: Column(
@@ -209,7 +215,19 @@ class CuentaMaqueta extends ConsumerWidget {
               LiK(
                 'shield',
                 'Verificación de identidad',
-                sub: pv.verifLabel(),
+                sub: real
+                    ? ref
+                          .watch(verificacionControllerProvider)
+                          .when(
+                            data: etiquetaDeVerificacion,
+                            loading: () =>
+                                AppLocalizations.of(context)
+                                    .verificacionCargando,
+                            error: (_, _) =>
+                                AppLocalizations.of(context)
+                                    .cuentaVerificacionNoDisponible,
+                          )
+                    : pv.verifLabel(),
                 onTap: () => openVerif(context),
               ),
             ]),
@@ -362,6 +380,10 @@ class _Gl extends StatelessWidget {
 
 // ------------------------------------------------------------ Mis datos
 
+/// La foto del servidor solo se pinta si es una dirección `https`.
+String? _fotoHttps(String? url) =>
+    url != null && Uri.tryParse(url)?.scheme == 'https' ? url : null;
+
 void editarDatos(BuildContext context) {
   final u = maq.user;
   // Con sesión y API, las direcciones son las del servidor (spec 030) y el
@@ -373,6 +395,18 @@ void editarDatos(BuildContext context) {
   final name = TextEditingController(text: u.name);
   final addr = TextEditingController(text: u.addr);
   String? photo = u.photoPath;
+  // La foto que ya guardó el servidor (`GET /me`) y si la persona la quitó.
+  final enServidor = conServidor
+      ? _fotoHttps(
+          perfilCargado(
+            ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(perfilControllerProvider),
+          )?.fotoUrl,
+        )
+      : null;
+  var quitada = false;
   var err = false;
   unawaited(
     hoja<void>(context, (ctx, set) {
@@ -394,25 +428,36 @@ void editarDatos(BuildContext context) {
               color: const Color(0xFF2A5568),
               size: 64,
               photo: photo,
+              photoUrl: quitada ? null : enServidor,
             ),
             Wrap(
               spacing: 8,
               children: [
                 BtnK(
-                  photo != null ? 'Cambiar' : 'Agregar foto',
+                  photo != null || (enServidor != null && !quitada)
+                      ? 'Cambiar'
+                      : 'Agregar foto',
                   () async {
                     final f = await elegirFotos(varias: false);
-                    if (f.isNotEmpty) set(() => photo = f.first);
+                    if (f.isNotEmpty) {
+                      set(() {
+                        photo = f.first;
+                        quitada = false;
+                      });
+                    }
                   },
                   kind: Bk.sec,
                   sm: true,
                   auto: true,
                   icon: 'camera',
                 ),
-                if (photo != null)
+                if (photo != null || (enServidor != null && !quitada))
                   BtnK(
                     'Quitar',
-                    () => set(() => photo = null),
+                    () => set(() {
+                      photo = null;
+                      quitada = true;
+                    }),
                     kind: Bk.ghost,
                     sm: true,
                     auto: true,
@@ -455,6 +500,8 @@ void editarDatos(BuildContext context) {
             nombre: nm,
             nombreValido: okN,
             alNombreInvalido: () => set(() => err = true),
+            fotoLocal: photo != u.photoPath ? photo : null,
+            quitarFoto: quitada,
             alGuardar: () {
               u.photoPath = photo;
               Navigator.pop(ctx);

@@ -2348,6 +2348,12 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get cuentaReintentar;
 
+  /// Etiqueta de verificación de Mi cuenta cuando GET /me/verificacion falla.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos consultar tu verificación ahora'**
+  String get cuentaVerificacionNoDisponible;
+
   /// No description provided for @cuentaConsentimientosCargando.
   ///
   /// In es, this message translates to:

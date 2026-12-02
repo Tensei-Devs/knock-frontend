@@ -2,6 +2,7 @@ import 'package:app/core/validacion/validadores.dart';
 
 import 'dart:async';
 
+import 'package:app/core/config/subida_de_fotos.dart';
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/permisos/explicacion_permiso.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
@@ -9,6 +10,8 @@ import 'package:app/core/router/destino_de_regreso_provider.dart';
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/almacen_seguro.dart';
 import 'package:app/core/widgets/pantalla_sensible.dart';
+import 'package:app/features/actividad/actividad.dart'
+    show solicitudesRealesActivasProvider, subidaDeFotoDePerfilProvider;
 import 'package:app/features/cuenta/presentation/perfil_controller.dart';
 import 'package:app/features/entrada/entrada.dart';
 import 'package:app/features/entrada/presentation/entrada_controller.dart';
@@ -275,9 +278,30 @@ class _EntradaState extends ConsumerState<EntradaMaqueta> {
     final zona = confirmada;
     // Con colonia confirmada también queda en `knock.zona` (R-10).
     final perfil = ref.read(perfilControllerProvider.notifier);
+    // Con API la foto se sube (propósito `perfil`) y se guarda con `PUT /me`
+    // junto con el nombre (spec 045, REAL-05).
+    String? fotoUrl;
+    final fotoLocal = photo;
+    if (fotoLocal != null &&
+        ref.read(solicitudesRealesActivasProvider) &&
+        ref.read(subidaDeFotosActivaProvider)) {
+      try {
+        fotoUrl = await ref.read(subidaDeFotoDePerfilProvider)(fotoLocal);
+      } on Failure catch (falla) {
+        if (!mounted) return;
+        setState(() {
+          saving = false;
+          generalErr = mensajeDeErrorDeEntrada(
+            AppLocalizations.of(context),
+            falla,
+          );
+        });
+        return;
+      }
+    }
     final err = zona == null
-        ? await perfil.guardarNombre(nm)
-        : await perfil.guardarZonaElegida(nm, zona);
+        ? await perfil.guardarNombre(nm, fotoUrl: fotoUrl)
+        : await perfil.guardarZonaElegida(nm, zona, fotoUrl: fotoUrl);
     if (!mounted) return;
     // Con colonia, un rechazo (422) es de la colonia (spec 017, CA-E01): se
     // vuelve a elegirla o se sigue con «Ahora no».

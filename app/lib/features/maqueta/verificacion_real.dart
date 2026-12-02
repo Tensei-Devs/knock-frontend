@@ -9,6 +9,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Etiqueta de «Verificación de identidad» en Mi cuenta a partir de
+/// `GET /me/verificacion` (spec 045, REAL-05); los mismos textos que la maqueta.
+String etiquetaDeVerificacion(Verificacion v) => switch (v.estado) {
+  EstadoDeVerificacion.verificada =>
+    v.nivelOtorgado == 'completa'
+        ? 'Verificada · validada con el INE'
+        : 'Verificada · básica',
+  EstadoDeVerificacion.enRevision => 'En revisión',
+  EstadoDeVerificacion.noVerificada =>
+    'No se pudo verificar · intenta de nuevo',
+  EstadoDeVerificacion.sinVerificar || EstadoDeVerificacion.enCaptura =>
+    'Sin verificar · opcional, te da una insignia verde',
+};
+
 /// La pantalla de estado de mi verificación con datos reales (spec 018). Si el
 /// envío no está disponible, lo dice. Se refresca al abrirla y al volver a la
 /// app.

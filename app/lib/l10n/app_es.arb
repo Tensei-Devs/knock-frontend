@@ -1557,6 +1557,10 @@
   "cuentaDescargarYaEnCurso": "Ya estamos preparando tu archivo.",
   "cuentaDescargarNoAbrio": "No pudimos abrir el enlace.",
   "cuentaReintentar": "Reintentar",
+  "cuentaVerificacionNoDisponible": "No pudimos consultar tu verificación ahora",
+  "@cuentaVerificacionNoDisponible": {
+    "description": "Etiqueta de verificación de Mi cuenta cuando GET /me/verificacion falla."
+  },
   "cuentaConsentimientosCargando": "Cargando tus consentimientos…",
   "cuentaConsentimientosVacio": "No hay consentimientos para mostrar.",
   "cuentaConsentimientoPromociones": "Promociones y novedades",

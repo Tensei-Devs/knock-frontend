@@ -1335,6 +1335,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaReintentar => 'Reintentar';
 
   @override
+  String get cuentaVerificacionNoDisponible =>
+      'No pudimos consultar tu verificación ahora';
+
+  @override
   String get cuentaConsentimientosCargando => 'Cargando tus consentimientos…';
 
   @override

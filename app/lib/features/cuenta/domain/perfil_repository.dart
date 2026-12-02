@@ -16,7 +16,15 @@ abstract interface class PerfilRepository {
 
   /// `PUT /me`: guarda el nombre y, si la hay, la [zona] confirmada, y
   /// devuelve el perfil guardado. Sin [zona] se conserva la que ya tenía.
-  Future<Perfil> guardarNombre(String nombre, {ZonaDelPerfil? zona});
+  ///
+  /// [fotoUrl] es la dirección `https` de la foto ya subida (propósito
+  /// `perfil`); sin ella se conserva la que tenía. [quitarFoto] la borra.
+  Future<Perfil> guardarNombre(
+    String nombre, {
+    ZonaDelPerfil? zona,
+    String? fotoUrl,
+    bool quitarFoto = false,
+  });
 
   /// Revoca la sesión y borra lo guardado de la cuenta (HU-004 CA2). Pase lo
   /// que pase con la red, la sesión local queda cerrada.
