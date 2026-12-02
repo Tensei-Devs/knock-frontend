@@ -2252,6 +2252,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'You stopped being a technician. You keep your customer account.';
 
   @override
+  String get usoYaHayTexto => 'You already wrote something';
+
+  @override
+  String get usoYaHayTextoDetalle =>
+      'Do you want to replace it with the suggested text or add it at the end?';
+
+  @override
+  String get usoReemplazar => 'Replace';
+
+  @override
+  String get usoAgregar => 'Add at the end';
+
+  @override
+  String get usoCancelar => 'Cancel';
+
+  @override
+  String get usoEnSolicitud => 'Use in my request';
+
+  @override
+  String get usoSolicitudListo =>
+      'We put the text in your request. You can edit it; nothing was sent.';
+
+  @override
+  String get usoBorrador => 'Use draft';
+
+  @override
+  String get usoBorradorListo =>
+      'We put the draft in the form. Review it and send whenever you want; nothing was sent.';
+
+  @override
+  String get usoBorradorAjustado =>
+      'The draft price was adjusted to what the app allows.';
+
+  @override
+  String get usoBorradorReferencia => 'From the AI draft (not sent)';
+
+  @override
+  String get usoIrACotizar => 'Go quote with this draft';
+
+  @override
+  String get usoSugerir => 'Suggest a reply';
+
+  @override
+  String get usoSugerenciaTitulo => 'Suggested reply';
+
+  @override
+  String get usoSugerenciaNota =>
+      'It will go in the message field and is not sent until you tap Send.';
+
+  @override
+  String get usoEnMensaje => 'Use in the message';
+
+  @override
+  String get usoSugerenciaSinChat =>
+      'There are no messages yet to base a reply on.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Your account is scheduled for deletion';
 

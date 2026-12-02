@@ -2257,6 +2257,63 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dejaste de ser técnico. Sigues con tu cuenta de cliente.';
 
   @override
+  String get usoYaHayTexto => 'Ya escribiste algo';
+
+  @override
+  String get usoYaHayTextoDetalle =>
+      '¿Quieres reemplazarlo con el texto sugerido o agregarlo al final?';
+
+  @override
+  String get usoReemplazar => 'Reemplazar';
+
+  @override
+  String get usoAgregar => 'Agregar al final';
+
+  @override
+  String get usoCancelar => 'Cancelar';
+
+  @override
+  String get usoEnSolicitud => 'Usar en mi solicitud';
+
+  @override
+  String get usoSolicitudListo =>
+      'Pusimos el texto en tu solicitud. Puedes editarlo; no se envió nada.';
+
+  @override
+  String get usoBorrador => 'Usar borrador';
+
+  @override
+  String get usoBorradorListo =>
+      'Pusimos el borrador en el formulario. Revísalo y envía cuando quieras; no se envió nada.';
+
+  @override
+  String get usoBorradorAjustado =>
+      'El precio del borrador se ajustó a lo que permite la app.';
+
+  @override
+  String get usoBorradorReferencia => 'Del borrador de IA (no se envía)';
+
+  @override
+  String get usoIrACotizar => 'Ir a cotizar con este borrador';
+
+  @override
+  String get usoSugerir => 'Sugerir respuesta';
+
+  @override
+  String get usoSugerenciaTitulo => 'Respuesta sugerida';
+
+  @override
+  String get usoSugerenciaNota =>
+      'Se pondrá en el campo del mensaje y no se envía hasta que toques Enviar.';
+
+  @override
+  String get usoEnMensaje => 'Usar en el mensaje';
+
+  @override
+  String get usoSugerenciaSinChat =>
+      'Todavía no hay mensajes en los que basar una respuesta.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Tu cuenta está programada para eliminarse';
 

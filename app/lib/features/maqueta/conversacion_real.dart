@@ -11,8 +11,13 @@ import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
 import 'package:app/features/maqueta/perfil_publico_real.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
+import 'package:app/features/maqueta/reportar_respuesta_real.dart';
+import 'package:app/features/maqueta/sugerir_respuesta_real.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/features/maqueta/usar_texto_ia.dart';
 import 'package:app/features/mensajes/mensajes.dart';
+import 'package:app/features/reportes/reportes.dart' show FuncionDelAsistente;
+import 'package:app/core/validacion/limites.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +48,12 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
   late final ConversacionAbiertaNotifier _abierta;
   bool _enPrimerPlano = true;
   bool _arriba = true;
+
+  /// El campo del mensaje, para poder poner en él una respuesta sugerida (spec
+  /// 042, USO-03), y la sugerencia puesta, que se puede reportar hasta que se
+  /// envía el mensaje (USO-04).
+  final _campo = TextEditingController();
+  String? _sugerida;
 
   @override
   void initState() {
@@ -121,6 +132,7 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
     _controller
       ..removeListener(_actualizar)
       ..dispose();
+    _campo.dispose();
     super.dispose();
   }
 
@@ -213,9 +225,20 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _respuestasRapidas(t, detalle),
+                        ListenableBuilder(
+                          listenable: _campo,
+                          builder: (context, _) =>
+                              _sugerida != null && _campo.text.trim().isNotEmpty
+                              ? BotonReportarRespuesta(
+                                  texto: _sugerida!,
+                                  funcion: FuncionDelAsistente.asistente,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                         CampoEnvioMensaje(
                           controller: _controller.envio,
                           mostrarEnviados: false,
+                          texto: _campo,
                         ),
                       ],
                     ),
@@ -297,9 +320,42 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
               avatar: Icon(icn('sparkle'), size: 18),
               label: Text(texto),
               materialTapTargetSize: MaterialTapTargetSize.padded,
-              onPressed: () => unawaited(context.push(ruta)),
+              onPressed: () {
+                if (ruta == RAsistente.borrador(widget.conversacionId)) {
+                  ref
+                      .read(origenDelBorradorProvider.notifier)
+                      .fijar(widget.conversacionId, detalle.solicitudId);
+                }
+                unawaited(context.push(ruta));
+              },
             ),
         ],
+      ),
+    );
+  }
+
+  /// USO-03: pide una respuesta breve al asistente con lo último del chat y la
+  /// deja en el campo del mensaje, sin enviarla.
+  Future<void> _sugerir(DetalleDeConversacion detalle) async {
+    final contexto = contextoDeChatParaSugerir(
+      _controller.estado.mensajes,
+      rolPropio: detalle.rol,
+    );
+    await hoja<void>(
+      context,
+      (ctx, _) => SugerirRespuestaReal(
+        contexto: contexto,
+        alUsar: (texto) {
+          _sugerida = texto;
+          _campo.text = combinarTextoDeIa(
+            actual: _campo.text,
+            nuevo: texto,
+            uso: UsoDeTexto.agregar,
+            maximo: limiteMensajeChat,
+          );
+          Navigator.pop(ctx);
+          _actualizar();
+        },
       ),
     );
   }
@@ -329,6 +385,13 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
       child: Row(
         spacing: 8,
         children: [
+          if (ref.watch(asistenteDisponibleProvider))
+            ActionChip(
+              avatar: Icon(icn('sparkle'), size: 18),
+              label: Text(t.usoSugerir),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onPressed: () => unawaited(_sugerir(detalle)),
+            ),
           for (final texto in textos)
             ActionChip(
               label: Text(texto),

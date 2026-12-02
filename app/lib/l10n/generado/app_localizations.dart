@@ -3884,6 +3884,108 @@ abstract class AppLocalizations {
   /// **'Dejaste de ser técnico. Sigues con tu cuenta de cliente.'**
   String get tecnicoDejarListo;
 
+  /// No description provided for @usoYaHayTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya escribiste algo'**
+  String get usoYaHayTexto;
+
+  /// No description provided for @usoYaHayTextoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres reemplazarlo con el texto sugerido o agregarlo al final?'**
+  String get usoYaHayTextoDetalle;
+
+  /// No description provided for @usoReemplazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar'**
+  String get usoReemplazar;
+
+  /// No description provided for @usoAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar al final'**
+  String get usoAgregar;
+
+  /// No description provided for @usoCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get usoCancelar;
+
+  /// No description provided for @usoEnSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en mi solicitud'**
+  String get usoEnSolicitud;
+
+  /// No description provided for @usoSolicitudListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pusimos el texto en tu solicitud. Puedes editarlo; no se envió nada.'**
+  String get usoSolicitudListo;
+
+  /// No description provided for @usoBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar borrador'**
+  String get usoBorrador;
+
+  /// No description provided for @usoBorradorListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pusimos el borrador en el formulario. Revísalo y envía cuando quieras; no se envió nada.'**
+  String get usoBorradorListo;
+
+  /// No description provided for @usoBorradorAjustado.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio del borrador se ajustó a lo que permite la app.'**
+  String get usoBorradorAjustado;
+
+  /// No description provided for @usoBorradorReferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Del borrador de IA (no se envía)'**
+  String get usoBorradorReferencia;
+
+  /// No description provided for @usoIrACotizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a cotizar con este borrador'**
+  String get usoIrACotizar;
+
+  /// No description provided for @usoSugerir.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerir respuesta'**
+  String get usoSugerir;
+
+  /// No description provided for @usoSugerenciaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta sugerida'**
+  String get usoSugerenciaTitulo;
+
+  /// No description provided for @usoSugerenciaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pondrá en el campo del mensaje y no se envía hasta que toques Enviar.'**
+  String get usoSugerenciaNota;
+
+  /// No description provided for @usoEnMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en el mensaje'**
+  String get usoEnMensaje;
+
+  /// No description provided for @usoSugerenciaSinChat.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay mensajes en los que basar una respuesta.'**
+  String get usoSugerenciaSinChat;
+
   /// No description provided for @cuentaEliminacionProgramada.
   ///
   /// In es, this message translates to:
