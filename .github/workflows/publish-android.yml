@@ -59,6 +59,7 @@ jobs:
         run: |
           python3 scripts/ci/test_version.py
           python3 scripts/ci/test_publish_info.py
+          python3 scripts/ci/test_security_defines.py
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
@@ -98,6 +99,16 @@ jobs:
       - name: Dependencias
         working-directory: app
         run: flutter pub get --enforce-lockfile
+      # Spec 049 y 050: controles móviles opcionales. Se encienden con variables del repositorio (sin variable = apagado);
+      # para revertir se borra la variable y se vuelve a publicar. Un valor no previsto detiene la publicación.
+      - name: Controles de seguridad móvil (validar interruptores)
+        env:
+          APP_CHECK: ${{ vars.APP_CHECK }}
+          FIJACION_TLS: ${{ vars.FIJACION_TLS }}
+          FIJACION_TLS_VENCE: ${{ vars.FIJACION_TLS_VENCE }}
+          OBSERVAR_DISPOSITIVO: ${{ vars.OBSERVAR_DISPOSITIVO }}
+          POLITICA_DISPOSITIVO: ${{ vars.POLITICA_DISPOSITIVO }}
+        run: python3 scripts/ci/security_defines.py > "$RUNNER_TEMP/security-defines.txt"
       - name: Construir el AAB de producción
         working-directory: app
         env:
@@ -110,7 +121,9 @@ jobs:
           BUILD_NAME: ${{ steps.info.outputs.version }}
           BUILD_NUMBER: ${{ steps.info.outputs.version_code }}
           SYMBOLS_DIR: ${{ runner.temp }}/symbols
-        run: flutter build appbundle --release --obfuscate --split-debug-info="$SYMBOLS_DIR" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=KNOCK_API_URL="$API_URL" --dart-define=SUBIDA_DE_FOTOS=true --dart-define=ASISTENTE_IA=true --dart-define=SUGERENCIA_OFICIO=true --dart-define=BLOQUEO_EN_CHAT=true --dart-define=ENVIO_DE_VERIFICACION=true --dart-define=EXPORTACION_DE_DATOS=true --dart-define=NOTIFICACIONES_PUSH=true
+        run: |
+          mapfile -t extra < "$RUNNER_TEMP/security-defines.txt"
+          flutter build appbundle --release --obfuscate --split-debug-info="$SYMBOLS_DIR" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=KNOCK_API_URL="$API_URL" --dart-define=SUBIDA_DE_FOTOS=true --dart-define=ASISTENTE_IA=true --dart-define=SUGERENCIA_OFICIO=true --dart-define=BLOQUEO_EN_CHAT=true --dart-define=ENVIO_DE_VERIFICACION=true --dart-define=EXPORTACION_DE_DATOS=true --dart-define=NOTIFICACIONES_PUSH=true "${extra[@]}"
       - name: El AAB no está firmado con la llave de depuración
         run: |
           out=$(keytool -printcert -jarfile app/build/app/outputs/bundle/release/app-release.aab)
