@@ -121,10 +121,19 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - **CA-E07:** Dado el repositorio, cuando se busca, entonces no hay `gtm.js`, `GTM-` ni el `iframe` de Tag Manager, y no hay eventos duplicados.
 - **No cambia:** R-06, el diseño de `/`, las cabeceras de seguridad, el consentimiento previo ni los eventos de GA-05.
 
+## Nota de enmienda (2026-12-02, textos de eliminación y Firebase)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (textos de eliminación y Firebase)» de la sección Aprobación.
+- **Motivo:** completar ELI-A3 (spec 029) y TEM-04 (spec 012) y la frase del UID de Firebase por la eliminación inmediata (backend 039).
+- **LEG-E1:** `/eliminar-cuenta/` (versión 1.2) describe «Eliminar en 7 días» y «Eliminar ahora», el borrado confirmado en cada servicio, el borrado de la cuenta en Firebase Authentication y la baja solo del perfil de técnico.
+- **LEG-E2:** el aviso de la app (`/privacidad/`, sigue en 1.2) agrega la frase de temas de Firebase Cloud Messaging (TEM-04), la eliminación inmediata verificada por servicio y que Knock guarda cifrado el UID de Firebase para borrar esa cuenta, y lo borra con los demás datos.
+- **CA-E01:** Dadas las dos páginas, cuando se leen, entonces contienen esas frases y sus versiones coinciden con `data-version`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-12-01 (página de términos) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (Google Analytics 4) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (landing de producción) — nombre: Julián Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-02 (textos de eliminación y Firebase) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

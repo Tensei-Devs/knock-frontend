@@ -4,9 +4,14 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/asistente/asistente.dart'
+    show BorradorCotizacionIa;
 import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
+import 'package:app/features/maqueta/reportar_respuesta_real.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/features/maqueta/usar_texto_ia.dart';
+import 'package:app/features/reportes/reportes.dart' show FuncionDelAsistente;
 import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +115,11 @@ class _EnvioState extends ConsumerState<_Envio> {
   Failure? _falla;
   CotizacionPropia? _enviada;
 
+  /// El borrador de IA ya puesto en el formulario (spec 042, USO-02) y si su
+  /// precio hubo que ajustarlo a los topes de la app.
+  BorradorCotizacionIa? _borradorUsado;
+  bool _precioAjustado = false;
+
   @override
   void dispose() {
     for (final c in [_precio, _minimo, _maximo, _hora]) {
@@ -142,6 +152,7 @@ class _EnvioState extends ConsumerState<_Envio> {
           .read(cotizarRepositoryProvider)
           .enviar(widget.solicitud.id, nueva);
       _refrescarListas(contenedor);
+      contenedor.read(borradorParaCotizarProvider.notifier).olvidar();
       if (mounted) setState(() => _enviada = enviada);
     } on Failure catch (falla) {
       // El servidor dice que las listas que se ven ya no son ciertas.
@@ -162,6 +173,25 @@ class _EnvioState extends ConsumerState<_Envio> {
     _minimo.text = '$minimo';
     _maximo.text = '$maximo';
   });
+
+  /// USO-02: el precio del borrador va al formulario, dentro de los topes de
+  /// la app (de la visita si el tipo es visita); el tiempo, el día y la nota no
+  /// tienen campo y se muestran aparte. No envía nada.
+  void _usarBorrador(BorradorCotizacionIa borrador) {
+    final visita = _tipo == TipoPrecio.visita;
+    final pedido = borrador.precioSugerido.round();
+    final precio = pedido.clamp(
+      visita ? visitaMinima : montoMinimo,
+      visita ? visitaMaxima : montoMaximo,
+    );
+    setState(() {
+      if (_tipo == TipoPrecio.rango) _tipo = TipoPrecio.fijo;
+      _precio.text = '$precio';
+      _errores = {..._errores}..remove(CampoCotizacion.precio);
+      _borradorUsado = borrador;
+      _precioAjustado = precio != pedido;
+    });
+  }
 
   void _refrescarListas(ProviderContainer contenedor) => contenedor
     ..invalidate(solicitudesRecibidasProvider)
@@ -201,11 +231,24 @@ class _EnvioState extends ConsumerState<_Envio> {
     }
     final rango = _tipo == TipoPrecio.rango;
     final visita = _tipo == TipoPrecio.visita;
+    final guardado = ref.watch(borradorParaCotizarProvider);
+    final borrador = guardado?.solicitudId == widget.solicitud.id
+        ? guardado?.borrador
+        : null;
     final dias = diasParaCotizar(
       widget.solicitud.dia,
       ref.watch(relojCotizarProvider)(),
     );
     return stack([
+      if (borrador != null && ref.watch(asistenteDisponibleProvider))
+        BtnK(
+          t.usoBorrador,
+          () => _usarBorrador(borrador),
+          kind: Bk.sec,
+          icon: 'sparkle',
+        ),
+      if (_borradorUsado case final usado?)
+        _BorradorUsado(usado, _precioAjustado),
       labT(t.cotizarTipoLabel),
       _opciones([
         for (final tipo in TipoPrecio.values)
@@ -372,5 +415,39 @@ class _ReferenciaDeMercado extends ConsumerWidget {
           auto: true,
         ),
     ];
+  }
+}
+
+/// Lo del borrador que el formulario no tiene como campo (tiempo, día y nota),
+/// a la vista mientras se arma la cotización. Se puede reportar (USO-04).
+class _BorradorUsado extends StatelessWidget {
+  const _BorradorUsado(this.borrador, this.precioAjustado);
+
+  final BorradorCotizacionIa borrador;
+  final bool precioAjustado;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return CardK(
+      child: stack([
+        NoteK('blue', 'check', t.usoBorradorListo),
+        if (precioAjustado) NoteK('amber', 'help', t.usoBorradorAjustado),
+        labT(t.usoBorradorReferencia),
+        T('${t.asistenteTiempo}: ${borrador.tiempoEstimado}'),
+        T('${t.asistenteDia}: ${borrador.dia}'),
+        T('${t.asistenteNota}: ${borrador.nota}'),
+        BotonReportarRespuesta(
+          texto: [
+            borrador.explicacion,
+            '${t.asistentePrecio}: ${borrador.precioSugerido}',
+            '${t.asistenteTiempo}: ${borrador.tiempoEstimado}',
+            '${t.asistenteDia}: ${borrador.dia}',
+            '${t.asistenteNota}: ${borrador.nota}',
+          ].join('\n'),
+          funcion: FuncionDelAsistente.borrador,
+        ),
+      ], gap: 6),
+    );
   }
 }

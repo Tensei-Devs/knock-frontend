@@ -25,6 +25,9 @@ abstract interface class AlmacenAvisos {
   bool? leerAviso(TipoAviso tipo);
 
   Future<void> guardarAviso(TipoAviso tipo, {required bool recibir});
+
+  /// Borra lo elegido (la cuenta se eliminó, spec 029, ELI-A2).
+  Future<void> borrarAvisos();
 }
 
 /// Clave en `shared_preferences` de cada aviso (nombre propio de Knock).
@@ -42,6 +45,13 @@ mixin AvisosSobreShared implements AlmacenAvisos {
   @override
   Future<void> guardarAviso(TipoAviso tipo, {required bool recibir}) =>
       preferenciasAvisos.setBool(claveDeAviso(tipo), recibir);
+
+  @override
+  Future<void> borrarAvisos() async {
+    for (final tipo in TipoAviso.values) {
+      await preferenciasAvisos.remove(claveDeAviso(tipo));
+    }
+  }
 }
 
 mixin AvisosEnMemoria implements AlmacenAvisos {
@@ -53,6 +63,9 @@ mixin AvisosEnMemoria implements AlmacenAvisos {
   @override
   Future<void> guardarAviso(TipoAviso tipo, {required bool recibir}) async =>
       _avisos[tipo] = recibir;
+
+  @override
+  Future<void> borrarAvisos() async => _avisos.clear();
 }
 
 /// Lee de disco, sin la copia en memoria, qué tipos de aviso recibe la persona.

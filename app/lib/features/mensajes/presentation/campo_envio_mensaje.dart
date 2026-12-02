@@ -43,9 +43,14 @@ class CampoEnvioMensaje extends StatefulWidget {
     super.key,
     required this.controller,
     this.mostrarEnviados = true,
+    this.texto,
   });
 
   final EnvioMensajesController controller;
+
+  /// El controlador del campo cuando quien lo monta necesita poner texto en él
+  /// (spec 042, USO-03). Si no se da, el campo usa uno propio.
+  final TextEditingController? texto;
 
   /// `false` cuando los mensajes guardados ya se pintan en el historial.
   final bool mostrarEnviados;
@@ -55,7 +60,8 @@ class CampoEnvioMensaje extends StatefulWidget {
 }
 
 class _CampoEnvioMensajeState extends State<CampoEnvioMensaje> {
-  final _texto = TextEditingController();
+  late final TextEditingController _texto =
+      widget.texto ?? TextEditingController();
   MotivoTextoInvalido? _motivo = MotivoTextoInvalido.vacio;
 
   @override
@@ -95,7 +101,8 @@ class _CampoEnvioMensajeState extends State<CampoEnvioMensaje> {
   @override
   void dispose() {
     widget.controller.removeListener(_actualizar);
-    _texto.dispose();
+    _texto.removeListener(_alEscribir);
+    if (widget.texto == null) _texto.dispose();
     super.dispose();
   }
 

@@ -32,6 +32,12 @@ abstract interface class FuenteFcm {
 
   /// Abre los ajustes de la app para cambiar el permiso.
   Future<void> abrirAjustes();
+
+  /// Suscribe este teléfono a un tema de campañas (spec 012, TEM-01).
+  Future<void> suscribirTema(String tema);
+
+  /// Cancela la suscripción a un tema (spec 012, TEM-02).
+  Future<void> desuscribirTema(String tema);
 }
 
 /// [FuenteFcm] sobre `FirebaseMessaging.instance`. Solo se crea con el
@@ -76,6 +82,13 @@ class FuenteFcmFirebase implements FuenteFcm {
   Future<EstadoPermiso> pedirPermiso() async => estadoDePermisoFcm(
     (await _mensajeria.requestPermission()).authorizationStatus,
   );
+
+  @override
+  Future<void> suscribirTema(String tema) => _mensajeria.subscribeToTopic(tema);
+
+  @override
+  Future<void> desuscribirTema(String tema) =>
+      _mensajeria.unsubscribeFromTopic(tema);
 
   /// FCM no abre los ajustes; `geolocator` (ya en la app) sí, en Android e iOS.
   @override
@@ -137,6 +150,12 @@ class ServicioNotificacionesFcm implements ServicioNotificaciones {
 
   @override
   Stream<Map<String, Object?>> get enPrimerPlano => _fuente.recibidas;
+
+  @override
+  Future<void> suscribirTema(String tema) => _fuente.suscribirTema(tema);
+
+  @override
+  Future<void> desuscribirTema(String tema) => _fuente.desuscribirTema(tema);
 }
 
 /// Une dos flujos en uno; cada oyente cancela los dos al dejar de escuchar.

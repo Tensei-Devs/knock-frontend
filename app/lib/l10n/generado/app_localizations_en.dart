@@ -2181,6 +2181,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cuentaEliminarMejorNo => 'Never mind';
 
   @override
+  String get cuentaEliminarOpcionProgramada => 'Delete in 7 days';
+
+  @override
+  String get cuentaEliminarOpcionProgramadaSub =>
+      'You can cancel before the period ends.';
+
+  @override
+  String get cuentaEliminarOpcionAhora => 'Delete now';
+
+  @override
+  String get cuentaEliminarOpcionAhoraSub =>
+      'Final: it cannot be canceled or undone.';
+
+  @override
+  String get cuentaEliminarAhoraPierdes =>
+      'Deleted right away: your profile and photo, your job history, your messages, your home and car, and your trusted technicians.';
+
+  @override
+  String get cuentaEliminarAhoraConserva =>
+      'Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports only for as long as the law requires.';
+
+  @override
+  String get cuentaEliminarAhoraSinPlazo =>
+      'There is no waiting period: once you confirm we sign you out and you will not be able to recover the account.';
+
+  @override
+  String get cuentaEliminarAhoraBoton => 'Delete my account now';
+
+  @override
+  String get cuentaEliminadaAhora =>
+      'Your account was deleted. We are finishing erasing your data.';
+
+  @override
+  String get tecnicoDejarTitulo => 'Stop being a technician';
+
+  @override
+  String get tecnicoDejarPregunta => 'Stop being a technician?';
+
+  @override
+  String get tecnicoDejarSub => 'You keep your customer account';
+
+  @override
+  String get tecnicoDejarOculta =>
+      'Your profile, your services and your work photos are hidden.';
+
+  @override
+  String get tecnicoDejarCotizaciones =>
+      'Your quotes are withdrawn and your confirmed visits are canceled; we notify your customers.';
+
+  @override
+  String get tecnicoDejarConserva =>
+      'Your customer account is kept and you stay signed in.';
+
+  @override
+  String get tecnicoDejarEscribe => 'Type ELIMINAR to confirm';
+
+  @override
+  String get tecnicoDejarBoton => 'Stop being a technician';
+
+  @override
+  String get tecnicoDejarMejorNo => 'Never mind';
+
+  @override
+  String get tecnicoDejarNoPermitido =>
+      'You cannot stop being a technician right now: you have a visit in progress. Finish it and try again.';
+
+  @override
+  String get tecnicoDejarListo =>
+      'You stopped being a technician. You keep your customer account.';
+
+  @override
+  String get usoYaHayTexto => 'You already wrote something';
+
+  @override
+  String get usoYaHayTextoDetalle =>
+      'Do you want to replace it with the suggested text or add it at the end?';
+
+  @override
+  String get usoReemplazar => 'Replace';
+
+  @override
+  String get usoAgregar => 'Add at the end';
+
+  @override
+  String get usoCancelar => 'Cancel';
+
+  @override
+  String get usoEnSolicitud => 'Use in my request';
+
+  @override
+  String get usoSolicitudListo =>
+      'We put the text in your request. You can edit it; nothing was sent.';
+
+  @override
+  String get usoBorrador => 'Use draft';
+
+  @override
+  String get usoBorradorListo =>
+      'We put the draft in the form. Review it and send whenever you want; nothing was sent.';
+
+  @override
+  String get usoBorradorAjustado =>
+      'The draft price was adjusted to what the app allows.';
+
+  @override
+  String get usoBorradorReferencia => 'From the AI draft (not sent)';
+
+  @override
+  String get usoIrACotizar => 'Go quote with this draft';
+
+  @override
+  String get usoSugerir => 'Suggest a reply';
+
+  @override
+  String get usoSugerenciaTitulo => 'Suggested reply';
+
+  @override
+  String get usoSugerenciaNota =>
+      'It will go in the message field and is not sent until you tap Send.';
+
+  @override
+  String get usoEnMensaje => 'Use in the message';
+
+  @override
+  String get usoSugerenciaSinChat =>
+      'There are no messages yet to base a reply on.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Your account is scheduled for deletion';
 

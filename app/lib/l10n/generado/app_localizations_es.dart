@@ -2186,6 +2186,134 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaEliminarMejorNo => 'Mejor no';
 
   @override
+  String get cuentaEliminarOpcionProgramada => 'Eliminar en 7 días';
+
+  @override
+  String get cuentaEliminarOpcionProgramadaSub =>
+      'Puedes cancelarlo antes de que se cumpla el plazo.';
+
+  @override
+  String get cuentaEliminarOpcionAhora => 'Eliminar ahora';
+
+  @override
+  String get cuentaEliminarOpcionAhoraSub =>
+      'Definitiva: no se puede cancelar ni deshacer.';
+
+  @override
+  String get cuentaEliminarAhoraPierdes =>
+      'Se borra de inmediato: tu perfil y tu foto, tu historial de trabajos, tus mensajes, tu casa y tu auto, y tus técnicos de confianza.';
+
+  @override
+  String get cuentaEliminarAhoraConserva =>
+      'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.';
+
+  @override
+  String get cuentaEliminarAhoraSinPlazo =>
+      'No hay plazo para arrepentirte: al confirmar cerramos tu sesión y no podrás recuperar la cuenta.';
+
+  @override
+  String get cuentaEliminarAhoraBoton => 'Eliminar mi cuenta ahora';
+
+  @override
+  String get cuentaEliminadaAhora =>
+      'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.';
+
+  @override
+  String get tecnicoDejarTitulo => 'Dejar de ser técnico';
+
+  @override
+  String get tecnicoDejarPregunta => '¿Dejar de ser técnico?';
+
+  @override
+  String get tecnicoDejarSub => 'Conservas tu cuenta de cliente';
+
+  @override
+  String get tecnicoDejarOculta =>
+      'Se ocultan tu perfil, tus servicios y tus fotos de trabajo.';
+
+  @override
+  String get tecnicoDejarCotizaciones =>
+      'Se retiran tus cotizaciones y se cancelan tus visitas confirmadas; avisamos a tus clientes.';
+
+  @override
+  String get tecnicoDejarConserva =>
+      'Tu cuenta de cliente se conserva y no se cierra tu sesión.';
+
+  @override
+  String get tecnicoDejarEscribe => 'Escribe ELIMINAR para confirmar';
+
+  @override
+  String get tecnicoDejarBoton => 'Dejar de ser técnico';
+
+  @override
+  String get tecnicoDejarMejorNo => 'Mejor no';
+
+  @override
+  String get tecnicoDejarNoPermitido =>
+      'No puedes dejar de ser técnico ahora: tienes una visita en curso. Termínala e inténtalo de nuevo.';
+
+  @override
+  String get tecnicoDejarListo =>
+      'Dejaste de ser técnico. Sigues con tu cuenta de cliente.';
+
+  @override
+  String get usoYaHayTexto => 'Ya escribiste algo';
+
+  @override
+  String get usoYaHayTextoDetalle =>
+      '¿Quieres reemplazarlo con el texto sugerido o agregarlo al final?';
+
+  @override
+  String get usoReemplazar => 'Reemplazar';
+
+  @override
+  String get usoAgregar => 'Agregar al final';
+
+  @override
+  String get usoCancelar => 'Cancelar';
+
+  @override
+  String get usoEnSolicitud => 'Usar en mi solicitud';
+
+  @override
+  String get usoSolicitudListo =>
+      'Pusimos el texto en tu solicitud. Puedes editarlo; no se envió nada.';
+
+  @override
+  String get usoBorrador => 'Usar borrador';
+
+  @override
+  String get usoBorradorListo =>
+      'Pusimos el borrador en el formulario. Revísalo y envía cuando quieras; no se envió nada.';
+
+  @override
+  String get usoBorradorAjustado =>
+      'El precio del borrador se ajustó a lo que permite la app.';
+
+  @override
+  String get usoBorradorReferencia => 'Del borrador de IA (no se envía)';
+
+  @override
+  String get usoIrACotizar => 'Ir a cotizar con este borrador';
+
+  @override
+  String get usoSugerir => 'Sugerir respuesta';
+
+  @override
+  String get usoSugerenciaTitulo => 'Respuesta sugerida';
+
+  @override
+  String get usoSugerenciaNota =>
+      'Se pondrá en el campo del mensaje y no se envía hasta que toques Enviar.';
+
+  @override
+  String get usoEnMensaje => 'Usar en el mensaje';
+
+  @override
+  String get usoSugerenciaSinChat =>
+      'Todavía no hay mensajes en los que basar una respuesta.';
+
+  @override
   String get cuentaEliminacionProgramada =>
       'Tu cuenta está programada para eliminarse';
 
