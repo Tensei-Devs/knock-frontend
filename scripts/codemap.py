@@ -181,7 +181,7 @@ def parse_cs(text: str, sf: SourceFile) -> None:
 
 
 DART_TYPE = re.compile(r"^\s*(?:abstract\s+|sealed\s+|base\s+|final\s+|interface\s+|mixin\s+)*(?P<kind>class|mixin|enum|extension(?:\s+type)?|typedef)\s+(?P<name>[A-Za-z_]\w*)", re.M)
-DART_FUNC = re.compile(r"^(?P<indent>[ \t]*)(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<[^\n{;=]*?>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?:(?:async\*?|sync\*)\s*)?(?P<open>\{|=>)", re.M)
+DART_FUNC = re.compile(r"^(?P<indent>[ \t]*)(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<(?:[^\n{;=<>]|<(?:[^\n{;=<>]|<(?:[^\n{;=<>]|<[^\n{;=<>]*>)*>)*>)*>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?:(?:async\*?|sync\*)\s*)?(?P<open>\{|=>)", re.M)
 
 
 def parse_dart(text: str, sf: SourceFile) -> None:
@@ -211,6 +211,22 @@ def parse_dart(text: str, sf: SourceFile) -> None:
         sf.symbols.append(Symbol("method" if container else "function", name, line_of(clean, m.start("name")), vis, container, fp, n))
 
 
+TS_IMPORT = re.compile(r"^[ \t]*import(\s[^'\"]*)['\"]([^'\"]+)['\"]", re.M)
+
+
+def ts_imports(text: str) -> list[str]:
+    """Módulos de `import '…'` y de `import … from '…'`. El `from` se comprueba aquí y no en la expresión (S8786)."""
+    found = []
+    for m in TS_IMPORT.finditer(text):
+        clause = m.group(1)
+        before = clause.rstrip()
+        side_effect = not before
+        with_from = clause[-1].isspace() and before.endswith("from") and before[-5:-4].isspace()
+        if side_effect or with_from:
+            found.append(m.group(2))
+    return found
+
+
 TS_TYPE = re.compile(r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?P<kind>class|interface|enum|type)\s+(?P<name>[A-Za-z_]\w*)", re.M)
 TS_FUNC = re.compile(r"^[ \t]*(?:export\s+)?(?:async\s+)?function\s+(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)[^{;]*(?P<open>\{)", re.M)
 TS_ARROW = re.compile(r"^\s*export\s+const\s+(?P<name>[A-Za-z_]\w*)\s*(?::[^=]+)?=\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*(?P<open>\{)?", re.M)
@@ -219,7 +235,7 @@ TS_METHOD = re.compile(r"^[ \t]+(?P<mods>(?:(?:public|private|protected|static|a
 
 def parse_ts(text: str, sf: SourceFile) -> None:
     clean = strip_comments_and_strings(text)
-    sf.imports = re.findall(r"^[ \t]*import\s+(?:[^'\"]*(?<=\s)from\s+)?['\"]([^'\"]+)['\"]", text, re.M)
+    sf.imports = ts_imports(text)
     types: list[tuple[int, int, str]] = []
     for m in TS_TYPE.finditer(clean):
         sf.symbols.append(Symbol(m.group("kind"), m.group("name"), line_of(clean, m.start("name")), "public"))
