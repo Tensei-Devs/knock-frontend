@@ -66,3 +66,17 @@ rm tmp.p12 tmp-key.pem
 ```
 
 Después: `flutter symbolize -i traza.txt -d app.android-arm64.symbols`.
+
+## Controles de seguridad móvil (specs 048, 049 y 050)
+
+Se encienden con variables del repositorio (Settings → Secrets and variables → Actions → Variables). Sin variable, el control queda apagado.
+
+| Variable | Valores | Antes de encenderlo |
+|---|---|---|
+| `APP_CHECK` | `true` / `false` | Registrar la app en Firebase App Check con Play Integrity; el servidor en modo observación. |
+| `FIJACION_TLS` | `exigir` | Probar en un teléfono una compilación con la fijación contra el gateway real (inicio de sesión, solicitudes y fotos). |
+| `FIJACION_TLS_VENCE` | `AAAA-MM-DD` | Fecha tras la cual la fijación se apaga sola; si no se define rige la del código. |
+| `OBSERVAR_DISPOSITIVO` | `true` / `false` | Necesaria para que la política tenga efecto. |
+| `POLITICA_DISPOSITIVO` | `observar` / `aviso` / `limitar` | Empezar en `observar` o `aviso`; `limitar` solo tras revisar los resultados en teléfono. |
+
+Orden de activación: una variable a la vez, publicar a mano `publish-android` desde `main`, comprobar en la pista interna y solo entonces promover. Un valor no previsto detiene la publicación. Para revertir: borrar la variable y publicar de nuevo.

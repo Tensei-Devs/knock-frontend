@@ -62,6 +62,9 @@ dependencies:
   # App Check en observación (spec 050, KNOCK-266), tras el interruptor APP_CHECK.
   firebase_app_check: 0.5.2
   flutter_local_notifications: 22.3.3
+  # Spec 048, parte B (KNOCK-288): bloqueo local con el desbloqueo del teléfono.
+  # Evaluada en Memoria.md.
+  local_auth: 3.0.2
 
 dev_dependencies:
   flutter_test:

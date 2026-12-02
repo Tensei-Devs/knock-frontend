@@ -1778,5 +1778,14 @@
   "avisoNoFuiYo": "It wasn't me",
   "avisoRecuperacionRechazada": "We rejected the request",
   "avisoRecuperacionSolicitadaTitulo": "Someone asked to recover your account",
-  "avisoRecuperacionSolicitadaCuerpo": "If it wasn't you, reject it from your notices."
+  "avisoRecuperacionSolicitadaCuerpo": "If it wasn't you, reject it from your notices.",
+  "bloqueoAjusteTitulo": "Lock Knock with your phone’s screen lock",
+  "bloqueoAjusteExplicacion": "Knock will ask for your fingerprint, face or PIN when it opens. Your phone stores and checks your biometrics; Knock never receives them.",
+  "bloqueoSinDesbloqueo": "First set up a PIN, pattern or fingerprint on your phone.",
+  "bloqueoTitulo": "Knock is locked",
+  "bloqueoDesbloquear": "Unlock",
+  "bloqueoMotivo": "Confirm it’s you to open Knock.",
+  "dispositivoAvisoTitulo": "This phone or this app looks modified",
+  "dispositivoAvisoCuerpo": "For your safety, some actions with personal data are unavailable here. Install Knock from Google Play on an unmodified phone.",
+  "dispositivoAccionNoDisponible": "Unavailable on a modified phone"
 }
