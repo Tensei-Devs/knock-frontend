@@ -62,7 +62,12 @@ DESCRIPCION = (
 
 CABECERAS = {
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; "
+        "default-src 'none'; script-src 'self' https://www.googletagmanager.com; "
+        "style-src 'self'; font-src 'self'; "
+        "img-src 'self' https://*.google-analytics.com https://*.analytics.google.com "
+        "https://*.googletagmanager.com; "
+        "connect-src https://*.google-analytics.com https://*.analytics.google.com "
+        "https://*.googletagmanager.com; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
         "upgrade-insecure-requests"
     ),
@@ -149,6 +154,19 @@ def analizar(html):
     pagina.feed(html)
     pagina.close()
     return pagina
+
+
+# GA-01: el unico JavaScript de la landing son estos dos archivos propios, sin codigo en linea.
+SCRIPTS_DE_LA_LANDING = ["/js/config.js", "/js/analitica.js"]
+
+
+def comprobar_scripts(caso, html, nombre):
+    """Solo los dos scripts propios, con `src`, sin contenido ni manejadores en linea."""
+    pagina = analizar(html)
+    caso.assertEqual([s.get("src") for s in pagina.de("script")], SCRIPTS_DE_LA_LANDING, nombre)
+    caso.assertEqual(re.findall(r"<script\b[^>]*>([^<]*)</script>", html), ["", ""], nombre)
+    for s in pagina.de("script"):
+        caso.assertEqual([a for a in s if a not in ("src", "defer")], [], nombre)
 
 
 def es_externo(url):
@@ -400,13 +418,15 @@ class Landing(unittest.TestCase):
 
         for instruccion in instrucciones:
             palabra = instruccion.split()[0].upper()
-            self.assertNotIn(palabra, ("ENV", "ARG"), "La imagen no necesita variables")
+            self.assertNotEqual(palabra, "ENV", "La imagen no necesita variables de entorno")
+            if palabra == "ARG":
+                self.assertRegex(instruccion, r'^ARG GA_MEASUREMENT_ID=""$', "Solo el ID de medicion (GA-04)")
             if palabra in ("COPY", "ADD"):
                 origenes = [p for p in instruccion.split()[1:-1] if not p.startswith("--")]
                 for origen in origenes:
                     self.assertIn(
                         origen,
-                        ("index.html", "404.html", "css", "fonts", "img", "privacidad", "eliminar-cuenta", "nginx.conf"),
+                        ("index.html", "404.html", "css", "js", "fonts", "img", "privacidad", "eliminar-cuenta", "terminos", "nginx.conf"),
                         "Solo se copian los archivos públicos",
                     )
 
@@ -481,7 +501,8 @@ class Landing(unittest.TestCase):
         for nombre in ("index.html", "404.html"):
             html = leer(nombre)
             pagina = analizar(html)
-            for prohibida in ("script", "style", "form", "input", "iframe"):
+            comprobar_scripts(self, html, nombre)
+            for prohibida in ("style", "form", "input", "iframe"):
                 self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
             for tag, atributos in pagina.etiquetas:
                 self.assertNotIn("style", atributos, f"style en <{tag}> de {nombre}")
@@ -607,7 +628,7 @@ class Landing(unittest.TestCase):
                 decorativo = atributos.get("aria-hidden") == "true"
                 con_nombre = atributos.get("role") == "img" and atributos.get("aria-label")
                 self.assertTrue(decorativo or con_nombre, "<svg> sin aria-hidden ni nombre")
-        self.assertEqual(pagina.de("script"), [])
+        comprobar_scripts(self, leer("index.html"), "index.html")
 
     def test_TC_TT_WEB_01_11_instagram(self):
         """KNOCK-258 (spec 004, R-09 y CA-06): Instagram, TikTok, X y Facebook."""
@@ -679,7 +700,7 @@ class Landing(unittest.TestCase):
             self.assertEqual(pagina.de(sin_texto), [], f"<{sin_texto}> en un SVG")
 
         self.assertIn('Tu técnico de confianza, a tu puerta', pagina.texto_visible())
-        for prohibida in ("script", "input", "form", "iframe"):
+        for prohibida in ("input", "form", "iframe"):
             self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}>")
         self.assertNotIn('style="', html)
         self.assertEqual(html.count("<h1"), 1)
@@ -687,11 +708,12 @@ class Landing(unittest.TestCase):
 
 
     def test_interruptor_de_tema_en_las_tres_paginas(self):
-        """KNOCK-258 (spec 004, R-08): un interruptor con dos enlaces de ancla, sin JavaScript ni formularios."""
+        """KNOCK-258 (spec 004, R-08): un interruptor con dos enlaces de ancla, sin JavaScript propio ni formularios."""
         for nombre in ("index.html", "privacidad/index.html", "eliminar-cuenta/index.html"):
             html = leer(nombre)
             pagina = analizar(html)
-            for prohibida in ("input", "button", "script", "form", "select"):
+            comprobar_scripts(self, html, nombre)
+            for prohibida in ("input", "button", "form", "select"):
                 self.assertEqual(pagina.de(prohibida), [], f"<{prohibida}> en {nombre}")
             self.assertIn('<span id="tema-claro"></span><span id="tema-oscuro"></span>', html, nombre)
             interruptores = {
