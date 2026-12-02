@@ -1,6 +1,6 @@
 <form class="form-surface" [formGroup]="form" (ngSubmit)="submit()">
   <h2>{{ trade() ? t.catalogo.editar + ': ' + trade()!.nombre : t.catalogo.nuevo }}</h2>
-  <mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
     <mat-label>{{ t.catalogo.clave }}</mat-label>
     <input
       matInput
