@@ -3764,6 +3764,228 @@ abstract class AppLocalizations {
   /// **'Mejor no'**
   String get cuentaEliminarMejorNo;
 
+  /// No description provided for @cuentaEliminarOpcionProgramada.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar en 7 días'**
+  String get cuentaEliminarOpcionProgramada;
+
+  /// No description provided for @cuentaEliminarOpcionProgramadaSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cancelarlo antes de que se cumpla el plazo.'**
+  String get cuentaEliminarOpcionProgramadaSub;
+
+  /// No description provided for @cuentaEliminarOpcionAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar ahora'**
+  String get cuentaEliminarOpcionAhora;
+
+  /// No description provided for @cuentaEliminarOpcionAhoraSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Definitiva: no se puede cancelar ni deshacer.'**
+  String get cuentaEliminarOpcionAhoraSub;
+
+  /// No description provided for @cuentaEliminarAhoraPierdes.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra de inmediato: tu perfil y tu foto, tu historial de trabajos, tus mensajes, tu casa y tu auto, y tus técnicos de confianza.'**
+  String get cuentaEliminarAhoraPierdes;
+
+  /// No description provided for @cuentaEliminarAhoraConserva.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.'**
+  String get cuentaEliminarAhoraConserva;
+
+  /// No description provided for @cuentaEliminarAhoraSinPlazo.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay plazo para arrepentirte: al confirmar cerramos tu sesión y no podrás recuperar la cuenta.'**
+  String get cuentaEliminarAhoraSinPlazo;
+
+  /// No description provided for @cuentaEliminarAhoraBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta ahora'**
+  String get cuentaEliminarAhoraBoton;
+
+  /// No description provided for @cuentaEliminadaAhora.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se eliminó. Estamos terminando de borrar tus datos.'**
+  String get cuentaEliminadaAhora;
+
+  /// No description provided for @tecnicoDejarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de ser técnico'**
+  String get tecnicoDejarTitulo;
+
+  /// No description provided for @tecnicoDejarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar de ser técnico?'**
+  String get tecnicoDejarPregunta;
+
+  /// No description provided for @tecnicoDejarSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Conservas tu cuenta de cliente'**
+  String get tecnicoDejarSub;
+
+  /// No description provided for @tecnicoDejarOculta.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ocultan tu perfil, tus servicios y tus fotos de trabajo.'**
+  String get tecnicoDejarOculta;
+
+  /// No description provided for @tecnicoDejarCotizaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Se retiran tus cotizaciones y se cancelan tus visitas confirmadas; avisamos a tus clientes.'**
+  String get tecnicoDejarCotizaciones;
+
+  /// No description provided for @tecnicoDejarConserva.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta de cliente se conserva y no se cierra tu sesión.'**
+  String get tecnicoDejarConserva;
+
+  /// No description provided for @tecnicoDejarEscribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe ELIMINAR para confirmar'**
+  String get tecnicoDejarEscribe;
+
+  /// No description provided for @tecnicoDejarBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de ser técnico'**
+  String get tecnicoDejarBoton;
+
+  /// No description provided for @tecnicoDejarMejorNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor no'**
+  String get tecnicoDejarMejorNo;
+
+  /// No description provided for @tecnicoDejarNoPermitido.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes dejar de ser técnico ahora: tienes una visita en curso. Termínala e inténtalo de nuevo.'**
+  String get tecnicoDejarNoPermitido;
+
+  /// No description provided for @tecnicoDejarListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejaste de ser técnico. Sigues con tu cuenta de cliente.'**
+  String get tecnicoDejarListo;
+
+  /// No description provided for @usoYaHayTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya escribiste algo'**
+  String get usoYaHayTexto;
+
+  /// No description provided for @usoYaHayTextoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres reemplazarlo con el texto sugerido o agregarlo al final?'**
+  String get usoYaHayTextoDetalle;
+
+  /// No description provided for @usoReemplazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar'**
+  String get usoReemplazar;
+
+  /// No description provided for @usoAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar al final'**
+  String get usoAgregar;
+
+  /// No description provided for @usoCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get usoCancelar;
+
+  /// No description provided for @usoEnSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en mi solicitud'**
+  String get usoEnSolicitud;
+
+  /// No description provided for @usoSolicitudListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pusimos el texto en tu solicitud. Puedes editarlo; no se envió nada.'**
+  String get usoSolicitudListo;
+
+  /// No description provided for @usoBorrador.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar borrador'**
+  String get usoBorrador;
+
+  /// No description provided for @usoBorradorListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pusimos el borrador en el formulario. Revísalo y envía cuando quieras; no se envió nada.'**
+  String get usoBorradorListo;
+
+  /// No description provided for @usoBorradorAjustado.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio del borrador se ajustó a lo que permite la app.'**
+  String get usoBorradorAjustado;
+
+  /// No description provided for @usoBorradorReferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Del borrador de IA (no se envía)'**
+  String get usoBorradorReferencia;
+
+  /// No description provided for @usoIrACotizar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a cotizar con este borrador'**
+  String get usoIrACotizar;
+
+  /// No description provided for @usoSugerir.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerir respuesta'**
+  String get usoSugerir;
+
+  /// No description provided for @usoSugerenciaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta sugerida'**
+  String get usoSugerenciaTitulo;
+
+  /// No description provided for @usoSugerenciaNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pondrá en el campo del mensaje y no se envía hasta que toques Enviar.'**
+  String get usoSugerenciaNota;
+
+  /// No description provided for @usoEnMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en el mensaje'**
+  String get usoEnMensaje;
+
+  /// No description provided for @usoSugerenciaSinChat.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay mensajes en los que basar una respuesta.'**
+  String get usoSugerenciaSinChat;
+
   /// No description provided for @cuentaEliminacionProgramada.
   ///
   /// In es, this message translates to:

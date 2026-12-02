@@ -174,4 +174,10 @@ abstract interface class MiPerfilRepository {
 
   /// `PUT /tecnicos/me` con solo los campos cambiados.
   Future<void> guardar(Map<String, Object?> cambios);
+
+  /// `DELETE /tecnicos/me` (spec 036, PRO-A1): la cuenta deja de ser de
+  /// técnico y conserva la de cliente. `NoEncontradoFailure` si ya no tenía
+  /// perfil; `ConflictoFailure` (409 `deletion_not_allowed`) si hay una visita
+  /// en curso.
+  Future<void> dejarDeSerTecnico();
 }

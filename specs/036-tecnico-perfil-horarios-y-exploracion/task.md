@@ -36,6 +36,7 @@
 | T-28 | Registros sin datos personales y borrado local al cerrar sesión | §5, §6 · CA-02, CA-05, CA-08, CA-10, CA-12, CA-14, CA-16, CA-18, CA-20, CA-22, CA-24, CA-26, CA-29, CA-31, CA-34, CA-37, CA-39, CA-41 a CA-42, CA-44 a CA-45, CA-58 a CA-60 | T-02 | — | parcial: la copia de Explorar vive en memoria y se borra al abrir o cerrar sesión; no se registra nada |
 | T-30 | Enmienda 2026-11-27 (perfil propio): `GET /api/v1/tecnicos/me` (TEC-15), edición precargada y solo cambios | Enmienda · CA-G01, CA-G02 | Backend 046 TEC-15 | T-24 | hecha contra el contrato (KNOCK-57, C3): `MiPerfilRepositoryApi.leer`, `cambiosDelPerfil` y `erroresDeEdicion` en `features/tecnico/domain/mi_perfil.dart`. Nada se guarda en disco ni en caché |
 | T-29 | Gates: `flutter analyze`, `dart format`, `flutter test`, `sdd_lint --trace`, `codemap.py` y `Memoria.md` | §11 | todas | — | pendiente |
+| T-31 | Enmienda 2026-12-01 (KNOCK-288): «Dejar de ser técnico» en Mi negocio (`DELETE /tecnicos/me`) con confirmación `ELIMINAR`; tras el 204 la app queda como cliente sin cerrar sesión y borra la caché del perfil de técnico; el 409 se explica (PRO-A1 y PRO-A2) | Enmienda · PRO-A1, PRO-A2 · CA-E01, CA-E02 | T-30 | — | hecha (`dejar_de_ser_tecnico_real_test.dart`, `CA_036_E01` y `CA_036_E02`); repositorio escrito a mano (ADR-007) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
+import 'package:app/core/notificaciones/temas_notificacion.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
@@ -125,6 +126,14 @@ class PerfilController extends AsyncNotifier<Perfil> {
   /// dependía de la cuenta (spec 001 §6: sin datos de la sesión anterior). La
   /// bandera de sesión pasa a falso y el router lleva a `/entrar` (spec 026).
   Future<void> cerrarSesion() async {
+    // Spec 012, TEM-02: al cerrar la sesión no queda ningún tema suscrito.
+    try {
+      await ref
+          .read(temasNotificacionControllerProvider.notifier)
+          .desuscribirTodos();
+    } on Object {
+      // El cierre de sesión sigue; la desuscripción se reintenta al abrir.
+    }
     // Con la sesión aún válida se da de baja el dispositivo (spec 012, R-01).
     // No lanza y no bloquea el cierre si el servidor falla.
     try {

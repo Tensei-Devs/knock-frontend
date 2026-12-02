@@ -23,6 +23,12 @@ abstract interface class ServicioNotificaciones {
 
   /// Cargas que llegan con la app en primer plano (spec 024, R-07).
   Stream<Map<String, Object?>> get enPrimerPlano;
+
+  /// Suscribe este teléfono a un tema de campañas (spec 012, TEM-01).
+  Future<void> suscribirTema(String tema);
+
+  /// Cancela la suscripción a un tema (spec 012, TEM-02).
+  Future<void> desuscribirTema(String tema);
 }
 
 /// Servicio por defecto: sin notificaciones (no hay adaptador real todavía).
@@ -43,6 +49,12 @@ class ServicioNotificacionesNoDisponible implements ServicioNotificaciones {
 
   @override
   Stream<Map<String, Object?>> get enPrimerPlano => const Stream.empty();
+
+  @override
+  Future<void> suscribirTema(String tema) async {}
+
+  @override
+  Future<void> desuscribirTema(String tema) async {}
 }
 
 final servicioNotificacionesProvider = Provider<ServicioNotificaciones>(

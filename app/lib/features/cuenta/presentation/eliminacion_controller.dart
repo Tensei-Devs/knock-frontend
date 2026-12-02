@@ -1,4 +1,6 @@
+import 'package:app/core/cache/almacen_cache.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/notificaciones/avisos_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
 import 'package:app/features/cuenta/domain/eliminacion.dart';
@@ -40,6 +42,41 @@ class EliminacionController extends Notifier<DateTime?> {
       ref.invalidate(perfilControllerProvider);
     }
     return resultado;
+  }
+
+  /// «Eliminar ahora» (spec 029, ELI-A2): tras el 202 cierra la sesión,
+  /// desuscribe los temas y borra lo guardado en el teléfono. Lanza un
+  /// `Failure` si el servidor no la acepta (el 409 conserva la sesión).
+  Future<ResultadoDeEliminacion> eliminarAhora({
+    String? firebaseIdToken,
+  }) async {
+    final resultado = await ref
+        .read(eliminacionRepositoryProvider)
+        .eliminarAhora(firebaseIdToken: firebaseIdToken, motivo: motivo);
+    if (resultado is EliminacionInmediata) await _borrarLocal();
+    return resultado;
+  }
+
+  /// Nada de lo de la cuenta queda en el teléfono. Un fallo en una parte no
+  /// detiene las demás (sin registro: son datos de la persona).
+  Future<void> _borrarLocal() async {
+    final perfil = ref.read(perfilControllerProvider.notifier);
+    final borrarCache = ref.read(borrarCacheLocalProvider);
+    final avisos = ref.read(almacenAvisosProvider);
+    // Cierra la sesión: desuscribe los temas, da de baja el dispositivo y
+    // borra tokens, borrador, zona y códigos de visita.
+    for (final paso in <Future<void> Function()>[
+      perfil.cerrarSesion,
+      borrarCache,
+      avisos.borrarAvisos,
+    ]) {
+      try {
+        await paso();
+      } on Object {
+        continue;
+      }
+    }
+    if (ref.mounted) ref.invalidate(avisosProvider);
   }
 
   /// Con 409 (no hay nada programado) se vuelve a leer el estado del servidor.
