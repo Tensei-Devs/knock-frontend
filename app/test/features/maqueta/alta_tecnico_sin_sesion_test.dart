@@ -21,37 +21,13 @@ import '../../soporte/entrada_falsa.dart';
 import '../../soporte/montar_app.dart';
 import '../../soporte/pantalla_maqueta.dart';
 import '../../soporte/preparar_maqueta.dart';
+import '../../soporte/servidor_alta_tecnico.dart';
 import '../../soporte/solicitud_falsa.dart';
 
-const _colonia = 'c0c0c0c0c0c0c0c0c0c0c0c0';
+const _colonia = coloniaDeAlta;
 
-ApiFalsa _servidor() => ApiFalsa((p) {
-  if (p.metodo == 'GET' && p.ruta.startsWith('zonas/cp/')) {
-    return jsonOk({
-      'enCobertura': true,
-      'ciudadPiloto': 'Tula de Allende',
-      'colonias': [
-        {
-          'id': _colonia,
-          'nombre': 'Col. Centro',
-          'cp': '42800',
-          'municipio': 'Tula de Allende',
-        },
-      ],
-    });
-  }
-  if (p.llamadaCompleta == 'POST /api/v1/tecnicos') {
-    return jsonOk({
-      'id': 'a0a0a0a0a0a0a0a0a0a0a0a0',
-      'nombre': 'Ana López',
-      'oficios': ['plo'],
-      'estado': 'activo',
-      'verificacion': 'sin_verificar',
-      'disponibleHoy': false,
-    }, estado: 201);
-  }
-  return jsonOk({'items': <Object?>[]});
-});
+ApiFalsa _servidor() =>
+    servidorDeAltaDeTecnico(porOmision: () => jsonOk({'items': <Object?>[]}));
 
 Future<({ProviderContainer container, ServicioEntradaFalso sms})> _abrir(
   WidgetTester tester,

@@ -8,6 +8,7 @@ import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/features/maqueta/pantallas_cuenta.dart' show TerminosScreen;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/api_falsa.dart';
@@ -30,25 +31,33 @@ String _textos(WidgetTester tester) => tester
     .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
     .join('\n');
 
+/// Monta la app con API y un abridor espía, y abre Configuración.
+Future<({ProviderContainer container, _Abridor abridor})> _configuracionConApi(
+  WidgetTester tester,
+) async {
+  fijarPantalla(tester, tamano: tamanoMovil);
+  final abridor = _Abridor();
+  final container = await montarApp(
+    tester,
+    esTecnico: false,
+    maqueta: true,
+    extra: [
+      urlApiProvider.overrideWithValue(urlApiPrueba),
+      abridorDeEnlacesProvider.overrideWithValue(abridor),
+    ],
+  );
+  container.read(appRouterProvider).go('/cuenta/configuracion');
+  await asentarMaqueta(tester);
+  return (container: container, abridor: abridor);
+}
+
 void main() {
   prepararPruebasDeMaqueta();
 
   testWidgets('CA_288_04 con API, Configuración abre el aviso de la landing', (
     tester,
   ) async {
-    fijarPantalla(tester, tamano: tamanoMovil);
-    final abridor = _Abridor();
-    final container = await montarApp(
-      tester,
-      esTecnico: false,
-      maqueta: true,
-      extra: [
-        urlApiProvider.overrideWithValue(urlApiPrueba),
-        abridorDeEnlacesProvider.overrideWithValue(abridor),
-      ],
-    );
-    container.read(appRouterProvider).go('/cuenta/configuracion');
-    await asentarMaqueta(tester);
+    final (:container, :abridor) = await _configuracionConApi(tester);
 
     await tester.ensureVisible(find.text('Aviso de privacidad'));
     await tester.tap(find.text('Aviso de privacidad'));
@@ -85,19 +94,7 @@ void main() {
 
   testWidgets('CA_028_E02 con API, Configuración abre los términos de la '
       'landing y no la pantalla de la maqueta', (tester) async {
-    fijarPantalla(tester, tamano: tamanoMovil);
-    final abridor = _Abridor();
-    final container = await montarApp(
-      tester,
-      esTecnico: false,
-      maqueta: true,
-      extra: [
-        urlApiProvider.overrideWithValue(urlApiPrueba),
-        abridorDeEnlacesProvider.overrideWithValue(abridor),
-      ],
-    );
-    container.read(appRouterProvider).go('/cuenta/configuracion');
-    await asentarMaqueta(tester);
+    final (:container, :abridor) = await _configuracionConApi(tester);
 
     await tester.ensureVisible(find.text('Términos y condiciones'));
     await tester.tap(find.text('Términos y condiciones'));
