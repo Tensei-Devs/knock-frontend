@@ -167,7 +167,10 @@ GoRoute rutaMaqueta() => GoRoute(
     GoRoute(path: 'mensajes', builder: (c, s) => const MensajesScreen()),
     GoRoute(
       path: 'chat/:id',
-      builder: (c, s) => ChatScreen(id: s.pathParameters['id']!),
+      builder: (c, s) => _SoloSinServidor(
+        destino: RM.mensajes,
+        child: ChatScreen(id: s.pathParameters['id']!),
+      ),
     ),
     GoRoute(path: 'mi-casa', builder: (c, s) => const MiCasaScreen()),
     GoRoute(path: 'confianza', builder: (c, s) => const ConfianzaScreen()),
@@ -256,9 +259,12 @@ GoRoute rutaMaqueta() => GoRoute(
         GoRoute(path: 'mensajes', builder: (c, s) => const TecMensajesScreen()),
         GoRoute(
           path: 'chat/:cid/:rid',
-          builder: (c, s) => TecChatScreen(
-            cid: s.pathParameters['cid']!,
-            rid: s.pathParameters['rid']!,
+          builder: (c, s) => _SoloSinServidor(
+            destino: RT.mensajes,
+            child: TecChatScreen(
+              cid: s.pathParameters['cid']!,
+              rid: s.pathParameters['rid']!,
+            ),
           ),
         ),
         GoRoute(
@@ -305,6 +311,42 @@ GoRoute rutaMaqueta() => GoRoute(
     ),
   ],
 );
+
+/// Una pantalla simulada: con API (compilación de tienda) no se monta y se
+/// lleva a [destino] (spec 045, REAL-01 y REAL-07).
+class _SoloSinServidor extends ConsumerWidget {
+  const _SoloSinServidor({required this.destino, required this.child});
+
+  final String destino;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(apiConfiguradaProvider) ? _Desvio(destino) : child;
+}
+
+/// Lleva a [destino] en cuanto se pinta el primer cuadro.
+class _Desvio extends StatefulWidget {
+  const _Desvio(this.destino);
+
+  final String destino;
+
+  @override
+  State<_Desvio> createState() => _DesvioState();
+}
+
+class _DesvioState extends State<_Desvio> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(widget.destino);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
 /// Con API, `/m/asistente` sin el asistente real no responde con reglas: sin
 /// sesión lleva a entrar y regresa al asistente; con sesión y el asistente
