@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T05:59:43Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T07:38:12Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -43,7 +43,7 @@
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 12 | 9 | 29 |
 | `reportes` | -, data, domain, presentation | 7 | 20 | 31 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 10 | 14 | 31 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 44 |
 | `router` | core | 4 | 4 | 18 |
 | `sesion` | core | 15 | 25 | 47 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -643,7 +643,7 @@
 - `panel/src/app/core/layout/app-shell.component.ts` — class `AppShellComponent`
   - `logout()`:38
 - `panel/src/app/core/layout/menu.ts` — interface `MenuItem`
-  - `menuFor()`:20
+  - `menuFor()`:21
 
 ### locale
 
@@ -1163,12 +1163,16 @@
 **models**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/models/revision.ts` — type `Report`, interface `QueueFilters`, interface `PhotoSummary`, interface `VerificationSummary`, interface `VerificationView`
-  - `isValidReason()`:54
+  - `isValidReason()`:57, `isSecureEvidence()`:63
 
 **pages**
 
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/apelaciones-page.ts` — class `ApelacionesPage`
+  - `ngOnDestroy()`:34
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/opinion-page.ts` — class `OpinionPage`
+  - `ngOnDestroy()`:76, `load()`:82, `change()`:92
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
-  - `ngOnDestroy()`:64, `apply()`:69, `select()`:75, `decide()`:81
+  - `ngOnDestroy()`:110, `openDetail()`:118, `apply()`:129, `select()`:135, `decide()`:141, `resolveAppeal()`:165
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
   - `ngOnDestroy()`:59, `load()`:66, `photoLabel()`:76, `show()`:80, `hide()`:97, `decide()`:109
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
@@ -1178,10 +1182,12 @@
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/cola.ts` — type `Query`
   - `readQueue()`:16
+- `panel/src/app/features/revision-de-verificaciones-y-reportes/services/moderacion.service.ts` — class `ModeracionService`
+  - `listAppeals()`:16, `resolveAppeal()`:33, `review()`:40, `hideReview()`:60, `showReview()`:68
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/reportes.service.ts` — class `ReportesService`
-  - `report()`:10, `list()`:30, `decide()`:39
+  - `report()`:11, `list()`:34, `detail()`:43, `decide()`:72
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/services/verificaciones.service.ts` — class `VerificacionesService`
-  - `summary()`:11, `ticketOf()`:17, `readBlobError()`:23, `readAsDataUrl()`:39, `list()`:53, `open()`:66, `photo()`:80, `decide()`:96
+  - `summary()`:16, `ticketOf()`:22, `readBlobError()`:28, `readAsDataUrl()`:44, `list()`:58, `open()`:71, `photo()`:89, `decide()`:105
 
 ### router
 

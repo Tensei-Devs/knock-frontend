@@ -22,7 +22,18 @@
       </dd>
       <dt>{{ t.revision.enviada }}</dt>
       <dd>{{ item.enviadaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+      @if (item.actividadReciente !== undefined && item.actividadReciente !== null) {
+        <dt>{{ t.revision.actividadReciente }}</dt>
+        <dd>{{ item.actividadReciente ? t.revision.si : t.revision.no }}</dd>
+      }
+      @if (item.ejecutaDespuesDe; as date) {
+        <dt>{{ t.revision.surteEfecto }}</dt>
+        <dd>{{ date | date: 'yyyy-MM-dd HH:mm' }}</dd>
+      }
     </dl>
+    @if (item.estado === 'aprobada_en_espera' || result()?.estado === 'aprobada_en_espera') {
+      <p role="status">{{ t.revision.aprobacionEnEspera }}</p>
+    }
 
     <h2>{{ t.revision.fotos }}</h2>
     @if (item.fotos.length === 0) {
@@ -71,7 +82,7 @@
           <dd>{{ done.decididaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
         </dl>
       </div>
-    } @else {
+    } @else if (item.tipo !== 'recuperacion' || item.estado === 'pendiente') {
       <app-decision-form
         [legend]="t.revision.decision"
         [choices]="decisions"

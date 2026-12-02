@@ -4,13 +4,14 @@ import { Permission } from '../auth/permiso';
 export interface MenuItem {
   readonly permission: Permission;
   readonly label: keyof Catalog['panel']['menu'];
-  /** `null` mientras la pantalla no exista (HU-067, HU-069 y HU-070). */
+  /** `null` para una sección con acceso contextual o sin pantalla. */
   readonly path: string | null;
 }
 
 export const MENU: readonly MenuItem[] = [
   { permission: 'verification:review', label: 'verificaciones', path: '/revision/verificaciones' },
   { permission: 'reports:resolve', label: 'reportes', path: '/revision/reportes' },
+  { permission: 'reports:resolve', label: 'apelaciones', path: '/revision/apelaciones' },
   { permission: 'reviews:moderate', label: 'opiniones', path: null },
   { permission: 'catalog:manage', label: 'catalogo', path: '/catalogo' },
   { permission: 'metrics:read', label: 'metricas', path: null },

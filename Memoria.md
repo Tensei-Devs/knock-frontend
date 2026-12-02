@@ -1,5 +1,14 @@
 # Memoria — knock-frontend
 
+## 2026-12-02 — Moderación de reportes, opiniones y apelaciones (spec 043, KNOCK-133)
+
+- Se reutilizan las operaciones generadas del contrato que incluye el backend #513. El panel abre detalles de reportes con referencia, evidencia y apelación. Las respuestas reportadas del asistente muestran su función y texto, junto con el alcance de la decisión.
+- El permiso `reports:resolve` abre la cola de apelaciones y su detalle. El permiso `reviews:moderate` habilita el enlace a la opinión desde el reporte y protege su ruta. La resolución, ocultación y restauración piden confirmación y bloquean el envío hasta la respuesta.
+- El detalle de recuperación muestra si hubo actividad reciente y cuándo surte efecto una aprobación en espera. Los casos rechazados por la persona titular ya no ofrecen aprobar.
+- El panel abre los enlaces temporales de fotos y evidencia por HTTPS y sin referencia del panel. Los textos se muestran con interpolación y quedan en memoria de la pantalla. Con el proveedor actual, el backend #513 devuelve evidencia de reporte vacía porque falta la lectura de esos archivos. La marca «Misma persona» de la cola llega con las apelaciones resueltas.
+- Queda pendiente el humo desplegado con permisos reales, doble factor y datos de prueba. La prueba de navegador simula la API.
+- Validación local del panel: 212 pruebas Angular y 11 de arquitectura aprobadas, cobertura de 91.28 % de líneas y 80.31 % de ramas. Build aprobado con aviso de tamaño inicial de 531.84 kB y 8/8 pruebas de humo en Chromium.
+
 ## 2026-12-01 — Eliminar ahora, dejar de ser técnico, temas de FCM, texto de IA en los campos y avisos nuevos (specs 029, 036, 012, 042 y 034, KNOCK-288)
 - **Qué cambió:** «Eliminar ahora» en el paso 2 de eliminar la cuenta (`POST /me/eliminacion/inmediata`, confirmación `ELIMINAR`, mismo SMS si la sesión pasa de 24 h, 409 explicado); tras el 202 se cierra la sesión, se desuscriben los temas, se borran la caché, los avisos elegidos y el celular recordado y se vuelve a la previa con «Tu cuenta se eliminó…». «Dejar de ser técnico» en Mi negocio (`DELETE /tecnicos/me`, `ELIMINAR`; tras el 204 `esTecnico = false`, sesión abierta, caché del perfil de técnico borrada). Suscripción a los temas `promociones`, `encuestas` y `recomendaciones` según `GET /me/consentimientos` con sesión y permiso (reconcilia al abrir, al iniciar o cerrar sesión, al cambiar el permiso y tras cada `PUT`); prefijo `KNOCK_TEMAS_PREFIJO`. «Usar en mi solicitud», «Usar borrador» y «Sugerir respuesta» / «Usar en el mensaje». Avisos `visita_recordatorio`, `cuenta_no_disponible` y `tecnico_no_disponible` en la bandeja.
 - **Decisión:** los repositorios nuevos se escribieron a mano (`eliminarAhora`, `dejarDeSerTecnico`) con `enviarJson`, porque el cliente generado aún no trae las rutas. Cuando el contrato del backend se fusione hay que pasarlos al cliente generado (ADR-007 vence el 15-dic).
