@@ -4,6 +4,7 @@ import 'package:app/core/errores/failure.dart';
 import 'package:app/core/notificaciones/registro_dispositivo_controller.dart';
 import 'package:app/core/notificaciones/temas_notificacion.dart';
 import 'package:app/core/red/cliente_api_provider.dart';
+import 'package:app/core/sesion/bloqueo_local.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/core/sesion/sesion_provider.dart'
@@ -145,6 +146,8 @@ class PerfilController extends AsyncNotifier<Perfil> {
     }
     await ref.read(perfilRepositoryProvider).cerrarSesion();
     ref.read(sesionIniciadaProvider.notifier).cerrar();
+    // Spec 048, CA-11: el bloqueo local se apaga con el cierre de sesión.
+    await ref.read(bloqueoLocalProvider.notifier).apagar();
     ref.read(esTecnicoProvider.notifier).cambiar(esTecnico: false);
     ref.invalidate(coloniaControllerProvider);
     ref.invalidate(oficiosControllerProvider);

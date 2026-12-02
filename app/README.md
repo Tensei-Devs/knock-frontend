@@ -80,12 +80,14 @@ La API falsa (`test/soporte/api_falsa.dart`) y la entrada ficticia sustituyen a 
 
 `integration_test/recorrido_real_test.dart` recorre la app en un teléfono contra el backend de **desarrollo**, sin reemplazos: cliente entra, edita su perfil, explora y busca, usa el asistente; el técnico entra, se registra si falta y enciende «Disponible hoy»; el cliente crea una solicitud con foto (en ese orden, porque el reparto solo llega a quien ya está disponible); el técnico la ve, chatea y cotiza; el cliente elige, ve el código, contesta el chat; el técnico confirma la llegada y termina; el cliente califica y se cancela lo que quede abierto.
 
+Después (pasos 19 a 28) prueba lo agregado en la cuenta: preferencias de avisos por categoría y consentimiento de promociones (se cambian, se comprueban con una lectura nueva al servidor y se restauran), exportación de datos, «Usar en mi solicitud» del asistente, el recordatorio de visita en la bandeja (se omite con su motivo si el servidor no lo genera en 3 minutos) y «Dejar de ser técnico» con la cuenta de cliente conservada. Dentro de los pasos 10 y 14 se anotan aparte «Usar borrador» al cotizar y «Sugerir respuesta» en el chat. Los pasos 25 a 28 usan una **cuenta desechable** con un tercer número de prueba: registro sin datos precargados, eliminación programada y cancelada, «Eliminar ahora» (verifica que se cierra la sesión y se vuelve a la previa) y un inicio de sesión posterior que debe ser rechazado. Sin ese tercer número se omiten, nunca se simulan.
+
 Es **opcional**: sin los cuatro `E2E_*` se omite (así queda en el CI) y se niega a correr si los números no son del rango ficticio `55555550..`, si la URL no es la de desarrollo o con `MODO_MAQUETA=false`.
 
 **Requisitos**
 - Los de «Suite en un teléfono físico» y `app/android/app/google-services.json` (no se versiona).
 - Dos números de prueba de Firebase Phone Auth (`+52` y 10 dígitos del rango ficticio), uno para el cliente y otro para el técnico. `appVerificationDisabledForTesting` solo se activa en el arnés de la prueba.
-- Un archivo JSON **fuera del repositorio** con `KNOCK_API_URL`, `E2E_CLIENTE_NUMERO`, `E2E_CLIENTE_CODIGO`, `E2E_TECNICO_NUMERO`, `E2E_TECNICO_CODIGO` y, si se quieren probar, `SUBIDA_DE_FOTOS`, `SUGERENCIA_OFICIO`, `ASISTENTE_IA` en `"true"`. `E2E_CP` (por omisión `42800`) es el código postal de ambas cuentas. No actives `NOTIFICACIONES_PUSH`: el diálogo de permiso del sistema detiene la prueba.
+- Un archivo JSON **fuera del repositorio** con `KNOCK_API_URL`, `E2E_CLIENTE_NUMERO`, `E2E_CLIENTE_CODIGO`, `E2E_TECNICO_NUMERO`, `E2E_TECNICO_CODIGO` y, si se quieren probar, `SUBIDA_DE_FOTOS`, `SUGERENCIA_OFICIO`, `ASISTENTE_IA` en `"true"`. `E2E_CP` (por omisión `42800`) es el código postal de ambas cuentas. `EXPORTACION_DE_DATOS` en `"true"` para el paso 21. Para los pasos 25 a 28, `E2E_NUEVO_NUMERO` y `E2E_NUEVO_CODIGO` (otro número del rango ficticio, distinto de los dos anteriores; si el servidor no deja volver a usar un número eliminado, cambia el número en cada corrida). No actives `NOTIFICACIONES_PUSH`: el diálogo de permiso del sistema detiene la prueba.
 
 ```powershell
 cd app
@@ -96,7 +98,21 @@ Corre de día (la visita se pide y se confirma para el mismo día), con la panta
 
 **Deja en desarrollo:** el nombre y la colonia de las dos cuentas, una dirección ficticia, el perfil de técnico y, según hasta dónde llegue, la solicitud (con la marca «[prueba automatizada]»), mensajes, cotización, visita y opinión. Una visita en curso o terminada ya no se puede cancelar.
 
-**No automatiza:** el SMS real y reCAPTCHA/Play Integrity, la cámara y el selector de fotos del sistema (se entrega una imagen generada; la subida sí es real), los permisos del sistema, ubicación y mapa, notificaciones push, abrir mapas, teléfono o WhatsApp y la verificación de identidad.
+**No automatiza:** el SMS real y reCAPTCHA/Play Integrity, la cámara y el selector de fotos del sistema (se entrega una imagen generada; la subida sí es real), los permisos del sistema, ubicación y mapa, notificaciones push (también la suscripción a los temas de FCM y el recordatorio como push), abrir mapas, teléfono o WhatsApp y la verificación de identidad (selfie e INE). Esas verificaciones se hacen a mano; `_herramientas\evaluacion\ejecutar_evaluacion.ps1 -Interactivo` las guía y anota el resultado.
+
+## Bloqueo de dependencias de Android
+
+Las versiones que entran en la app están fijadas en `android/gradle.lockfile` (rutas de compilación y de ejecución de `debug`, `profile` y `release`). Si lo que resuelve Gradle no coincide, la compilación falla. El archivo guarda solo grupo, nombre y versión, así que sirve igual en Windows y en Linux. Los artefactos del motor de Flutter (`io.flutter:*`) quedan fuera: los fija la versión de Flutter.
+
+Hay que actualizarlo cuando cambia `pubspec.lock` (un complemento puede traer otras dependencias), la versión de Flutter, la de los complementos de Gradle o las dependencias de `android/app/build.gradle.kts`:
+
+```bash
+cd app && flutter pub get && flutter build apk --debug --config-only
+cd android && ./gradlew :app:dependencies --write-locks   # en Windows: .\gradlew.bat
+cd .. && flutter build apk --debug                        # comprobación
+```
+
+Se revisa el cambio de `android/gradle.lockfile` y se versiona junto con lo que lo provocó.
 
 ## API y cliente generado (spec 006)
 - El contrato vive en `../contracts/openapi.v1.json` (copiado de knock-backend) y el cliente Dart en `packages/knock_api/`. **Ninguno se edita a mano.**

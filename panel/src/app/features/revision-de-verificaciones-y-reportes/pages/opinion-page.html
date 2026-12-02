@@ -1,0 +1,73 @@
+<main class="screen">
+  <h1>{{ t.revision.detalleOpinion }}</h1>
+  @if (!validId()) {
+    <p role="alert">{{ t.revision.errores.noExisteOpinion }}</p>
+  }
+  <app-request-status [state]="loading" [codes]="codes" (retry)="load()" />
+  @if (review(); as item) {
+    <dl>
+      <dt>{{ t.revision.calificacion }}</dt>
+      <dd>{{ item.calificacion }} / 5</dd>
+      <dt>{{ t.revision.estado }}</dt>
+      <dd>{{ item.oculta ? t.revision.opinionOculta : t.revision.opinionVisible }}</dd>
+      @if (item.ocultaMotivo) {
+        <dt>{{ t.revision.motivoOcultacion }}</dt>
+        <dd class="text">{{ item.ocultaMotivo }}</dd>
+      }
+      <dt>{{ t.revision.creado }}</dt>
+      <dd>{{ item.creadaEn | date: 'yyyy-MM-dd HH:mm' }}</dd>
+    </dl>
+    @if (item.texto) {
+      <p class="text">{{ item.texto }}</p>
+    }
+    @if (item.respuesta; as answer) {
+      <h2>{{ t.revision.respuesta }}</h2>
+      <p class="text">{{ answer.texto }}</p>
+    }
+    <h2>{{ t.revision.fotos }}</h2>
+    @if (item.fotos.length === 0) {
+      <p>{{ t.revision.sinFotos }}</p>
+    } @else {
+      <ul>
+        @for (photo of item.fotos; track $index) {
+          @if (secureEvidence(photo.url)) {
+            <li>
+              <a mat-button [href]="photo.url" target="_blank" rel="noopener noreferrer">
+                {{ t.revision.verFoto }} {{ $index + 1 }}
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    }
+    @if (updated()) {
+      <p role="status">{{ t.revision.registrada }}</p>
+    }
+    @if (item.oculta) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="confirming() || sending.busy() || sending.wait.active()"
+        (click)="change(false)"
+      >
+        {{ t.revision.valores['mostrar'] }}
+      </button>
+    } @else {
+      <form [formGroup]="hideForm" (ngSubmit)="change(true)">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t.revision.motivo }}</mat-label>
+          <textarea matInput formControlName="reason" maxlength="300"></textarea>
+          <mat-error>{{ t.revision.motivoInvalido }}</mat-error>
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          type="submit"
+          [disabled]="confirming() || sending.busy() || sending.wait.active()"
+        >
+          {{ t.revision.valores['ocultar'] }}
+        </button>
+      </form>
+    }
+    <app-request-status [state]="sending" [codes]="codes" [retryable]="false" />
+  }
+</main>

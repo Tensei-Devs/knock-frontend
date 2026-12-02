@@ -31,6 +31,10 @@ describe('rutas de la revisión', () => {
     ['CA_043_10', `/revision/verificaciones/${ID}`, 'verification:review'],
     ['CA_043_15', '/revision/reportes', 'reports:resolve'],
     ['CA_043_19', '/revision/reportes', 'reports:resolve'],
+    ['CA_043_E02', `/revision/reportes/${ID}`, 'reports:resolve'],
+    ['CA_043_E02', '/revision/apelaciones', 'reports:resolve'],
+    ['CA_043_E02', `/revision/apelaciones/${ID}`, 'reports:resolve'],
+    ['CA_043_E02', `/revision/opiniones/${ID}`, 'reviews:moderate'],
   ] as const)('%s %s exige %s y sin él la guarda bloquea', async (_case, path, permission) => {
     expect(await visit(path, 'metrics:read')).toBe('/sin-permiso');
     TestBed.resetTestingModule();
@@ -45,7 +49,10 @@ describe('rutas de la revisión', () => {
     expect(menuFor(['verification:review']).map((item) => item.path)).toEqual([
       '/revision/verificaciones',
     ]);
-    expect(menuFor(['reports:resolve']).map((item) => item.path)).toEqual(['/revision/reportes']);
+    expect(menuFor(['reports:resolve']).map((item) => item.path)).toEqual([
+      '/revision/reportes',
+      '/revision/apelaciones',
+    ]);
     expect(menuFor(['metrics:read']).map((item) => item.path)).toEqual([null]);
   });
 });

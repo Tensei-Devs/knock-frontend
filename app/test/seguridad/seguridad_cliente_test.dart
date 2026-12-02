@@ -182,6 +182,9 @@ void main() {
           'android.permission.ACCESS_COARSE_LOCATION',
           'android.permission.INTERNET',
           'android.permission.POST_NOTIFICATIONS',
+          // Spec 048 (parte B), CA-E01: bloqueo local; sin cámara, contactos
+          // ni almacenamiento.
+          'android.permission.USE_BIOMETRIC',
         });
       },
     );

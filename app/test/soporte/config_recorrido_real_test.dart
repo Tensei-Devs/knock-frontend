@@ -6,6 +6,7 @@ import '../../integration_test/soporte/config_recorrido_real.dart';
 /// inventados; no se escriben los de las cuentas de prueba.
 const _uno = '${prefijoFicticio}98';
 const _otro = '${prefijoFicticio}99';
+const _tercero = '${prefijoFicticio}97';
 
 ConfigRecorrido _config({
   String cliente = _uno,
@@ -13,12 +14,16 @@ ConfigRecorrido _config({
   String codigo = '000000',
   String url = urlDeDesarrollo,
   bool maqueta = true,
+  String nuevo = '',
+  String codigoNuevo = '',
 }) => ConfigRecorrido(
   clienteNumero: cliente,
   clienteCodigo: codigo,
   tecnicoNumero: tecnico,
   tecnicoCodigo: codigo,
   urlApi: url,
+  nuevoNumero: nuevo,
+  nuevoCodigo: codigoNuevo,
   modoMaqueta: maqueta,
 );
 
@@ -47,6 +52,27 @@ void main() {
     ]) {
       expect(rechazada.motivoDeRechazo, isNotNull);
     }
+  });
+
+  test('la cuenta desechable es opcional y exige un tercer número', () {
+    expect(_config().hayNumeroNuevo, isFalse);
+    final con = _config(nuevo: _tercero, codigoNuevo: '123456');
+    expect(con.hayNumeroNuevo, isTrue);
+    expect(con.motivoDeRechazo, isNull);
+    for (final rechazada in [
+      _config(nuevo: _tercero),
+      _config(codigoNuevo: '123456'),
+      _config(nuevo: _uno, codigoNuevo: '123456'),
+      _config(nuevo: _otro, codigoNuevo: '123456'),
+      _config(nuevo: '5512345678', codigoNuevo: '123456'),
+      _config(nuevo: _tercero, codigoNuevo: '12'),
+    ]) {
+      expect(rechazada.motivoDeRechazo, isNotNull);
+    }
+    expect(
+      con.ocultar('entra $_tercero con 123456'),
+      isNot(contains('123456')),
+    );
   });
 
   test('los mensajes no llevan números ni códigos', () {

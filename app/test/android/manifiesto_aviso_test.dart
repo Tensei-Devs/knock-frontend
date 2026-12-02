@@ -36,6 +36,8 @@ void main() {
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.INTERNET',
       'android.permission.POST_NOTIFICATIONS',
+      // Spec 048 (parte B), CA-E01: único permiso que agrega esa spec.
+      'android.permission.USE_BIOMETRIC',
     });
   });
 
@@ -59,6 +61,18 @@ void main() {
       dotAll: true,
     ).firstMatch(manifiesto)!.group(1)!;
     expect(queries, contains('android:scheme="https"'));
+  });
+
+  test('CA_048_15 CA_048_E01 el único permiso que agrega la spec 048 es '
+      'USE_BIOMETRIC y no hay cámara, contactos ni almacenamiento', () {
+    final permisos = RegExp(r'<uses-permission[^>]*android:name="([^"]+)"')
+        .allMatches(manifiesto)
+        .map((m) => m.group(1)!)
+        .toSet();
+    expect(permisos, contains('android.permission.USE_BIOMETRIC'));
+    for (final prohibido in ['CAMERA', 'CONTACTS', 'STORAGE']) {
+      expect(permisos.where((p) => p.contains(prohibido)), isEmpty);
+    }
   });
 
   test('CA_024_18 sin enlaces hacia la app y solo la actividad principal '

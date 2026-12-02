@@ -44,6 +44,12 @@ describe('pantalla de acceso', () => {
     expect(page.navigate).toContain('/');
   });
 
+  it('CA_023_01 el celular admite autocompletar el número nacional con teclado numérico', () => {
+    expect(page.input.getAttribute('type')).toBe('text');
+    expect(page.input.getAttribute('inputmode')).toBe('numeric');
+    expect(page.input.getAttribute('autocomplete')).toBe('tel-national');
+  });
+
   it('CA_023_02 sin código TOTP no se envía nada ni se accede', async () => {
     await page.toTotp();
     await page.send('');

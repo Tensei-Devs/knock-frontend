@@ -1268,7 +1268,26 @@ Widget reprogBlock(BuildContext context, Job j, String first) {
   );
 }
 
-void reprogSheet(BuildContext context, Job j, String first) {
+void reprogSheet(
+  BuildContext context,
+  Job j,
+  String first,
+) => hojaDeReprogramacion(
+  context,
+  titulo: 'Reprogramar la cita',
+  detalle:
+      'Elige un nuevo día y hora. $first tiene que confirmarlo; mientras tanto la cita actual sigue en pie.',
+  alEnviar: (d, t) => maq.reprog(j.id, d, t),
+);
+
+/// Hoja para elegir otro día y hora; la comparten la cita del cliente y la
+/// visita del técnico.
+void hojaDeReprogramacion(
+  BuildContext context, {
+  required String titulo,
+  required String detalle,
+  required void Function(int dia, String hora) alEnviar,
+}) {
   var d = 1;
   var t = '10:00';
   unawaited(
@@ -1276,10 +1295,8 @@ void reprogSheet(BuildContext context, Job j, String first) {
       final days0 = days;
       final k = kc(ctx);
       return stack([
-        sheetH(ctx, 'Reprogramar la cita'),
-        sMut(
-          'Elige un nuevo día y hora. $first tiene que confirmarlo; mientras tanto la cita actual sigue en pie.',
-        ),
+        sheetH(ctx, titulo),
+        sMut(detalle),
         stack([
           labT('Día'),
           Row(
@@ -1333,7 +1350,7 @@ void reprogSheet(BuildContext context, Job j, String first) {
         ], gap: 8),
         BtnK('Enviar cambio', () {
           Navigator.pop(ctx);
-          maq.reprog(j.id, d, t);
+          alEnviar(d, t);
         }),
       ]);
     }),
