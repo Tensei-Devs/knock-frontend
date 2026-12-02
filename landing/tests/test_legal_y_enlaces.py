@@ -19,7 +19,7 @@ from test_landing import LANDING, analizar, comprobar_scripts, enlaces_externos,
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
 # Versión vigente de cada texto legal. El aviso de privacidad sube junto con
 # `versionDelAvisoBiometrico` (app) y `Consentimientos:*` / `Verificacion:AvisoVersion` (backend).
-VERSIONES = {"privacidad/index.html": "1.1", "eliminar-cuenta/index.html": "1.1"}
+VERSIONES = {"privacidad/index.html": "1.2", "eliminar-cuenta/index.html": "1.1"}
 CORREO = "soporte@tdevs.com.mx"
 RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Aviación", "42506", "Actopan", "Hidalgo")
 
