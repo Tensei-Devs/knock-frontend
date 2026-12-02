@@ -174,7 +174,7 @@ void main() {
       final job = jobDeSolicitud(
         _solicitud(estado: EstadoSolicitud.cotizando, cotizaciones: 3),
         catalogo: const {},
-      )!;
+      );
       expect(job.real, isTrue);
       expect(job.id, _idUno);
       expect(job.cat, 'plo');

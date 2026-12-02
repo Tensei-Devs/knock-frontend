@@ -2310,16 +2310,16 @@ class _CompartirScreenState extends ConsumerState<CompartirScreen> {
                       final error = await ref
                           .read(act.contactosProvider.notifier)
                           .guardar(nombre: n.text, celular: ph.text);
+                      if (!ctx.mounted) return;
                       if (error != null) {
                         maq.toast(
                           act.mensajeErrorContacto(
-                            AppLocalizations.of(context),
+                            AppLocalizations.of(ctx),
                             error,
                           ),
                         );
                         return;
                       }
-                      if (!ctx.mounted) return;
                       Navigator.pop(ctx);
                       setState(
                         () => c =

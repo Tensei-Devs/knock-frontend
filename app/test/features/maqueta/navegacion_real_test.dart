@@ -8,7 +8,6 @@ import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/router/destino_de_regreso_provider.dart';
 import 'package:app/core/router/rutas.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/api_falsa.dart';

@@ -15,7 +15,6 @@ import 'package:app/features/maqueta/pantallas_tecnico2.dart'
     show CerrarScreen, CotizarScreen, IniciarScreen, PerfilEditarScreen;
 import 'package:app/features/mensajes/mensajes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/api_falsa.dart';
