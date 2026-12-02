@@ -53,7 +53,10 @@ import 'package:app/features/actividad/actividad.dart'
         solicitudesRealesActivasProvider;
 import 'package:app/features/maqueta/boton_conversacion.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
+import 'package:app/features/maqueta/reportar_respuesta_real.dart';
 import 'package:app/features/maqueta/sugerir_oficio_real.dart';
+import 'package:app/features/maqueta/usar_texto_ia.dart';
+import 'package:app/features/reportes/reportes.dart' show FuncionDelAsistente;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -147,6 +150,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
     if (!ref.read(solicitudesRealesActivasProvider) ||
         !ref.read(subidaDeFotosActivaProvider)) {
       final job = maq.sendReq();
+      ref.read(textoDeIaEnSolicitudProvider.notifier).olvidar();
       context.go(RM.enviada(job.id));
       return;
     }
@@ -160,6 +164,7 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
       if (!mounted) return;
       maq.agregarSolicitudReal(job);
       ref.invalidate(solicitudesRealesControllerProvider);
+      ref.read(textoDeIaEnSolicitudProvider.notifier).olvidar();
       context.go(RM.enviada(job.id));
     } on Failure catch (falla) {
       if (!mounted) return;
@@ -248,6 +253,8 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
       ]);
     }
     if (r.step == 2) {
+      // Un texto de IA puesto desde el asistente (spec 042, USO-01).
+      if (_desc.text != r.desc) _desc.text = r.desc;
       final ok = r.desc.trim().length >= 8 && r.photos.isNotEmpty;
       b.addAll([
         stack([
@@ -285,6 +292,13 @@ class _SolicitarScreenState extends ConsumerState<SolicitarScreen> {
           },
           help: '${r.desc.length}/500',
         ),
+        // USO-04: mientras no se envíe, el texto de IA se puede reportar.
+        if (ref.watch(textoDeIaEnSolicitudProvider) case final usado?)
+          if (r.desc.trim().isNotEmpty)
+            BotonReportarRespuesta(
+              texto: usado,
+              funcion: FuncionDelAsistente.asistente,
+            ),
         stack([
           Row(
             spacing: 6,

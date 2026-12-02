@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/sesion/sesion.dart';
 import 'package:app/features/cuenta/cuenta_providers.dart';
 import 'package:app/features/cuenta/domain/privacidad.dart';
+import 'package:app/features/cuenta/presentation/temas_por_consentimiento.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Los consentimientos que dice el servidor (spec 029).
@@ -32,6 +35,8 @@ class ConsentimientosController extends AsyncNotifier<List<Consentimiento>> {
         for (final c in actuales) c.tipo == nuevo.tipo ? nuevo : c,
       ]);
     }
+    // Spec 012, TEM-02: el tema sigue al consentimiento recién guardado.
+    unawaited(ref.read(reconciliarTemasProvider)().catchError((Object _) {}));
     return null;
   }
 }

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:app/core/permisos/gestor_permisos.dart';
 import 'package:app/features/notificaciones/data/servicio_notificaciones_fcm.dart';
 
+import 'temas_suscritos_falsos.dart';
+
 /// FCM de prueba: identificador, permiso y toques a mano. Sin Firebase.
-class FuenteFcmFalsa implements FuenteFcm {
+class FuenteFcmFalsa with TemasSuscritosFalsos implements FuenteFcm {
   FuenteFcmFalsa({
     this.identificador = 'fcm-prueba-1',
     this.estadoPermiso = EstadoPermiso.sinPedir,

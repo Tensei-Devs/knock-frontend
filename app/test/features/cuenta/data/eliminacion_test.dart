@@ -152,4 +152,46 @@ void main() {
 
     expect(c.read(eliminacionEnCursoProvider), isTrue);
   });
+
+  test(
+    'CA_029_E03 eliminar ahora envía ELIMINAR a la ruta inmediata',
+    () async {
+      final api = ApiFalsa(
+        (_) => jsonOk({'estado': 'eliminando'}, estado: 202),
+      );
+
+      final r = await _repo(api).eliminarAhora(motivo: 'Otro motivo');
+
+      expect(
+        api.peticiones.single.llamadaCompleta,
+        'POST /api/v1/me/eliminacion/inmediata',
+      );
+      expect(api.peticiones.single.json, {
+        'confirmacion': 'ELIMINAR',
+        'motivo': 'Otro motivo',
+      });
+      expect(r, isA<EliminacionInmediata>());
+    },
+  );
+
+  test('CA_029_E03 eliminar ahora: 422 pide la verificación y 409 es '
+      'conflicto', () async {
+    final api = ApiFalsa((_) => _pideFirebase());
+    expect(
+      await _repo(api).eliminarAhora(),
+      isA<PideVerificacion>().having((p) => p.rechazada, 'rechazada', false),
+    );
+
+    api.responder = (_) => http.Response('', 409);
+    await expectLater(
+      _repo(api).eliminarAhora(),
+      throwsA(isA<ConflictoFailure>()),
+    );
+
+    api.responder = (_) => jsonOk({'estado': 'otra'}, estado: 202);
+    await expectLater(
+      _repo(api).eliminarAhora(),
+      throwsA(isA<DatosInvalidosFailure>()),
+    );
+  });
 }

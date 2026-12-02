@@ -108,15 +108,19 @@ class BandejaAvisosRepositoryApi implements BandejaAvisosRepository {
       texto: textoObligatorio(m['texto']),
       leido: booleanoObligatorio(m['leido']),
       creadoEn: fechaHoraObligatoria(m['creadoEn']),
-      recursoId: _caso(m),
+      recursoId: _idDeDestino(m, tipoRecuperacionSolicitada),
+      visitaId: _idDeDestino(m, tipoVisitaRecordatorio),
+      comoRol: textoOpcional(m['comoRol']),
     );
   }
 
-  /// Solo el aviso de recuperación usa `destino.id`; la forma de `destino` no
-  /// está en el contrato, así que cualquier otra cosa se ignora.
-  static String? _caso(Map<Object?, Object?> m) {
+  /// `destino.id` de los avisos que lo usan: el caso de `recuperacion_solicitada`
+  /// (spec 029, SEL-A3) y la visita de `visita_recordatorio` (spec 034,
+  /// AVI-A3). La forma de `destino` no está en el contrato, así que cualquier
+  /// otra cosa se ignora.
+  static String? _idDeDestino(Map<Object?, Object?> m, String tipo) {
     final destino = m['destino'];
-    if (m['tipo'] != tipoRecuperacionSolicitada || destino is! Map) return null;
+    if (m['tipo'] != tipo || destino is! Map) return null;
     final id = destino['id'];
     return id is String && id.isNotEmpty ? id : null;
   }
