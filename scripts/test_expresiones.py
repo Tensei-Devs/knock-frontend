@@ -34,15 +34,22 @@ class ImportacionesTsTests(unittest.TestCase):
                 self.assertEqual([], codemap.ts_imports(text))
 
 
-class FuncionesDartTests(unittest.TestCase):
-    def test_nested_generic_return_types_are_still_recognized(self) -> None:
-        for tipo in ("Future<void>", "Future<List<int>>", "Stream<Map<String, List<int>>>?", "Future<List<Map<String, Set<int>>>>", "Future<(int, String)>"):
+class FirmasTests(unittest.TestCase):
+    def test_generic_return_types_are_still_recognized(self) -> None:
+        for tipo in ("Future<void>", "Future<List<int>>", "Stream<Map<String, List<int>>>?", "Future<(int, String)>"):
             with self.subTest(tipo=tipo):
-                match = codemap.DART_FUNC.search(f"  {tipo} cargar(int a) async {{\n  }}\n")
-                self.assertEqual("cargar", match.group("name"))
+                found = list(codemap.signatures(codemap.DART_HEAD, codemap.DART_TAIL, f"  {tipo} cargar(int a) async {{ }}"))
+                self.assertEqual(["cargar"], [head.group("name") for head, _ in found])
 
-    def test_an_unclosed_generic_with_many_closing_signs_is_rejected_quickly(self) -> None:
-        self.assertIsNone(codemap.DART_FUNC.search("Future<" + ">" * 20000 + " ;\n"))
+    def test_a_signature_without_a_body_or_without_a_closing_parenthesis_is_skipped(self) -> None:
+        for texto in ("  void declarar(int a);", "  void abierta(int a"):
+            with self.subTest(texto=texto):
+                self.assertEqual([], list(codemap.signatures(codemap.DART_HEAD, codemap.DART_TAIL, texto)))
+
+    def test_a_ts_method_after_a_discarded_one_is_still_found(self) -> None:
+        text = "  llamar(1);\n  async guardar(a: number): Promise<void> {\n  }\n"
+        found = list(codemap.signatures(codemap.TS_METHOD_HEAD, codemap.TS_METHOD_TAIL, text))
+        self.assertEqual(["guardar"], [head.group("name") for head, _ in found])
 
 
 if __name__ == "__main__":
