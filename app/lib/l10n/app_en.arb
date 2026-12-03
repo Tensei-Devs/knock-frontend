@@ -1153,7 +1153,7 @@
   "cuentaEliminarOpcionAhora": "Delete now",
   "cuentaEliminarOpcionAhoraSub": "Final: it cannot be canceled or undone.",
   "cuentaEliminarAhoraPierdes": "Deleted right away: your profile and photo, your job history, your messages, your home and car, and your trusted technicians.",
-  "cuentaEliminarAhoraConserva": "Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports only for as long as the law requires.",
+  "cuentaEliminarAhoraConserva": "Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports: 730 days after they are decided, and open or appealed ones until they are resolved.",
   "cuentaEliminarAhoraSinPlazo": "There is no waiting period: once you confirm we sign you out and you will not be able to recover the account.",
   "cuentaEliminarAhoraBoton": "Delete my account now",
   "cuentaEliminadaAhora": "Your account was deleted. We are finishing erasing your data.",
