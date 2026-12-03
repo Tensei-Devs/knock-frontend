@@ -129,6 +129,37 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - **LEG-E2:** el aviso de la app (`/privacidad/`, sigue en 1.2) agrega la frase de temas de Firebase Cloud Messaging (TEM-04), la eliminación inmediata verificada por servicio y que Knock guarda cifrado el UID de Firebase para borrar esa cuenta, y lo borra con los demás datos.
 - **CA-E01:** Dadas las dos páginas, cuando se leen, entonces contienen esas frases y sus versiones coinciden con `data-version`.
 
+## Nota de enmienda (2026-12-02, comprobación de integridad y trazabilidad)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (comprobación de integridad y trazabilidad)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la versión publicada de la app pasa a encender App Check con Play Integrity (spec 050) y el aviso de privacidad decía «Hoy no está activa». Además, `sdd_lint --trace 004` informa criterios de publicación y de pantalla sin una prueba que los nombre.
+- **INT-01:** el aviso de la app (`/privacidad/`) dice que la versión publicada para Android activa la comprobación (puede no estar activa en la versión instalada), que pide a Google la prueba con Firebase App Check y Play Integrity y la envía a los servidores de Knock, que hoy los servidores no la exigen y solo cuentan cuántas peticiones traen una prueba válida, que si no se consigue la petición se envía igual y que los servidores no la guardan. Google figura como proveedor de la comprobación.
+- **INT-02 · Versión:** el aviso **sigue en 1.2** y cambia su fecha al 2026-12-02: el tratamiento, el proveedor y la finalidad ya estaban descritos como posibles; cambia que pasa a estar activo. La versión está atada a la configuración de Identidad y a la app; subirla a 1.3 exigiría cambiar y publicar las tres.
+- **No cambia:** las condiciones de la spec 050 para encender el interruptor (D-02: recorrido de CA-09 y aviso publicado), el servidor (backend 065, solo observa) ni el resto del aviso.
+- **CA-E08:** Dado el aviso de la app, cuando se lee, entonces contiene las frases de INT-01, no dice que la comprobación esté inactiva y su versión es 1.2.
+- **Trazabilidad:** los criterios CA-01, CA-02, CA-04 y CA-06 no cambian; solo se declara cómo se verifica cada uno. La marca «(comando)» significa que se comprueba fuera de la traza, con la evidencia en un PR: mientras no exista, el criterio sigue sin cumplirse.
+
+| Caso | Verificación |
+|---|---|
+| CA-01 | Verificación (comando): corrida de publicación de Railway tras una fusión a `main`, con su enlace en el PR. Evidencia: pendiente. |
+| CA-02 | Verificación (comando): `curl -sI http://knock.tdevs.com.mx/` debe responder una redirección a HTTPS, con la salida en el PR. Evidencia: pendiente. |
+| CA-04 | Verificación manual (comando): abrir la página principal en los seis tamaños del criterio y anotar en el PR que no hace scroll. |
+| CA-06 | Verificación (comando): `python -m unittest discover -s landing/tests -v`, que corre en `ci-pr`. |
+| CA-E08 | Verificación (comando): `python -m unittest discover -s landing/tests -v` (`test_el_aviso_declara_curp_chat_asistente_foto_y_comprobacion_de_integridad`). |
+
+## Nota de enmienda (2026-12-02, retención y eliminación)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (retención y eliminación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el backend con la eliminación inmediata, el borrado en Firebase y la baja del perfil de técnico ya está desplegado; los índices de plazo existen en la base (consulta de solo lectura de José) y varias frases publicadas dejaron de ser ciertas o prometían algo que no existe.
+- **RET-01:** `/eliminar-cuenta/` pasa a la versión 1.3. Se retira la sección «Plazos que dependen de una actualización» y su contenido comprobado pasa a «Qué se borra» y «Qué se conserva» como vigente.
+- **RET-02:** se declara que lo borrado del almacenamiento puede recuperarse 7 días (incluida la copia temporal de la INE y la selfie), que las fotos de evidencia de un reporte se borran al eliminar la cuenta de quien las subió, que el registro de la cuenta eliminada no tiene plazo y que hoy no hay copias de seguridad automáticas (sustituye la frase de «un máximo de 30 días»). Las copias que pide el ADR-002 siguen pendientes; el ADR no cambia.
+- **RET-03:** el aviso de la app **sigue en 1.2**: declara los plazos de mensajes (180 días), reportes (730 días), registro de uso del asistente (180 días) y huella de verificación (365 días) como vigentes y quita los enlaces a la sección retirada. Los registros técnicos siguen en 30 días (aplicado en Application Insights el 2026-12-02).
+- **CA-E09:** Dadas las dos páginas, cuando se leen, entonces contienen las frases de RET-02 y RET-03, no enlazan ni mencionan plazos pendientes, `/eliminar-cuenta/` es la versión 1.3 y el aviso la 1.2.
+
+| Caso | Verificación |
+|---|---|
+| CA-E09 | Verificación (comando): `python -m unittest discover -s landing/tests -v` (`test_CA_E09_la_retencion_y_la_eliminacion_describen_el_servicio_de_hoy`). |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
@@ -136,4 +167,6 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - [x] Enmienda 2026-12-01 (Google Analytics 4) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (landing de producción) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-02 (textos de eliminación y Firebase) — nombre: Julián Hernández fecha: 2026-12-02
+- [x] Enmienda 2026-12-02 (comprobación de integridad y trazabilidad) — nombre: Julián Hernández fecha: 2026-12-02
+- [x] Enmienda 2026-12-02 (retención y eliminación) — nombre: Julián Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

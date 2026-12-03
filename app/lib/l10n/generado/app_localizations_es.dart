@@ -2205,7 +2205,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaEliminarAhoraConserva =>
-      'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.';
+      'Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad: 730 días desde que se deciden, y los abiertos o en apelación hasta resolverse.';
 
   @override
   String get cuentaEliminarAhoraSinPlazo =>

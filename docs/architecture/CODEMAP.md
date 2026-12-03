@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T16:38:35Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-03T06:47:40Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -745,7 +745,7 @@
 - `app/lib/features/maqueta/llegada_real.dart` — class `LlegadaReal`, class `_LlegadaRealState`, class `_BitacoraDelTrabajo`
   - `initState()`:34, `dispose()`:42, `build()`:49, `build()`:215
 - `app/lib/features/maqueta/mapa_google.dart` — class `MarcadorAgenda`, class `ControlMapaGoogle`, class `MapaGoogleKnock`, class `_MapaGoogleState`, class `ControlesMapaGoogle`
-  - `posicionDeMundo()`:36, `posicionDeExperto()`:46, `vista()`:87, `acercar()`:93, `alejar()`:94, `moverA()`:97, `ir()`:104, `ajustar()`:107, `consultaDeVista()`:126, `grados()`:131, `dibujarPin()`:183, `initState()`:318, `dispose()`:331, `build()`:483, `build()`:537, `b()`:557, `ListenableBuilder()`:574
+  - `posicionDeMundo()`:36, `posicionDeExperto()`:46, `vista()`:87, `acercar()`:99, `alejar()`:100, `moverA()`:103, `ir()`:110, `ajustar()`:113, `consultaDeVista()`:132, `grados()`:137, `dibujarPin()`:189, `initState()`:324, `dispose()`:337, `build()`:489, `build()`:543, `b()`:563, `ListenableBuilder()`:580
 - `app/lib/features/maqueta/mapa_tecnicos_real.dart` — class `EstadoDelMapaReal`
   - `build()`:27, `abrirTecnicoDelMapa()`:62
 - `app/lib/features/maqueta/mi_perfil_real.dart` — class `MiPerfilReal`, class `_Formulario`, class `_FormularioState`

@@ -1716,7 +1716,7 @@ class _Eliminar1State extends ConsumerState<Eliminar1Screen> {
         const NoteK(
           'blue',
           'clock',
-          'Tienes **7 días para arrepentirte**: la eliminación se completa al terminar ese plazo. Los reportes de seguridad se conservan solo el tiempo que obliga la ley.',
+          'Tienes **7 días para arrepentirte**: la eliminación se completa al terminar ese plazo. Los reportes de seguridad decididos se conservan 730 días; los abiertos o en apelación, hasta resolverse.',
         ),
         stack([
           Row(
