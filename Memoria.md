@@ -1,5 +1,9 @@
 # Memoria — knock-frontend
 
+## 2026-12-02 — Aviso de privacidad: comprobación de integridad activa y trazabilidad (specs 004, 014 y 026, KNOCK-288)
+- **Qué cambió:** el aviso `/privacidad/` dice que la versión publicada de Android activa App Check con Play Integrity, que el servidor no la exige y que sin token la petición sale igual; sigue en 1.2 con fecha 2026-12-02. Notas de enmienda sin firma en las specs 004, 014 y 026.
+- **Por qué:** el texto decía «Hoy no está activa»; la versión no sube porque el tratamiento ya estaba descrito y subirla obliga a cambiar Identidad y la app.
+- **A evitar:** publicar la app con `APP_CHECK=true` antes de que el aviso esté publicado y sin el recorrido de CA-09 de la spec 050; anunciar la fijación de certificado o la política de teléfono modificado como activas.
 ## 2026-12-02 — Identidad visual del panel administrativo (spec 023, KNOCK-75)
 
 - El panel reutiliza los SVG oficiales y Nunito de la landing, con su licencia OFL. Los tokens de marca siguen el tema del sistema y se comparten entre navegación, pantallas públicas, filtros, formularios, tablas y estados. Los recursos son locales. El cambio se limita a la presentación y las pruebas de navegador.

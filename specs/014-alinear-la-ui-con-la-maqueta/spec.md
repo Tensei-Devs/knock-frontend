@@ -134,7 +134,18 @@ Las dudas abiertas del borrador se resolvieron en la revisión del 2026-11-09 (r
 - El sprint 3 cierra el 9 de noviembre. Si no alcanza, se entregan las etapas 1 a 3 (tipografía, tokens y componentes) y las pantallas de entrada e Inicio; las demás pasan al sprint 4 junto con KNOCK-175 (contraste). Cada etapa va en su propio commit para poder entregarse o revertirse sola.
 - Sin los TTF de peso 800 y 900 el resultado se acerca pero no iguala la maqueta (decisión 2).
 
+## Nota de enmienda (2026-12-02, trazabilidad de CA-09)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (trazabilidad de CA-09)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. Solo documentación: no cambia código, contratos ni valores.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno. La marca «(comando)» significa que se comprueba fuera de la traza, con la evidencia anotada en un PR: **mientras esa evidencia no exista, el criterio sigue sin cumplirse**.
+
+| Caso | Verificación |
+|---|---|
+| CA-09 | Verificación manual (comando): capturas de cada pantalla en claro y en oscuro contra la maqueta, con las diferencias que queden anotadas en el PR. Evidencia: pendiente. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-09
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-02 (trazabilidad de CA-09) — nombre: Julián Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

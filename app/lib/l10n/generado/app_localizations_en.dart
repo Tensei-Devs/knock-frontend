@@ -2200,7 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cuentaEliminarAhoraConserva =>
-      'Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports only for as long as the law requires.';
+      'Kept: your reviews, but without your name (they appear as «Deleted user»), and safety reports: 730 days after they are decided, and open or appealed ones until they are resolved.';
 
   @override
   String get cuentaEliminarAhoraSinPlazo =>
