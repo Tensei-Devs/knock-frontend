@@ -353,11 +353,27 @@ Future<String> _coloniaDePrueba(WidgetTester tester) async {
 /// «Mis datos»: nombre y colonia, guardados con `PUT /me`.
 Future<void> _guardarDatos(WidgetTester tester, String nombre) async {
   final colonia = await _coloniaDePrueba(tester);
+  // En el teléfono, `enterText` cambia el texto solo del lado de Flutter: el
+  // teclado de Android conserva el nombre anterior y, al marcar la palabra
+  // para sus sugerencias, lo devuelve y borra lo escrito. Esta hoja se llena
+  // con el teclado de prueba, que no tiene un texto propio.
+  tester.testTextInput.register();
+  try {
+    await _llenarDatos(tester, nombre, colonia);
+  } finally {
+    tester.testTextInput.unregister();
+  }
+}
+
+Future<void> _llenarDatos(
+  WidgetTester tester,
+  String nombre,
+  String colonia,
+) async {
   await _ir(tester, Rutas.cuenta);
   await tocar(tester, renglon('Mis datos'), 'Mis datos');
   await escribir(tester, campo('Nombre'), nombre, 'el nombre');
   // «Guardar cambios» envía el nombre de la última vez que se dibujó la hoja.
-  // Con la app en segundo plano no se dibuja y se guardaría el anterior.
   await esperarA(
     tester,
     () => tester
@@ -533,6 +549,13 @@ void main() {
         );
       }
       await tocar(tester, boton('Siguiente'), 'Siguiente (descripción)');
+      // El día propuesto es mañana; la llegada (paso 15) solo se confirma desde
+      // las 00:00 del día de la cita (spec 022, R-05), así que se pide para hoy.
+      await tocar(
+        tester,
+        find.descendant(of: find.byType(InkWell), matching: find.text('Hoy')),
+        'el día (hoy)',
+      );
       final hora = DateTime.now().hour;
       await tocar(
         tester,
