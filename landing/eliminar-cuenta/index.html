@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-MX" data-estado="vigente" data-version="1.2">
+<html lang="es-MX" data-estado="vigente" data-version="1.3">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,7 +50,7 @@
   </header>
   <main>
     <h1>Eliminar mi cuenta y mis datos</h1>
-    <p class="meta">Versión 1.2 · Última actualización: <time datetime="2026-12-02">2 de diciembre de 2026</time></p>
+    <p class="meta">Versión 1.3 · Última actualización: <time datetime="2026-12-02">2 de diciembre de 2026</time></p>
     <p>Esta página explica cómo pedir que se elimine tu cuenta de la aplicación Knock (de José Julián Hernández Hernández) y qué pasa con tus datos. Eliminar la cuenta no es lo mismo que cerrar sesión o desactivarla: se borran tus datos, salvo lo que se indica más abajo con su motivo y su plazo. No recoge datos: no tiene formularios.</p>
 
     <h2 id="como-solicitar">Cómo pedirlo</h2>
@@ -59,28 +59,20 @@
     <p><strong>Dos opciones.</strong> «Eliminar en 7 días»: tienes 7 días para arrepentirte, y si vuelves a entrar durante ese tiempo puedes cancelar la eliminación. «Eliminar ahora»: es definitiva, no se puede cancelar; la app te muestra qué se pierde y qué se conserva, y te pide escribir «ELIMINAR». Si tienes una visita en curso, la eliminación inmediata no se permite hasta que termine. Con «Eliminar ahora» los datos se borran en todos los servicios de Knock y se confirma en cada uno antes de darse por completa; también se elimina tu cuenta de inicio de sesión en Firebase Authentication (Google). Si solo eres técnico y quieres dejar de serlo, puedes eliminar únicamente tu perfil de técnico y conservar tu cuenta.</p>
 
     <h2 id="que-se-borra">Qué se borra</h2>
-    <p>Al terminar los 7 días de plazo se borran tu nombre, tu foto de perfil, tu colonia, tu código postal, tu celular, tus direcciones guardadas, tu casa y tu auto guardados y tu lista de técnicos de confianza, y se cierran tus sesiones. Las citas pendientes se cancelan y se avisa a la otra parte. De tus solicitudes se quitan la descripción, la lista de fotos y la dirección, y de tus cotizaciones, las notas; los archivos de las fotos mismas se borran con la actualización descrita en <a href="#plazos-pendientes">Plazos que dependen de una actualización</a>. Si eres técnico, tu perfil público se oculta, aparece como «Técnico eliminado», sin tus datos, y se borran las fotos de tus trabajos. Lo hacemos al terminar el plazo de 7 días; lo que se conserva más tiempo se indica abajo.</p>
+    <p>Al terminar los 7 días de plazo, o al confirmar «Eliminar ahora», se borran tu nombre, tu foto de perfil, tu colonia, tu código postal, tu celular, tus direcciones guardadas, tu casa y tu auto guardados y tu lista de técnicos de confianza, y se cierran tus sesiones. Las citas pendientes se cancelan y se avisa a la otra parte. De tus solicitudes se quitan la descripción, las fotos y la dirección, y de tus cotizaciones, las notas. Se borran los archivos de las fotos que subiste, tanto el original como la versión reducida; una imagen pública se conserva solo si otra cuenta publicó exactamente la misma. También se borran tus avisos y preferencias de avisos, los identificadores para notificaciones, el registro de uso del asistente, tu lista de espera de códigos postales, los oficios que pediste agregar, las notas de trabajo, los servicios de tu perfil de técnico y la copia de tus bloqueos que se usa para las solicitudes. Si eres técnico, tu perfil público se oculta, aparece como «Técnico eliminado», sin tus datos, y se borran las fotos de tus trabajos.</p>
+    <p>Un archivo borrado del almacenamiento puede recuperarse todavía durante 7 días antes de desaparecer.</p>
+    <p>Si solo dejas de ser técnico y conservas tu cuenta, tu perfil de técnico se anonimiza, se borran tus servicios y horarios y tus fotos de trabajos dejan de mostrarse; sus archivos se borran cuando eliminas la cuenta.</p>
 
     <h2 id="que-se-conserva">Qué se conserva y por cuánto tiempo</h2>
     <ul>
-      <li><strong>Historial para la otra parte.</strong> Las solicitudes, cotizaciones y visitas se conservan sin los datos anteriores, con sus identificadores y su estado, para que la otra persona no pierda su historial.</li>
-      <li><strong>Mensajes del chat.</strong> Eliminar tu cuenta no borra hoy los mensajes ya enviados: cada uno se borra al cumplirse 180 días desde que se envió.</li>
-      <li><strong>Identificador para notificaciones.</strong> Se desregistra al cerrar sesión en la aplicación; si quedara alguno registrado, se borra a los 30 días sin renovarse.</li>
-      <li><strong>Reportes de seguridad.</strong> Se conservan con acceso restringido para proteger a otras personas, por motivos de seguridad. Hoy no tienen un plazo de borrado automático.</li>
-      <li><strong>Opiniones.</strong> Las opiniones que escribiste no se borran: se muestran como «Usuario eliminado», sin tu nombre ni tu foto.</li>
-      <li><strong>Copias de seguridad.</strong> Las copias de la base de datos que permiten restaurar el servicio pueden contener tus datos hasta que se reemplazan, un máximo de 30 días, y no se usan para otra cosa.</li>
-      <li><strong>Verificación de identidad.</strong> Si enviaste una verificación, tu INE y tu selfie se destruyen al decidir la revisión o a los 7 días. Se conservan el resultado, las fechas, quién decidió, tu consentimiento y una huella de tu CURP calculada con una llave secreta (no el número). Hoy no tienen un plazo de borrado y no se borran al eliminar la cuenta; esto cambia con la actualización descrita abajo.</li>
-    </ul>
-
-    <h2 id="plazos-pendientes">Plazos que dependen de una actualización</h2>
-    <p>Los siguientes borrados y plazos están desarrollados pero todavía no funcionan en el servicio publicado: entran en vigor cuando el responsable aprueba la actualización y se despliega. Hasta entonces, rige lo que dicen las secciones anteriores.</p>
-    <ul>
-      <li><strong>Fotos de tus solicitudes.</strong> Al eliminar tu cuenta se borran los archivos de las fotos que subiste, tanto el original como la versión reducida, y sus registros. Tus imágenes públicas (por ejemplo, la foto de tu perfil) también se borran, salvo que otra cuenta haya publicado exactamente la misma imagen.</li>
-      <li><strong>Registro de uso del asistente de inteligencia artificial.</strong> Se borra a los 180 días de cada uso y al eliminar tu cuenta.</li>
-      <li><strong>Reportes de seguridad.</strong> Un reporte ya resuelto se borra a los 730 días de la decisión; los que siguen abiertos o en apelación se conservan hasta resolverse. Eliminar tu cuenta no los borra antes, por motivos de seguridad de las otras personas.</li>
-      <li><strong>Verificación de identidad.</strong> Después de eliminar tu cuenta se conservan 365 días el resultado, las fechas, tu consentimiento y la huella de tu CURP, para evitar que la misma CURP se use en otra cuenta; luego se borran solos.</li>
-      <li><strong>Historial para la otra parte.</strong> A los 365 días de eliminar tu cuenta, tu identificador en las solicitudes, cotizaciones y visitas se sustituye por uno al azar que ya no se puede ligar a ti, y se quita el texto libre que escribiste (motivos y descripciones). Tus opiniones pierden también el comentario; las estrellas se conservan.</li>
-      <li><strong>Datos de uso de la cuenta.</strong> Se borran al eliminar la cuenta tu lista de espera de códigos postales, los oficios que pediste agregar, las bitácoras de trabajo, los servicios de tu perfil de técnico y la copia de tus bloqueos.</li>
+      <li><strong>Historial para la otra parte.</strong> Las solicitudes, cotizaciones y visitas se conservan sin los datos anteriores, con sus identificadores y su estado, para que la otra persona no pierda su historial. A los 365 días de eliminar tu cuenta, tu identificador en ellas se sustituye por uno al azar y se quita el texto libre que escribiste (motivos y descripciones).</li>
+      <li><strong>Mensajes del chat.</strong> Eliminar tu cuenta cierra tus conversaciones, pero no borra los mensajes ya enviados: cada uno se borra al cumplirse 180 días desde que se envió.</li>
+      <li><strong>Identificador para notificaciones.</strong> Se desregistra al cerrar sesión y al eliminar la cuenta; si quedara alguno registrado, se borra a los 30 días sin renovarse.</li>
+      <li><strong>Reportes de seguridad.</strong> Por motivos de seguridad de otras personas, eliminar tu cuenta no los borra antes de tiempo. Un reporte decidido se borra a los 730 días de la decisión; los que siguen abiertos o en apelación se conservan hasta resolverse. Las fotos de evidencia que tú subiste son archivos tuyos: se borran al eliminar tu cuenta.</li>
+      <li><strong>Opiniones.</strong> Las opiniones que escribiste no se borran: se muestran como «Usuario eliminado», sin tu nombre, tu foto ni las fotos de la opinión. A los 365 días de eliminar tu cuenta se les quita también el comentario; las estrellas se conservan.</li>
+      <li><strong>Verificación de identidad.</strong> Si enviaste una verificación, tu INE y tu selfie se destruyen al decidir la revisión o a los 7 días. La copia temporal que se sube antes de cifrarlas se borra, pero el almacenamiento permite recuperarla durante 7 días más. El resultado, las fechas, quién decidió, tu consentimiento y una huella de tu CURP calculada con una llave secreta (no el número) se conservan 365 días después de eliminar tu cuenta, para que la misma CURP no se use en otra cuenta, y luego se borran.</li>
+      <li><strong>Registro de la cuenta eliminada.</strong> Conservamos un identificador interno, las fechas, el estado de la eliminación, los consentimientos de tu cuenta (con su versión, su fecha y, en los del aviso y los términos, el identificador de dispositivo que generó la aplicación) y la lista de personas que bloqueaste. Hoy no tienen un plazo de borrado.</li>
+      <li><strong>Copias de seguridad.</strong> Hoy no hay copias de seguridad automáticas de la base de datos.</li>
     </ul>
 
     <h2 id="contacto">Contacto</h2>

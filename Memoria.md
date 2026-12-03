@@ -1,5 +1,15 @@
 # Memoria — knock-frontend
 
+## 2026-12-02 — Aviso de privacidad: comprobación de integridad activa y trazabilidad (specs 004, 014 y 026, KNOCK-288)
+- **Qué cambió:** el aviso `/privacidad/` dice que la versión publicada de Android activa App Check con Play Integrity, que el servidor no la exige y que sin token la petición sale igual; sigue en 1.2 con fecha 2026-12-02. Notas de enmienda sin firma en las specs 004, 014 y 026.
+- **Por qué:** el texto decía «Hoy no está activa»; la versión no sube porque el tratamiento ya estaba descrito y subirla obliga a cambiar Identidad y la app.
+- **A evitar:** publicar la app con `APP_CHECK=true` antes de que el aviso esté publicado y sin el recorrido de CA-09 de la spec 050; anunciar la fijación de certificado o la política de teléfono modificado como activas.
+## 2026-12-02 — Identidad visual del panel administrativo (spec 023, KNOCK-75)
+
+- El panel reutiliza los SVG oficiales y Nunito de la landing, con su licencia OFL. Los tokens de marca siguen el tema del sistema y se comparten entre navegación, pantallas públicas, filtros, formularios, tablas y estados. Los recursos son locales. El cambio se limita a la presentación y las pruebas de navegador.
+- Se conservan las secciones y sus puntos de entrada. Métricas sigue como entrada pendiente de menú. Opiniones se abre desde los reportes que la referencian.
+- Pasaron lint, comprobación de tipos, 221 pruebas de Angular, 11 de arquitectura y el build. El aviso existente por el tamaño inicial se mantiene (533.40 kB). Las pruebas de navegador adjuntan capturas con datos ficticios al informe de Playwright en CI. Chromium, Firefox y Chrome instalado no pudieron iniciarse localmente, por lo que la comparación visual previa queda pendiente.
+
 ## 2026-12-02 — Seguridad móvil: bloqueo local, fijación de certificado, teléfono modificado y diagnóstico de App Check (specs 048B, 049 y 050, KNOCK-288)
 - **Qué cambió:** (1) **Bloqueo local** (048, parte B): ajuste «Bloquear Knock…» en Configuración, pantalla de bloqueo por encima del router, vuelve a pedirse tras 60 s en segundo plano o al arrancar, «Cerrar sesión» siempre disponible y apaga el bloqueo; solo se guarda `knock.bloqueo.activo` en el almacén seguro. (2) **Fijación de certificado** (049, enmienda sin firma): `FIJACION_TLS=exigir` limita la confianza del origen de la API a 8 raíces (DigiCert y Microsoft) con caducidad `FIJACION_TLS_VENCE`, vuelve a la validación normal si falla la configuración y no cubre el chat en vivo; `OBSERVAR_TLS` mide en conexión aparte. (3) **Teléfono modificado** (049): canal `knock/integridad` con cinco señales, política `POLITICA_DISPOSITIVO` (`observar` por omisión, `aviso`, `limitar`). (4) **App Check** (050): no se reescribió; con `DIAGNOSTICO_SEGURIDAD=true` anota si hubo token.
 - **Dependencia nueva (evaluada):** `local_auth` 3.0.2, BSD-3-Clause, editor flutter.dev, con `local_auth_android` 2.3.1, `local_auth_darwin` 2.0.5, `local_auth_windows` 2.0.2 y `local_auth_platform_interface` 1.1.0 (mismo repositorio flutter/packages, misma licencia). Sin envío de datos a un proveedor ni costo. Falta su `pkg:pub` en `allow-dependencies-licenses` de `ci-pr.yml` y en `security/exceptions.yaml` (EXC-002): archivos protegidos, requieren autorización.
@@ -1398,3 +1408,10 @@
 - **Qué cambió:** `avisoDePrivacidadPorDefecto` y `terminosPorDefecto` apuntan a `https://knock.tdevs.com.mx/privacidad/` y `https://knock.tdevs.com.mx/terminos/`; `KNOCK_PRIVACY_URL` y `KNOCK_TERMS_URL` siguen sustituyéndolas con las mismas reglas (solo `https`, con servidor y sin credenciales). Prueba `CA_028_E01` de la enmienda y las dos que esperaban el dominio de Railway.
 - **Decisión:** el dominio de Railway sigue sirviendo esas páginas (spec 004, PRO-04 y DOM-A2), así que las versiones de la app ya publicadas siguen abriéndolas.
 - **A evitar:** cambiar las constantes sin que el dominio oficial sirva las dos páginas.
+## 2026-12-02 — SonarCloud: hallazgos, cobertura real y bloqueo de dependencias de Android (KNOCK-297)
+- **Qué cambió:** las pantallas del panel cargan en `ngOnInit`; los scripts del CI entregan las revisiones a `git` por la entrada estándar; `android/gradle.lockfile` fija las dependencias de la app (cómo actualizarlo en `app/README.md`); `sonar-project.properties` saca del cálculo de cobertura las pruebas, `panel/tool` y dos configuraciones; prueba que toca cada control de las pantallas de la demostración; la landing sirve el archivo de verificación de Search Console.
+- **Dependencias:** al fijar las versiones, OSV-Scanner vio `guava` 28.1 y `junit` 4.12 en `debug` y `profile` (las arrastra `integration_test`); se subieron con restricciones a 33.7.2-android y 4.13.2. `release` no cambia.
+- **Por qué:** SonarCloud dejó de atender `sonar.tests` y contaba las pruebas como código sin cobertura (51.2 %). Autorizado el 2026-12-02.
+- **Defecto corregido:** una fila de servicio vacía en «Tu perfil público» se guardaba y rompía la vista previa.
+- **Pendiente:** agregar `test_branch_rules.py`, `test_rutas_seguras.py` y `test_expresiones.py` a `_governance.yml` (archivo protegido, lo aplica una persona). Las cifras de SonarCloud se confirman al llegar a `main`.
+- **A evitar:** cambiar `pubspec.lock` o la versión de Flutter sin actualizar `android/gradle.lockfile`; excluir de la cobertura código de la app o del panel.

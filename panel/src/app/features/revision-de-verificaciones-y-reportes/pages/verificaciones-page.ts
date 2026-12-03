@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
@@ -32,7 +32,7 @@ import { VerificacionesService } from '../services/verificaciones.service';
   styleUrl: './revision.scss',
   templateUrl: './verificaciones-page.html',
 })
-export class VerificacionesPage implements OnDestroy {
+export class VerificacionesPage implements OnInit, OnDestroy {
   private readonly service = inject(VerificacionesService);
   protected readonly t = inject(TEXTS);
   protected readonly kinds = VERIFICATION_KINDS;
@@ -45,7 +45,7 @@ export class VerificacionesPage implements OnDestroy {
     (item) => item.id,
   );
 
-  constructor() {
+  ngOnInit(): void {
     void this.list.reload();
   }
 

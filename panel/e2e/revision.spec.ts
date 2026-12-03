@@ -1,10 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, mockPanel, session, storedKeys } from './api-simulada';
+import {
+  attachPanelScreenshot,
+  expectAccessible,
+  mockPanel,
+  session,
+  storedKeys,
+} from './api-simulada';
 
 const ID = '0123456789abcdef01234567';
 const RENEW = 'POST /api/v1/panel/sesion/renovar';
 
-test('CA_043_25 @smoke entra y abre la cola y el detalle de una verificación', async ({ page }) => {
+test('CA_043_25 @smoke entra y abre la cola y el detalle de una verificación', async ({
+  page,
+}, testInfo) => {
   const item = {
     id: ID,
     tipo: 'identidad',
@@ -32,9 +40,11 @@ test('CA_043_25 @smoke entra y abre la cola y el detalle de una verificación', 
 
   await expect(page.getByRole('heading', { name: 'Verificaciones de identidad' })).toBeVisible();
   await expectAccessible(page);
+  await attachPanelScreenshot(page, testInfo, 'verificaciones');
   await page.getByRole('link', { name: `Abrir ${ID}` }).click();
   await expect(page.getByRole('button', { name: 'Enviar decisión' })).toBeVisible();
   await expectAccessible(page);
+  await attachPanelScreenshot(page, testInfo, 'verificacion-detalle');
   await page.getByLabel('Rechazada').check();
   await page.getByLabel(/^Motivo/).fill('Documento ilegible');
   await page.getByRole('button', { name: 'Enviar decisión' }).click();
@@ -46,7 +56,7 @@ test('CA_043_25 @smoke entra y abre la cola y el detalle de una verificación', 
   expect(await storedKeys(page)).toEqual([]);
 });
 
-test('CA_043_25 @smoke la cola de reportes es accesible', async ({ page }) => {
+test('CA_043_25 @smoke la cola de reportes es accesible', async ({ page }, testInfo) => {
   await mockPanel(page, {
     [RENEW]: session(['reports:resolve']),
     'GET /api/v1/admin/reportes': {
@@ -68,6 +78,8 @@ test('CA_043_25 @smoke la cola de reportes es accesible', async ({ page }) => {
   });
   await page.goto('/revision/reportes');
 
+  await expect(page.getByRole('button', { name: `Resolver ${ID}` })).toBeVisible();
+  await attachPanelScreenshot(page, testInfo, 'reportes');
   await page.getByRole('button', { name: `Resolver ${ID}` }).click();
   await expect(page.getByRole('button', { name: 'Enviar decisión' })).toBeVisible();
   await expectAccessible(page);
@@ -75,7 +87,7 @@ test('CA_043_25 @smoke la cola de reportes es accesible', async ({ page }) => {
 
 test('CA_043_E07 @smoke abre y consulta una apelación con el teclado y contraste AA', async ({
   page,
-}) => {
+}, testInfo) => {
   const date = '2026-12-01T10:00:00Z';
   await mockPanel(page, {
     [RENEW]: session(['reports:resolve', 'reviews:moderate']),
@@ -123,13 +135,16 @@ test('CA_043_E07 @smoke abre y consulta una apelación con el teclado y contrast
   const open = page.getByRole('link', { name: `Abrir ${ID}` });
   await expect(open).toBeVisible();
   await expectAccessible(page);
+  await attachPanelScreenshot(page, testInfo, 'apelaciones');
   await open.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Detalle de apelación', level: 1 })).toBeVisible();
   await expectAccessible(page);
+  await attachPanelScreenshot(page, testInfo, 'apelacion-detalle');
   await page.getByRole('link', { name: 'Ver opinión' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Detalle de opinión' })).toBeVisible();
   await expectAccessible(page);
+  await attachPanelScreenshot(page, testInfo, 'opinion-detalle');
   expect(await storedKeys(page)).toEqual([]);
 });

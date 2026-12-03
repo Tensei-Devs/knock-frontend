@@ -1,6 +1,6 @@
 # landing/ — sitio estático de Knock
 
-> Spec vigente: [`specs/004-landing-page-estructura-y-publicacion/spec.md`](../specs/004-landing-page-estructura-y-publicacion/spec.md) (KNOCK-218, Aprobada). La estructura base viene de TT-WEB-01 (KNOCK-148, ahora en `specs/_legacy/`). El texto legal de `/privacidad/` y `/eliminar-cuenta/` está **vigente** desde el 5 de noviembre de 2026 (aviso de privacidad en la versión 1.1 desde el 29 de noviembre; eliminación de cuenta en la 1.0), con la revisión legal pendiente (ver «Textos legales»).
+> Spec vigente: [`specs/004-landing-page-estructura-y-publicacion/spec.md`](../specs/004-landing-page-estructura-y-publicacion/spec.md) (KNOCK-218, Aprobada). La estructura base viene de TT-WEB-01 (KNOCK-148, ahora en `specs/_legacy/`). El texto legal de `/privacidad/` y `/eliminar-cuenta/` está **vigente** desde el 5 de noviembre de 2026 (hoy: aviso de privacidad en la versión 1.2 y eliminación de cuenta en la 1.3, del 2 de diciembre), con la revisión legal pendiente (ver «Textos legales»).
 
 HTML y CSS sin build y sin más JavaScript que tres archivos propios: el tema (`js/tema.js`, ver «Tema») y los dos de la medición (`js/config.js` y `js/analitica.js`, ver «Google Analytics 4»), servidos por nginx sin root (`nginxinc/nginx-unprivileged`, fijada por versión y digest) en el puerto 8080. Railway construye la imagen con el `Dockerfile` de esta carpeta. El `Dockerfile` aplica con `apk upgrade` los parches de Alpine que la imagen base aún no trae (lista en su comentario); al subir el digest base, revisa con Trivy si esa línea sigue haciendo falta.
 
@@ -9,7 +9,7 @@ HTML y CSS sin build y sin más JavaScript que tres archivos propios: el tema (`
 |---|---|---|
 | `/` | `index.html` | Inicio, bloque de Google Play y pie con la versión |
 | `/privacidad/` | `privacidad/index.html` | Aviso de privacidad **vigente** (`data-estado="vigente"`, versión 1.1, indexable) |
-| `/eliminar-cuenta/` | `eliminar-cuenta/index.html` | Eliminación de cuenta y datos **vigente** (`data-estado="vigente"`, versión 1.0, indexable); sin formularios |
+| `/eliminar-cuenta/` | `eliminar-cuenta/index.html` | Eliminación de cuenta y datos **vigente** (`data-estado="vigente"`, versión 1.3, indexable); sin formularios |
 | `/terminos/` | `terminos/index.html` | Términos y condiciones **vigentes** (`data-estado="vigente"`, versión 1.0, la que registra Identidad; aprobados por José el 1 de diciembre de 2026) |
 | `/privacidad/sitio/` | `privacidad/sitio/index.html` | Aviso de privacidad del sitio web **vigente**, versión propia 1.0 (aprobado el 1 de diciembre de 2026; no cambia el aviso de la app) |
 | `/js/tema.js`, `/js/config.js`, `/js/analitica.js` | `js/` | Único JavaScript del sitio: tema claro, oscuro o del sistema; ID de medición (lo genera el `Dockerfile`) y consentimiento y eventos de GA4 |
@@ -136,7 +136,7 @@ pyftsubset app/assets/fonts/nunito/Nunito-Bold.ttf --unicodes="U+0020-007E,U+00A
 | `nunito-700-latin.woff2` | 13 144 | `af6534af220df798e5d1bef74283cfc989d5d516de268e61cd550ed1665f1710` |
 
 ## Textos legales: vigentes
-- `/privacidad/` (versión `1.1`, 29 de noviembre de 2026) y `/eliminar-cuenta/` (versión `1.0`, 5 de noviembre de 2026) están en `data-estado="vigente"`, sin aviso de borrador y sin `noindex`.
+- `/privacidad/` (versión `1.2`, 2 de diciembre de 2026) y `/eliminar-cuenta/` (versión `1.3`, 2 de diciembre de 2026) están en `data-estado="vigente"`, sin aviso de borrador y sin `noindex`.
 - La versión del aviso de privacidad es la misma en `data-version`, en `versionDelAvisoBiometrico` (app) y en `Consentimientos:AvisoPrivacidad`, `Consentimientos:Opcionales` y `Verificacion:AvisoVersion` (backend). Se despliega primero el backend, enseguida este sitio y después la app: una app con la versión anterior no puede iniciar una verificación (422 `consent_required`).
 - La versión 1.1 describe CURP, chat, asistente de IA, sugerencia de oficio con foto y la comprobación de integridad (inactiva) según el código; las funciones que pueden estar apagadas se anuncian así y hay que revisar su frase al encenderlas. Ya se puede dar la URL de `/privacidad/` a Google Play cuando el sitio esté publicado y la revisión legal esté hecha.
 - Solo afirman lo que dicen las specs aprobadas: celular cifrado con huella para buscarlo (backend 009 R-07 y 015), consentimientos de aviso y términos con versión, fecha y dispositivo (015 R-04), sesiones (015), perfil (017), ubicación como permiso opcional con código postal como alternativa (frontend 012), fotos con moderación, enlaces de 5 minutos y sin metadatos de ubicación (013), región West US de Azure (backend 003 R-09), notificaciones (012) y el aviso del sitio web (medición opcional con consentimiento).

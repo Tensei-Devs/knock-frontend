@@ -19,7 +19,7 @@ from test_landing import DOMINIO, LANDING, analizar, comprobar_scripts, enlaces_
 PAGINAS_LEGALES = ("privacidad/index.html", "eliminar-cuenta/index.html")
 # Versión vigente de cada texto legal. El aviso de privacidad sube junto con
 # `versionDelAvisoBiometrico` (app) y `Consentimientos:*` / `Verificacion:AvisoVersion` (backend).
-VERSIONES = {"privacidad/index.html": "1.2", "eliminar-cuenta/index.html": "1.2"}
+VERSIONES = {"privacidad/index.html": "1.2", "eliminar-cuenta/index.html": "1.3"}
 CORREO = "soporte@tdevs.com.mx"
 RESPONSABLE = ("José Julián Hernández Hernández", "Alonso de Borja 92", "Aviación", "42506", "Actopan", "Hidalgo")
 
@@ -118,10 +118,10 @@ class PaginasLegales(unittest.TestCase):
         for esperado in (
             "CURP",
             "huella calculada con una llave secreta",
-            "tampoco se borra al eliminar la cuenta",
+            "se conservan 365 días más y luego se borran",
             "Mensajes del chat",
             "180 días",
-            "Eliminar tu cuenta no borra hoy los mensajes",
+            "Eliminar tu cuenta cierra tus conversaciones, pero no borra los mensajes",
             "Azure AI Content Safety",
             "Asistente Knock",
             "Azure OpenAI",
@@ -129,9 +129,16 @@ class PaginasLegales(unittest.TestCase):
             "Azure AI Vision",
             "Firebase App Check",
             "Play Integrity",
-            "Hoy no está activa",
+            # Enmienda 2026-12-02 de la spec 004 (CA-E08): activa en la versión publicada, sin exigencia.
+            "La versión publicada de la aplicación para Android la activa",
+            "puede no estar activa todavía en la versión que tengas instalada",
+            "nuestros servidores no la exigen",
+            "la petición se envía igual",
+            "Nuestros servidores no guardan la prueba",
         ):
             self.assertIn(esperado, texto)
+        for falsa in ("Hoy no está activa", "si se activa", "fijación de certificado", "teléfono modificado"):
+            self.assertNotIn(falsa, texto)
 
     def test_el_aviso_dice_lo_que_la_app_hace_con_notificaciones_y_descarga_de_datos(self):
         texto = analizar(leer("privacidad/index.html")).texto_visible()
@@ -193,9 +200,23 @@ class RevisionLegal(unittest.TestCase):
         self.assertIn("aplicación Knock", texto)
         self.assertIn("motivos de seguridad", texto)
 
-    def test_los_plazos_que_dependen_de_una_actualizacion_estan_separados_y_dicen_su_estado(self):
-        texto = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
-        self.assertIn("todavía no funcionan en el servicio publicado", texto)
-        for plazo in ("180 días", "730 días", "365 días"):
-            self.assertIn(plazo, texto)
-        self.assertIn("plazos-pendientes", leer("privacidad/index.html"))
+    def test_CA_E09_la_retencion_y_la_eliminacion_describen_el_servicio_de_hoy(self):
+        pagina = analizar(leer("eliminar-cuenta/index.html")).texto_visible()
+        aviso = analizar(leer("privacidad/index.html")).texto_visible()
+        for esperado in (
+            "180 días",
+            "730 días",
+            "365 días",
+            "puede recuperarse todavía durante 7 días",
+            "permite recuperarla durante 7 días más",
+            "Registro de la cuenta eliminada",
+            "se borran al eliminar tu cuenta",
+            "Hoy no hay copias de seguridad automáticas",
+        ):
+            self.assertIn(esperado, pagina)
+        for esperado in ("730 días", "se borra a los 180 días y al eliminar tu cuenta", "Se conservan 30 días."):
+            self.assertIn(esperado, aviso)
+        for nombre in PAGINAS_LEGALES:
+            self.assertNotIn("plazos-pendientes", leer(nombre), nombre)
+        for retirada in ("todavía no funcionan en el servicio publicado", "un máximo de 30 días"):
+            self.assertNotIn(retirada, pagina)
