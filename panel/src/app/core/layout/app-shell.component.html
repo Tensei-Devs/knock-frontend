@@ -17,7 +17,12 @@
           @for (item of items(); track item.label) {
             <li>
               @if (item.path) {
-                <a mat-button [routerLink]="item.path" routerLinkActive="active">
+                <a
+                  mat-button
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="location"
+                >
                   {{ t.panel.menu[item.label] }}
                 </a>
               } @else {

@@ -107,6 +107,7 @@ void _paso(
   String nombre,
   Future<void> Function(WidgetTester tester) cuerpo, {
   String? Function()? falta,
+  Duration limite = const Duration(minutes: 6),
 }) {
   testWidgets(nombre, (tester) async {
     final motivo = falta?.call();
@@ -129,7 +130,7 @@ void _paso(
       // Sin la traza original: podría llevar datos de la entrada.
       fail(texto);
     }
-  }, timeout: const Timeout(Duration(minutes: 6)));
+  }, timeout: Timeout(limite));
 }
 
 /// Una verificación dentro de otro paso: su falla se anota aparte y no detiene
@@ -149,13 +150,16 @@ Future<void> _subpaso(
 
 // ------------------------------------------------------------ ayudas
 
-/// La ruta que muestra la app.
-Uri _ruta(WidgetTester tester) =>
-    contenedor(tester)
-        .read(appRouterProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri;
+/// La ruta de la pantalla que se ve arriba. Con `push`, go_router no cambia
+/// el `uri` de la configuración (sigue el de la base): se lee la última ruta.
+Uri _ruta(WidgetTester tester) {
+  final rutas = contenedor(tester)
+      .read(appRouterProvider)
+      .routerDelegate
+      .currentConfiguration;
+  final arriba = rutas.lastOrNull;
+  return arriba == null ? rutas.uri : Uri(path: arriba.matchedLocation);
+}
 
 Future<void> _ir(WidgetTester tester, String ruta) async {
   contenedor(tester).read(appRouterProvider).go(ruta);
@@ -350,9 +354,34 @@ Future<String> _coloniaDePrueba(WidgetTester tester) async {
 /// «Mis datos»: nombre y colonia, guardados con `PUT /me`.
 Future<void> _guardarDatos(WidgetTester tester, String nombre) async {
   final colonia = await _coloniaDePrueba(tester);
+  // En el teléfono, `enterText` cambia el texto solo del lado de Flutter: el
+  // teclado de Android conserva el nombre anterior y, al marcar la palabra
+  // para sus sugerencias, lo devuelve y borra lo escrito. Esta hoja se llena
+  // con el teclado de prueba, que no tiene un texto propio.
+  tester.testTextInput.register();
+  try {
+    await _llenarDatos(tester, nombre, colonia);
+  } finally {
+    tester.testTextInput.unregister();
+  }
+}
+
+Future<void> _llenarDatos(
+  WidgetTester tester,
+  String nombre,
+  String colonia,
+) async {
   await _ir(tester, Rutas.cuenta);
   await tocar(tester, renglon('Mis datos'), 'Mis datos');
   await escribir(tester, campo('Nombre'), nombre, 'el nombre');
+  // «Guardar cambios» envía el nombre de la última vez que se dibujó la hoja.
+  await esperarA(
+    tester,
+    () => tester
+        .widgetList<ColoniaYGuardarReal>(find.byType(ColoniaYGuardarReal))
+        .any((hoja) => hoja.nombre == nombre),
+    'tomar el nombre nuevo en «Mis datos» (la app debe estar a la vista)',
+  );
   await escribir(
     tester,
     campo(_l.zonaCodigoPostal),
@@ -369,14 +398,277 @@ Future<void> _guardarDatos(WidgetTester tester, String nombre) async {
   );
 }
 
-/// La solicitud de esta corrida, ya traída por la lista del servidor.
-Future<void> _cargarSolicitud(WidgetTester tester) async {
+/// La solicitud [id] (la de esta corrida si no se dice), ya traída por la
+/// lista del servidor.
+Future<void> _cargarSolicitud(WidgetTester tester, [String? id]) async {
+  final buscada = id ?? _solicitudId!;
   await _pestana(tester, _l.tabActividad);
   await esperarA(
     tester,
-    () => maq.job(_solicitudId!) != null,
+    () => maq.job(buscada) != null,
     'ver la solicitud en la lista del servidor',
   );
+}
+
+/// Con la sesión del cliente, pide por la interfaz una plomería para hoy con
+/// foto, a la dirección de la colonia de prueba, y devuelve su id.
+Future<String> _crearSolicitud(
+  WidgetTester tester,
+  String descripcion, {
+  bool conSugerencia = false,
+}) async {
+  await usarFotoDePrueba();
+  final colonia = await _coloniaDePrueba(tester);
+  if (maq.user.col != colonia) {
+    await _guardarDatos(tester, maq.user.name);
+  }
+  await _pestana(tester, _l.tabActividad);
+  maq.startReq();
+  await _abrir(tester, RM.solicitar);
+  await tocar(tester, opcion(cats[_oficio]!.plain), 'el oficio');
+  await tocar(tester, boton('Siguiente'), 'Siguiente (oficio)');
+  await escribir(
+    tester,
+    campo('¿Qué pasa y desde cuándo?'),
+    descripcion,
+    'la descripción',
+  );
+  await tocar(tester, find.byType(AddPhoto), 'agregar una foto');
+  await esperar(tester, find.byType(PhotoTile), 'ver la foto elegida');
+  // Solo el paso 07 prueba la sugerencia de oficio.
+  if (conSugerencia && sugerenciaOficioDeCompilacion) {
+    await _sugerencia(tester);
+  } else if (conSugerencia) {
+    _anotar(
+      '07 sugerencia de oficio',
+      'OMITIDO',
+      'SUGERENCIA_OFICIO está apagado',
+    );
+  }
+  await tocar(tester, boton('Siguiente'), 'Siguiente (descripción)');
+  // El día propuesto es mañana; la llegada (paso 15) solo se confirma desde
+  // las 00:00 del día de la cita (spec 022, R-05), así que se pide para hoy.
+  await tocar(
+    tester,
+    find.descendant(of: find.byType(InkWell), matching: find.text('Hoy')),
+    'el día (hoy)',
+  );
+  final hora = DateTime.now().hour;
+  await tocar(
+    tester,
+    opcion(slots[hora < 12 ? 0 : (hora < 16 ? 1 : 2)].$1),
+    'el horario',
+  );
+  await esperarA(
+    tester,
+    () => find.text(_l.direccionesCargando).evaluate().isEmpty,
+    'cargar las direcciones',
+  );
+  if (opcion(colonia).evaluate().isEmpty) {
+    await tocar(tester, boton(_l.direccionesAgregar), 'agregar una dirección');
+    await escribir(
+      tester,
+      campo(_l.direccionesCalle),
+      'Calle Prueba Automatizada s/n',
+      'calle y número',
+    );
+    await tocar(tester, boton(_l.direccionesGuardar), 'guardar la dirección');
+  }
+  await tocar(tester, opcion(colonia), 'elegir la dirección');
+  await tocar(tester, boton('Enviar solicitud'), 'Enviar solicitud');
+  await esperarA(
+    tester,
+    () => _ruta(tester).path.startsWith('/m/enviada/'),
+    'crear la solicitud (subida de la foto y POST /solicitudes)',
+    max: const Duration(minutes: 2),
+  );
+  return _ruta(tester).pathSegments.last;
+}
+
+/// Con la sesión del técnico, cotiza 500 a precio fijo la solicitud de
+/// [descripcion] para el día y la hora de [cita], hoy o mañana.
+Future<void> _cotizar(
+  WidgetTester tester,
+  String descripcion,
+  DateTime cita,
+) async {
+  final tarjeta = await _tarjetaDeSolicitud(tester, descripcion);
+  final perfil = await contenedor(tester)
+      .read(miPerfilRepositoryProvider)
+      .leer();
+  _tecnico = perfil.nombre;
+  await tocar(
+    tester,
+    find.descendant(
+      of: tarjeta,
+      matching: botonQue((t) => t == _l.cotizarVer || t == _l.cotizarVerPropia),
+    ),
+    'Ver y cotizar',
+  );
+  await esperar(tester, campo(_l.cotizarPrecio), 'el formulario');
+  // La solicitud es de hoy y el formulario ofrece desde hoy, en orden: la
+  // posición del día son los días que faltan para la cita.
+  final ahora = DateTime.now();
+  final dias = DateTime.utc(
+    cita.year,
+    cita.month,
+    cita.day,
+  ).difference(DateTime.utc(ahora.year, ahora.month, ahora.day)).inDays;
+  final tipos = {
+    for (final t in ['fijo', 'rango', 'visita']) _l.cotizarTipo(t),
+  };
+  await tocar(
+    tester,
+    find
+        .byWidgetPredicate(
+          (w) =>
+              w is ChoiceChip &&
+              w.label is Text &&
+              !tipos.contains((w.label as Text).data),
+        )
+        .at(dias),
+    'el día',
+  );
+  await escribir(tester, campo(_l.cotizarPrecio), '500', 'el precio');
+  String dos(int n) => n.toString().padLeft(2, '0');
+  await escribir(
+    tester,
+    campo(_l.cotizarHora),
+    '${dos(cita.hour)}:${dos(cita.minute)}',
+    'la hora',
+  );
+  await tocar(tester, boton(_l.cotizarEnviar), 'Enviar cotización');
+  await esperar(tester, find.text(_l.cotizarEnviada), 'enviar la cotización');
+}
+
+/// Con la sesión del cliente, elige la cotización del técnico de prueba en la
+/// solicitud [id] y confirma la cita.
+Future<void> _elegir(WidgetTester tester, String id) async {
+  await _cargarSolicitud(tester, id);
+  await _abrir(tester, RM.comparar(id));
+  // Solo el técnico de prueba: en dev puede haber cotizaciones de otros.
+  await esperar(
+    tester,
+    find.text(_tecnico!),
+    'ver la cotización del técnico de prueba',
+  );
+  final tarjeta = find
+      .ancestor(of: find.text(_tecnico!), matching: find.byType(CardK))
+      .first;
+  final nombre = _tecnico!.split(' ').first;
+  await tocar(
+    tester,
+    find.descendant(of: tarjeta, matching: boton('Elegir a $nombre')),
+    'elegir su cotización',
+  );
+  await tocar(tester, boton('Sí, elegir a $nombre'), 'confirmar');
+  await esperar(tester, find.text('Cita confirmada'), 'confirmar la cita');
+  await tocar(tester, boton('Listo'), 'Listo');
+}
+
+/// La hora de una cita cuyo recordatorio de 1 h (spec 050, REC-01) sale unos
+/// 4 minutos después de [desde]: le da tiempo al cliente de elegirla antes de
+/// que pase (si ya pasó al elegir, el servidor no lo programa).
+DateTime _citaDelRecordatorio(DateTime desde) {
+  final cita = desde.add(const Duration(minutes: 64));
+  return DateTime(cita.year, cita.month, cita.day, cita.hour, cita.minute + 1);
+}
+
+/// Paso 23 con la solicitud [id] ya creada: el técnico la cotiza con
+/// la cita poco más de 1 h adelante, el cliente la elige y espera en su
+/// bandeja el recordatorio de 1 h de esa visita, que abre la visita.
+Future<void> _recordatorioDeVisita(
+  WidgetTester tester,
+  String id,
+  String descripcion,
+) async {
+  await _como(tester, _Cuenta.tecnico);
+  await _tarjetaDeSolicitud(tester, descripcion);
+  final cita = _citaDelRecordatorio(DateTime.now());
+  await _cotizar(tester, descripcion, cita);
+  await _como(tester, _Cuenta.cliente);
+  await _elegir(tester, id);
+  await esperarA(
+    tester,
+    () => maq.job(id)?.visitaId != null,
+    'recibir la visita del recordatorio',
+  );
+  final visitaId = maq.job(id)!.visitaId!;
+  _anotar('23 cita de prueba', 'DATO', 'poco más de 1 h adelante');
+  await _abrir(tester, RM.avisos);
+  AvisoEnBandeja? recordatorio() =>
+      contenedor(tester)
+          .read(bandejaAvisosControllerProvider)
+          .value
+          ?.items
+          .where((a) => a.tipo == tipoVisitaRecordatorio)
+          .where((a) => a.visitaId == visitaId)
+          .firstOrNull;
+  // El planificador corre cada pocos segundos: se da un margen de 3 minutos
+  // después de la hora del recordatorio.
+  final fin = cita.subtract(const Duration(minutes: 57));
+  while (recordatorio() == null) {
+    if (DateTime.now().isAfter(fin)) {
+      fail(
+        'El recordatorio de 1 h de la visita no llegó a la bandeja 3 minutos '
+        'después de su hora.',
+      );
+    }
+    await pausa(tester, const Duration(seconds: 15));
+    contenedor(tester).invalidate(bandejaAvisosControllerProvider);
+    await pausa(tester, const Duration(seconds: 2));
+  }
+  await tocar(tester, find.text(recordatorio()!.texto), 'el recordatorio');
+  await esperarA(
+    tester,
+    () => _ruta(tester).path == Rutas.visita(visitaId),
+    'abrir la visita desde el recordatorio',
+  );
+}
+
+/// Con la sesión del cliente, cancela por la app lo que siga abierto de la
+/// solicitud [id] y dice qué hizo. Con la llegada confirmada ([enCurso]) la
+/// visita ya no se puede cancelar.
+Future<String> _cancelarLoAbierto(
+  WidgetTester tester,
+  String id, {
+  bool enCurso = false,
+}) async {
+  await _cargarSolicitud(tester, id);
+  final job = maq.job(id)!;
+  final estado = job.estadoServidor;
+  if (estado == act.EstadoSolicitud.enviada ||
+      estado == act.EstadoSolicitud.cotizando) {
+    await _abrir(tester, RM.comparar(job.id));
+    await tocar(
+      tester,
+      find.widgetWithText(TextButton, _l.solicitudCancelar),
+      'Cancelar solicitud',
+    );
+    await tocar(
+      tester,
+      find.widgetWithText(FilledButton, _l.solicitudCancelarConfirmar),
+      'confirmar la cancelación',
+    );
+    await esperar(
+      tester,
+      find.text(_l.solicitudCanceladaDetalle),
+      'cancelar la solicitud',
+    );
+    return 'solicitud cancelada';
+  }
+  if (estado == act.EstadoSolicitud.citaConfirmada &&
+      job.visitaId != null &&
+      !enCurso) {
+    await contenedor(tester)
+        .read(accionesVisitaRepositoryProvider)
+        .cancelar(job.visitaId!, _l.visitaMotivoOtro);
+    return 'visita cancelada';
+  }
+  if (estado == act.EstadoSolicitud.citaConfirmada) {
+    return 'quedó una visita en curso: ya no se puede cancelar desde la app';
+  }
+  return 'no quedó nada abierto que cancelar';
 }
 
 // ------------------------------------------------------------ recorrido
@@ -493,72 +785,11 @@ void main() {
     '07 cliente: crea una solicitud con foto por la subida real',
     (tester) async {
       await _como(tester, _Cuenta.cliente);
-      await usarFotoDePrueba();
-      final colonia = await _coloniaDePrueba(tester);
-      if (maq.user.col != colonia) {
-        await _guardarDatos(tester, maq.user.name);
-      }
-      await _pestana(tester, _l.tabActividad);
-      maq.startReq();
-      await _abrir(tester, RM.solicitar);
-      await tocar(tester, opcion(cats[_oficio]!.plain), 'el oficio');
-      await tocar(tester, boton('Siguiente'), 'Siguiente (oficio)');
-      await escribir(
+      _solicitudId = await _crearSolicitud(
         tester,
-        campo('¿Qué pasa y desde cuándo?'),
         _descripcion,
-        'la descripción',
+        conSugerencia: true,
       );
-      await tocar(tester, find.byType(AddPhoto), 'agregar una foto');
-      await esperar(tester, find.byType(PhotoTile), 'ver la foto elegida');
-      if (sugerenciaOficioDeCompilacion) {
-        await _sugerencia(tester);
-      } else {
-        _anotar(
-          '07 sugerencia de oficio',
-          'OMITIDO',
-          'SUGERENCIA_OFICIO está apagado',
-        );
-      }
-      await tocar(tester, boton('Siguiente'), 'Siguiente (descripción)');
-      final hora = DateTime.now().hour;
-      await tocar(
-        tester,
-        opcion(slots[hora < 12 ? 0 : (hora < 16 ? 1 : 2)].$1),
-        'el horario',
-      );
-      await esperarA(
-        tester,
-        () => find.text(_l.direccionesCargando).evaluate().isEmpty,
-        'cargar las direcciones',
-      );
-      if (opcion(colonia).evaluate().isEmpty) {
-        await tocar(
-          tester,
-          boton(_l.direccionesAgregar),
-          'agregar una dirección',
-        );
-        await escribir(
-          tester,
-          campo(_l.direccionesCalle),
-          'Calle Prueba Automatizada s/n',
-          'calle y número',
-        );
-        await tocar(
-          tester,
-          boton(_l.direccionesGuardar),
-          'guardar la dirección',
-        );
-      }
-      await tocar(tester, opcion(colonia), 'elegir la dirección');
-      await tocar(tester, boton('Enviar solicitud'), 'Enviar solicitud');
-      await esperarA(
-        tester,
-        () => _ruta(tester).path.startsWith('/m/enviada/'),
-        'crear la solicitud (subida de la foto y POST /solicitudes)',
-        max: const Duration(minutes: 2),
-      );
-      _solicitudId = _ruta(tester).pathSegments.last;
     },
     falta: () =>
         subidaDeFotosDeCompilacion ? null : 'SUBIDA_DE_FOTOS está apagado',
@@ -606,52 +837,15 @@ void main() {
 
   _paso('11 técnico: envía una cotización', (tester) async {
     await _como(tester, _Cuenta.tecnico);
-    final tarjeta = await _tarjetaDeSolicitud(tester);
-    final perfil = await contenedor(tester)
-        .read(miPerfilRepositoryProvider)
-        .leer();
-    _tecnico = perfil.nombre;
-    await tocar(
-      tester,
-      find.descendant(
-        of: tarjeta,
-        matching: botonQue(
-          (t) => t == _l.cotizarVer || t == _l.cotizarVerPropia,
-        ),
-      ),
-      'Ver y cotizar',
-    );
-    await esperar(tester, campo(_l.cotizarPrecio), 'el formulario');
-    final tipos = {
-      for (final t in ['fijo', 'rango', 'visita']) _l.cotizarTipo(t),
-    };
-    // El primer día disponible es el pedido: hoy. La llegada solo se puede
-    // confirmar el día de la cita.
-    await tocar(
-      tester,
-      find.byWidgetPredicate(
-        (w) =>
-            w is ChoiceChip &&
-            w.label is Text &&
-            !tipos.contains((w.label as Text).data),
-      ),
-      'el día',
-    );
-    await escribir(tester, campo(_l.cotizarPrecio), '500', 'el precio');
     final ahora = DateTime.now();
     final pronto = ahora.add(const Duration(minutes: 30));
-    final cita = pronto.day == ahora.day
-        ? pronto
-        : DateTime(ahora.year, ahora.month, ahora.day, 23, 55);
-    String dos(int n) => n.toString().padLeft(2, '0');
-    await escribir(
+    await _cotizar(
       tester,
-      campo(_l.cotizarHora),
-      '${dos(cita.hour)}:${dos(cita.minute)}',
-      'la hora',
+      _descripcion,
+      pronto.day == ahora.day
+          ? pronto
+          : DateTime(ahora.year, ahora.month, ahora.day, 23, 55),
     );
-    await tocar(tester, boton(_l.cotizarEnviar), 'Enviar cotización');
-    await esperar(tester, find.text(_l.cotizarEnviada), 'enviar la cotización');
     _hayCotizacion = true;
   }, falta: () => _solicitudId == null ? 'no se creó la solicitud' : null);
 
@@ -659,27 +853,8 @@ void main() {
     tester,
   ) async {
     await _como(tester, _Cuenta.cliente);
-    await _cargarSolicitud(tester);
-    await _abrir(tester, RM.comparar(_solicitudId!));
-    // Solo el técnico de prueba: en dev puede haber cotizaciones de otros.
-    await esperar(
-      tester,
-      find.text(_tecnico!),
-      'ver la cotización del técnico de prueba',
-    );
-    final tarjeta = find
-        .ancestor(of: find.text(_tecnico!), matching: find.byType(CardK))
-        .first;
-    final nombre = _tecnico!.split(' ').first;
-    await tocar(
-      tester,
-      find.descendant(of: tarjeta, matching: boton('Elegir a $nombre')),
-      'elegir su cotización',
-    );
-    await tocar(tester, boton('Sí, elegir a $nombre'), 'confirmar');
-    await esperar(tester, find.text('Cita confirmada'), 'confirmar la cita');
+    await _elegir(tester, _solicitudId!);
     _elegida = true;
-    await tocar(tester, boton('Listo'), 'Listo');
   }, falta: () => _hayCotizacion ? null : 'no hay cotización del técnico');
 
   _paso('13 cliente: ve el código de la visita', (tester) async {
@@ -809,44 +984,15 @@ void main() {
 
   _paso('18 limpieza: cancela lo que quedó abierto', (tester) async {
     await _como(tester, _Cuenta.cliente);
-    await _cargarSolicitud(tester);
-    final job = maq.job(_solicitudId!)!;
-    final estado = job.estadoServidor;
-    if (estado == act.EstadoSolicitud.enviada ||
-        estado == act.EstadoSolicitud.cotizando) {
-      await _abrir(tester, RM.comparar(job.id));
-      await tocar(
+    _anotar(
+      '18 limpieza',
+      'DATO',
+      await _cancelarLoAbierto(
         tester,
-        find.widgetWithText(TextButton, _l.solicitudCancelar),
-        'Cancelar solicitud',
-      );
-      await tocar(
-        tester,
-        find.widgetWithText(FilledButton, _l.solicitudCancelarConfirmar),
-        'confirmar la cancelación',
-      );
-      await esperar(
-        tester,
-        find.text(_l.solicitudCanceladaDetalle),
-        'cancelar la solicitud',
-      );
-      _anotar('18 limpieza', 'DATO', 'solicitud cancelada');
-    } else if (estado == act.EstadoSolicitud.citaConfirmada &&
-        job.visitaId != null &&
-        !_llegadaConfirmada) {
-      await contenedor(tester)
-          .read(accionesVisitaRepositoryProvider)
-          .cancelar(job.visitaId!, _l.visitaMotivoOtro);
-      _anotar('18 limpieza', 'DATO', 'visita cancelada');
-    } else if (estado == act.EstadoSolicitud.citaConfirmada) {
-      _anotar(
-        '18 limpieza',
-        'DATO',
-        'quedó una visita en curso: ya no se puede cancelar desde la app',
-      );
-    } else {
-      _anotar('18 limpieza', 'DATO', 'no quedó nada abierto que cancelar');
-    }
+        _solicitudId!,
+        enCurso: _llegadaConfirmada,
+      ),
+    );
     await _salir(tester);
   }, falta: () => _solicitudId == null ? 'no se creó la solicitud' : null);
 
@@ -972,38 +1118,27 @@ void main() {
     falta: () => asistenteIaDeCompilacion ? null : 'ASISTENTE_IA está apagado',
   );
 
-  _paso('23 cliente: la bandeja abre el recordatorio de su visita', (
-    tester,
-  ) async {
-    await _como(tester, _Cuenta.cliente);
-    await _abrir(tester, RM.avisos);
-    AvisoEnBandeja? recordatorio() =>
-        contenedor(tester)
-            .read(bandejaAvisosControllerProvider)
-            .value
-            ?.items
-            .where((a) => a.tipo == tipoVisitaRecordatorio)
-            .where((a) => a.visitaId == _visitaId)
-            .firstOrNull;
-    final fin = DateTime.now().add(const Duration(minutes: 3));
-    while (recordatorio() == null) {
-      if (DateTime.now().isAfter(fin)) {
-        throw const _Omitir(
-          'el servidor no generó el recordatorio de la visita en 3 minutos '
-          '(lo manda su planificador): revísalo con una visita próxima',
-        );
+  // Spec 050, REC-01: el servidor recuerda la visita 24 h y 1 h antes. La del
+  // recorrido ya empezó en el paso 15, así que este paso arma la suya por la
+  // app: una solicitud de hoy cuya cita queda poco más de 1 h adelante, para
+  // que el aviso de 1 h salga durante la espera. Al final la cancela.
+  _paso(
+    '23 cliente: la bandeja abre el recordatorio de su visita',
+    (tester) async {
+      final descripcion = '$marca Gotea la regadera. Ref $_corrida-r';
+      await _como(tester, _Cuenta.cliente);
+      final id = await _crearSolicitud(tester, descripcion);
+      try {
+        await _recordatorioDeVisita(tester, id, descripcion);
+      } finally {
+        await _como(tester, _Cuenta.cliente);
+        _anotar('23 limpieza', 'DATO', await _cancelarLoAbierto(tester, id));
       }
-      await pausa(tester, const Duration(seconds: 15));
-      contenedor(tester).invalidate(bandejaAvisosControllerProvider);
-      await pausa(tester, const Duration(seconds: 2));
-    }
-    await tocar(tester, find.text(recordatorio()!.texto), 'el recordatorio');
-    await esperarA(
-      tester,
-      () => _ruta(tester).path == Rutas.visita(_visitaId!),
-      'abrir la visita desde el recordatorio',
-    );
-  }, falta: () => _visitaId == null ? 'no hay visita' : null);
+    },
+    falta: () =>
+        subidaDeFotosDeCompilacion ? null : 'SUBIDA_DE_FOTOS está apagado',
+    limite: const Duration(minutes: 14),
+  );
 
   _paso(
     '24 técnico: deja de ser técnico y conserva su cuenta de cliente',
@@ -1286,7 +1421,10 @@ Future<void> _encenderDisponibleHoy(WidgetTester tester) async {
 
 /// La tarjeta de la solicitud de esta corrida en «Solicitudes nuevas», pasando
 /// de página si hace falta.
-Future<Finder> _tarjetaDeSolicitud(WidgetTester tester) async {
+Future<Finder> _tarjetaDeSolicitud(
+  WidgetTester tester, [
+  String descripcion = '',
+]) async {
   await _irATrabajo(tester);
   await esperarA(
     tester,
@@ -1294,7 +1432,7 @@ Future<Finder> _tarjetaDeSolicitud(WidgetTester tester) async {
     'cargar las solicitudes del técnico',
   );
   await pausa(tester, const Duration(seconds: 3));
-  final texto = find.text(_descripcion);
+  final texto = find.text(descripcion.isEmpty ? _descripcion : descripcion);
   final masPaginas = boton(_l.bloqueosVerMas);
   for (var i = 0; i < 5 && texto.evaluate().isEmpty; i++) {
     if (masPaginas.evaluate().isEmpty) break;
