@@ -87,7 +87,13 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
   Future<(LatLngBounds, double)?> vista() async {
     final c = _c;
     if (c == null) return null;
-    return (await c.getVisibleRegion(), await c.getZoomLevel());
+    try {
+      return (await c.getVisibleRegion(), await c.getZoomLevel());
+    } on StateError {
+      // El mapa se cerró mientras se pedía la región (por ejemplo, al cambiar
+      // de pantalla): su controlador ya no responde y no hay vista que pedir.
+      return null;
+    }
   }
 
   Future<void> acercar() async => _c?.animateCamera(CameraUpdate.zoomIn());

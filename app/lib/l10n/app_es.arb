@@ -2057,7 +2057,7 @@
   "cuentaEliminarOpcionAhora": "Eliminar ahora",
   "cuentaEliminarOpcionAhoraSub": "Definitiva: no se puede cancelar ni deshacer.",
   "cuentaEliminarAhoraPierdes": "Se borra de inmediato: tu perfil y tu foto, tu historial de trabajos, tus mensajes, tu casa y tu auto, y tus técnicos de confianza.",
-  "cuentaEliminarAhoraConserva": "Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad solo el tiempo que obliga la ley.",
+  "cuentaEliminarAhoraConserva": "Se conserva: tus opiniones, pero sin tu nombre (aparecen como «Usuario eliminado»), y los reportes de seguridad: 730 días desde que se deciden, y los abiertos o en apelación hasta resolverse.",
   "cuentaEliminarAhoraSinPlazo": "No hay plazo para arrepentirte: al confirmar cerramos tu sesión y no podrás recuperar la cuenta.",
   "cuentaEliminarAhoraBoton": "Eliminar mi cuenta ahora",
   "cuentaEliminadaAhora": "Tu cuenta se eliminó. Estamos terminando de borrar tus datos.",

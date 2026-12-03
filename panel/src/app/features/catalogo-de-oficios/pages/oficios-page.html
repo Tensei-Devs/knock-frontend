@@ -28,7 +28,7 @@
   />
 
   @if (trades()?.length) {
-    <div class="scroll">
+    <div class="scroll" role="region" [attr.aria-label]="t.catalogo.oficios" tabindex="0">
       <table mat-table [dataSource]="$any(trades())">
         <ng-container matColumnDef="clave">
           <th mat-header-cell *matHeaderCellDef>{{ t.catalogo.clave }}</th>

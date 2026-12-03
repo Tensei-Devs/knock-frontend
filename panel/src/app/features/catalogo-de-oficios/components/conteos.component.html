@@ -1,5 +1,5 @@
 @if (list.items().length > 0) {
-  <div class="scroll">
+  <div class="scroll" role="region" [attr.aria-label]="heading()" tabindex="0">
     <table mat-table [dataSource]="$any(list.items())">
       <ng-container matColumnDef="key">
         <th mat-header-cell *matHeaderCellDef>{{ heading() }}</th>

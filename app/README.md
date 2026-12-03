@@ -94,7 +94,7 @@ cd app
 flutter test integration_test/recorrido_real_test.dart -d <id> --dart-define-from-file=<ruta>\e2e.json
 ```
 
-Corre de día (la visita se pide y se confirma para el mismo día), con la pantalla encendida y sin conceder el permiso de ubicación. Al final se imprime el resumen `E2E [OK|FALLO|OMITIDO|DATO]` por paso; un paso se omite si falta lo que debía dejar otro. No se guardan capturas ni se imprimen números o códigos.
+Puede correrse a cualquier hora, sin cruzar la medianoche entre los pasos 07 y 15 (la visita se pide y se confirma el mismo día). El paso 23 arma su propia visita con la cita poco más de 1 h adelante, hoy o mañana según la hora, espera en la bandeja el recordatorio de 1 h (spec 050) y la cancela al final. Corre con la pantalla encendida y sin conceder el permiso de ubicación. Al final se imprime el resumen `E2E [OK|FALLO|OMITIDO|DATO]` por paso; un paso se omite si falta lo que debía dejar otro. No se guardan capturas ni se imprimen números o códigos.
 
 **Deja en desarrollo:** el nombre y la colonia de las dos cuentas, una dirección ficticia, el perfil de técnico y, según hasta dónde llegue, la solicitud (con la marca «[prueba automatizada]»), mensajes, cotización, visita y opinión. Una visita en curso o terminada ya no se puede cancelar.
 
