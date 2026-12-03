@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnDestroy,
+  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -52,12 +54,13 @@ import { ReportesService } from '../services/reportes.service';
   styleUrl: './revision.scss',
   templateUrl: './reportes-page.html',
 })
-export class ReportesPage implements OnDestroy {
+export class ReportesPage implements OnInit, OnDestroy {
   private readonly service = inject(ReportesService);
   private readonly moderation = inject(ModeracionService);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly session = inject(SessionStore);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly t = inject(TEXTS);
   protected readonly inAppeals = this.route.snapshot.data['appeal'] === true;
   protected readonly detailId = signal<string | null>(null);
@@ -91,8 +94,8 @@ export class ReportesPage implements OnDestroy {
     return this.detailId() === null ? this.list.items() : detail ? [detail] : [];
   });
 
-  constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+  ngOnInit(): void {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('id');
       this.details.discard();
       this.detail.set(null);

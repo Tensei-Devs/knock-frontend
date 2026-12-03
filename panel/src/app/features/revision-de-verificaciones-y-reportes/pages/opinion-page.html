@@ -53,7 +53,7 @@
         {{ t.revision.valores['mostrar'] }}
       </button>
     } @else {
-      <form [formGroup]="hideForm" (ngSubmit)="change(true)">
+      <form class="form-surface opinion-form" [formGroup]="hideForm" (ngSubmit)="change(true)">
         <mat-form-field appearance="outline">
           <mat-label>{{ t.revision.motivo }}</mat-label>
           <textarea matInput formControlName="reason" maxlength="300"></textarea>

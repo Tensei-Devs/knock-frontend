@@ -1,6 +1,6 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
+<form class="form-surface" [formGroup]="form" (ngSubmit)="submit()">
   <h2>{{ trade() ? t.catalogo.editar + ': ' + trade()!.nombre : t.catalogo.nuevo }}</h2>
-  <mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
     <mat-label>{{ t.catalogo.clave }}</mat-label>
     <input
       matInput
@@ -39,26 +39,58 @@
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.topePorcentaje }}</mat-label>
-    <input matInput appBadNumber
-      type="number" min="0" max="100" step="any" inputmode="decimal" formControlName="topePorcentaje" />
+    <input
+      matInput
+      appBadNumber
+      type="number"
+      min="0"
+      max="100"
+      step="any"
+      inputmode="decimal"
+      formControlName="topePorcentaje"
+    />
     <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.topeFijoPorcentaje }}</mat-label>
-    <input matInput appBadNumber
-      type="number" min="0" max="100" step="any" inputmode="decimal" formControlName="topeFijoPorcentaje" />
+    <input
+      matInput
+      appBadNumber
+      type="number"
+      min="0"
+      max="100"
+      step="any"
+      inputmode="decimal"
+      formControlName="topeFijoPorcentaje"
+    />
     <mat-error>{{ t.catalogo.errores.porcentajeInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.pisoAprobacion }}</mat-label>
-    <input matInput appBadNumber
-      type="number" min="1" max="2147483647" step="1" inputmode="numeric" formControlName="pisoAprobacion" />
+    <input
+      matInput
+      appBadNumber
+      type="number"
+      min="1"
+      max="2147483647"
+      step="1"
+      inputmode="numeric"
+      formControlName="pisoAprobacion"
+    />
     <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
   </mat-form-field>
   <mat-form-field>
     <mat-label>{{ t.catalogo.visitaMaxima }}</mat-label>
-    <input matInput appBadNumber
-      type="number" min="1" max="2147483647" step="1" inputmode="numeric" formControlName="visitaMaxima" />
+    <input
+      matInput
+      appBadNumber
+      type="number"
+      min="1"
+      max="2147483647"
+      step="1"
+      inputmode="numeric"
+      formControlName="visitaMaxima"
+    />
     <mat-error>{{ t.catalogo.errores.enteroInvalido }}</mat-error>
   </mat-form-field>
   <mat-checkbox formControlName="activo">{{ t.catalogo.activo }}</mat-checkbox>

@@ -3,15 +3,11 @@ form {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0 0.75rem;
-  padding: 1rem 1rem 0.25rem;
-  background: var(--k-card);
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius);
-  box-shadow: var(--k-shadow);
 }
 
 mat-form-field {
   flex: 1 1 11rem;
+  max-width: 100%;
 }
 
 button {

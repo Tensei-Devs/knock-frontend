@@ -128,7 +128,9 @@ def _raices_de_mensaje() -> tuple[Path, ...]:
 
 
 def check_commits(rev_range: str, branch: str | None = None) -> list[str]:
-    out = subprocess.run(["git", "log", "--format=%B%x1e", rango_seguro(rev_range), "--"], cwd=ROOT, capture_output=True, text=True, check=False).stdout
+    # El rango llega a git por la entrada estándar, nunca como argumento: no puede leerse como una opción (SonarCloud S8705).
+    out = subprocess.run(["git", "log", "--format=%B%x1e", "--stdin"], input=f"{rango_seguro(rev_range)}\n", cwd=ROOT,
+                         capture_output=True, text=True, check=False).stdout
     return [e for message in out.split("\x1e") if message.strip() for e in check_full_message(message, branch)]
 
 

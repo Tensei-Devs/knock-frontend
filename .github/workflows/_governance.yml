@@ -42,6 +42,9 @@ jobs:
       - name: Pruebas de los scripts de CI (detección de cambios, gate, versión y publicación; spec 007 y 011)
         run: |
           python scripts/ci/test_detect_changes.py
+          python scripts/ci/test_branch_rules.py
+          python scripts/ci/test_rutas_seguras.py
+          python scripts/test_expresiones.py
           python scripts/ci/test_publish_info.py
           python scripts/ci/test_publish_workflow.py
           python scripts/ci/test_version.py

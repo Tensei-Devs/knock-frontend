@@ -1,13 +1,13 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-02T08:50:13Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-02T16:38:35Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
 
 | Módulo | Capas | Archivos | Tipos | Métodos públicos |
 |---|---|---|---|---|
-| `acceso` | -, pages | 5 | 7 | 10 |
+| `acceso` | -, pages | 5 | 7 | 11 |
 | `actividad` | -, data, domain, presentation | 54 | 142 | 171 |
 | `app` | - | 3 | 2 | 5 |
 | `asistente` | -, data, domain, presentation | 5 | 14 | 13 |
@@ -15,7 +15,7 @@
 | `bandeja_avisos` | -, data, domain, presentation | 5 | 11 | 20 |
 | `busqueda` | -, data, domain, presentation | 8 | 21 | 25 |
 | `cache` | core | 2 | 7 | 11 |
-| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 19 |
+| `catalogo-de-oficios` | -, components, models, pages, services | 9 | 13 | 20 |
 | `config` | core | 16 | 2 | 7 |
 | `cuenta` | -, data, domain, presentation | 31 | 51 | 67 |
 | `direcciones` | -, data, domain, presentation | 6 | 7 | 15 |
@@ -43,7 +43,7 @@
 | `previa` | domain, presentation | 13 | 27 | 41 |
 | `red` | core | 16 | 14 | 36 |
 | `reportes` | -, data, domain, presentation | 7 | 20 | 31 |
-| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 44 |
+| `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 49 |
 | `router` | core | 4 | 4 | 18 |
 | `sesion` | core | 16 | 27 | 56 |
 | `suspension` | -, data, domain, presentation | 6 | 8 | 12 |
@@ -82,7 +82,7 @@
 - `panel/src/app/features/acceso/pages/acceso-page.ts` — type `Step`, type `Feedback`, class `AccesoPage`
   - `isConfigured()`:260, `ngOnDestroy()`:103, `onlyDigits()`:107, `sendSms()`:114, `confirmSms()`:122, `enter()`:129, `retry()`:136
 - `panel/src/app/features/acceso/pages/activacion-page.ts` — type `View`, class `ActivacionPage`
-  - `secretOf()`:94, `ngOnDestroy()`:55, `activate()`:60
+  - `secretOf()`:95, `ngOnInit()`:52, `ngOnDestroy()`:56, `activate()`:61
 - `panel/src/app/features/acceso/pages/sin-acceso-page.ts` — class `SinAccesoPage`
 - `panel/src/app/features/acceso/pages/sin-permiso-page.ts` — class `SinPermisoPage`
 
@@ -334,7 +334,7 @@
 
 - `panel/src/app/features/catalogo-de-oficios/pages/espera-page.ts` — class `EsperaPage`
 - `panel/src/app/features/catalogo-de-oficios/pages/oficios-page.ts` — interface `Editing`, class `OficiosPage`
-  - `ngOnDestroy()`:68, `load()`:73, `edit()`:80, `close()`:86, `save()`:91
+  - `ngOnInit()`:71, `ngOnDestroy()`:75, `load()`:80, `edit()`:87, `close()`:93, `save()`:98
 - `panel/src/app/features/catalogo-de-oficios/pages/pedidos-page.ts` — class `PedidosPage`
 
 **services**
@@ -761,7 +761,7 @@
 - `app/lib/features/maqueta/pantalla_segun_sesion.dart` — class `PantallaSegunSesion`
   - `build()`:22
 - `app/lib/features/maqueta/pantallas_actividad.dart` — class `Marca`, class `BarraMarcaK`, class `PgTab`, class `ActividadMaqueta`, class `MensajesScreen`, class `ChatScreen`, class `_ChatScreenState`, class `VisitaMaqueta`, class `CitaScreen`, class `CalificarScreen`, class `_CalificarScreenState`, class `BloquearScreen`, class `ReportarScreen`, class `_ReportarScreenState`, class `CompartirScreen`, class `_CompartirScreenState`
-  - `build()`:40, `build()`:64, `build()`:129, `build()`:173, `MaqBuilder()`:175, `tarjeta()`:185, `msgFab()`:261, `Positioned()`:262, `GloboConversaciones()`:272, `jobCard()`:285, `marcoDeTarjeta()`:446, `jobChat()`:493, `adjustCard()`:545, `build()`:605, `InkWell()`:646, `initState()`:732, `dispose()`:747, `build()`:818, `reprogBlock()`:1254, `BtnK()`:1262, `reprogSheet()`:1271, `cancelBlock()`:1343, `cancelSheet()`:1351, `build()`:1401, `VisitaRealGate()`:1405 …
+  - `build()`:40, `build()`:64, `build()`:129, `build()`:173, `MaqBuilder()`:175, `tarjeta()`:185, `msgFab()`:261, `Positioned()`:262, `GloboConversaciones()`:272, `jobCard()`:285, `marcoDeTarjeta()`:446, `jobChat()`:493, `adjustCard()`:545, `build()`:605, `InkWell()`:646, `initState()`:732, `dispose()`:747, `build()`:818, `reprogBlock()`:1254, `BtnK()`:1262, `reprogSheet()`:1271, `cancelBlock()`:1360, `cancelSheet()`:1368, `build()`:1418, `VisitaRealGate()`:1422 …
 - `app/lib/features/maqueta/pantallas_buscar.dart` — class `BuscarScreen`, class `_BuscarScreenState`, class `PerfilScreen`, class `_PerfilScreenState`, class `OpinionesScreen`, class `_OpinionesScreenState`, class `AsistenteScreen`, class `_AsistenteScreenState`
   - `provCard()`:28, `CardK()`:30, `initState()`:92, `dispose()`:98, `build()`:162, `reviewW()`:403, `build()`:510, `PerfilTecnicoReal()`:515, `build()`:985, `initState()`:1169, `dispose()`:1188, `build()`:1287, `composerK()`:1526, `quickK()`:1532, `burbujaK()`:1534
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
@@ -769,9 +769,9 @@
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
   - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `showModalBottomSheet()`:833, `TextButton()`:1025, `FilledButton()`:1030, `build()`:1630, `CardK()`:1664, `BtnK()`:1783
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
-  - `registrarRutasTecnico()`:45, `dispose()`:163, `clean()`:243, `advErrors()`:245, `initState()`:294, `dispose()`:301, `build()`:550, `openVerif()`:941, `privacyCard()`:962, `BtnK()`:1143, `build()`:1168, `initState()`:1300, `dispose()`:1306, `build()`:1312, `build()`:1455, `build()`:1544, `visitCard()`:1638, `BtnK()`:1706, `reqCard()`:1863, `workFab()`:1914, `Positioned()`:1921, `build()`:1983, `verifRow()`:1995, `build()`:2298, `build()`:2398 …
+  - `registrarRutasTecnico()`:44, `dispose()`:162, `clean()`:242, `advErrors()`:244, `initState()`:293, `dispose()`:300, `build()`:549, `openVerif()`:940, `privacyCard()`:961, `BtnK()`:1142, `build()`:1167, `initState()`:1299, `dispose()`:1305, `build()`:1311, `build()`:1454, `build()`:1543, `visitCard()`:1637, `BtnK()`:1705, `reqCard()`:1800, `workFab()`:1851, `Positioned()`:1858, `build()`:1920, `verifRow()`:1932, `build()`:2235, `build()`:2335 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
-  - `dispose()`:41, `doSend()`:56, `build()`:67, `upd()`:105, `seg()`:110, `BtnK()`:281, `FieldK()`:369, `dispose()`:477, `build()`:483, `Pg()`:487, `check()`:573, `dispose()`:669, `build()`:731, `BtnK()`:855, `initState()`:905, `dispose()`:925, `build()`:988, `dispose()`:1204, `build()`:1210
+  - `dispose()`:41, `doSend()`:56, `build()`:67, `upd()`:105, `seg()`:110, `BtnK()`:281, `FieldK()`:369, `dispose()`:477, `build()`:483, `Pg()`:487, `check()`:573, `dispose()`:669, `build()`:731, `BtnK()`:855, `initState()`:905, `dispose()`:925, `build()`:990, `dispose()`:1206, `build()`:1212
 - `app/lib/features/maqueta/pasos_de_verificacion.dart` — class `PasoDeCaptura`, class `PasoDeRevision`, class `_Miniaturas`, class `_Miniatura`, class `_MiniaturaState`
   - `build()`:17, `build()`:53, `build()`:85, `didUpdateWidget()`:123, `dispose()`:131, `build()`:137
 - `app/lib/features/maqueta/perfil_publico_real.dart` — class `PerfilPublicoReal`, class `_Resumen`, class `_Colonia`, class `_ColoniaState`, class `_Servicios`, class `_Fotos`
@@ -1186,15 +1186,15 @@
 **pages**
 
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/apelaciones-page.ts` — class `ApelacionesPage`
-  - `ngOnDestroy()`:34
+  - `ngOnInit()`:30, `ngOnDestroy()`:34
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/opinion-page.ts` — class `OpinionPage`
-  - `ngOnDestroy()`:76, `load()`:82, `change()`:92
+  - `ngOnInit()`:66, `ngOnDestroy()`:78, `load()`:84, `change()`:94
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/reportes-page.ts` — class `ReportesPage`
-  - `ngOnDestroy()`:110, `openDetail()`:118, `apply()`:129, `select()`:135, `decide()`:141, `resolveAppeal()`:165
+  - `ngOnInit()`:97, `ngOnDestroy()`:113, `openDetail()`:121, `apply()`:132, `select()`:138, `decide()`:144, `resolveAppeal()`:168
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificacion-page.ts` — class `VerificacionPage`
-  - `ngOnDestroy()`:59, `load()`:66, `photoLabel()`:76, `show()`:80, `hide()`:97, `decide()`:109
+  - `ngOnInit()`:62, `ngOnDestroy()`:66, `load()`:73, `photoLabel()`:83, `show()`:87, `hide()`:104, `decide()`:118
 - `panel/src/app/features/revision-de-verificaciones-y-reportes/pages/verificaciones-page.ts` — class `VerificacionesPage`
-  - `ngOnDestroy()`:52, `apply()`:56
+  - `ngOnInit()`:48, `ngOnDestroy()`:52, `apply()`:56
 
 **services**
 
