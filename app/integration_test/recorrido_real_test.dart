@@ -486,8 +486,7 @@ Future<String> _crearSolicitud(
 }
 
 /// Con la sesión del técnico, cotiza 500 a precio fijo la solicitud de
-/// [descripcion] para el primer día que ofrece el formulario (el de la
-/// solicitud: hoy) a la hora de [cita].
+/// [descripcion] para el día y la hora de [cita], hoy o mañana.
 Future<void> _cotizar(
   WidgetTester tester,
   String descripcion,
@@ -507,17 +506,27 @@ Future<void> _cotizar(
     'Ver y cotizar',
   );
   await esperar(tester, campo(_l.cotizarPrecio), 'el formulario');
+  // La solicitud es de hoy y el formulario ofrece desde hoy, en orden: la
+  // posición del día son los días que faltan para la cita.
+  final ahora = DateTime.now();
+  final dias = DateTime.utc(
+    cita.year,
+    cita.month,
+    cita.day,
+  ).difference(DateTime.utc(ahora.year, ahora.month, ahora.day)).inDays;
   final tipos = {
     for (final t in ['fijo', 'rango', 'visita']) _l.cotizarTipo(t),
   };
   await tocar(
     tester,
-    find.byWidgetPredicate(
-      (w) =>
-          w is ChoiceChip &&
-          w.label is Text &&
-          !tipos.contains((w.label as Text).data),
-    ),
+    find
+        .byWidgetPredicate(
+          (w) =>
+              w is ChoiceChip &&
+              w.label is Text &&
+              !tipos.contains((w.label as Text).data),
+        )
+        .at(dias),
     'el día',
   );
   await escribir(tester, campo(_l.cotizarPrecio), '500', 'el precio');
@@ -557,10 +566,6 @@ Future<void> _elegir(WidgetTester tester, String id) async {
   await tocar(tester, boton('Listo'), 'Listo');
 }
 
-/// Lo que puede tardar, desde que se revisa la hora, crear la solicitud y que
-/// el técnico la reciba antes de cotizar.
-const _margenDelRecordatorio = Duration(minutes: 10);
-
 /// La hora de una cita cuyo recordatorio de 1 h (spec 050, REC-01) sale unos
 /// 4 minutos después de [desde]: le da tiempo al cliente de elegirla antes de
 /// que pase (si ya pasó al elegir, el servidor no lo programa).
@@ -569,7 +574,7 @@ DateTime _citaDelRecordatorio(DateTime desde) {
   return DateTime(cita.year, cita.month, cita.day, cita.hour, cita.minute + 1);
 }
 
-/// Paso 23 con la solicitud [id] ya creada: el técnico la cotiza para hoy con
+/// Paso 23 con la solicitud [id] ya creada: el técnico la cotiza con
 /// la cita poco más de 1 h adelante, el cliente la elige y espera en su
 /// bandeja el recordatorio de 1 h de esa visita, que abre la visita.
 Future<void> _recordatorioDeVisita(
@@ -580,11 +585,6 @@ Future<void> _recordatorioDeVisita(
   await _como(tester, _Cuenta.tecnico);
   await _tarjetaDeSolicitud(tester, descripcion);
   final cita = _citaDelRecordatorio(DateTime.now());
-  if (cita.day != DateTime.now().day) {
-    throw const _Omitir(
-      'la cita de prueba caería mañana: corre el recorrido antes de las 22:30',
-    );
-  }
   await _cotizar(tester, descripcion, cita);
   await _como(tester, _Cuenta.cliente);
   await _elegir(tester, id);
@@ -594,7 +594,7 @@ Future<void> _recordatorioDeVisita(
     'recibir la visita del recordatorio',
   );
   final visitaId = maq.job(id)!.visitaId!;
-  _anotar('23 cita de prueba', 'DATO', 'hoy, poco más de 1 h adelante');
+  _anotar('23 cita de prueba', 'DATO', 'poco más de 1 h adelante');
   await _abrir(tester, RM.avisos);
   AvisoEnBandeja? recordatorio() =>
       contenedor(tester)
@@ -1125,15 +1125,6 @@ void main() {
   _paso(
     '23 cliente: la bandeja abre el recordatorio de su visita',
     (tester) async {
-      final ahora = DateTime.now();
-      if (_citaDelRecordatorio(ahora.add(_margenDelRecordatorio)).day !=
-          ahora.day) {
-        throw const _Omitir(
-          'la cita de prueba (algo más de 1 h adelante) caería mañana y el '
-          'recordatorio de 1 h no saldría hoy: corre el recorrido antes de '
-          'las 22:30',
-        );
-      }
       final descripcion = '$marca Gotea la regadera. Ref $_corrida-r';
       await _como(tester, _Cuenta.cliente);
       final id = await _crearSolicitud(tester, descripcion);
