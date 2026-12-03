@@ -147,6 +147,19 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 | CA-06 | Verificación (comando): `python -m unittest discover -s landing/tests -v`, que corre en `ci-pr`. |
 | CA-E08 | Verificación (comando): `python -m unittest discover -s landing/tests -v` (`test_el_aviso_declara_curp_chat_asistente_foto_y_comprobacion_de_integridad`). |
 
+## Nota de enmienda (2026-12-02, retención y eliminación)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (retención y eliminación)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el backend con la eliminación inmediata, el borrado en Firebase y la baja del perfil de técnico ya está desplegado; los índices de plazo existen en la base (consulta de solo lectura de José) y varias frases publicadas dejaron de ser ciertas o prometían algo que no existe.
+- **RET-01:** `/eliminar-cuenta/` pasa a la versión 1.3. Se retira la sección «Plazos que dependen de una actualización» y su contenido comprobado pasa a «Qué se borra» y «Qué se conserva» como vigente.
+- **RET-02:** se declara que lo borrado del almacenamiento puede recuperarse 7 días (incluida la copia temporal de la INE y la selfie), que las fotos de evidencia de un reporte se borran al eliminar la cuenta de quien las subió, que el registro de la cuenta eliminada no tiene plazo y que hoy no hay copias de seguridad automáticas (sustituye la frase de «un máximo de 30 días»). Las copias que pide el ADR-002 siguen pendientes; el ADR no cambia.
+- **RET-03:** el aviso de la app **sigue en 1.2**: declara los plazos de mensajes (180 días), reportes (730 días), registro de uso del asistente (180 días) y huella de verificación (365 días) como vigentes y quita los enlaces a la sección retirada. Los registros técnicos siguen en 30 días (aplicado en Application Insights el 2026-12-02).
+- **CA-E09:** Dadas las dos páginas, cuando se leen, entonces contienen las frases de RET-02 y RET-03, no enlazan ni mencionan plazos pendientes, `/eliminar-cuenta/` es la versión 1.3 y el aviso la 1.2.
+
+| Caso | Verificación |
+|---|---|
+| CA-E09 | Verificación (comando): `python -m unittest discover -s landing/tests -v` (`test_CA_E09_la_retencion_y_la_eliminacion_describen_el_servicio_de_hoy`). |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
@@ -155,4 +168,5 @@ No consume la API. Interfaces que fija: las rutas reservadas `/privacidad/` y `/
 - [x] Enmienda 2026-12-01 (landing de producción) — nombre: Julián Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-02 (textos de eliminación y Firebase) — nombre: Julián Hernández fecha: 2026-12-02
 - [x] Enmienda 2026-12-02 (comprobación de integridad y trazabilidad) — nombre: Julián Hernández fecha: 2026-12-02
+- [ ] Enmienda 2026-12-02 (retención y eliminación) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
