@@ -13,6 +13,8 @@ import 'package:app/features/actividad/domain/visita.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
+import 'package:app/features/maqueta/opiniones_reales.dart'
+    show PerfilTecnicoReal;
 import 'package:app/features/oficios/oficios.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,11 +140,22 @@ void main() {
       expect(p.n, 0);
       expect(p.revs, isEmpty);
       expect(p.about, isEmpty);
-      // No aparece en búsquedas ni tiene perfil que abrir.
+      // No aparece en búsquedas.
       maq.sCat = 'plo';
       expect(maq.results().any((o) => o.esReal), isFalse);
       // «Preguntar» abre la conversación real (spec 047, CA-01).
       expect(find.text('Preguntar'), findsWidgets);
+    });
+
+    testWidgets('KNOCK-288 la cabecera del técnico abre su perfil real', (
+      tester,
+    ) async {
+      await _abrirComparar(tester, _repo());
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+      await tester.tap(find.text('Rosa Pérez'));
+      await asentarMaqueta(tester);
+      expect(find.byType(PerfilTecnicoReal), findsOneWidget);
+      expect(find.text('Pedir cotización'), findsOneWidget);
     });
 
     testWidgets('CA_045_10 cambiar el orden lo pide de nuevo al servidor', (
