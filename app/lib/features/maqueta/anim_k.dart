@@ -212,6 +212,16 @@ class TransicionKnock extends PageTransitionsBuilder {
   }
 }
 
+/// Vuelve a correr [c] desde el principio si el valor cambió y hay movimiento.
+void _repetirSiCambia(
+  BuildContext context,
+  AnimationController c,
+  Object? antes,
+  Object? ahora,
+) {
+  if (antes != ahora && !sinMovimiento(context)) unawaited(c.forward(from: 0));
+}
+
 /// Repite la entrada de pantalla de la maqueta cada vez que cambia [clave]
 /// (por ejemplo, al cambiar de pestaña). Sin movimiento no se anima.
 class EntradaK extends StatefulWidget {
@@ -237,9 +247,7 @@ class _EntradaKState extends State<EntradaK>
   @override
   void didUpdateWidget(EntradaK viejo) {
     super.didUpdateWidget(viejo);
-    if (viejo.clave != widget.clave && !sinMovimiento(context)) {
-      unawaited(_c.forward(from: 0));
-    }
+    _repetirSiCambia(context, _c, viejo.clave, widget.clave);
   }
 
   @override
@@ -534,9 +542,7 @@ class _PulsoInsigniaState extends State<PulsoInsignia>
   @override
   void didUpdateWidget(PulsoInsignia o) {
     super.didUpdateWidget(o);
-    if (o.valor != widget.valor && !sinMovimiento(context)) {
-      unawaited(_c.forward(from: 0));
-    }
+    _repetirSiCambia(context, _c, o.valor, widget.valor);
   }
 
   @override

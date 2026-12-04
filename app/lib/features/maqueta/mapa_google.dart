@@ -413,7 +413,6 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   @override
   void initState() {
     super.initState();
-    widget.control.addListener(_alCambiarControl);
     unawaited(_ubicar());
     // Pulso del pin seleccionado (círculo que se expande y se desvanece).
     _tPulso = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -425,24 +424,9 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   }
 
   @override
-  void didUpdateWidget(MapaGoogleKnock viejo) {
-    super.didUpdateWidget(viejo);
-    if (viejo.control != widget.control) {
-      viejo.control.removeListener(_alCambiarControl);
-      widget.control.addListener(_alCambiarControl);
-    }
-  }
-
-  @override
   void dispose() {
-    widget.control.removeListener(_alCambiarControl);
     _tPulso?.cancel();
     super.dispose();
-  }
-
-  /// La ubicación de la persona cambió (o el mapa quedó listo): se redibuja.
-  void _alCambiarControl() {
-    if (mounted) setState(() {});
   }
 
   Set<Circle> _circulos() {
@@ -644,35 +628,39 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
     }
     // Con otra clave por tema el mapa se vuelve a crear: el plugin no siempre
     // aplica un cambio de `style` en un mapa ya creado y se quedaba oscuro en
-    // modo claro (y claro en modo oscuro).
-    return GoogleMap(
-      key: ValueKey('mapa-${oscuro ? 'oscuro' : 'claro'}'),
-      // El mapa seguía el modo oscuro del SISTEMA aunque la app estuviera en
-      // claro: se fija el esquema según el tema de la app (solo se puede al
-      // crearlo, por eso la clave de arriba lo recrea al cambiar de tema).
-      colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
-      initialCameraPosition: CameraPosition(
-        target: _centro,
-        zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : zoomDeColonia,
+    // modo claro (y claro en modo oscuro). Se redibuja cuando el control
+    // cambia (por ejemplo, con la ubicación de la persona).
+    return ListenableBuilder(
+      listenable: widget.control,
+      builder: (context, _) => GoogleMap(
+        key: ValueKey('mapa-${oscuro ? 'oscuro' : 'claro'}'),
+        // El mapa seguía el modo oscuro del SISTEMA aunque la app estuviera en
+        // claro: se fija el esquema según el tema de la app (solo se puede al
+        // crearlo, por eso la clave de arriba lo recrea al cambiar de tema).
+        colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
+        initialCameraPosition: CameraPosition(
+          target: _centro,
+          zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : zoomDeColonia,
+        ),
+        style: estiloDelMapa(oscuro: oscuro),
+        buildingsEnabled: false,
+        trafficEnabled: false,
+        indoorViewEnabled: false,
+        markers: _marcadores(),
+        circles: _circulos(),
+        myLocationEnabled: false,
+        myLocationButtonEnabled: false,
+        zoomControlsEnabled: false,
+        compassEnabled: false,
+        mapToolbarEnabled: false,
+        padding: EdgeInsets.only(bottom: widget.padInferior),
+        onTap: (_) => widget.alTocarFondo?.call(),
+        onCameraIdle: () => unawaited(_avisarVista()),
+        onMapCreated: (c) {
+          widget.control._asignar(c);
+          widget.centroAlCrear?.call(_centro);
+        },
       ),
-      style: estiloDelMapa(oscuro: oscuro),
-      buildingsEnabled: false,
-      trafficEnabled: false,
-      indoorViewEnabled: false,
-      markers: _marcadores(),
-      circles: _circulos(),
-      myLocationEnabled: false,
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      compassEnabled: false,
-      mapToolbarEnabled: false,
-      padding: EdgeInsets.only(bottom: widget.padInferior),
-      onTap: (_) => widget.alTocarFondo?.call(),
-      onCameraIdle: () => unawaited(_avisarVista()),
-      onMapCreated: (c) {
-        widget.control._asignar(c);
-        widget.centroAlCrear?.call(_centro);
-      },
     );
   }
 }

@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T02:10:32Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T03:08:29Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -30,7 +30,7 @@
 | `l10n` | - | 3 | 4 | 267 |
 | `layout` | core | 2 | 2 | 2 |
 | `locale` | - | 2 | 1 | 0 |
-| `maqueta` | - | 80 | 398 | 724 |
+| `maqueta` | - | 80 | 402 | 736 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 24 | 38 | 78 |
@@ -575,7 +575,7 @@
 - `app/lib/features/inicio/data/lista_espera_repository_http.dart` — class `ListaEsperaRepositoryHttp`
   - `registrar()`:23
 - `app/lib/features/inicio/data/ubicacion_geolocator_repository.dart` — class `UbicacionGeolocatorRepository`
-  - `permisoConcedido()`:19, `obtenerUnaVez()`:30, `abrirAjustes()`:75
+  - `permisoConcedido()`:19, `obtenerUnaVez()`:30, `abrirAjustes()`:76
 - `app/lib/features/inicio/data/zona_local_repository.dart` — class `ZonaLocalRepository`
   - `leer()`:17, `guardar()`:28, `borrarZonaLocal()`:36
 - `app/lib/features/inicio/data/zona_mapper.dart` — class `ZonaMapper`
@@ -592,7 +592,7 @@
 - `app/lib/features/inicio/domain/punto_mapa.dart` — class `PuntoMapa`
   - `toString()`:28
 - `app/lib/features/inicio/domain/ubicacion_repository.dart` — class `ResultadoUbicacion`, class `Concedida`, class `Denegada`, class `DenegadaParaSiempre`, class `ServicioDesactivado`, class `UbicacionRepository`
-  - `toString()`:16
+  - `toString()`:26
 - `app/lib/features/inicio/domain/ubicar_con_aviso.dart` — —
   - `ubicarSiHayPermiso()`:24
 - `app/lib/features/inicio/domain/zona.dart` — class `ResultadoZona`, class `RegistroListaEspera`
@@ -614,7 +614,7 @@
 - `app/lib/features/inicio/presentation/mapa/marcadores.dart` — —
   - `construirMarcadores()`:16
 - `app/lib/features/inicio/presentation/mapa/mi_ubicacion_controller.dart` — class `CamaraMapa`, enum `AvisoUbicacion`, class `MiUbicacionController`
-  - `build()`:44, `abrirAjustes()`:73
+  - `build()`:49, `abrirAjustes()`:82
 - `app/lib/features/inicio/presentation/spike/mapa_spike_screen.dart` — class `MapaSpikeScreen`, class `_MapaSpikeScreenState`
   - `build()`:30, `Scaffold()`:31
 - `app/lib/features/inicio/presentation/spike/pines_de_prueba.dart` — —
@@ -669,14 +669,14 @@
   - `build()`:49
 - `app/lib/features/maqueta/ampliar_real.dart` — class `AmpliarSolicitudReal`, enum `_Paso`, class `_AmpliarState`
   - `build()`:50
-- `app/lib/features/maqueta/anim_k.dart` — class `Pulsa`, class `_PulsaState`, class `Aparece`, class `_ApareceState`, class `TransicionKnock`, class `ShimmerK`, class `_ShimmerKState`, class `BoneK`, class `EsqueletoLista`, class `CargaInicial`, class `_CargaInicialState`, class `PulsoInsignia`, class `_PulsoInsigniaState`, class `EsqueletoReputacion`
-  - `sinMovimiento()`:20, `hapticoLigero()`:25, `hapticoExito()`:27, `hapticoSeleccion()`:29, `build()`:55, `Listener()`:57, `didChangeDependencies()`:90, `dispose()`:109, `build()`:116, `FadeTransition()`:118, `escalona()`:133, `buildTransitions()`:141, `didChangeDependencies()`:196, `dispose()`:209, `build()`:215, `AnimatedBuilder()`:219, `build()`:252, `build()`:271, `item()`:272, `didChangeDependencies()`:331, `dispose()`:346, `build()`:352, `initState()`:379, `didChangeDependencies()`:385, `didUpdateWidget()`:394 …
+- `app/lib/features/maqueta/anim_k.dart` — class `Pulsa`, class `_PulsaState`, class `Aparece`, class `_ApareceState`, class `TransicionKnock`, class `EntradaK`, class `_EntradaKState`, class `FundidoK`, class `_FundidoKState`, class `ShimmerK`, class `_ShimmerKState`, class `BoneK`, class `EsqueletoLista`, class `CargaInicial`, class `_CargaInicialState`, class `PulsoInsignia`, class `_PulsoInsigniaState`, class `EsqueletoReputacion`
+  - `sinMovimiento()`:20, `hapticoLigero()`:25, `hapticoExito()`:27, `hapticoSeleccion()`:29, `build()`:55, `Listener()`:57, `didChangeDependencies()`:90, `dispose()`:109, `build()`:116, `FadeTransition()`:118, `escalona()`:133, `buildTransitions()`:176, `didUpdateWidget()`:248, `dispose()`:254, `build()`:260, `didChangeDependencies()`:285, `dispose()`:296, `build()`:302, `estiloHojaK()`:308, `didChangeDependencies()`:345, `dispose()`:358, `build()`:364, `AnimatedBuilder()`:368, `build()`:401, `build()`:420 …
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `RAsistente`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
   - `build()`:38, `mensajeDelAsistente()`:55, `resumen()`:65, `borrador()`:67, `rango()`:69, `bitacora()`:72, `rutasAsistente()`:79, `build()`:120, `dispose()`:198, `build()`:270, `build()`:330, `build()`:364, `dispose()`:412, `build()`:420, `build()`:468, `build()`:513, `dispose()`:550, `build()`:598
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
   - `destinoDeAvisoEnBandeja()`:75, `iconoDeAvisoEnBandeja()`:87, `build()`:125, `build()`:202, `build()`:248, `build()`:333
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `_ConsejoDeRespuesta`, class `_ConsejoDeRespuestaState`, class `_AvisoDeColonia`, class `CotizacionesEnviadasReal`
-  - `precioDeCotizacion()`:14, `build()`:29, `textosDeLista()`:55, `textoDeError()`:63, `titulo()`:67, `filas()`:82, `hayMas()`:90, `reintentar()`:93, `cargarMas()`:97, `build()`:175, `haceRecibida()`:253, `build()`:272, `build()`:311, `textosDeLista()`:320, `textoDeError()`:328, `filas()`:336, `hayMas()`:341, `reintentar()`:344, `cargarMas()`:348
+  - `precioDeCotizacion()`:15, `build()`:30, `textosDeLista()`:56, `textoDeError()`:64, `titulo()`:68, `filas()`:83, `hayMas()`:91, `reintentar()`:94, `cargarMas()`:98, `build()`:177, `haceRecibida()`:255, `build()`:274, `build()`:313, `textosDeLista()`:322, `textoDeError()`:330, `filas()`:338, `hayMas()`:343, `reintentar()`:346, `cargarMas()`:350
 - `app/lib/features/maqueta/bloqueo_de_chat_real.dart` — class `_Confirmacion`, class `_ConfirmacionState`, class `BloqueadosDesdeChatReales`, class `_FilaDeChat`, class `_FilaDeChatState`
   - `textoDeErrorDeChat()`:19, `bloquearDesdeChat()`:36, `build()`:125, `textosDeLista()`:154, `filas()`:166, `hayMas()`:172, `reintentar()`:175, `cargarMas()`:179, `build()`:217
 - `app/lib/features/maqueta/bloqueos_reales.dart` — class `PersonasBloqueadasReales`, class `_FilaBloqueada`, class `DesbloquearReal`, class `_DesbloquearRealState`, class `BloquearReal`, class `_ConfirmarBloqueo`, class `_ConfirmarBloqueoState`
@@ -729,7 +729,7 @@
 - `app/lib/features/maqueta/explorar_real.dart` — class `ExplorarReal`, class `_SinTrabajos`, class `_Aviso`, class `_Seccion`, class `_Fila`, class `_Servicio`, class `_Fotos`, class `_Tecnico`
   - `fechaDeCopia()`:15, `dos()`:16, `build()`:35, `reintentar()`:38, `build()`:115, `build()`:131, `build()`:150, `build()`:170, `build()`:188, `build()`:243, `foto()`:244, `build()`:303
 - `app/lib/features/maqueta/fachada_maqueta.dart` — class `PantallasMaqueta`, class `_SoloSinServidor`, class `_Desvio`, class `_DesvioState`, class `_DesvioDelAsistente`, class `_DesvioDelAsistenteState`, class `_TerminosEnLaLanding`, class `_TerminosEnLaLandingState`, class `ShellMaqueta`, class `RaizMaqueta`, class `_PuenteDeDatos`, class `_PuenteDeDatosState`
-  - `previa()`:58, `entrada()`:59, `inicio()`:60, `explorar()`:61, `actividad()`:62, `trabajo()`:63, `cuenta()`:64, `olvidarCuenta()`:68, `conversacion()`:83, `configuracion()`:85, `rutaMaqueta()`:89, `Consumer()`:113, `build()`:324, `initState()`:340, `build()`:348, `initState()`:363, `build()`:372, `initState()`:385, `build()`:399, `build()`:443, `ListenableBuilder()`:446, `preparar()`:471, `conTransiciones()`:478, `envolver()`:486, `initState()`:509 …
+  - `previa()`:58, `entrada()`:59, `inicio()`:60, `explorar()`:61, `actividad()`:62, `trabajo()`:63, `cuenta()`:64, `olvidarCuenta()`:68, `conversacion()`:83, `configuracion()`:85, `rutaMaqueta()`:89, `Consumer()`:113, `build()`:324, `initState()`:340, `build()`:348, `initState()`:363, `build()`:372, `initState()`:385, `build()`:399, `build()`:443, `ListenableBuilder()`:446, `preparar()`:481, `conTransiciones()`:488, `envolver()`:496, `initState()`:519 …
 - `app/lib/features/maqueta/falla_de_lista.dart` — —
   - `textoDeFallaDeLista()`:6
 - `app/lib/features/maqueta/globo_real.dart` — class `GloboReal`, class `AvisoCanalCaido`
@@ -745,7 +745,7 @@
 - `app/lib/features/maqueta/llegada_real.dart` — class `LlegadaReal`, class `_LlegadaRealState`, class `_BitacoraDelTrabajo`
   - `initState()`:34, `dispose()`:42, `build()`:49, `build()`:215
 - `app/lib/features/maqueta/mapa_google.dart` — class `MarcadorAgenda`, class `ControlMapaGoogle`, class `MapaGoogleKnock`, class `_MapaGoogleState`, class `ControlesMapaGoogle`
-  - `posicionDeMundo()`:36, `posicionDeExperto()`:46, `vista()`:87, `acercar()`:99, `alejar()`:100, `moverA()`:103, `ir()`:110, `ajustar()`:113, `consultaDeVista()`:137, `grados()`:138, `colorDeOficio()`:176, `dibujarPin()`:190, `initState()`:329, `dispose()`:342, `build()`:505, `build()`:559, `b()`:579, `ListenableBuilder()`:596
+  - `posicionDeMundo()`:43, `posicionDeExperto()`:53, `vista()`:94, `acercar()`:106, `alejar()`:107, `marcarUbicacion()`:121, `moverA()`:128, `ir()`:138, `ajustar()`:141, `radioDeZonaAproximada()`:166, `dibujarPuntoYo()`:173, `zonaDeUbicacion()`:192, `consultaDeVista()`:215, `grados()`:216, `estiloDelMapa()`:245, `colorDeOficio()`:261, `dibujarPin()`:275, `initState()`:414, `dispose()`:427, `build()`:616, `ListenableBuilder()`:633, `build()`:674, `b()`:694, `ListenableBuilder()`:711
 - `app/lib/features/maqueta/mapa_tecnicos_real.dart` — class `EstadoDelMapaReal`
   - `build()`:35, `abrirTecnicoDelMapa()`:77
 - `app/lib/features/maqueta/mi_perfil_real.dart` — class `MiPerfilReal`, class `_Formulario`, class `_FormularioState`
@@ -767,7 +767,7 @@
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
   - `hoja()`:54, `build()`:77, `MaqBuilder()`:89, `build()`:393, `editarDatos()`:403, `FieldK()`:495, `BtnK()`:529, `AlDesmontar()`:543, `cambiarNumero()`:565, `e()`:585, `phone()`:586, `build()`:847, `build()`:913, `Pg()`:936, `CardK()`:956, `build()`:1001, `build()`:1132, `build()`:1197, `build()`:1380, `build()`:1454, `build()`:1517, `MaqBuilder()`:1519, `build()`:1651, `dispose()`:1773, `build()`:1779 …
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
-  - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `showModalBottomSheet()`:833, `TextButton()`:1025, `FilledButton()`:1030, `build()`:1630, `CardK()`:1664, `BtnK()`:1784
+  - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `TextButton()`:1026, `FilledButton()`:1031, `build()`:1631, `CardK()`:1665, `BtnK()`:1785
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
   - `registrarRutasTecnico()`:44, `dispose()`:162, `clean()`:242, `advErrors()`:244, `initState()`:293, `dispose()`:300, `build()`:549, `openVerif()`:940, `privacyCard()`:961, `BtnK()`:1142, `build()`:1167, `initState()`:1299, `dispose()`:1305, `build()`:1311, `build()`:1454, `build()`:1543, `visitCard()`:1637, `BtnK()`:1705, `reqCard()`:1800, `workFab()`:1851, `Positioned()`:1858, `build()`:1920, `verifRow()`:1932, `build()`:2235, `build()`:2335 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
@@ -1213,7 +1213,7 @@
 
 - `app/lib/core/router/app_router.dart` — —
 - `app/lib/core/router/app_shell.dart` — class `_Destino`, class `AppShell`
-  - `ramasVisibles()`:36, `build()`:62
+  - `ramasVisibles()`:36, `build()`:67
 - `app/lib/core/router/destino_de_regreso_provider.dart` — class `DestinoDeRegreso`
   - `build()`:10, `recordar()`:13, `olvidar()`:18
 - `app/lib/core/router/rutas.dart` — class `Rutas`
