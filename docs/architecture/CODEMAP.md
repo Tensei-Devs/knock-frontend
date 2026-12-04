@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T00:59:33Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T03:08:11Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -833,7 +833,7 @@
 **data**
 
 - `app/lib/features/mensajes/data/canal_mensajes_signalr.dart` — class `CanalMensajesSignalR`
-  - `unirse()`:66, `salir()`:84, `cerrar()`:97, `mensajeDelCanal()`:110, `totalDeNoLeidos()`:143
+  - `unirse()`:71, `salir()`:89, `cerrar()`:102, `mensajeDelCanal()`:115, `totalDeNoLeidos()`:148
 - `app/lib/features/mensajes/data/conversaciones_repository_api.dart` — class `ConversacionesRepositoryApi`
   - `consultar()`:24, `contador()`:44, `abrir()`:55, `detalle()`:73, `mensajes()`:100, `marcarLeido()`:119, `enviar()`:140
 
