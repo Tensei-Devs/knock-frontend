@@ -8,6 +8,8 @@ import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
+import 'package:app/features/actividad/actividad_providers.dart'
+    show actividadRepositoryProvider;
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/cuenta/cuenta.dart';
 import 'package:app/features/explorar/explorar.dart';
@@ -943,21 +945,7 @@ void main() {
       await _como(tester, _Cuenta.tecnico);
       await usarFotoDePrueba();
       await _irATrabajo(tester);
-      await _abrir(tester, RT.cerrar(_visitaId!));
-      await tocar(tester, find.byType(AddPhoto), 'agregar la foto');
-      await escribir(
-        tester,
-        campo(_l.visitaTerminarDescripcion),
-        _trabajoHecho,
-        'qué hiciste',
-      );
-      await tocar(tester, boton(_l.visitaTerminarBoton), 'Terminar servicio');
-      await esperarA(
-        tester,
-        () => find.byType(TerminarServicioReal).evaluate().isEmpty,
-        'terminar el servicio',
-        max: const Duration(minutes: 2),
-      );
+      await _terminarConFoto(tester, _visitaId!);
       _terminada = true;
     },
     falta: () => !_llegadaConfirmada
@@ -1182,6 +1170,7 @@ void main() {
   _paso(
     '24 técnico: deja de ser técnico y conserva su cuenta de cliente',
     (tester) async {
+      await _cancelarCitasDePrueba(tester);
       await _como(tester, _Cuenta.tecnico);
       await _irATrabajo(tester);
       await _ir(tester, Rutas.cuenta);
@@ -1594,6 +1583,75 @@ Future<void> _hastaQue(
 /// HU-038 CA3 contra el servidor desplegado (spec 022): el técnico captura mal
 /// el código tres veces; la visita se bloquea, el cliente recibe el aviso que
 /// abre la visita y aparece un reporte suyo. El código no se imprime.
+/// Las citas de prueba que quedaron abiertas (también una visita bloqueada, que
+/// sigue «confirmada», spec 022) impiden dejar de ser técnico: el cliente cancela
+/// las marcadas como prueba y el técnico termina las que ya estaban en curso, que
+/// el servidor no deja cancelar. La lista no trae la descripción, así que la
+/// marca se comprueba en el detalle; las demás citas no se tocan.
+Future<void> _cancelarCitasDePrueba(WidgetTester tester) async {
+  await _como(tester, _Cuenta.cliente);
+  final lista = contenedor(tester).read(actividadRepositoryProvider);
+  final solicitudes = contenedor(tester)
+      .read(act.solicitudesRealesRepositoryProvider);
+  final visitas = contenedor(tester).read(accionesVisitaRepositoryProvider);
+  final enCurso = <String>[];
+  var canceladas = 0;
+  var ajenas = 0;
+  var paginas = 0;
+  String? cursor;
+  do {
+    final pagina = await lista.pagina(cursor: cursor);
+    for (final s in pagina.items) {
+      if (s.estado != act.EstadoSolicitud.citaConfirmada) continue;
+      final detalle = await solicitudes.obtener(s.id);
+      if (!detalle.descripcion.startsWith(marca)) {
+        ajenas++;
+        continue;
+      }
+      try {
+        await visitas.cancelar(s.visitaId!, _l.visitaMotivoOtro);
+        canceladas++;
+      } on ConflictoFailure {
+        enCurso.add(s.visitaId!);
+      }
+      await pausa(tester, const Duration(seconds: 2));
+    }
+    cursor = pagina.siguiente;
+  } while (cursor != null && ++paginas < 20);
+  _anotar(
+    '24 limpieza',
+    'DATO',
+    'citas de prueba canceladas: $canceladas; en curso: ${enCurso.length}; '
+        'sin la marca: $ajenas',
+  );
+  if (enCurso.isNotEmpty) {
+    await _como(tester, _Cuenta.tecnico);
+    await usarFotoDePrueba();
+    for (final visita in enCurso) {
+      await _irATrabajo(tester);
+      await _terminarConFoto(tester, visita);
+    }
+  }
+}
+
+Future<void> _terminarConFoto(WidgetTester tester, String visitaId) async {
+  await _abrir(tester, RT.cerrar(visitaId));
+  await tocar(tester, find.byType(AddPhoto), 'agregar la foto');
+  await escribir(
+    tester,
+    campo(_l.visitaTerminarDescripcion),
+    _trabajoHecho,
+    'qué hiciste',
+  );
+  await tocar(tester, boton(_l.visitaTerminarBoton), 'Terminar servicio');
+  await esperarA(
+    tester,
+    () => find.byType(TerminarServicioReal).evaluate().isEmpty,
+    'terminar el servicio',
+    max: const Duration(minutes: 2),
+  );
+}
+
 Future<void> _visitaBloqueada(
   WidgetTester tester,
   String id,
