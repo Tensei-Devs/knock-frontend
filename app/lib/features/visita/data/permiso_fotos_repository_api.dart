@@ -36,11 +36,21 @@ class PermisoFotosRepositoryApi implements PermisoFotosRepository {
       throw const DatosInvalidosFailure();
     }
     final permiso = m['permisoFotos'];
+    final trabajo = m['trabajoRealizado'];
+    final detalle = trabajo == null ? null : objetoDelContrato(trabajo);
     return PermisoDeFotos(
       terminada:
           textoObligatorio(m['rol']) == 'cliente' &&
           textoObligatorio(m['estado']) == 'terminada',
       permiso: permiso != null && booleanoObligatorio(permiso),
+      descripcion: detalle == null
+          ? null
+          : textoOpcional(detalle['descripcion']),
+      fotos: [
+        if (detalle != null)
+          for (final foto in listaDelContrato(detalle['fotos']))
+            textoObligatorio(objetoDelContrato(foto)['url']),
+      ],
     );
   }
 

@@ -3586,5 +3586,10 @@
   "dispositivoAccionNoDisponible": "No disponible en un teléfono modificado",
   "@dispositivoAccionNoDisponible": {
     "description": "Texto de una acción sensible limitada por la política de dispositivo."
-  }
+  },
+  "visitaPermisoFotosRevisa": "Estas son las fotos que se publicarían. Tócalas para verlas completas.",
+  "visitaPermisoFotosTexto": "Texto que aparecería con ellas",
+  "visitaPermisoFotosSinVista": "No pudimos cargar las fotos. Para autorizar primero necesitas verlas.",
+  "explorarPerfilNoDisponible": "No pudimos abrir el perfil de este experto.",
+  "explorarTecnicoNuevo": "Nuevo"
 }

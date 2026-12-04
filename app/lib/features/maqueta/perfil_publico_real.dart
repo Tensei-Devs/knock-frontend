@@ -2,6 +2,7 @@ import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/foto_de_trabajo.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart'
     show coloniaIdDeLaPersona;
 import 'package:app/features/maqueta/ui.dart';
@@ -323,30 +324,34 @@ class _Fotos extends ConsumerWidget {
               BtnK(l.tecnicoReintentar, control.reintentar, kind: Bk.ghost),
             ],
             if (pagina.fotos.isNotEmpty)
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final f in pagina.fotos)
-                    Semantics(
-                      image: true,
-                      label: l.tecnicoFotoEtiqueta,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.network(
-                          f.url,
-                          width: 130,
-                          height: 130,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox(
-                            width: 130,
-                            height: 130,
-                            child: Icon(Icons.broken_image_outlined),
+              LayoutBuilder(
+                builder: (context, medida) {
+                  final ancho = (medida.maxWidth - 10) / 2;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 12,
+                    children: [
+                      for (final f in pagina.fotos)
+                        SizedBox(
+                          width: ancho,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 4,
+                            children: [
+                              FotoDeTrabajoVista(f.url, alto: 140),
+                              if (f.titulo case final titulo?)
+                                T(
+                                  titulo,
+                                  size: 13.5,
+                                  w: FontWeight.w800,
+                                  maxLines: 3,
+                                ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  );
+                },
               ),
             if (pagina.siguiente != null)
               BtnK(l.tecnicoVerMasFotos, () async {

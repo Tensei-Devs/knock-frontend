@@ -3,7 +3,9 @@
 // con su fecha, el filtro de los chips y las tarjetas de técnicos.
 import 'package:app/core/errores/failure.dart';
 import 'package:app/features/explorar/explorar.dart';
+import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/explorar_real.dart';
+import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +34,19 @@ class _Repo implements ExplorarRepository {
   }
 }
 
+class _Perfiles implements PerfilPublicoRepository {
+  final pedidos = <String>[];
+
+  @override
+  Future<PerfilPublico> perfil(String id) async {
+    pedidos.add(id);
+    throw const ServicioNoDisponibleFailure();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 const _tecnico = TecnicoDestacado(
   id: 't1',
   nombre: 'Taller Demo',
@@ -55,12 +70,15 @@ Future<List<(String, String)>> _montar(
   _Repo repo, {
   String? oficio,
   bool asentar = true,
+  PerfilPublicoRepository? perfiles,
 }) async {
   final pedidos = <(String, String)>[];
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         explorarRepositoryProvider.overrideWithValue(repo),
+        if (perfiles != null)
+          perfilPublicoRepositoryProvider.overrideWithValue(perfiles),
         relojExplorarProvider.overrideWithValue(
           () => DateTime(2026, 11, 25, 9, 5),
         ),
@@ -217,6 +235,57 @@ void main() {
     expect(find.textContaining('Revisa tu conexión'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
   });
+
+  testWidgets(
+    'CA_036_53 trabajos reales: foto, título, técnico y calificación; '
+    'un perfil que no responde se avisa',
+    (tester) async {
+      final l = lookupAppLocalizations(const Locale('es'));
+      final perfiles = _Perfiles();
+      final avisos = <String>[];
+      final escucha = maq.avisos.stream.listen((a) => avisos.add(a.msg));
+      addTearDown(escucha.cancel);
+      FotoTrabajo foto(String id, {String? titulo, double? calificacion}) =>
+          FotoTrabajo(
+            id: id,
+            url: 'https://almacen.knock.test/$id',
+            creadoEn: DateTime.utc(2026, 11, 20),
+            titulo: titulo,
+            tecnicoId: 't-$id',
+            tecnicoNombre: 'Taller Demo',
+            calificacion: calificacion,
+          );
+      await _montar(
+        tester,
+        _Repo(
+          datos: Explorar(
+            filtro: FiltroExplorar.todo,
+            serviciosPopulares: const [],
+            mejorCalificados: const [],
+            ideas: const [],
+            trabajosReales: [
+              foto('f1', titulo: 'Cambio de llave', calificacion: 4.5),
+              foto('f2'),
+            ],
+          ),
+        ),
+        perfiles: perfiles,
+      );
+
+      expect(find.text('Cambio de llave'), findsOneWidget);
+      expect(find.text('Taller Demo · ★ 4.5'), findsOneWidget);
+      expect(
+        find.text('Taller Demo · ${l.explorarTecnicoNuevo}'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Cambio de llave'));
+      await tester.pumpAndSettle();
+
+      expect(perfiles.pedidos, ['t-f1']);
+      expect(avisos, [l.explorarPerfilNoDisponible]);
+    },
+  );
 
   testWidgets(
     'CA_036_59 las tarjetas miden al menos 48 y se anuncian con nombre',

@@ -7189,6 +7189,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No disponible en un teléfono modificado'**
   String get dispositivoAccionNoDisponible;
+
+  /// No description provided for @visitaPermisoFotosRevisa.
+  ///
+  /// In es, this message translates to:
+  /// **'Estas son las fotos que se publicarían. Tócalas para verlas completas.'**
+  String get visitaPermisoFotosRevisa;
+
+  /// No description provided for @visitaPermisoFotosTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto que aparecería con ellas'**
+  String get visitaPermisoFotosTexto;
+
+  /// No description provided for @visitaPermisoFotosSinVista.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las fotos. Para autorizar primero necesitas verlas.'**
+  String get visitaPermisoFotosSinVista;
+
+  /// No description provided for @explorarPerfilNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir el perfil de este experto.'**
+  String get explorarPerfilNoDisponible;
+
+  /// No description provided for @explorarTecnicoNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get explorarTecnicoNuevo;
 }
 
 class _AppLocalizationsDelegate
