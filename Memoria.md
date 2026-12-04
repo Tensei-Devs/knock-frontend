@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-12-04 — Desde «Avisos», la visita y Trabajo se abren yendo a la pestaña (specs 034 y 045, KNOCK-288)
+- **Qué cambió:** tocar un aviso de visita ya no apila la pantalla sobre «Avisos»; va a ella. La reputación se sigue apilando.
+- **Por qué:** «Avisos» está encima de las pestañas y apilar una ruta de las pestañas repetía su página: el navegador quedaba roto. Lo destapó el recorrido real en tablet.
+- **A evitar:** `push` hacia una ruta del `StatefulShellRoute` desde una pantalla que está encima de él; las pruebas de navegación deben montar las pestañas.
+
 ## 2026-12-04 — La bandeja usa la pantalla de destino, no el nombre del evento (specs 034 y 029, KNOCK-288)
 - **Qué cambió:** el destino, el icono y «No fui yo» de cada aviso de la bandeja salen de `destino.pantalla` y `destino.id`.
 - **Por qué:** el backend (044) guarda en `tipo` la categoría (`visitas`, `seguridad`, `sistema`) y la app buscaba el nombre del evento: con datos reales el recordatorio, la visita bloqueada y la opinión nueva no abrían nada y «No fui yo» no aparecía. Las pruebas pasaban porque simulaban un `tipo` que el servidor nunca envía; lo destapó el paso 23 del recorrido real.

@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T09:15:39Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T10:49:14Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -674,7 +674,7 @@
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `RAsistente`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
   - `build()`:38, `mensajeDelAsistente()`:55, `resumen()`:65, `borrador()`:67, `rango()`:69, `bitacora()`:72, `rutasAsistente()`:79, `build()`:120, `dispose()`:198, `build()`:270, `build()`:330, `build()`:364, `dispose()`:412, `build()`:420, `build()`:468, `build()`:513, `dispose()`:550, `build()`:598
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
-  - `destinoDeAvisoEnBandeja()`:73, `iconoDeAvisoEnBandeja()`:86, `build()`:127, `build()`:204, `build()`:251, `build()`:336
+  - `destinoDeAvisoEnBandeja()`:73, `iconoDeAvisoEnBandeja()`:86, `build()`:138, `build()`:215, `build()`:262, `build()`:347
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `_ConsejoDeRespuesta`, class `_ConsejoDeRespuestaState`, class `_AvisoDeColonia`, class `CotizacionesEnviadasReal`
   - `precioDeCotizacion()`:15, `build()`:30, `textosDeLista()`:56, `textoDeError()`:64, `titulo()`:68, `filas()`:83, `hayMas()`:91, `reintentar()`:94, `cargarMas()`:98, `build()`:177, `haceRecibida()`:255, `build()`:274, `build()`:313, `textosDeLista()`:322, `textoDeError()`:330, `filas()`:338, `hayMas()`:343, `reintentar()`:346, `cargarMas()`:350
 - `app/lib/features/maqueta/bloqueo_de_chat_real.dart` — class `_Confirmacion`, class `_ConfirmacionState`, class `BloqueadosDesdeChatReales`, class `_FilaDeChat`, class `_FilaDeChatState`
