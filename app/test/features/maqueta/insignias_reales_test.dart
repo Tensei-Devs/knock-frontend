@@ -144,7 +144,24 @@ void main() {
         ruta: '/inicio',
         tamano: tamano,
       );
-      expect(find.byType(GloboConversaciones), findsNothing);
+      final globo = find.byType(GloboConversaciones);
+      expect(globo, findsOneWidget);
+      final caja = tester.getRect(globo);
+      expect(
+        (Offset.zero & tamano).contains(caja.topLeft) &&
+            (Offset.zero & tamano).contains(caja.bottomRight),
+        isTrue,
+        reason: 'el globo queda dentro de la pantalla',
+      );
+      // El panel empieza en la fila de «Ver lista»; «Ver dónde están los
+      // expertos» sale debajo, dentro del panel. El globo queda por encima.
+      final verLista = find.text('Ver lista');
+      expect(verLista, findsOneWidget);
+      expect(
+        caja.bottom,
+        lessThanOrEqualTo(tester.getRect(verLista).top),
+        reason: 'el globo no baja hasta el panel del mapa',
+      );
 
       c.read(appRouterProvider).go('/actividad');
       await asentarMaqueta(tester);

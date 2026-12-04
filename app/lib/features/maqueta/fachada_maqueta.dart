@@ -461,9 +461,9 @@ class ShellMaqueta extends ConsumerWidget {
               : 0,
           seleccionado: seleccionado,
         ),
-        // En Inicio no hay globo, como en la maqueta: tapaba «Ver lista» y
-        // «Ver dónde están los expertos» del panel del mapa (KNOCK-288). Los
-        // no leídos siguen en la insignia de Actividad.
+        // En Inicio el globo lo pone el mapa encima de sus controles: aquí
+        // abajo tapaba «Ver lista» y «Ver dónde están los expertos» del panel
+        // (KNOCK-288).
         globo: navigationShell.currentIndex == 0
             ? null
             : GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),

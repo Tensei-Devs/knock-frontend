@@ -18,6 +18,7 @@ import 'package:app/features/maqueta/agenda_real.dart';
 import 'package:app/features/maqueta/campo_buscar.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/globo_real.dart';
 import 'package:app/features/maqueta/oficios_reales.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/pantallas_actividad.dart';
@@ -554,7 +555,21 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                         e.clamp(0, TamanosPanel.mitad) +
                                     12,
                               ),
-                              child: ControlesMapaGoogle(control: _mapa),
+                              // El globo de mensajes va sobre los controles
+                              // del mapa y sube con el panel: abajo a la
+                              // derecha tapaba «Ver lista» y «Ver dónde están
+                              // los expertos» (KNOCK-288).
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                spacing: 12,
+                                children: [
+                                  // Sin cuenta (previa) no hay mensajes.
+                                  if (widget.conCuenta)
+                                    const GloboReal(tecnico: false),
+                                  ControlesMapaGoogle(control: _mapa),
+                                ],
+                              ),
                             ),
                           ),
                         ),
