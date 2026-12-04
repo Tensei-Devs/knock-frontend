@@ -299,6 +299,14 @@ void main() {
     semantica.dispose();
   });
 
+  testWidgets('KNOCK-288 la solicitud se ve como en la maqueta', (
+    tester,
+  ) async {
+    await _montar(tester, _api(), _pantalla);
+    expect(find.textContaining('Prefiere: '), findsOneWidget);
+    expect(find.textContaining('“'), findsOneWidget);
+  });
+
   testWidgets('019 las solicitudes nuevas ofrecen cotizar', (tester) async {
     await _montar(tester, _api(), const SolicitudesNuevasReal());
     expect(find.text('Plomería'), findsOneWidget);

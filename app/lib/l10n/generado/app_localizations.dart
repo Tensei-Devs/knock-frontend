@@ -5852,6 +5852,12 @@ abstract class AppLocalizations {
   /// **'Solicitudes nuevas'**
   String get cotizarNuevas;
 
+  /// No description provided for @cotizarPrefiere.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiere: {cuando}'**
+  String cotizarPrefiere(String cuando);
+
   /// Texto de la app: cotizarNuevasVacio
   ///
   /// In es, this message translates to:

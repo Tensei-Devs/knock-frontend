@@ -58,13 +58,24 @@ class _Detalle extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return CardK(
       child: stack([
-        h2('${solicitud.oficio} · ${solicitud.colonia}'),
-        T(solicitud.descripcion),
+        // Como en la maqueta: el oficio en píldora, lo que escribió el
+        // cliente y la colonia con su preferencia. Sin nombre ni distancia:
+        // el servidor no los manda a quien cotiza (spec 046, CA-01).
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Pill(solicitud.oficio, size: 14),
+        ),
+        T('“${solicitud.descripcion}”'),
         sMut(
-          t.cotizarCuando(
-            fechaLegible(context, solicitud.dia),
-            t.cotizarFranja(solicitud.franja),
-          ),
+          [
+            solicitud.colonia,
+            t.cotizarPrefiere(
+              t.cotizarCuando(
+                fechaLegible(context, solicitud.dia),
+                t.cotizarFranja(solicitud.franja),
+              ),
+            ),
+          ].join(' · '),
         ),
         if (solicitud.fotos.isNotEmpty)
           Wrap(

@@ -3391,6 +3391,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cotizarNuevas => 'New requests';
 
   @override
+  String cotizarPrefiere(String cuando) {
+    return 'Prefers: $cuando';
+  }
+
+  @override
   String get cotizarNuevasVacio => 'You have no new requests.';
 
   @override

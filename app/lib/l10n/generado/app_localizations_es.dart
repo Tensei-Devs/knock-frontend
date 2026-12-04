@@ -3397,6 +3397,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cotizarNuevas => 'Solicitudes nuevas';
 
   @override
+  String cotizarPrefiere(String cuando) {
+    return 'Prefiere: $cuando';
+  }
+
+  @override
   String get cotizarNuevasVacio => 'No tienes solicitudes nuevas.';
 
   @override

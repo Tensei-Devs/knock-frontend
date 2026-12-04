@@ -1567,6 +1567,8 @@
   "trabajoConfirmarDescarte": "Yes, dismiss",
   "trabajoNoDescartable": "This request can no longer be dismissed.",
   "cotizarNuevas": "New requests",
+  "cotizarPrefiere": "Prefers: {cuando}",
+  "@cotizarPrefiere": {"placeholders": {"cuando": {"type": "String"}}},
   "cotizarNuevasVacio": "You have no new requests.",
   "cotizarVer": "View and quote",
   "cotizarVerPropia": "View my quote",

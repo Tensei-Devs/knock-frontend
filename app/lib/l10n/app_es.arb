@@ -2832,6 +2832,8 @@
   "trabajoConfirmarDescarte": "Sí, descartar",
   "trabajoNoDescartable": "Esta solicitud ya no se puede descartar.",
   "cotizarNuevas": "Solicitudes nuevas",
+  "cotizarPrefiere": "Prefiere: {cuando}",
+  "@cotizarPrefiere": {"placeholders": {"cuando": {"type": "String"}}},
   "@cotizarNuevas": {
     "description": "Texto de la app: cotizarNuevas"
   },
