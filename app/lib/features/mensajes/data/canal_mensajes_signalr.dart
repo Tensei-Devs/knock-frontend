@@ -7,6 +7,17 @@ import 'package:app/features/mensajes/domain/conversacion_abierta.dart';
 import 'package:app/features/mensajes/domain/mensaje.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
+/// Solo WebSocket y sin negociación previa: mensajería corre en varias réplicas
+/// sin afinidad de sesión y una negociación atendida por una réplica no vale en
+/// otra (spec 026).
+HttpConnectionOptions opcionesDelCanal(String? Function() token) =>
+    HttpConnectionOptions(
+      accessTokenFactory: () async => token() ?? '',
+      requestTimeout: 15000,
+      skipNegotiation: true,
+      transport: HttpTransportType.WebSockets,
+    );
+
 /// Canal `/hubs/chat` con SignalR. Al conectarse, el servidor mete la conexión
 /// en el grupo de la persona, que recibe el evento `noLeidos`.
 ///
@@ -37,13 +48,7 @@ class CanalMensajesSignalR implements CanalMensajes {
     if (base == null) throw const ApiNoConfiguradaFailure();
     if (token() == null) throw const NoAutorizadoFailure();
     final conexion = HubConnectionBuilder()
-        .withUrl(
-          '$base/hubs/chat',
-          options: HttpConnectionOptions(
-            accessTokenFactory: () async => token() ?? '',
-            requestTimeout: 15000,
-          ),
-        )
+        .withUrl('$base/hubs/chat', options: opcionesDelCanal(token))
         .build();
     _conexion = conexion;
     conexion.on('noLeidos', (argumentos) {

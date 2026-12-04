@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-12-03 — Chat en vivo solo por WebSocket (spec 026, KNOCK-288)
+- **Qué cambió:** el canal `/hubs/chat` salta la negociación y usa solo WebSocket.
+- **Por qué:** mensajería corre con dos réplicas en la evaluación y no hay afinidad de sesión.
+- **A evitar:** subir mensajería a dos réplicas con una app publicada que aún negocie.
+
 ## 2026-12-02 — Aviso de privacidad: comprobación de integridad activa y trazabilidad (specs 004, 014 y 026, KNOCK-288)
 - **Qué cambió:** el aviso `/privacidad/` dice que la versión publicada de Android activa App Check con Play Integrity, que el servidor no la exige y que sin token la petición sale igual; sigue en 1.2 con fecha 2026-12-02. Notas de enmienda sin firma en las specs 004, 014 y 026.
 - **Por qué:** el texto decía «Hoy no está activa»; la versión no sube porque el tratamiento ya estaba descrito y subirla obliga a cambiar Identidad y la app.
