@@ -10,6 +10,7 @@ import 'package:app/core/sesion/sesion_provider.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/cuenta/cuenta.dart';
+import 'package:app/features/explorar/explorar.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/maqueta/avisos_reales.dart' show textoDeTipo;
 import 'package:app/features/maqueta/campo_buscar.dart';
@@ -26,6 +27,7 @@ import 'package:app/features/visita/visita.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 
 import 'soporte/arranque_real.dart';
@@ -51,6 +53,11 @@ import 'soporte/entrada_ficticia.dart' show sinSesionGuardada;
 /// recordatorio y «Dejar de ser técnico». Los pasos 25 a 28 registran, programan
 /// y eliminan una cuenta desechable con un tercer número de prueba
 /// (`E2E_NUEVO_NUMERO` y `E2E_NUEVO_CODIGO`); sin él se omiten con su motivo.
+///
+/// El dispositivo debe estar en la zona horaria de la ciudad piloto
+/// (America/Mexico_City): la hora de las citas se captura como hora local y el
+/// servidor la interpreta en esa zona. En un emulador:
+/// `emulator -avd <nombre> -timezone America/Mexico_City`.
 const _config = ConfigRecorrido.deCompilacion;
 
 enum _Cuenta { cliente, tecnico, nuevo }
@@ -68,6 +75,7 @@ final _corrida = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
 final _descripcion = '$marca Fuga de agua bajo el fregadero. Ref $_corrida';
 final _mensajeDelTecnico = '$marca Hola, puedo revisarlo hoy. $_corrida';
 final _mensajeDelCliente = '$marca Perfecto, te espero. $_corrida';
+final _trabajoHecho = '$marca Se cambió el empaque de la llave. $_corrida';
 
 // Lo que un paso deja para los siguientes. Solo vive en memoria.
 _Cuenta? _cuenta;
@@ -601,7 +609,7 @@ Future<void> _recordatorioDeVisita(
           .read(bandejaAvisosControllerProvider)
           .value
           ?.items
-          .where((a) => a.tipo == tipoVisitaRecordatorio)
+          .where((a) => a.titulo == 'Recordatorio de visita')
           .where((a) => a.visitaId == visitaId)
           .firstOrNull;
   // El planificador corre cada pocos segundos: se da un margen de 3 minutos
@@ -936,7 +944,7 @@ void main() {
       await escribir(
         tester,
         campo(_l.visitaTerminarDescripcion),
-        '$marca Se cambió el empaque de la llave.',
+        _trabajoHecho,
         'qué hiciste',
       );
       await tocar(tester, boton(_l.visitaTerminarBoton), 'Terminar servicio');
@@ -981,6 +989,16 @@ void main() {
       'publicar la opinión',
     );
   }, falta: () => _terminada ? null : 'no se terminó el servicio');
+
+  _paso(
+    '17b fotos: el cliente autoriza, se publican y al retirar desaparecen',
+    (tester) async {
+      await _como(tester, _Cuenta.cliente);
+      await _publicarYRetirarFotos(tester);
+    },
+    falta: () => _terminada ? null : 'no se terminó el servicio',
+    limite: const Duration(minutes: 12),
+  );
 
   _paso('18 limpieza: cancela lo que quedó abierto', (tester) async {
     await _como(tester, _Cuenta.cliente);
@@ -1477,4 +1495,77 @@ Future<void> _enviarMensaje(WidgetTester tester, String mensaje) async {
         find.text(mensaje).evaluate().isNotEmpty,
     'enviar el mensaje',
   );
+}
+
+/// Contra el servidor desplegado (specs 040 y 050): sin permiso no hay copia
+/// pública; con él la foto sale en Explorar y en el perfil; al retirarlo sale de
+/// los dos y su dirección pública deja de responder. Siempre termina sin permiso.
+Future<void> _publicarYRetirarFotos(WidgetTester tester) async {
+  final app = contenedor(tester);
+  final permisos = app.read(permisoFotosRepositoryProvider);
+  final visita = _visitaId!;
+  final antes = await permisos.consultar(visita);
+  expect(antes.permiso, isFalse, reason: 'el permiso nace apagado');
+  expect(antes.fotos, isNotEmpty, reason: 'el cliente ve antes de autorizar');
+  expect((await _descargar(antes.fotos.first)).statusCode, 200);
+
+  Future<FotoTrabajo?> enExplorar() async {
+    final explorar = await app
+        .read(explorarRepositoryProvider)
+        .cargar(FiltroExplorar.todo);
+    for (final foto in explorar.trabajosReales ?? const <FotoTrabajo>[]) {
+      if (foto.titulo?.contains(_corrida) ?? false) return foto;
+    }
+    return null;
+  }
+
+  expect(await enExplorar(), isNull, reason: 'sin permiso no se publica');
+  FotoTrabajo? publicada;
+  try {
+    expect(await permisos.guardar(visita, permiso: true), isTrue);
+    await _hastaQue(tester, 'publicar la foto en Explorar', () async {
+      publicada = await enExplorar();
+      return publicada != null;
+    });
+    final foto = publicada!;
+    expect(foto.tecnicoNombre, isNotEmpty);
+    final perfil = app.read(perfilPublicoRepositoryProvider);
+    final enPerfil = await perfil.fotos(foto.tecnicoId!);
+    expect(enPerfil.fotos.map((f) => f.url), contains(foto.url));
+    final publica = await _descargar(foto.url);
+    expect(publica.statusCode, 200);
+    expect(publica.headers['cache-control'], contains('no-cache'));
+    _anotar('17b fotos', 'DATO', 'publicada en Explorar y en el perfil');
+  } finally {
+    expect(await permisos.guardar(visita, permiso: false), isFalse);
+  }
+  final foto = publicada!;
+  await _hastaQue(tester, 'retirar la foto de Explorar y del perfil', () async {
+    final enPerfil = await app
+        .read(perfilPublicoRepositoryProvider)
+        .fotos(foto.tecnicoId!);
+    return await enExplorar() == null &&
+        !enPerfil.fotos.any((f) => f.url == foto.url);
+  });
+  await _hastaQue(
+    tester,
+    'borrar el archivo público',
+    () async => (await _descargar(foto.url)).statusCode == 404,
+  );
+  _anotar('17b fotos', 'DATO', 'retirada de Explorar, perfil y almacenamiento');
+}
+
+Future<http.Response> _descargar(String url) => http.get(Uri.parse(url));
+
+/// La publicación y el retiro los entrega una bandeja: se consulta cada poco.
+Future<void> _hastaQue(
+  WidgetTester tester,
+  String que,
+  Future<bool> Function() listo,
+) async {
+  final limite = DateTime.now().add(const Duration(minutes: 4));
+  while (!await listo()) {
+    if (DateTime.now().isAfter(limite)) fail('No se logró $que');
+    await pausa(tester, const Duration(seconds: 10));
+  }
 }
