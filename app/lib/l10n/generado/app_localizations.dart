@@ -3146,23 +3146,137 @@ abstract class AppLocalizations {
   /// **'Mi reputación'**
   String get trabajoReputacion;
 
-  /// No description provided for @trabajoDisponibleHoy.
-  ///
-  /// In es, this message translates to:
-  /// **'Disponible hoy'**
-  String get trabajoDisponibleHoy;
-
-  /// No description provided for @trabajoDisponibleDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Enciéndelo si hoy puedes atender solicitudes. Se apaga solo al terminar el día.'**
-  String get trabajoDisponibleDetalle;
-
   /// No description provided for @trabajoDisponibleCargando.
   ///
   /// In es, this message translates to:
   /// **'Cargando tu disponibilidad…'**
   String get trabajoDisponibleCargando;
+
+  /// No description provided for @trabajoHola.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {nombre}'**
+  String trabajoHola(String nombre);
+
+  /// No description provided for @trabajoHolaSinNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola'**
+  String get trabajoHolaSinNombre;
+
+  /// No description provided for @trabajoAtencion.
+  ///
+  /// In es, this message translates to:
+  /// **'{atencion, select, domicilio{A domicilio} taller{En taller} ambos{En taller y a domicilio} other{Sin modalidad}}'**
+  String trabajoAtencion(String atencion);
+
+  /// No description provided for @trabajoSinOficio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin oficio'**
+  String get trabajoSinOficio;
+
+  /// No description provided for @trabajoEstasDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás disponible hoy'**
+  String get trabajoEstasDisponible;
+
+  /// No description provided for @trabajoNoEstasDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No estás disponible hoy'**
+  String get trabajoNoEstasDisponible;
+
+  /// No description provided for @trabajoDisponibleSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Te llegan solicitudes de tu zona'**
+  String get trabajoDisponibleSi;
+
+  /// No description provided for @trabajoDisponibleNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Actívalo para empezar a recibir trabajos'**
+  String get trabajoDisponibleNo;
+
+  /// No description provided for @trabajoSeccionConTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{titulo} ({total})'**
+  String trabajoSeccionConTotal(String titulo, int total);
+
+  /// No description provided for @trabajoNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva'**
+  String get trabajoNueva;
+
+  /// No description provided for @trabajoHaceMinutos.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutos, plural, =0{Hace un momento} other{Hace {minutos} min}}'**
+  String trabajoHaceMinutos(int minutos);
+
+  /// No description provided for @trabajoHaceHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace {horas} h'**
+  String trabajoHaceHoras(int horas);
+
+  /// No description provided for @trabajoHaceDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =1{Hace 1 día} other{Hace {dias} días}}'**
+  String trabajoHaceDias(int dias);
+
+  /// No description provided for @trabajoConsejoResponder.
+  ///
+  /// In es, this message translates to:
+  /// **'Si respondes en menos de 15 minutos, es más probable que te elijan.'**
+  String get trabajoConsejoResponder;
+
+  /// No description provided for @trabajoCerrarConsejo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar aviso'**
+  String get trabajoCerrarConsejo;
+
+  /// No description provided for @trabajoSoloColonia.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo ves la colonia. La dirección exacta aparece cuando el cliente acepta tu cotización.'**
+  String get trabajoSoloColonia;
+
+  /// No description provided for @trabajoContadorEnviadas.
+  ///
+  /// In es, this message translates to:
+  /// **'cotizaciones enviadas'**
+  String get trabajoContadorEnviadas;
+
+  /// No description provided for @trabajoContadorAceptadas.
+  ///
+  /// In es, this message translates to:
+  /// **'aceptadas'**
+  String get trabajoContadorAceptadas;
+
+  /// No description provided for @trabajoContadorTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'trabajos terminados'**
+  String get trabajoContadorTerminados;
+
+  /// No description provided for @trabajoContadorMas.
+  ///
+  /// In es, this message translates to:
+  /// **'{total}+'**
+  String trabajoContadorMas(int total);
+
+  /// No description provided for @trabajoNivelDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira tu reputación y responde opiniones'**
+  String get trabajoNivelDetalle;
 
   /// No description provided for @visitaAusenteBoton.
   ///

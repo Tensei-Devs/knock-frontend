@@ -19,6 +19,10 @@ abstract class ListaPaginadaReal<P> extends ConsumerWidget {
   void reintentar(WidgetRef ref);
   Future<Failure?> cargarMas(WidgetRef ref);
 
+  /// El título de la lista; puede sumar lo que ya cargó (por ejemplo, el
+  /// total de filas).
+  String titulo(AppLocalizations t, P? pagina) => textosDeLista(t).titulo;
+
   /// El mensaje cuando falla la carga; sin conexión, el del catálogo.
   String textoDeError(AppLocalizations t, Object error) =>
       error is ServicioNoDisponibleFailure
@@ -29,9 +33,10 @@ abstract class ListaPaginadaReal<P> extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textos = AppLocalizations.of(context);
     final propios = textosDeLista(textos);
+    final estado = observar(ref);
     return stack([
-      h2(propios.titulo),
-      observar(ref).when(
+      h2(titulo(textos, estado.asData?.value)),
+      estado.when(
         skipLoadingOnRefresh: false,
         loading: () => sMut(propios.cargando),
         error: (e, _) => stack([

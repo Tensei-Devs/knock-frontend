@@ -1793,14 +1793,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trabajoReputacion => 'My reputation';
 
   @override
-  String get trabajoDisponibleHoy => 'Available today';
-
-  @override
-  String get trabajoDisponibleDetalle =>
-      'Turn it on if you can take requests today. It turns itself off at the end of the day.';
-
-  @override
   String get trabajoDisponibleCargando => 'Loading your availability…';
+
+  @override
+  String trabajoHola(String nombre) {
+    return 'Hi, $nombre';
+  }
+
+  @override
+  String get trabajoHolaSinNombre => 'Hi';
+
+  @override
+  String trabajoAtencion(String atencion) {
+    String _temp0 = intl.Intl.selectLogic(atencion, {
+      'domicilio': 'House calls',
+      'taller': 'At the workshop',
+      'ambos': 'Workshop and house calls',
+      'other': 'No service mode',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoSinOficio => 'No trade';
+
+  @override
+  String get trabajoEstasDisponible => 'You\'re available today';
+
+  @override
+  String get trabajoNoEstasDisponible => 'You\'re not available today';
+
+  @override
+  String get trabajoDisponibleSi => 'You get requests from your area';
+
+  @override
+  String get trabajoDisponibleNo => 'Turn it on to start getting jobs';
+
+  @override
+  String trabajoSeccionConTotal(String titulo, int total) {
+    return '$titulo ($total)';
+  }
+
+  @override
+  String get trabajoNueva => 'New';
+
+  @override
+  String trabajoHaceMinutos(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: '$minutos min ago',
+      zero: 'Just now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoHaceHoras(int horas) {
+    return '$horas h ago';
+  }
+
+  @override
+  String trabajoHaceDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: '$dias days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoConsejoResponder =>
+      'If you reply within 15 minutes, you\'re more likely to be chosen.';
+
+  @override
+  String get trabajoCerrarConsejo => 'Close tip';
+
+  @override
+  String get trabajoSoloColonia =>
+      'You only see the neighborhood. The exact address shows up when the client accepts your quote.';
+
+  @override
+  String get trabajoContadorEnviadas => 'quotes sent';
+
+  @override
+  String get trabajoContadorAceptadas => 'accepted';
+
+  @override
+  String get trabajoContadorTerminados => 'jobs finished';
+
+  @override
+  String trabajoContadorMas(int total) {
+    return '$total+';
+  }
+
+  @override
+  String get trabajoNivelDetalle => 'See your reputation and reply to reviews';
 
   @override
   String get visitaAusenteBoton => 'The client was not there';

@@ -301,7 +301,8 @@ void main() {
 
   testWidgets('019 las solicitudes nuevas ofrecen cotizar', (tester) async {
     await _montar(tester, _api(), const SolicitudesNuevasReal());
-    expect(find.text('Plomería · Centro'), findsOneWidget);
+    expect(find.text('Plomería'), findsOneWidget);
+    expect(find.textContaining('Centro · '), findsOneWidget);
     expect(find.text('Ver y cotizar'), findsOneWidget);
   });
 

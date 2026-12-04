@@ -64,13 +64,26 @@ class SolicitudesNuevasReal extends ListaPaginadaReal<PaginaDeSolicitudes> {
       _errorDeTrabajo(t, error);
 
   @override
+  String titulo(AppLocalizations t, PaginaDeSolicitudes? pagina) =>
+      switch (pagina?.items.length) {
+        final int total when total > 0 => t.trabajoSeccionConTotal(
+          t.cotizarNuevas,
+          total,
+        ),
+        _ => t.cotizarNuevas,
+      };
+
+  @override
   AsyncValue<PaginaDeSolicitudes> observar(WidgetRef ref) =>
       ref.watch(solicitudesRecibidasProvider);
 
+  /// Como en la maqueta: el consejo, las tarjetas y el aviso de privacidad.
   @override
   List<Widget> filas(PaginaDeSolicitudes pagina) => [
+    if (pagina.items.isNotEmpty) const _ConsejoDeRespuesta(),
     for (final s in pagina.items)
       _TarjetaDeSolicitud(s, key: ValueKey(s.solicitudId)),
+    if (pagina.items.isNotEmpty) const _AvisoDeColonia(),
   ];
 
   @override
@@ -161,38 +174,142 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final k = kc(context);
     final solicitud = widget.solicitud;
+    final hace = switch (solicitud.recibidaEn) {
+      final DateTime fecha => haceRecibida(t, fecha, DateTime.now()),
+      null => null,
+    };
     return CardK(
       child: stack([
-        bT('${solicitud.oficio} · ${solicitud.colonia}'),
-        T(solicitud.descripcion),
-        sMut(t.solicitudTotalFotos(solicitud.totalFotos)),
-        sMut(
-          t.cotizarCuando(
-            fechaLegible(context, solicitud.dia),
-            t.cotizarFranja(solicitud.franja),
-          ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            Pill(
+              solicitud.yaCotizo ? t.cotizarEstado('enviada') : t.trabajoNueva,
+              kind: solicitud.yaCotizo ? 'navy' : 'amber',
+            ),
+            if (hace != null) sMut(hace),
+          ],
         ),
-        BtnK(
-          solicitud.yaCotizo ? t.cotizarVerPropia : t.cotizarVer,
-          () => context.push(RT.cotizar(solicitud.solicitudId)),
-          kind: Bk.sec,
+        h3(solicitud.oficio),
+        T(solicitud.descripcion),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Icon(icn('pin'), size: 15, color: k.mut),
+            Expanded(
+              child: sMut(
+                [
+                  solicitud.colonia,
+                  t.cotizarCuando(
+                    fechaLegible(context, solicitud.dia),
+                    t.cotizarFranja(solicitud.franja),
+                  ),
+                ].join(' · '),
+              ),
+            ),
+          ],
+        ),
+        if (solicitud.totalFotos > 0)
+          sMut(t.solicitudTotalFotos(solicitud.totalFotos)),
+        Row(
+          spacing: 10,
+          children: [
+            if (!solicitud.yaCotizo)
+              BtnK(
+                t.trabajoDescartar,
+                _descartar,
+                kind: Bk.ghost,
+                auto: true,
+                enabled: !_ocupada,
+                busy: _enviando,
+              ),
+            Expanded(
+              child: BtnK(
+                solicitud.yaCotizo ? t.cotizarVerPropia : t.cotizarVer,
+                () => context.push(RT.cotizar(solicitud.solicitudId)),
+                kind: solicitud.yaCotizo ? Bk.sec : Bk.pri,
+                sm: true,
+              ),
+            ),
+          ],
         ),
         BotonConversacion(
           etiqueta: t.conversacionChatear,
           solicitudId: solicitud.solicitudId,
+          sm: true,
         ),
-        if (!solicitud.yaCotizo)
-          BtnK(
-            t.trabajoDescartar,
-            _descartar,
-            kind: Bk.ghost,
-            enabled: !_ocupada,
-            busy: _enviando,
-          ),
-      ], gap: 6),
+      ], gap: 10),
     );
   }
+}
+
+/// «Hace 8 min» desde que llegó la solicitud.
+String haceRecibida(AppLocalizations t, DateTime recibida, DateTime ahora) {
+  final d = ahora.difference(recibida);
+  if (d.inMinutes < 60) return t.trabajoHaceMinutos(d.inMinutes.clamp(0, 59));
+  if (d.inHours < 24) return t.trabajoHaceHoras(d.inHours);
+  return t.trabajoHaceDias(d.inDays);
+}
+
+/// El consejo azul de la maqueta; se puede cerrar mientras dure la pantalla.
+class _ConsejoDeRespuesta extends StatefulWidget {
+  const _ConsejoDeRespuesta();
+
+  @override
+  State<_ConsejoDeRespuesta> createState() => _ConsejoDeRespuestaState();
+}
+
+class _ConsejoDeRespuestaState extends State<_ConsejoDeRespuesta> {
+  var _visible = true;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: k.navySoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(icn('clock'), color: k.navy),
+          Expanded(
+            child: T(
+              t.trabajoConsejoResponder,
+              size: 15,
+              w: FontWeight.w700,
+              color: k.navy,
+            ),
+          ),
+          IconButton(
+            onPressed: () => setState(() => _visible = false),
+            icon: Icon(Icons.close, size: 18, color: k.navy),
+            tooltip: t.trabajoCerrarConsejo,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El técnico solo ve la colonia hasta que aceptan su cotización (el
+/// servidor no manda la dirección antes).
+class _AvisoDeColonia extends StatelessWidget {
+  const _AvisoDeColonia();
+
+  @override
+  Widget build(BuildContext context) =>
+      NoteK('green', 'lock', AppLocalizations.of(context).trabajoSoloColonia);
 }
 
 /// «Cotizaciones enviadas» (spec 038, CA-08 a CA-11 y CA-14).

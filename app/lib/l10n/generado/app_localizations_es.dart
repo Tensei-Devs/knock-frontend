@@ -1800,14 +1800,104 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoReputacion => 'Mi reputación';
 
   @override
-  String get trabajoDisponibleHoy => 'Disponible hoy';
-
-  @override
-  String get trabajoDisponibleDetalle =>
-      'Enciéndelo si hoy puedes atender solicitudes. Se apaga solo al terminar el día.';
-
-  @override
   String get trabajoDisponibleCargando => 'Cargando tu disponibilidad…';
+
+  @override
+  String trabajoHola(String nombre) {
+    return 'Hola, $nombre';
+  }
+
+  @override
+  String get trabajoHolaSinNombre => 'Hola';
+
+  @override
+  String trabajoAtencion(String atencion) {
+    String _temp0 = intl.Intl.selectLogic(atencion, {
+      'domicilio': 'A domicilio',
+      'taller': 'En taller',
+      'ambos': 'En taller y a domicilio',
+      'other': 'Sin modalidad',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoSinOficio => 'Sin oficio';
+
+  @override
+  String get trabajoEstasDisponible => 'Estás disponible hoy';
+
+  @override
+  String get trabajoNoEstasDisponible => 'No estás disponible hoy';
+
+  @override
+  String get trabajoDisponibleSi => 'Te llegan solicitudes de tu zona';
+
+  @override
+  String get trabajoDisponibleNo => 'Actívalo para empezar a recibir trabajos';
+
+  @override
+  String trabajoSeccionConTotal(String titulo, int total) {
+    return '$titulo ($total)';
+  }
+
+  @override
+  String get trabajoNueva => 'Nueva';
+
+  @override
+  String trabajoHaceMinutos(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: 'Hace $minutos min',
+      zero: 'Hace un momento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoHaceHoras(int horas) {
+    return 'Hace $horas h';
+  }
+
+  @override
+  String trabajoHaceDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Hace $dias días',
+      one: 'Hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoConsejoResponder =>
+      'Si respondes en menos de 15 minutos, es más probable que te elijan.';
+
+  @override
+  String get trabajoCerrarConsejo => 'Cerrar aviso';
+
+  @override
+  String get trabajoSoloColonia =>
+      'Solo ves la colonia. La dirección exacta aparece cuando el cliente acepta tu cotización.';
+
+  @override
+  String get trabajoContadorEnviadas => 'cotizaciones enviadas';
+
+  @override
+  String get trabajoContadorAceptadas => 'aceptadas';
+
+  @override
+  String get trabajoContadorTerminados => 'trabajos terminados';
+
+  @override
+  String trabajoContadorMas(int total) {
+    return '$total+';
+  }
+
+  @override
+  String get trabajoNivelDetalle => 'Mira tu reputación y responde opiniones';
 
   @override
   String get visitaAusenteBoton => 'El cliente no estaba';

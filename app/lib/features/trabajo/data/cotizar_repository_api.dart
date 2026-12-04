@@ -138,6 +138,10 @@ class CotizarRepositoryApi implements CotizarRepository {
       final List<Object?> fotos => fotos.length,
       _ => 0,
     },
+    recibidaEn: switch (s['recibidaEn']) {
+      final String texto => DateTime.tryParse(texto),
+      _ => null,
+    },
   );
 
   @override
