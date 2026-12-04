@@ -42,6 +42,7 @@ cd panel && npm ci && npm run lint && npm test && npm run build
 `sdd-workflow`, `writing-specs`, `writing-plans`, `writing-tasks`, `security-basics` y las de este repositorio: `flutter-clean-architecture`, `angular-panel-structure`, `api-client-contract`.
 
 ## Dónde está cada cosa
+- Auditorías y evaluación: empieza en `docs/EVALUACION.md` (índice M01–M26); cifras con `python scripts/audit_inventory.py`.
 - Reglas: `constitution.md` · Memoria del proyecto: `Memoria.md` · Specs: `specs/` · Descripción del proyecto en palabras comunes (de ella salen la constitución y las specs): `docs/descripcion-del-proyecto.md`
 
 <!-- skills-index:start -->
