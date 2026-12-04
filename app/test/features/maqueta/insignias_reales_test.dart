@@ -4,6 +4,7 @@
 import 'package:app/core/red/cliente_api_provider.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/sesion/sesion.dart';
+import 'package:app/core/widgets/globo_conversaciones.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/mensajes/mensajes.dart';
 import 'package:flutter/material.dart';
@@ -46,8 +47,10 @@ Future<ProviderContainer> _abrir(
   WidgetTester tester,
   ApiFalsa api, {
   required bool esTecnico,
+  String ruta = '/actividad',
+  Size tamano = tamanoMovil,
 }) async {
-  fijarPantalla(tester, tamano: tamanoMovil);
+  fijarPantalla(tester, tamano: tamano);
   final c = await montarApp(
     tester,
     esTecnico: esTecnico,
@@ -59,7 +62,7 @@ Future<ProviderContainer> _abrir(
       canalMensajesProvider.overrideWithValue(CanalDePrueba()),
     ],
   );
-  c.read(appRouterProvider).go('/actividad');
+  c.read(appRouterProvider).go(ruta);
   await asentarMaqueta(tester);
   return c;
 }
@@ -127,4 +130,26 @@ void main() {
     maq.conEjemplos = true;
     maq.pv.dispose();
   });
+
+  for (final (nombre, tamano) in [
+    ('teléfono', tamanoMovil),
+    ('tablet', const Size(800, 1280)),
+  ]) {
+    testWidgets('KNOCK-288 en Inicio ($nombre) el globo de mensajes no tapa '
+        'el panel del mapa y sigue en las demás pestañas', (tester) async {
+      final c = await _abrir(
+        tester,
+        _api(),
+        esTecnico: false,
+        ruta: '/inicio',
+        tamano: tamano,
+      );
+      expect(find.byType(GloboConversaciones), findsNothing);
+
+      c.read(appRouterProvider).go('/actividad');
+      await asentarMaqueta(tester);
+      expect(find.byType(GloboConversaciones), findsOneWidget);
+      await _cerrar(tester, c);
+    });
+  }
 }
