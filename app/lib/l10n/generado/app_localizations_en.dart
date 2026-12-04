@@ -1489,8 +1489,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisosBandejaError => 'We could not load your notices.';
 
   @override
-  String get avisosBandejaVacia =>
-      'No notices for now. You will see here when quotes arrive or a visit is confirmed.';
+  String get avisosBandejaVaciaTitulo => 'No notices for now';
+
+  @override
+  String get avisosBandejaVaciaDetalle =>
+      'You will see here when quotes arrive or a visit is confirmed.';
 
   @override
   String get avisosBandejaMarcarLeidos => 'Mark as read';

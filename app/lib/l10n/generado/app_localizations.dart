@@ -2594,11 +2594,17 @@ abstract class AppLocalizations {
   /// **'No pudimos cargar tus avisos.'**
   String get avisosBandejaError;
 
-  /// No description provided for @avisosBandejaVacia.
+  /// No description provided for @avisosBandejaVaciaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.'**
-  String get avisosBandejaVacia;
+  /// **'Sin avisos por ahora'**
+  String get avisosBandejaVaciaTitulo;
+
+  /// No description provided for @avisosBandejaVaciaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás cuando te lleguen cotizaciones o se confirme una visita.'**
+  String get avisosBandejaVaciaDetalle;
 
   /// No description provided for @avisosBandejaMarcarLeidos.
   ///

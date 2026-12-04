@@ -133,7 +133,14 @@ class AvisosReales extends ConsumerWidget {
       reintentar: control.reintentar,
       datos: (pagina) => stack([
         if (pagina.items.isEmpty)
-          sMut(t.avisosBandejaVacia)
+          SizedBox(
+            height: 360,
+            child: emptyK(
+              'bell',
+              t.avisosBandejaVaciaTitulo,
+              t.avisosBandejaVaciaDetalle,
+            ),
+          )
         else ...[
           if (pagina.items.any((a) => !a.leido))
             LinkK(t.avisosBandejaMarcarLeidos, () async {

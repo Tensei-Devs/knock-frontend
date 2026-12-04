@@ -1496,8 +1496,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosBandejaError => 'No pudimos cargar tus avisos.';
 
   @override
-  String get avisosBandejaVacia =>
-      'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
+  String get avisosBandejaVaciaTitulo => 'Sin avisos por ahora';
+
+  @override
+  String get avisosBandejaVaciaDetalle =>
+      'Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
 
   @override
   String get avisosBandejaMarcarLeidos => 'Marcar leídos';
