@@ -1165,13 +1165,15 @@ void main() {
   _paso(
     '23b visita bloqueada: tres códigos mal avisan al cliente y abren un reporte',
     (tester) async {
-      final descripcion = '$marca No cierra la llave. Ref $_corrida-b';
+      final descripcion = '$_textoBloqueada Ref $_corrida-b';
       await _como(tester, _Cuenta.cliente);
       final id = await _crearSolicitud(tester, descripcion);
       try {
         await _visitaBloqueada(tester, id, descripcion);
       } finally {
         await _ir(tester, Rutas.inicio);
+        await _como(tester, _Cuenta.cliente);
+        await _cancelarBloqueadas(tester, id);
       }
     },
     falta: () =>
@@ -1594,6 +1596,25 @@ Future<void> _hastaQue(
 /// HU-038 CA3 contra el servidor desplegado (spec 022): el técnico captura mal
 /// el código tres veces; la visita se bloquea, el cliente recibe el aviso que
 /// abre la visita y aparece un reporte suyo. El código no se imprime.
+const _textoBloqueada = '$marca No cierra la llave.';
+
+/// Una visita bloqueada sigue «confirmada» y cuenta como pendiente (spec 022):
+/// se cancelan la de esta corrida y las que dejaron corridas anteriores, para
+/// que el paso 24 pueda dejar de ser técnico.
+Future<void> _cancelarBloqueadas(WidgetTester tester, String id) async {
+  await _cargarSolicitud(tester, id);
+  final abiertas = [
+    for (final j in maq.jobs)
+      if (j.desc.startsWith(_textoBloqueada) &&
+          j.estadoServidor == act.EstadoSolicitud.citaConfirmada)
+        j.id,
+  ];
+  for (final abierta in abiertas) {
+    _anotar('23b limpieza', 'DATO', await _cancelarLoAbierto(tester, abierta));
+    await _ir(tester, Rutas.inicio);
+  }
+}
+
 Future<void> _visitaBloqueada(
   WidgetTester tester,
   String id,
