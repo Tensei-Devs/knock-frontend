@@ -2,6 +2,7 @@ import 'package:app/core/errores/failure.dart';
 import 'package:app/features/mensajes/data/canal_mensajes_signalr.dart';
 import 'package:app/features/mensajes/mensajes.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../../soporte/api_falsa.dart';
 import '../../../soporte/mensajes_falsos.dart';
@@ -48,6 +49,13 @@ void main() {
     ]) {
       expect(totalDeNoLeidos(argumentos), isNull);
     }
+  });
+
+  test('el canal usa solo WebSocket, sin negociación previa', () async {
+    final opciones = opcionesDelCanal(() => 'abc');
+    expect(opciones.skipNegotiation, isTrue);
+    expect(opciones.transport, HttpTransportType.WebSockets);
+    expect(await opciones.accessTokenFactory!(), 'abc');
   });
 
   test('el canal no se abre sin URL válida ni sin token', () async {
