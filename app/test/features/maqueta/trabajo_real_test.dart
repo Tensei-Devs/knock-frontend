@@ -138,6 +138,20 @@ class _Api {
       }, 200);
     }
     if (estadoDeAccion != 200) return _json({}, estadoDeAccion);
+    if (ruta.endsWith('/cancelar')) {
+      return _json({
+        'visitaId': 'v1',
+        'estado': 'cancelada',
+        'tardia': false,
+      }, 200);
+    }
+    if (ruta.endsWith('/reprogramar')) {
+      return _json({
+        'fechaHora': jsonDecode(r.body)['fechaHora'],
+        'propuestaPor': 'tecnico',
+        'venceEn': '2026-12-30T12:00:00Z',
+      }, 200);
+    }
     if (ruta.endsWith('/cliente-ausente')) {
       ausente = true;
       return _json({
@@ -573,6 +587,39 @@ void main() {
       }
     },
   );
+
+  testWidgets('KNOCK-288 CA_040_27 el técnico cancela una visita desde '
+      'Trabajo con un motivo suyo y se queda en Trabajo', (tester) async {
+    final api = _Api();
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    await tester.tap(find.text('Cancelar el servicio'));
+    await tester.pumpAndSettle();
+    // Los motivos del cliente no se ofrecen al técnico.
+    expect(find.text('Encontré otra opción'), findsNothing);
+    await tester.tap(find.text('Cambié de planes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí, cancelar'));
+    await tester.pumpAndSettle();
+    final envio = api.peticiones.lastWhere((r) => r.method == 'POST');
+    expect(envio.url.path, endsWith('/visitas/v1/cancelar'));
+    expect(jsonDecode(envio.body), {'motivo': 'Cambié de planes'});
+    expect(find.text('Sí, cancelar'), findsNothing);
+    expect(find.text('Próximas visitas (2)'), findsOneWidget);
+  });
+
+  testWidgets('KNOCK-288 CA_040_27 el técnico propone otra fecha desde '
+      'Trabajo', (tester) async {
+    final api = _Api();
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    await tester.tap(find.text('Reprogramar la cita'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enviar cambio'));
+    await tester.pumpAndSettle();
+    final envio = api.peticiones.lastWhere((r) => r.method == 'POST');
+    expect(envio.url.path, endsWith('/visitas/v1/reprogramar'));
+    // Se envió: la hoja se cierra.
+    expect(find.text('Enviar cambio'), findsNothing);
+  });
 
   testWidgets('CA_040_31 «El cliente no estaba» sin conexión se puede '
       'reintentar', (tester) async {

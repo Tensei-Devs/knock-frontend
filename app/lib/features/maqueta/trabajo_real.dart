@@ -448,6 +448,18 @@ class _TarjetaVisita extends ConsumerWidget {
             kind: Bk.ghost,
             sm: true,
           ),
+          // El técnico también puede proponer otra fecha o cancelar
+          // (VIS-04 y VIS-06; spec 040, D-04: viven en Trabajo).
+          BtnK(
+            t.visitaReprogramar,
+            () => hojaReprogramarVisita(context, visita.id, tecnico: true),
+            kind: Bk.sec,
+          ),
+          BtnK(
+            t.visitaCancelar,
+            () => hojaCancelarVisita(context, visita.id, tecnico: true),
+            kind: Bk.ghost,
+          ),
         ],
         if (visita.estado == 'en_curso')
           BtnK(t.visitaTerminarBoton, () => context.push(RT.cerrar(visita.id))),

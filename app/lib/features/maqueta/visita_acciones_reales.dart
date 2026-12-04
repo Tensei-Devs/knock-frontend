@@ -50,14 +50,14 @@ class AccionesVisitaReal extends ConsumerWidget {
       else if (confirmada)
         BtnK(
           textos.visitaReprogramar,
-          () => _hojaReprogramar(context, visitaId),
+          () => hojaReprogramarVisita(context, visitaId),
           kind: Bk.sec,
           sm: true,
           icon: 'cal',
         ),
       BtnK(
         textos.visitaCancelar,
-        () => _hojaCancelar(context, visitaId),
+        () => hojaCancelarVisita(context, visitaId),
         kind: Bk.ghost,
         sm: true,
         icon: 'x',
@@ -222,7 +222,14 @@ void _hojaTecnicoAusente(BuildContext context, String visitaId) {
   );
 }
 
-void _hojaCancelar(BuildContext context, String visitaId) {
+/// Cancelar una visita (VIS-06). El cliente vuelve a Actividad; el técnico
+/// ([tecnico]) se queda en Trabajo, que vuelve a pedir su agenda (spec 040,
+/// D-04). Los motivos del técnico son los que aplican a él.
+void hojaCancelarVisita(
+  BuildContext context,
+  String visitaId, {
+  bool tecnico = false,
+}) {
   final textos = AppLocalizations.of(context);
   final router = GoRouter.of(context);
   var motivo = '';
@@ -239,9 +246,9 @@ void _hojaCancelar(BuildContext context, String visitaId) {
         labT(textos.visitaCancelarMotivo),
         chipsWrap([
           for (final m in [
-            textos.visitaMotivoResuelto,
+            if (!tecnico) textos.visitaMotivoResuelto,
             textos.visitaMotivoPlanes,
-            textos.visitaMotivoOtraOpcion,
+            if (!tecnico) textos.visitaMotivoOtraOpcion,
             textos.visitaMotivoOtro,
           ])
             ChipK(m, on: motivo == m, onTap: () => cambiar(() => motivo = m)),
@@ -251,15 +258,21 @@ void _hojaCancelar(BuildContext context, String visitaId) {
         final r = await ref
             .read(accionesVisitaRepositoryProvider)
             .cancelar(visitaId, motivo);
-        ref.invalidate(act.visitaRealProvider(visitaId));
+        _releerVisita(ref, visitaId, tecnico: tecnico);
         return r.tardia ? textos.visitaCanceladaTardia : textos.visitaCancelada;
       },
-      despues: () => router.go('/actividad'),
+      despues: tecnico ? null : () => router.go('/actividad'),
     ),
   );
 }
 
-void _hojaReprogramar(BuildContext context, String visitaId) {
+/// Proponer otra fecha (VIS-04). La puede proponer cualquiera de las dos
+/// partes; con [tecnico] se vuelve a pedir la agenda de Trabajo.
+void hojaReprogramarVisita(
+  BuildContext context,
+  String visitaId, {
+  bool tecnico = false,
+}) {
   final textos = AppLocalizations.of(context);
   var dia = 1;
   var hora = rsTimes[1];
@@ -304,11 +317,23 @@ void _hojaReprogramar(BuildContext context, String visitaId) {
         await ref
             .read(accionesVisitaRepositoryProvider)
             .reprogramar(visitaId, elegida());
-        ref.invalidate(act.visitaRealProvider(visitaId));
+        _releerVisita(ref, visitaId, tecnico: tecnico);
         return textos.visitaReprogramacionEnviada;
       },
     ),
   );
+}
+
+/// Tras una acción, vuelve a leer la visita (cliente) o la agenda y el resumen
+/// de Trabajo (técnico).
+void _releerVisita(WidgetRef ref, String visitaId, {required bool tecnico}) {
+  if (tecnico) {
+    ref
+      ..invalidate(agendaControllerProvider)
+      ..invalidate(resumenTrabajoProvider);
+  } else {
+    ref.invalidate(act.visitaRealProvider(visitaId));
+  }
 }
 
 void _hojaNoTerminado(BuildContext context, String visitaId) {
