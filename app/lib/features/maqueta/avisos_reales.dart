@@ -66,35 +66,36 @@ void _avisarFalla(BuildContext context, Failure? falla) {
   _ => (titulo: t.avisosTipoOtros, detalle: t.avisosTipoOtrosDetalle),
 };
 
-/// A dónde lleva tocar un aviso de la bandeja; `null` si no lleva a ningún
-/// lado (spec 034, AVI-A1, AVI-A3 y CA-E02): `opinion_nueva` abre la
-/// reputación del técnico y `visita_recordatorio`, la visita ([visitaId] es la
-/// de `destino.id`; el técnico, que no tiene pantalla de la visita, abre
-/// Trabajo). `cuenta_no_disponible`, `tecnico_no_disponible` y los tipos que
-/// la app no conoce no tienen destino ni acciones.
+/// A dónde lleva tocar un aviso de la bandeja según su [pantalla]; `null` si no
+/// lleva a ningún lado (spec 034, AVI-A1, AVI-A3 y CA-E02): `opinion` abre la
+/// reputación del técnico y `visita`, la visita [visitaId]; el técnico, que no
+/// tiene pantalla de la visita, abre Trabajo.
 String? destinoDeAvisoEnBandeja(
-  String tipo, {
+  String? pantalla, {
   String? visitaId,
   String? comoRol,
-}) => switch (tipo) {
-  'opinion_nueva' => RT.reputacion,
-  tipoVisitaRecordatorio || tipoVisitaBloqueada when visitaId != null =>
+}) => switch (pantalla) {
+  pantallaOpinion => RT.reputacion,
+  pantallaVisita when visitaId != null =>
     comoRol == 'tecnico' ? Rutas.trabajo : Rutas.visita(visitaId),
   _ => null,
 };
 
-/// Icono de los tipos que lo tienen; el resto se muestra sin él.
-String? iconoDeAvisoEnBandeja(String tipo) => switch (tipo) {
-  'opinion_nueva' => 'star',
-  tipoVisitaRecordatorio => 'clock',
-  tipoVisitaBloqueada => 'lock',
-  'cuenta_no_disponible' => 'lock',
-  'tecnico_no_disponible' => 'user',
-  _ => null,
-};
+/// Icono de los avisos que lo tienen; el resto se muestra sin él. Un aviso de
+/// visita de la categoría `seguridad` es el de la visita bloqueada.
+String? iconoDeAvisoEnBandeja(String tipo, String? pantalla) =>
+    switch (pantalla) {
+      pantallaOpinion => 'star',
+      pantallaVisita => tipo == 'seguridad' ? 'lock' : 'clock',
+      pantallaInicio => 'user',
+      _ => null,
+    };
 
-String? _destino(AvisoEnBandeja a) =>
-    destinoDeAvisoEnBandeja(a.tipo, visitaId: a.visitaId, comoRol: a.comoRol);
+String? _destino(AvisoEnBandeja a) => destinoDeAvisoEnBandeja(
+  a.pantalla,
+  visitaId: a.visitaId,
+  comoRol: a.comoRol,
+);
 
 /// Carga, error con Reintentar y datos (CA-13 y CA-17).
 Widget _estados<D>(
@@ -118,7 +119,7 @@ Widget _estados<D>(
 );
 
 /// La bandeja de «Avisos» con datos reales (spec 034, backend 044). Tocar un
-/// aviso lo marca como leído y, si tiene destino (`opinion_nueva`), lo abre.
+/// aviso lo marca como leído y, si tiene destino, lo abre.
 class AvisosReales extends ConsumerWidget {
   const AvisosReales({super.key});
 
@@ -208,7 +209,8 @@ class _Fila extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 14,
         children: [
-          if (iconoDeAvisoEnBandeja(aviso.tipo) case final icono?)
+          if (iconoDeAvisoEnBandeja(aviso.tipo, aviso.pantalla)
+              case final icono?)
             ExcludeSemantics(child: Icon(icn(icono), color: kc(context).mut)),
           Expanded(
             child: Column(

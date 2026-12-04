@@ -352,7 +352,7 @@ void main() {
           'items': [
             {
               ..._aviso('a-1'),
-              'tipo': 'recuperacion_solicitada',
+              'tipo': 'seguridad',
               'destino': {
                 'pantalla': 'recuperacion',
                 'id': 'aaaaaaaaaaaaaaaaaaaaaaaa',

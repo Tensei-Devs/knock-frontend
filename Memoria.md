@@ -1,5 +1,11 @@
 # Memoria — knock-frontend
 
+## 2026-12-04 — La bandeja usa la pantalla de destino, no el nombre del evento (specs 034 y 029, KNOCK-288)
+- **Qué cambió:** el destino, el icono y «No fui yo» de cada aviso de la bandeja salen de `destino.pantalla` y `destino.id`.
+- **Por qué:** el backend (044) guarda en `tipo` la categoría (`visitas`, `seguridad`, `sistema`) y la app buscaba el nombre del evento: con datos reales el recordatorio, la visita bloqueada y la opinión nueva no abrían nada y «No fui yo» no aparecía. Las pruebas pasaban porque simulaban un `tipo` que el servidor nunca envía; lo destapó el paso 23 del recorrido real.
+- **Decisión:** la cuenta y el técnico no disponibles comparten icono porque el servidor no los distingue. El recorrido real exige el dispositivo en la zona America/Mexico_City.
+- **A evitar:** escribir pruebas con respuestas del servidor que no se hayan comprobado contra el backend.
+
 ## 2026-12-03 — Chat en vivo solo por WebSocket (spec 026, KNOCK-288)
 - **Qué cambió:** el canal `/hubs/chat` salta la negociación y usa solo WebSocket.
 - **Por qué:** mensajería corre con dos réplicas en la evaluación y no hay afinidad de sesión.
