@@ -1,5 +1,8 @@
 // Monta «Avisos» con un aviso de un tipo dado y la API falsa (spec 034). Solo
 // datos ficticios.
+import 'dart:async';
+
+import 'package:app/core/router/rutas.dart';
 import 'package:app/features/bandeja_avisos/bandeja_avisos.dart';
 import 'package:app/features/bandeja_avisos/data/bandeja_avisos_repository_api.dart';
 import 'package:app/features/maqueta/avisos_reales.dart';
@@ -37,6 +40,70 @@ Future<ApiFalsa> montarBandeja(
   Map<String, Object?>? extra,
   List<GoRoute> rutas = const [],
 }) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => _avisos()),
+      GoRoute(
+        path: RT.reputacion,
+        builder: (_, _) => const Scaffold(body: Text('REPUTACION')),
+      ),
+      ...rutas,
+    ],
+  );
+  return _montar(tester, router, tipo, extra);
+}
+
+/// «Avisos» encima de las pestañas, como en el router de la app: Inicio, la
+/// visita (bajo Actividad) y Trabajo viven en un `StatefulShellRoute`.
+Future<GoRouter> montarBandejaSobrePestanas(
+  WidgetTester tester,
+  String tipo, {
+  Map<String, Object?>? extra,
+}) async {
+  Widget pantalla(String texto) => Scaffold(body: Text(texto));
+  StatefulShellBranch rama(
+    String ruta,
+    String texto, [
+    List<GoRoute> subrutas = const [],
+  ]) => StatefulShellBranch(
+    routes: [
+      GoRoute(path: ruta, builder: (_, _) => pantalla(texto), routes: subrutas),
+    ],
+  );
+  final router = GoRouter(
+    initialLocation: Rutas.inicio,
+    routes: [
+      GoRoute(path: Rutas.maquetaAvisos, builder: (_, _) => _avisos()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => shell,
+        branches: [
+          rama(Rutas.inicio, 'INICIO'),
+          rama(Rutas.actividad, 'ACTIVIDAD', [
+            GoRoute(
+              path: 'visita/:id',
+              builder: (_, _) => pantalla('LA-VISITA'),
+            ),
+          ]),
+          rama(Rutas.trabajo, 'TRABAJO'),
+        ],
+      ),
+    ],
+  );
+  await _montar(tester, router, tipo, extra);
+  unawaited(router.push<void>(Rutas.maquetaAvisos));
+  await asentarMaqueta(tester);
+  return router;
+}
+
+Widget _avisos() =>
+    const Scaffold(body: SingleChildScrollView(child: AvisosReales()));
+
+Future<ApiFalsa> _montar(
+  WidgetTester tester,
+  GoRouter router,
+  String tipo,
+  Map<String, Object?>? extra,
+) async {
   final api = ApiFalsa(
     (p) => p.metodo == 'POST'
         ? http.Response('', 204)
@@ -44,20 +111,6 @@ Future<ApiFalsa> montarBandeja(
             'items': [avisoDeBandeja(tipo, extra: extra)],
             'siguienteCursor': null,
           }),
-  );
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, _) =>
-            const Scaffold(body: SingleChildScrollView(child: AvisosReales())),
-      ),
-      GoRoute(
-        path: RT.reputacion,
-        builder: (_, _) => const Scaffold(body: Text('REPUTACION')),
-      ),
-      ...rutas,
-    ],
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(

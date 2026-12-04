@@ -91,6 +91,17 @@ String? iconoDeAvisoEnBandeja(String tipo, String? pantalla) =>
       _ => null,
     };
 
+/// Las pantallas de la maqueta van encima, para poder volver. La visita y
+/// Trabajo viven en las pestañas: apilarlas sobre «Avisos» repite la página de
+/// las pestañas y rompe el navegador, así que se va a ellas.
+void _abrir(BuildContext context, String destino) {
+  if (destino == RT.reputacion) {
+    unawaited(context.push(destino));
+  } else {
+    context.go(destino);
+  }
+}
+
 String? _destino(AvisoEnBandeja a) => destinoDeAvisoEnBandeja(
   a.pantalla,
   visitaId: a.visitaId,
@@ -162,7 +173,7 @@ class AvisosReales extends ConsumerWidget {
                         }
                         final destino = _destino(a);
                         if (destino != null && context.mounted) {
-                          unawaited(context.push(destino));
+                          _abrir(context, destino);
                         }
                       },
               ),
