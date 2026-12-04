@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T03:48:30Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T03:57:22Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -41,7 +41,7 @@
 | `plataforma` | core | 6 | 17 | 14 |
 | `preferencias` | core | 8 | 19 | 41 |
 | `previa` | domain, presentation | 13 | 27 | 41 |
-| `red` | core | 16 | 14 | 36 |
+| `red` | core | 16 | 14 | 37 |
 | `reportes` | -, data, domain, presentation | 7 | 20 | 31 |
 | `revision-de-verificaciones-y-reportes` | -, components, models, pages, services | 13 | 17 | 49 |
 | `router` | core | 4 | 4 | 18 |
@@ -382,7 +382,7 @@
 - `app/lib/features/cuenta/data/perfil_mapper.dart` — class `PerfilMapper`
   - `desdeContrato()`:8
 - `app/lib/features/cuenta/data/perfil_repository_api.dart` — class `PerfilRepositoryApi`
-  - `obtener()`:35, `guardarNombre()`:40, `cerrarSesion()`:78
+  - `obtener()`:37, `guardarNombre()`:42, `cerrarSesion()`:84
 - `app/lib/features/cuenta/data/perfil_repository_simulado.dart` — class `PerfilRepositorySimulado`
   - `obtener()`:22, `guardarNombre()`:25, `cerrarSesion()`:38
 - `app/lib/features/cuenta/data/privacidad_repository_api.dart` — class `PrivacidadRepositoryApi`
@@ -637,7 +637,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:7229, `isSupported()`:7234, `shouldReload()`:7238, `lookupAppLocalizations()`:7241
+  - `of()`:70, `load()`:7247, `isSupported()`:7252, `shouldReload()`:7256, `lookupAppLocalizations()`:7259
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoAniosCifra()`:80, `tecnicoServiciosResumen()`:94, `tecnicoDesde()`:108, `citaMonto()`:139, `citaTope()`:144, `solicitudVenceEnHoras()`:200, `solicitudVenceEl()`:211, `busquedaContador()`:231, `busquedaBuscamos()`:248, `busquedaSinResultadosOficio()`:265, `busquedaTotal()`:286, `busquedaEspera()`:304, `busquedaCalificacion()`:309, `busquedaDistancia()`:314, `busquedaVerificado()`:319, `entradaAceptoAviso()`:590, `entradaCodigoEnviadoA()`:653, `entradaReenviarEn()`:667, `solicitudPasoDeTotal()`:770 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -1124,7 +1124,7 @@
 - `app/lib/core/red/configuracion_api.dart` — —
   - `validarConfiguracionApi()`:11, `normalizarUrlApi()`:24
 - `app/lib/core/red/contrato_json.dart` — —
-  - `objetoDelContrato()`:10, `listaDelContrato()`:16, `textoObligatorio()`:22, `textoOpcional()`:30, `booleanoObligatorio()`:37, `enteroObligatorio()`:43, `fechaHoraObligatoria()`:49, `enviarJsonONoEncontrado()`:58
+  - `objetoDelContrato()`:10, `listaDelContrato()`:16, `textoObligatorio()`:22, `textoOpcional()`:30, `booleanoObligatorio()`:37, `enteroObligatorio()`:43, `fechaHoraObligatoria()`:49, `falloDeModeracionAlGuardar()`:66, `enviarJsonONoEncontrado()`:80
 - `app/lib/core/red/diagnostico_app_check.dart` — —
 - `app/lib/core/red/enviar_json.dart` — class `RespuestaJson`
   - `enviarJson()`:35
@@ -1298,7 +1298,7 @@
 - `app/lib/features/tecnico/data/horarios_repository_api.dart` — class `HorariosRepositoryApi`
   - `horarios()`:19, `guardar()`:23, `cambiarDisponibilidad()`:37
 - `app/lib/features/tecnico/data/mi_perfil_repository_api.dart` — class `MiPerfilRepositoryApi`
-  - `leer()`:18, `guardar()`:23, `dejarDeSerTecnico()`:37, `miPerfilDesdeJson()`:55
+  - `leer()`:18, `guardar()`:23, `dejarDeSerTecnico()`:38, `miPerfilDesdeJson()`:56
 - `app/lib/features/tecnico/data/perfil_publico_repository_api.dart` — class `PerfilPublicoRepositoryApi`
   - `perfil()`:33, `servicios()`:53, `fotos()`:59, `llegaAColonia()`:67, `texto()`:91, `texto()`:103
 - `app/lib/features/tecnico/data/reputacion_repository_api.dart` — class `ReputacionRepositoryApi`

@@ -953,6 +953,9 @@
     "description": "Error 422 content_rejected (CA-22)."
   },
   "solicitudErrorModeracion": "No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.",
+  "moderacionRechazadoAlGuardar": "No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.",
+  "moderacionNoDisponibleAlGuardar": "No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.",
+  "moderacionLimite": "Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.",
   "@solicitudErrorModeracion": {
     "description": "Error 503 moderation_unavailable (CA-22)."
   },

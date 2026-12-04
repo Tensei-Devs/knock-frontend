@@ -1628,6 +1628,24 @@ abstract class AppLocalizations {
   /// **'No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.'**
   String get solicitudErrorModeracion;
 
+  /// No description provided for @moderacionRechazadoAlGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.'**
+  String get moderacionRechazadoAlGuardar;
+
+  /// No description provided for @moderacionNoDisponibleAlGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.'**
+  String get moderacionNoDisponibleAlGuardar;
+
+  /// No description provided for @moderacionLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.'**
+  String get moderacionLimite;
+
   /// Error 422 trade_invalid o colonia_not_found.
   ///
   /// In es, this message translates to:

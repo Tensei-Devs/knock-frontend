@@ -27,8 +27,9 @@ class MiPerfilRepositoryApi implements MiPerfilRepository {
       'PUT',
       _ruta,
       cuerpo: cambios,
-      aceptar: const {422},
+      aceptar: estadosDeModeracion,
     );
+    if (falloDeModeracionAlGuardar(r) case final fallo?) throw fallo;
     if (r.estado == 422) throw _rechazo(r.json);
   }
 

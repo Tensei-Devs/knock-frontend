@@ -55,6 +55,28 @@ DateTime fechaHoraObligatoria(Object? valor) {
 /// Como `enviarJson`, pero un 404 es [NoEncontradoFailure] (recurso ajeno,
 /// inexistente o mal formado: el servidor responde igual y no revela cuál).
 /// [aceptar] suma estados que quien llama quiere examinar.
+/// Estados que la moderación de un texto al guardar puede responder: hay que
+/// aceptarlos en `enviarJson` para leer su `code` (422 y 503).
+const estadosDeModeracion = {422, 503};
+
+/// Si [r] es un rechazo de la moderación al guardar un texto del perfil,
+/// devuelve el fallo con su motivo: 422 `content_rejected` o 503
+/// `moderation_unavailable`. Un 503 sin ese código es «sin servicio». Para
+/// otro estado devuelve `null` y quien llama decide.
+Failure? falloDeModeracionAlGuardar(RespuestaJson r) {
+  final json = r.json;
+  final codigo = json is Map<Object?, Object?> ? json['code'] : null;
+  return switch (r.estado) {
+    422 when codigo == 'content_rejected' => const ContenidoRechazadoFailure(
+      alGuardar: true,
+    ),
+    503 when codigo == 'moderation_unavailable' =>
+      const ModeracionNoDisponibleFailure(alGuardar: true),
+    503 => const ServicioNoDisponibleFailure(),
+    _ => null,
+  };
+}
+
 Future<RespuestaJson> enviarJsonONoEncontrado(
   http.Client transporte,
   String url,

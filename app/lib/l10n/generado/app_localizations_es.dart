@@ -907,6 +907,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.';
 
   @override
+  String get moderacionRechazadoAlGuardar =>
+      'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.';
+
+  @override
+  String get moderacionNoDisponibleAlGuardar =>
+      'No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.';
+
+  @override
+  String get moderacionLimite =>
+      'Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.';
+
+  @override
   String get solicitudErrorOpcionNoDisponible =>
       'Ese oficio o esa colonia ya no están disponibles. Elige otra opción.';
 

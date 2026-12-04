@@ -903,6 +903,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t review your description right now. Try again in a few minutes.';
 
   @override
+  String get moderacionRechazadoAlGuardar =>
+      'This kind of content (swearing, insults or personal data) isn\'t allowed, so it wasn\'t saved. Change it and try again.';
+
+  @override
+  String get moderacionNoDisponibleAlGuardar =>
+      'We couldn\'t review your text right now, so it wasn\'t saved. Try again in a few minutes.';
+
+  @override
+  String get moderacionLimite =>
+      'You made many changes in a row and we couldn\'t review them. Wait a few minutes and save again.';
+
+  @override
   String get solicitudErrorOpcionNoDisponible =>
       'That service or area is no longer available. Choose another option.';
 
