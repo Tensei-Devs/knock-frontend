@@ -21,6 +21,7 @@ import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/opiniones_reales.dart';
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/terminar_servicio_real.dart';
+import 'package:app/features/reportes/reportes.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/features/visita/visita.dart';
@@ -1162,6 +1163,23 @@ void main() {
   );
 
   _paso(
+    '23b visita bloqueada: tres códigos mal avisan al cliente y abren un reporte',
+    (tester) async {
+      final descripcion = '$marca No cierra la llave. Ref $_corrida-b';
+      await _como(tester, _Cuenta.cliente);
+      final id = await _crearSolicitud(tester, descripcion);
+      try {
+        await _visitaBloqueada(tester, id, descripcion);
+      } finally {
+        await _ir(tester, Rutas.inicio);
+      }
+    },
+    falta: () =>
+        subidaDeFotosDeCompilacion ? null : 'SUBIDA_DE_FOTOS está apagado',
+    limite: const Duration(minutes: 14),
+  );
+
+  _paso(
     '24 técnico: deja de ser técnico y conserva su cuenta de cliente',
     (tester) async {
       await _como(tester, _Cuenta.tecnico);
@@ -1571,4 +1589,94 @@ Future<void> _hastaQue(
     if (DateTime.now().isAfter(limite)) fail('No se logró $que');
     await pausa(tester, const Duration(seconds: 10));
   }
+}
+
+/// HU-038 CA3 contra el servidor desplegado (spec 022): el técnico captura mal
+/// el código tres veces; la visita se bloquea, el cliente recibe el aviso que
+/// abre la visita y aparece un reporte suyo. El código no se imprime.
+Future<void> _visitaBloqueada(
+  WidgetTester tester,
+  String id,
+  String descripcion,
+) async {
+  await _como(tester, _Cuenta.tecnico);
+  await _tarjetaDeSolicitud(tester, descripcion);
+  final ahora = DateTime.now();
+  final pronto = ahora.add(const Duration(minutes: 30));
+  await _cotizar(
+    tester,
+    descripcion,
+    pronto.day == ahora.day
+        ? pronto
+        : DateTime(ahora.year, ahora.month, ahora.day, 23, 55),
+  );
+  await _como(tester, _Cuenta.cliente);
+  await _elegir(tester, id);
+  await esperarA(
+    tester,
+    () => maq.job(id)?.visitaId != null,
+    'recibir la visita que se va a bloquear',
+  );
+  final visitaId = maq.job(id)!.visitaId!;
+  await _abrir(tester, RM.visita(id));
+  await esperar(
+    tester,
+    find.text('Tu código para cuando llegue'),
+    'mostrar el código',
+  );
+  final codigo = int.parse(maq.job(id)!.code);
+  final reportes = contenedor(tester).read(reportesRepositoryProvider);
+  final antes = {for (final r in (await reportes.listar()).items) r.reporteId};
+
+  await _como(tester, _Cuenta.tecnico);
+  await _irATrabajo(tester);
+  await _abrir(tester, RT.iniciar(visitaId));
+  for (var intento = 1; intento <= 3; intento++) {
+    await escribir(
+      tester,
+      campo(_l.llegadaCodigo),
+      '${(codigo + intento) % 10000}'.padLeft(4, '0'),
+      'el campo del código',
+    );
+    await tocar(tester, boton(_l.llegadaConfirmar), 'Ya llegué');
+    await esperar(
+      tester,
+      find.textContaining(
+        intento < 3 ? _l.llegadaIntentos(3 - intento) : _l.llegadaBloqueada,
+      ),
+      'rechazar el intento $intento',
+    );
+  }
+  _anotar('23b visita', 'DATO', 'bloqueada tras tres códigos incorrectos');
+
+  await _como(tester, _Cuenta.cliente);
+  await _abrir(tester, RM.avisos);
+  AvisoEnBandeja? aviso() =>
+      contenedor(tester)
+          .read(bandejaAvisosControllerProvider)
+          .value
+          ?.items
+          .where((a) => a.titulo == 'Visita bloqueada')
+          .where((a) => a.visitaId == visitaId)
+          .firstOrNull;
+  await _hastaQue(tester, 'recibir el aviso de visita bloqueada', () async {
+    if (aviso() != null) return true;
+    contenedor(tester).invalidate(bandejaAvisosControllerProvider);
+    await pausa(tester, const Duration(seconds: 2));
+    return aviso() != null;
+  });
+  final nuevos = [
+    for (final r in (await contenedor(
+      tester,
+    ).read(reportesRepositoryProvider).listar()).items)
+      if (!antes.contains(r.reporteId)) r,
+  ];
+  expect(nuevos, hasLength(1), reason: 'un reporte por la visita bloqueada');
+  await tocar(tester, find.text(aviso()!.texto).first, 'el aviso');
+  await esperarA(
+    tester,
+    () => _ruta(tester).path == Rutas.visita(visitaId),
+    'abrir la visita desde el aviso',
+  );
+  _anotar('23b visita', 'DATO', 'aviso en la bandeja y un reporte nuevo');
 }
