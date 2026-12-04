@@ -8,7 +8,7 @@ Corrida citada: `ci-pr` `46923147027` (push de `sprint-05` en `7093a8cd`, en ver
 
 ## Índice para auditar (M01–M26)
 
-Punto de entrada de las auditorías de la app, el panel y la landing. Los números siguen el orden de las preguntas del cuestionario del profesor (M26 es la suite en dispositivo físico); las preguntas de backend (B01–B34) están en la hoja de evaluación de `knock-backend` (`docs/evaluacion/README.md`). Esta tabla solo dice **dónde está la evidencia**: hay que abrir el código, correr la prueba y, cuando se pueda, comprobarlo en el teléfono. Las respuestas con su estado están en las secciones de abajo.
+Punto de entrada de las auditorías de la app, el panel y la landing. Los números siguen el orden de las preguntas del cuestionario del profesor (M26 es la suite en dispositivo físico); las preguntas de backend (B01–B34) están en la hoja de evaluación de `knock-backend` (`docs/EVALUACION.md`, anclas `#b01` a `#b34`). Esta tabla solo dice **dónde está la evidencia**: hay que abrir el código, correr la prueba y, cuando se pueda, comprobarlo en el teléfono. Las respuestas con su estado están en las secciones de abajo.
 
 Cifras que cambian (pruebas declaradas, agentes, skills, permisos, operaciones del contrato): `python scripts/audit_inventory.py` imprime cada una con el commit y la fecha de la medición. No copies un número sin esos dos datos.
 

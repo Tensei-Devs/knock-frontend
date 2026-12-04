@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T04:18:19Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T09:15:39Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -263,12 +263,12 @@
 **data**
 
 - `app/lib/features/bandeja_avisos/data/bandeja_avisos_repository_api.dart` — class `BandejaAvisosRepositoryApi`, class `RecuperacionesRepositoryApi`
-  - `listar()`:21, `sinLeer()`:37, `marcarLeido()`:52, `marcarTodos()`:60, `preferencias()`:64, `cambiar()`:69, `rechazar()`:142
+  - `listar()`:21, `sinLeer()`:37, `marcarLeido()`:52, `marcarTodos()`:60, `preferencias()`:64, `cambiar()`:69, `rechazar()`:143
 
 **domain**
 
 - `app/lib/features/bandeja_avisos/domain/aviso_en_bandeja.dart` — class `AvisoEnBandeja`, class `PaginaAvisos`, class `PreferenciaDeAviso`, class `AvisosSinLeer`, class `RecuperacionesRepository`, class `BandejaAvisosRepository`
-  - `comoLeido()`:37, `toString()`:50
+  - `comoLeido()`:44, `toString()`:58
 
 **presentation**
 
@@ -674,7 +674,7 @@
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `RAsistente`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
   - `build()`:38, `mensajeDelAsistente()`:55, `resumen()`:65, `borrador()`:67, `rango()`:69, `bitacora()`:72, `rutasAsistente()`:79, `build()`:120, `dispose()`:198, `build()`:270, `build()`:330, `build()`:364, `dispose()`:412, `build()`:420, `build()`:468, `build()`:513, `dispose()`:550, `build()`:598
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
-  - `destinoDeAvisoEnBandeja()`:75, `iconoDeAvisoEnBandeja()`:87, `build()`:126, `build()`:203, `build()`:249, `build()`:334
+  - `destinoDeAvisoEnBandeja()`:73, `iconoDeAvisoEnBandeja()`:86, `build()`:127, `build()`:204, `build()`:251, `build()`:336
 - `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `_ConsejoDeRespuesta`, class `_ConsejoDeRespuestaState`, class `_AvisoDeColonia`, class `CotizacionesEnviadasReal`
   - `precioDeCotizacion()`:15, `build()`:30, `textosDeLista()`:56, `textoDeError()`:64, `titulo()`:68, `filas()`:83, `hayMas()`:91, `reintentar()`:94, `cargarMas()`:98, `build()`:177, `haceRecibida()`:255, `build()`:274, `build()`:313, `textosDeLista()`:322, `textoDeError()`:330, `filas()`:338, `hayMas()`:343, `reintentar()`:346, `cargarMas()`:350
 - `app/lib/features/maqueta/bloqueo_de_chat_real.dart` — class `_Confirmacion`, class `_ConfirmacionState`, class `BloqueadosDesdeChatReales`, class `_FilaDeChat`, class `_FilaDeChatState`

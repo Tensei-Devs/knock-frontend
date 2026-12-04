@@ -12,7 +12,13 @@ void main() {
 
   testWidgets('CA_034_E01 opinion_nueva sale con el icono de opiniones y al '
       'tocarlo queda leído y abre la reputación', (tester) async {
-    final api = await montarBandeja(tester, 'opinion_nueva');
+    final api = await montarBandeja(
+      tester,
+      'visitas',
+      extra: {
+        'destino': {'pantalla': 'opinion', 'id': 'o-1'},
+      },
+    );
     expect(find.text('Texto que manda el servidor'), findsOneWidget);
     expect(find.byIcon(Icons.star_border), findsOneWidget);
 

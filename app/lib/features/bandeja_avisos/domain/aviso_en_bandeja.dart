@@ -1,5 +1,6 @@
 // Avisos dentro de la app (spec 034; backend 044). Solo los campos que usa la
-// interfaz. `destino` no se lee: el contrato no publica su forma.
+// interfaz. `tipo` es la categoría del aviso; a dónde lleva sale de
+// `destino.pantalla` y `destino.id`.
 
 /// Un aviso de la bandeja.
 final class AvisoEnBandeja {
@@ -10,6 +11,7 @@ final class AvisoEnBandeja {
     required this.texto,
     required this.leido,
     required this.creadoEn,
+    this.pantalla,
     this.recursoId,
     this.visitaId,
     this.comoRol,
@@ -17,18 +19,23 @@ final class AvisoEnBandeja {
 
   final String id;
 
-  /// Un tipo que la app no conoce se muestra igual, con un icono genérico.
+  /// La categoría (`visitas`, `seguridad`, `sistema`…). Una que la app no conoce
+  /// se muestra igual.
   final String tipo;
   final String titulo;
   final String texto;
   final bool leido;
   final DateTime creadoEn;
 
-  /// El caso de `recuperacion_solicitada` (`destino.id`); `null` en el resto.
+  /// `destino.pantalla`; `null` si el aviso no lo trae.
+  final String? pantalla;
+
+  /// El caso de recuperación de cuenta (pantalla `recuperacion`); `null` en el
+  /// resto.
   final String? recursoId;
 
-  /// La visita de `visita_recordatorio` (spec 034, AVI-A3) o de
-  /// `visita_bloqueada` (HU-038) (`destino.id`); `null` en el resto.
+  /// La visita de un aviso de la pantalla `visita` (recordatorio, spec 034,
+  /// AVI-A3; visita bloqueada, HU-038); `null` en el resto.
   final String? visitaId;
 
   /// Con qué rol le toca el aviso (`cliente` o `tecnico`), si el servidor lo dice.
@@ -41,6 +48,7 @@ final class AvisoEnBandeja {
     texto: texto,
     leido: true,
     creadoEn: creadoEn,
+    pantalla: pantalla,
     recursoId: recursoId,
     visitaId: visitaId,
     comoRol: comoRol,
@@ -84,16 +92,11 @@ final class AvisosSinLeer {
   String get texto => masDe99 ? '99+' : '$cantidad';
 }
 
-/// Tipo del aviso de seguridad cuando alguien pide recuperar el acceso
-/// (spec 029, SEL-A3).
-const tipoRecuperacionSolicitada = 'recuperacion_solicitada';
-
-/// Recordatorio de una visita próxima (spec 034, AVI-A3).
-const tipoVisitaRecordatorio = 'visita_recordatorio';
-
-/// La visita quedó bloqueada por tres códigos de llegada mal capturados
-/// (HU-038, CA3). Categoría `seguridad`; `destino.id` es la visita.
-const tipoVisitaBloqueada = 'visita_bloqueada';
+/// Valores de `destino.pantalla` (backend, catálogo de avisos).
+const pantallaRecuperacion = 'recuperacion';
+const pantallaVisita = 'visita';
+const pantallaOpinion = 'opinion';
+const pantallaInicio = 'inicio';
 
 /// `POST /me/recuperaciones/{id}/rechazo` (spec 029, SEL-A3).
 abstract interface class RecuperacionesRepository {

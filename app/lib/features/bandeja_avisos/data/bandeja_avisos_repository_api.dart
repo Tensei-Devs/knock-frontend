@@ -108,24 +108,25 @@ class BandejaAvisosRepositoryApi implements BandejaAvisosRepository {
       texto: textoObligatorio(m['texto']),
       leido: booleanoObligatorio(m['leido']),
       creadoEn: fechaHoraObligatoria(m['creadoEn']),
-      recursoId: _idDeDestino(m, tipoRecuperacionSolicitada),
-      visitaId:
-          _idDeDestino(m, tipoVisitaRecordatorio) ??
-          _idDeDestino(m, tipoVisitaBloqueada),
+      pantalla: _destino(m, 'pantalla'),
+      recursoId: _idDeDestino(m, pantallaRecuperacion),
+      visitaId: _idDeDestino(m, pantallaVisita),
       comoRol: textoOpcional(m['comoRol']),
     );
   }
 
-  /// `destino.id` de los avisos que lo usan: el caso de `recuperacion_solicitada`
-  /// (spec 029, SEL-A3) y la visita de `visita_recordatorio` (spec 034,
-  /// AVI-A3). La forma de `destino` no está en el contrato, así que cualquier
-  /// otra cosa se ignora.
-  static String? _idDeDestino(Map<Object?, Object?> m, String tipo) {
+  /// El texto [campo] de `destino`. Su forma no está en el contrato publicado,
+  /// así que cualquier otra cosa se ignora.
+  static String? _destino(Map<Object?, Object?> m, String campo) {
     final destino = m['destino'];
-    if (m['tipo'] != tipo || destino is! Map) return null;
-    final id = destino['id'];
-    return id is String && id.isNotEmpty ? id : null;
+    if (destino is! Map) return null;
+    final valor = destino[campo];
+    return valor is String && valor.isNotEmpty ? valor : null;
   }
+
+  /// `destino.id`, solo si el aviso es de la [pantalla] pedida.
+  static String? _idDeDestino(Map<Object?, Object?> m, String pantalla) =>
+      _destino(m, 'pantalla') == pantalla ? _destino(m, 'id') : null;
 }
 
 /// REAL: `POST /api/v1/me/recuperaciones/{id}/rechazo` (backend 039, SEL-03).
