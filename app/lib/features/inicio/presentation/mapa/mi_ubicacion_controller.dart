@@ -7,8 +7,13 @@ import 'package:app/features/inicio/inicio_providers.dart';
 /// Puerto de la cámara del mapa: lo implementa el widget del mapa y las
 /// pruebas usan uno falso.
 abstract interface class CamaraMapa {
-  /// Mueve la cámara para centrarla en el punto.
-  Future<void> moverA({required double latitud, required double longitud});
+  /// Mueve la cámara para centrarla en el punto. [precisionMetros] es el
+  /// radio de incertidumbre de la lectura, para dibujar la zona aproximada.
+  Future<void> moverA({
+    required double latitud,
+    required double longitud,
+    double? precisionMetros,
+  });
 }
 
 /// Aviso que se muestra cuando «Mi ubicación» no puede centrar el mapa.
@@ -58,8 +63,12 @@ class MiUbicacionController extends Notifier<AvisoUbicacion?> {
         : await ubicarConAviso(repositorio, explicar);
     if (!ref.mounted) return;
     switch (resultado) {
-      case Concedida(:final latitud, :final longitud):
-        await camara.moverA(latitud: latitud, longitud: longitud);
+      case Concedida(:final latitud, :final longitud, :final precisionMetros):
+        await camara.moverA(
+          latitud: latitud,
+          longitud: longitud,
+          precisionMetros: precisionMetros,
+        );
       case Denegada():
         state = AvisoUbicacion.sinPermiso;
       case DenegadaParaSiempre():

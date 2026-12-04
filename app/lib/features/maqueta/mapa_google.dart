@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:app/core/permisos/explicacion_permiso.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
+import 'package:app/core/tema/colores_mapa.dart';
 import 'package:app/features/inicio/inicio.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/inicio/presentation/mapa/mi_ubicacion_controller.dart';
@@ -11,6 +12,7 @@ import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/tecnico/tecnico.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,13 +101,34 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
   Future<void> acercar() async => _c?.animateCamera(CameraUpdate.zoomIn());
   Future<void> alejar() async => _c?.animateCamera(CameraUpdate.zoomOut());
 
+  LatLng? _yo;
+  double? _precisionYo;
+
+  /// Dónde está la persona según la última lectura con permiso (`null` sin
+  /// permiso o sin lectura: entonces no se dibuja ningún punto). Solo vive en
+  /// memoria mientras el mapa está abierto.
+  LatLng? get yo => _yo;
+
+  /// Radio de la zona aproximada alrededor de [yo], en metros.
+  double get radioYo => radioDeZonaAproximada(_precisionYo);
+
+  /// Guarda en memoria la lectura concedida para marcarla en el mapa.
+  void marcarUbicacion(LatLng p, {double? precisionMetros}) {
+    _yo = p;
+    _precisionYo = precisionMetros;
+    notifyListeners();
+  }
+
   @override
   Future<void> moverA({
     required double latitud,
     required double longitud,
-  }) async => _c?.animateCamera(
-    CameraUpdate.newLatLngZoom(LatLng(latitud, longitud), 15),
-  );
+    double? precisionMetros,
+  }) async {
+    final p = LatLng(latitud, longitud);
+    marcarUbicacion(p, precisionMetros: precisionMetros);
+    await _c?.animateCamera(CameraUpdate.newLatLngZoom(p, 15));
+  }
 
   Future<void> ir(LatLng p, {double zoom = 15}) async =>
       _c?.animateCamera(CameraUpdate.newLatLngZoom(p, zoom));
@@ -125,6 +148,55 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
       ),
     );
   }
+}
+
+/// Radio que se usa si el sistema no dice cuánta incertidumbre trae la
+/// lectura: la app solo pide ubicación aproximada (ACCESS_COARSE_LOCATION) y
+/// Android la redondea a una celda de unos 2 km.
+const radioAproximadoPorDefecto = 2000.0;
+
+/// Radio de la zona «estás por aquí»: la precisión que reportó el sistema, o
+/// [radioAproximadoPorDefecto] si no la dio. Nunca menos de 100 m para que no
+/// parezca un punto exacto.
+double radioDeZonaAproximada(double? precisionMetros) =>
+    precisionMetros == null || precisionMetros <= 0
+    ? radioAproximadoPorDefecto
+    : math.max(precisionMetros, 100);
+
+/// Dibuja el punto «Tú estás aquí» de la maqueta: círculo azul con borde
+/// blanco y un halo suave.
+Future<BitmapDescriptor> dibujarPuntoYo() async {
+  const r = 3.0;
+  const lado = 36 * r;
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  const centro = Offset(lado / 2, lado / 2);
+  c
+    ..drawCircle(centro, 18 * r, Paint()..color = ColoresMapa.puntoHalo)
+    ..drawCircle(centro, 10 * r, Paint()..color = ColoresMapa.puntoBorde)
+    ..drawCircle(centro, 6 * r, Paint()..color = ColoresMapa.punto);
+  final img = await rec.endRecording().toImage(lado.ceil(), lado.ceil());
+  final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer
+      .asUint8List();
+  return BytesMapBitmap(bytes, imagePixelRatio: r);
+}
+
+/// Zona aproximada alrededor de la persona: un círculo con el radio de
+/// [ControlMapaGoogle.radioYo]. Vacía si no hay lectura con permiso: sin
+/// permiso no se inventa ninguna ubicación.
+Set<Circle> zonaDeUbicacion(ControlMapaGoogle control) {
+  final yo = control.yo;
+  if (yo == null) return const {};
+  return {
+    Circle(
+      circleId: const CircleId('zona-yo'),
+      center: yo,
+      radius: control.radioYo,
+      fillColor: ColoresMapa.punto.withValues(alpha: .12),
+      strokeColor: ColoresMapa.punto.withValues(alpha: .45),
+      strokeWidth: 1,
+    ),
+  };
 }
 
 /// Zoom que se pide siempre al servidor. Agrupa por celdas cuyo tamaño depende
@@ -328,6 +400,7 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   @override
   void initState() {
     super.initState();
+    widget.control.addListener(_alCambiarControl);
     unawaited(_ubicar());
     // Pulso del pin seleccionado (círculo que se expande y se desvanece).
     _tPulso = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -339,18 +412,35 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   }
 
   @override
+  void didUpdateWidget(MapaGoogleKnock viejo) {
+    super.didUpdateWidget(viejo);
+    if (viejo.control != widget.control) {
+      viejo.control.removeListener(_alCambiarControl);
+      widget.control.addListener(_alCambiarControl);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.control.removeListener(_alCambiarControl);
     _tPulso?.cancel();
     super.dispose();
   }
 
+  /// La ubicación de la persona cambió (o el mapa quedó listo): se redibuja.
+  void _alCambiarControl() {
+    if (mounted) setState(() {});
+  }
+
   Set<Circle> _circulos() {
+    final zona = zonaDeUbicacion(widget.control);
     final id = widget.seleccionado;
-    if (id == null || sinMovimiento(context)) return const {};
+    if (id == null || sinMovimiento(context)) return zona;
     final p = widget.expertos.where((e) => e.id == id).firstOrNull;
-    if (p == null) return const {};
+    if (p == null) return zona;
     final t = Curves.easeOut.transform(_pulso);
     return {
+      ...zona,
       Circle(
         circleId: const CircleId('pulso'),
         center: posicionDeExperto(_centro, p),
@@ -369,8 +459,13 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       // Sin que la persona toque nada: solo si el permiso ya se concedió;
       // el aviso previo sale en «Mi ubicación» (spec 012, R-06).
       final r = await ubicarSiHayPermiso(ref.read(ubicacionRepositoryProvider));
-      if (r is Concedida) p = LatLng(r.latitud, r.longitud);
+      double? precision;
+      if (r is Concedida) {
+        p = LatLng(r.latitud, r.longitud);
+        precision = r.precisionMetros;
+      }
       if (!mounted || p == null) return;
+      widget.control.marcarUbicacion(p, precisionMetros: precision);
       setState(() => _centro = p!);
       widget.centroAlCrear?.call(p);
       unawaited(widget.control.ir(p, zoom: 13.5));
@@ -395,6 +490,25 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
 
   Set<Marker> _marcadores() {
     final out = <Marker>{};
+    final yo = widget.control.yo;
+    if (yo != null) {
+      unawaited(_pedirIcono('yo', dibujarPuntoYo));
+      final icono = _iconos['yo'];
+      if (icono != null) {
+        out.add(
+          Marker(
+            markerId: const MarkerId('yo'),
+            position: yo,
+            icon: icono,
+            anchor: const Offset(.5, .5),
+            zIndexInt: 0,
+            infoWindow: InfoWindow(
+              title: AppLocalizations.of(context).previaYoAqui,
+            ),
+          ),
+        );
+      }
+    }
     for (final p in widget.expertos) {
       final sel = widget.seleccionado == p.id;
       final clave = _claveExperto(p, sel);
