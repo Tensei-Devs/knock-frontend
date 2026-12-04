@@ -9,7 +9,6 @@ import 'package:app/features/actividad/domain/solicitud.dart';
 import 'package:app/features/actividad/presentation/solicitudes_reales_controller.dart';
 import 'package:app/features/maqueta/conversaciones_reales.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
-import 'package:app/features/mensajes/domain/conversacion.dart';
 import 'package:app/features/mensajes/mensajes.dart';
 import 'package:app/features/oficios/oficios.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
