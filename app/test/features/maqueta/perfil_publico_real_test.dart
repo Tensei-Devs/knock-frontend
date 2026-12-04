@@ -142,7 +142,10 @@ void main() {
     expect(find.text('Disponible hoy'), findsOneWidget);
     expect(find.text('Sí atiende Col. Centro'), findsOneWidget);
     expect(find.text('Cambio de llave'), findsOneWidget);
-    expect(find.textContaining('350'), findsOneWidget);
+    expect(find.text(r'desde $350'), findsOneWidget);
+    // El resumen de la sección plegable, como en la maqueta.
+    expect(find.text(r'1 servicio · desde $350'), findsOneWidget);
+    expect(find.text('¿Qué hace?'), findsOneWidget);
     expect(
       api.peticiones
           .singleWhere((p) => p.ruta.endsWith('llega-a-mi-colonia'))

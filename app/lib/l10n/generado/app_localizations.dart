@@ -194,6 +194,36 @@ abstract class AppLocalizations {
   /// **'Todavía no publica servicios.'**
   String get tecnicoSinServicios;
 
+  /// No description provided for @tecnicoQueHace.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué hace?'**
+  String get tecnicoQueHace;
+
+  /// No description provided for @tecnicoAniosCifra.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 año} other{{n} años}}'**
+  String tecnicoAniosCifra(int n);
+
+  /// No description provided for @tecnicoDeExperiencia.
+  ///
+  /// In es, this message translates to:
+  /// **'de experiencia'**
+  String get tecnicoDeExperiencia;
+
+  /// No description provided for @tecnicoServiciosResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{total, plural, =1{1 servicio} other{{total} servicios}} · desde {precio}'**
+  String tecnicoServiciosResumen(int total, String precio);
+
+  /// No description provided for @tecnicoOpinionesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que dicen sus clientes'**
+  String get tecnicoOpinionesTitulo;
+
   /// No description provided for @tecnicoDesde.
   ///
   /// In es, this message translates to:

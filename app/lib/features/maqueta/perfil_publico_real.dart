@@ -87,45 +87,86 @@ class _Resumen extends StatelessWidget {
       'ambos' => l.tecnicoAtiendeAmbos,
       _ => null,
     };
-    return CardK(
-      child: stack([
-        // KNOCK-302: la foto que el técnico subió desde su perfil.
-        if (perfil.fotoUrl case final foto?)
-          Center(
-            child: Semantics(
-              image: true,
-              label: l.tecnicoFotoDePerfil,
-              child: ExcludeSemantics(
-                child: Av(
-                  ini: initials(perfil.nombre),
-                  color: const Color(0xFF2A5568),
-                  size: 88,
-                  photoUrl: foto,
-                ),
+    final k = kc(context);
+    final taller = detalle?.atencion == 'taller';
+    // El encabezado y «¿Qué hace?» de la maqueta, solo con lo que manda el
+    // servidor: sin distancia, sin número de trabajos ni tiempo de respuesta.
+    return stack([
+      // KNOCK-302: la foto que el técnico subió desde su perfil.
+      if (perfil.fotoUrl case final foto?)
+        Center(
+          child: Semantics(
+            image: true,
+            label: l.tecnicoFotoDePerfil,
+            child: ExcludeSemantics(
+              child: Av(
+                ini: initials(perfil.nombre),
+                color: const Color(0xFF2A5568),
+                size: 88,
+                photoUrl: foto,
               ),
             ),
           ),
-        if (perfil.nombreNegocio case final negocio?) bT(negocio),
-        sMut(
-          [
-            ...perfil.oficios.map(_nombreDeOficio),
-            if (perfil.calificacion case final c?)
-              l.tecnicoCalificacion(c.toStringAsFixed(1)),
-            if (perfil.anios case final a?) l.tecnicoAnios(a),
-          ].join(' · '),
         ),
-        if (descripcion != null) T(descripcion),
-        if (atencion != null)
-          sMut(
-            [
-              atencion,
-              if (detalle?.radioKm case final km?) l.tecnicoRadio(km),
-            ].join(' · '),
+      if (perfil.nombreNegocio case final negocio?)
+        bT(negocio, a: TextAlign.center),
+      if (perfil.oficios.isNotEmpty)
+        sMut(
+          perfil.oficios.map(_nombreDeOficio).join(' · '),
+          size: 16,
+          a: TextAlign.center,
+        ),
+      if (perfil.calificacion case final c?)
+        T(
+          l.tecnicoCalificacion(c.toStringAsFixed(1)),
+          w: FontWeight.w900,
+          align: TextAlign.center,
+        ),
+      if (atencion != null || (detalle?.disponibleHoy ?? false))
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            if (atencion != null)
+              Pill(atencion, icon: taller ? 'store' : 'house', size: 14),
+            if (detalle?.disponibleHoy ?? false)
+              Pill(l.tecnicoDisponibleHoy, kind: 'green', size: 14),
+          ],
+        ),
+      if (detalle?.radioKm case final km?)
+        sMut(l.tecnicoRadio(km), a: TextAlign.center),
+      if (perfil.anios case final a?)
+        MergeSemantics(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            decoration: BoxDecoration(
+              color: k.bg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              spacing: 2,
+              children: [
+                T(
+                  l.tecnicoAniosCifra(a),
+                  size: 17,
+                  w: FontWeight.w900,
+                  align: TextAlign.center,
+                ),
+                T(
+                  l.tecnicoDeExperiencia,
+                  size: 12.5,
+                  w: FontWeight.w700,
+                  color: k.mut,
+                  align: TextAlign.center,
+                ),
+              ],
+            ),
           ),
-        if (detalle?.disponibleHoy ?? false)
-          Pill(l.tecnicoDisponibleHoy, kind: 'green'),
-      ], gap: 8),
-    );
+        ),
+      if (descripcion != null)
+        CardK(child: stack([h3(l.tecnicoQueHace), T(descripcion)], gap: 10)),
+    ], gap: 10);
   }
 }
 
@@ -187,12 +228,27 @@ class _Servicios extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return CardK(
+    final estado = ref.watch(serviciosPublicosProvider(tecnicoId));
+    final lista = estado.asData?.value.datos ?? const <ServicioPublico>[];
+    return FoldK(
+      k: 'perfil-real-servicios-$tecnicoId',
+      title: l.tecnicoServicios,
+      icon: 'doc',
+      open0: true,
+      summary: lista.isEmpty
+          ? null
+          : l.tecnicoServiciosResumen(
+              lista.length,
+              money(
+                lista
+                    .map((s) => s.precioReferencia)
+                    .reduce((a, b) => a < b ? a : b),
+              ),
+            ),
       child: stack([
-        h3(l.tecnicoServicios),
         _estados(
           l,
-          ref.watch(serviciosPublicosProvider(tecnicoId)),
+          estado,
           reintentar: () =>
               ref.invalidate(serviciosPublicosProvider(tecnicoId)),
           datos: (servicios) => stack([
@@ -244,12 +300,22 @@ class _Fotos extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final consulta = fotosDeTrabajosProvider(tecnicoId);
     final control = ref.read(consulta.notifier);
-    return CardK(
+    final estado = ref.watch(consulta);
+    final pagina = estado.asData?.value.datos;
+    return FoldK(
+      k: 'perfil-real-fotos-$tecnicoId',
+      title: l.tecnicoFotos,
+      icon: 'camera',
+      open0: true,
+      // Solo con todas las fotos cargadas se sabe cuántas son.
+      summary:
+          pagina == null || pagina.siguiente != null || pagina.fotos.isEmpty
+          ? null
+          : l.solicitudTotalFotos(pagina.fotos.length),
       child: stack([
-        h3(l.tecnicoFotos),
         _estados(
           l,
-          ref.watch(consulta),
+          estado,
           reintentar: control.reintentar,
           datos: (pagina) => stack([
             if (pagina.fotos.isEmpty) ...[

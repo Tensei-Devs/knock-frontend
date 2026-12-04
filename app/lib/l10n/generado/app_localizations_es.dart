@@ -74,6 +74,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tecnicoSinServicios => 'Todavía no publica servicios.';
 
   @override
+  String get tecnicoQueHace => '¿Qué hace?';
+
+  @override
+  String tecnicoAniosCifra(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tecnicoDeExperiencia => 'de experiencia';
+
+  @override
+  String tecnicoServiciosResumen(int total, String precio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total servicios',
+      one: '1 servicio',
+    );
+    return '$_temp0 · desde $precio';
+  }
+
+  @override
+  String get tecnicoOpinionesTitulo => 'Lo que dicen sus clientes';
+
+  @override
   String tecnicoDesde(String precio) {
     return 'desde $precio';
   }

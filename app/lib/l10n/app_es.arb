@@ -59,6 +59,13 @@
   },
   "tecnicoServicios": "Servicios y precios",
   "tecnicoSinServicios": "Todavía no publica servicios.",
+  "tecnicoQueHace": "¿Qué hace?",
+  "tecnicoAniosCifra": "{n, plural, =1{1 año} other{{n} años}}",
+  "@tecnicoAniosCifra": {"placeholders": {"n": {"type": "int"}}},
+  "tecnicoDeExperiencia": "de experiencia",
+  "tecnicoServiciosResumen": "{total, plural, =1{1 servicio} other{{total} servicios}} · desde {precio}",
+  "@tecnicoServiciosResumen": {"placeholders": {"total": {"type": "int"}, "precio": {"type": "String"}}},
+  "tecnicoOpinionesTitulo": "Lo que dicen sus clientes",
   "tecnicoDesde": "desde {precio}",
   "@tecnicoDesde": {
     "placeholders": {

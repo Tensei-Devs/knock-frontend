@@ -347,20 +347,28 @@ class PerfilTecnicoReal extends ConsumerWidget {
         if (normalizarUrlApi(ref.watch(urlApiProvider)) != null)
           PerfilPublicoReal(tecnicoId: tecnicoId, conSesion: activas),
         if (activas)
-          _EstadoDeOpiniones(
-            tecnicoId,
-            (pagina) => [
-              if (pagina.items.isEmpty)
-                sMut(textos.opinionesVacio)
-              else ...[
-                _Resumen(pagina.resumen),
-                BtnK(
-                  textos.opinionesVerTodas,
-                  () => context.push(RM.opiniones(idDeMaqueta)),
-                  kind: Bk.sec,
-                ),
+          FoldK(
+            k: 'perfil-real-opiniones-$tecnicoId',
+            title: textos.tecnicoOpinionesTitulo,
+            icon: 'star',
+            open0: true,
+            child: _EstadoDeOpiniones(
+              tecnicoId,
+              (pagina) => [
+                if (pagina.items.isEmpty)
+                  sMut(textos.opinionesVacio)
+                else ...[
+                  _Resumen(pagina.resumen),
+                  // Las primeras opiniones, como en la maqueta.
+                  for (final o in pagina.items.take(2)) _Tarjeta(o),
+                  BtnK(
+                    textos.opinionesVerTodas,
+                    () => context.push(RM.opiniones(idDeMaqueta)),
+                    kind: Bk.sec,
+                  ),
+                ],
               ],
-            ],
+            ),
           )
         else
           BtnK(
