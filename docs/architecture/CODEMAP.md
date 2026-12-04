@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T03:31:21Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T03:41:04Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -737,7 +737,7 @@
 - `app/lib/features/maqueta/horarios_reales.dart` — class `HorariosSegunSesion`, class `HorariosReales`
   - `build()`:21, `build()`:51
 - `app/lib/features/maqueta/inicio_maqueta.dart` — class `InicioMaqueta`, class `_InicioMaquetaState`, class `_PuntoDeAvisos`
-  - `marcadoresDeAgendaReal()`:79, `initState()`:245, `dispose()`:278, `build()`:344, `MaqBuilder()`:386, `Scaffold()`:493, `build()`:993
+  - `marcadoresDeAgendaReal()`:86, `initState()`:252, `dispose()`:285, `build()`:351, `MaqBuilder()`:393, `Scaffold()`:500, `build()`:1015
 - `app/lib/features/maqueta/lista_paginada_real.dart` — class `ListaPaginadaReal`, typedef `TextosDeLista`
   - `titulo()`:24, `textoDeError()`:27, `build()`:33
 - `app/lib/features/maqueta/lista_tecnicos_reales.dart` — class `ListaTecnicosReales`, class `_ListaTecnicosRealesState`, class `_TarjetaTecnico`

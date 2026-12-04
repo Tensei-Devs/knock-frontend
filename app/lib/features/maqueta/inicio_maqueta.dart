@@ -41,6 +41,13 @@ import 'package:go_router/go_router.dart';
 
 /// Inicio con mapa y panel de expertos (`S.inicioMapa` de la maqueta). Sirve
 /// con sesión y sin ella (sin sesión: «Entrar» en lugar de los avisos).
+/// Alto de los botones acercar, alejar y «Mi ubicación» (3 de 48 y 2
+/// espacios de 8).
+const _altoControles = 3 * 48.0 + 2 * 8;
+
+/// Alto del globo de mensajes (58) y su separación de los controles (12).
+const _altoGlobo = 58.0 + 12;
+
 class InicioMaqueta extends ConsumerStatefulWidget {
   const InicioMaqueta({super.key, required this.conCuenta});
   final bool conCuenta;
@@ -546,32 +553,47 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                       child: ValueListenableBuilder<double>(
                         valueListenable: _ext,
                         builder: (context, e, _) => LayoutBuilder(
-                          builder: (context, caja) => Align(
-                            alignment: Alignment.bottomRight,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom:
-                                    caja.maxHeight *
-                                        e.clamp(0, TamanosPanel.mitad) +
-                                    12,
+                          builder: (context, caja) {
+                            final abajo =
+                                caja.maxHeight *
+                                    e.clamp(0, TamanosPanel.mitad) +
+                                12;
+                            // El globo de mensajes va con los controles del
+                            // mapa y sube con el panel: abajo a la derecha
+                            // tapaba «Ver lista» y «Ver dónde están los
+                            // expertos» (KNOCK-288). Encima de los controles
+                            // si cabe; si no, a su lado.
+                            final encima =
+                                caja.maxHeight - abajo >=
+                                _altoControles + _altoGlobo;
+                            final controles = [
+                              // Sin cuenta (previa) no hay mensajes.
+                              if (widget.conCuenta)
+                                const GloboReal(tecnico: false),
+                              ControlesMapaGoogle(control: _mapa),
+                            ];
+                            return Align(
+                              alignment: Alignment.bottomRight,
+                              child: Padding(
+                                padding: EdgeInsets.only(bottom: abajo),
+                                child: encima
+                                    ? Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        spacing: 12,
+                                        children: controles,
+                                      )
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        spacing: 12,
+                                        children: controles,
+                                      ),
                               ),
-                              // El globo de mensajes va sobre los controles
-                              // del mapa y sube con el panel: abajo a la
-                              // derecha tapaba «Ver lista» y «Ver dónde están
-                              // los expertos» (KNOCK-288).
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                spacing: 12,
-                                children: [
-                                  // Sin cuenta (previa) no hay mensajes.
-                                  if (widget.conCuenta)
-                                    const GloboReal(tecnico: false),
-                                  ControlesMapaGoogle(control: _mapa),
-                                ],
-                              ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
                     ),
