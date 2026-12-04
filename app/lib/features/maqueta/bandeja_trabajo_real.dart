@@ -1,5 +1,6 @@
 import 'package:app/core/errores/failure.dart';
 import 'package:app/core/errores/mensaje_failure.dart';
+import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/lista_paginada_real.dart';
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
@@ -119,6 +120,7 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
     try {
       final confirma = await showModalBottomSheet<bool>(
         context: context,
+        sheetAnimationStyle: estiloHojaK(context),
         builder: (hoja) => SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),

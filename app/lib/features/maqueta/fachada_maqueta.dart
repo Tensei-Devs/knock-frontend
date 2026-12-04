@@ -447,6 +447,11 @@ class ShellMaqueta extends ConsumerWidget {
       listenable: maq,
       builder: (context, _) => AppShell(
         navigationShell: navigationShell,
+        // Al cambiar de pestaña la pantalla entra como en la maqueta.
+        cuerpo: EntradaK(
+          clave: navigationShell.currentIndex,
+          child: navigationShell,
+        ),
         iconoDe: (rama, {required seleccionado}) => _icono(
           rama,
           rama == 2

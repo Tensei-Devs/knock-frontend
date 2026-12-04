@@ -832,6 +832,7 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
     Timer? esperaDeCancelacion;
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: estiloHojaK(context),
       isDismissible: false,
       enableDrag: false,
       isScrollControlled: true,
