@@ -147,7 +147,7 @@ class _Api {
     }
     if (ruta.endsWith('/reprogramar')) {
       return _json({
-        'fechaHora': jsonDecode(r.body)['fechaHora'],
+        'fechaHora': (jsonDecode(r.body) as Map<String, Object?>)['fechaHora'],
         'propuestaPor': 'tecnico',
         'venceEn': '2026-12-30T12:00:00Z',
       }, 200);
