@@ -1,5 +1,8 @@
 // KNOCK-288: el mapa de Inicio marca dónde está la persona (punto y zona
 // aproximada) solo con permiso de ubicación; sin permiso no inventa ninguna.
+// Su estilo no esconde calles ni sus nombres.
+import 'dart:convert';
+
 import 'package:app/features/inicio/domain/ubicacion_repository.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/inicio/presentation/mapa/mi_ubicacion_controller.dart';
@@ -119,6 +122,44 @@ void main() {
 
     expect(control.yo, isNull);
     expect(zonaDeUbicacion(control), isEmpty);
+  });
+
+  for (final oscuro in [false, true]) {
+    test(
+      'KNOCK-288 el estilo ${oscuro ? 'oscuro' : 'claro'} no esconde calles, '
+      'sus nombres ni los de parques y colonias',
+      () {
+        final reglas = (jsonDecode(estiloDelMapa(oscuro: oscuro)) as List)
+            .cast<Map<String, dynamic>>();
+        bool apaga(Map<String, dynamic> r) => (r['stylers'] as List).any(
+          (s) => (s as Map)['visibility'] == 'off',
+        );
+        for (final r in reglas.where(apaga)) {
+          final tipo = r['featureType'] as String? ?? 'all';
+          final elemento = r['elementType'] as String? ?? 'all';
+          expect(
+            tipo.startsWith('road') && elemento != 'labels.icon',
+            isFalse,
+            reason: 'oculta $tipo/$elemento',
+          );
+          expect(tipo, isNot(anyOf('all', 'administrative')));
+        }
+        expect(
+          reglas.any(
+            (r) =>
+                r['featureType'] == 'poi.park' &&
+                (r['elementType'] as String).startsWith('labels') &&
+                !apaga(r),
+          ),
+          isTrue,
+          reason: 'los parques llevan su nombre, como en la maqueta',
+        );
+      },
+    );
+  }
+
+  test('KNOCK-288 con ubicación abre a nivel de calles', () {
+    expect(zoomDeColonia, greaterThanOrEqualTo(14.5));
   });
 
   test('KNOCK-288 la zona nunca aparenta ser un punto exacto', () {

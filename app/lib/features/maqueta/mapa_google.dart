@@ -26,6 +26,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 const centroPorDefecto = LatLng(23.6345, -102.5528);
 const zoomDeTodoElPais = 4.5;
 
+/// Con la ubicación de la persona el mapa abre a nivel de colonia: se ven las
+/// calles y sus nombres, como el mapa dibujado de la maqueta (a 13.5 solo se
+/// veían las avenidas).
+const zoomDeColonia = 14.5;
+
 /// Metros por unidad del mundo dibujado de la maqueta (1200 x 1600 unidades).
 const _metrosPorUnidad = 7.0;
 
@@ -192,7 +197,8 @@ Set<Circle> zonaDeUbicacion(ControlMapaGoogle control) {
       circleId: const CircleId('zona-yo'),
       center: yo,
       radius: control.radioYo,
-      fillColor: ColoresMapa.punto.withValues(alpha: .12),
+      // Tenue para que las calles de debajo se sigan leyendo.
+      fillColor: ColoresMapa.punto.withValues(alpha: .08),
       strokeColor: ColoresMapa.punto.withValues(alpha: .45),
       strokeWidth: 1,
     ),
@@ -223,22 +229,29 @@ ConsultaMapa consultaDeVista(LatLngBounds limites, String? oficio) {
 bool usarMapaReal = true;
 
 /// Oculta comercios, lugares de interés y transporte; deja calles, nombres
-/// de calles y colonias, agua y parques (sin etiqueta).
+/// de calles y colonias, agua y parques con su nombre (la maqueta rotula
+/// avenidas, colonias, parques y el río).
 const _ocultarPoi = '''
 {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
 {"featureType":"poi.business","stylers":[{"visibility":"off"}]},
-{"featureType":"poi.park","elementType":"labels","stylers":[{"visibility":"off"}]},
+{"featureType":"poi.park","elementType":"labels.text","stylers":[{"visibility":"on"}]},
 {"featureType":"transit","stylers":[{"visibility":"off"}]},
 {"featureType":"road","elementType":"labels.icon","stylers":[{"visibility":"off"}]}''';
 
 const _estiloClaro = '[$_ocultarPoi]';
+
+/// Estilo JSON del mapa según el tema. Público para que las pruebas revisen
+/// que ninguna regla esconda calles ni sus nombres.
+String estiloDelMapa({required bool oscuro}) =>
+    oscuro ? _estiloOscuro : _estiloClaro;
 
 const _estiloOscuro =
     '''[
 {"elementType":"geometry","stylers":[{"color":"#1e1b18"}]},
 {"elementType":"labels.text.fill","stylers":[{"color":"#b5a798"}]},
 {"elementType":"labels.text.stroke","stylers":[{"color":"#14110f"}]},
-{"featureType":"road","elementType":"geometry","stylers":[{"color":"#3a332d"}]},
+{"featureType":"road","elementType":"geometry","stylers":[{"color":"#4a423a"}]},
+{"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#5a4f44"}]},
 {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#5a4a36"}]},
 {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0f2a36"}]},
 {"featureType":"landscape.natural","elementType":"geometry","stylers":[{"color":"#1d2a20"}]},
@@ -468,7 +481,7 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       widget.control.marcarUbicacion(p, precisionMetros: precision);
       setState(() => _centro = p!);
       widget.centroAlCrear?.call(p);
-      unawaited(widget.control.ir(p, zoom: 13.5));
+      unawaited(widget.control.ir(p, zoom: zoomDeColonia));
       widget.alUbicar?.call(p);
     } on Object {
       // Sin ubicación: se queda el centro por defecto.
@@ -640,9 +653,9 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
       initialCameraPosition: CameraPosition(
         target: _centro,
-        zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : 13.5,
+        zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : zoomDeColonia,
       ),
-      style: oscuro ? _estiloOscuro : _estiloClaro,
+      style: estiloDelMapa(oscuro: oscuro),
       buildingsEnabled: false,
       trafficEnabled: false,
       indoorViewEnabled: false,

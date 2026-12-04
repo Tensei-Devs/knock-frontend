@@ -156,7 +156,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
     }
     // Quienes comparten el centro de una colonia no se separan al acercar: de
     // cerca se abre la lista.
-    if ((_vista?.$2 ?? 13.5) >= 15) {
+    if ((_vista?.$2 ?? zoomDeColonia) >= 15) {
       _snap(_maxPanel);
       return;
     }
