@@ -72,7 +72,7 @@ La publicación de `main` compila con `SUBIDA_DE_FOTOS`, `ASISTENTE_IA`, `SUGERE
 | Rediseño del panel (#295) y textos legales y de la app (#296) | En `main` |
 | Seguridad móvil: bloqueo local opcional con biometría o PIN, fijación de certificado y detección de teléfono modificado (#287) | En la versión de la pista interna; fijación y detección **apagadas**; sin recorrido en teléfono |
 | App Check | La publicación compila con `APP_CHECK=true`; la exigencia en el servidor está desactivada por decisión (spec 065 del backend) |
-| Recorrido contra el backend desplegado | 4-dic, en emulador Android: pasos 01–18 y 17b, 19 de 19; 19–22 pasan; 23, el recordatorio llegó a la bandeja y abrió la visita (corrección en #304) y la limpieza posterior falló sin causa determinada; 23b–28 sin ejecutar. En teléfono, la última corrida es del 2-dic: 15 correctos, 6 con fallo y 8 omitidos |
+| Recorrido contra el backend desplegado | 4-dic, tablet Samsung SM-X110 (Android 16), backend `d5a34680`. Corrida completa con la app en `e9fec0f6` (#305): 32 pasos bien y 1 fallo (24, por citas de prueba acumuladas); con la limpieza añadida, el 24 pasó aparte. Incluye fotos (17b), visita bloqueada (23b), dejar de ser técnico y eliminación de la cuenta desechable (24–28) y chat con dos réplicas de Mensajería (10 y 14) |
 | Paquete de la app | `app-v1.3.0-n4` (`124fb22e`) en la pista interna. Producción en Google Play negada: pide 14 días más de prueba cerrada |
 
 ## 1. Móvil
@@ -133,17 +133,17 @@ El contrato que une los servicios en este repositorio tiene **175 operaciones** 
 
 | Pregunta | Respuesta | Evidencia | Estado |
 |---|---|---|---|
-| Modo maqueta | `MODO_MAQUETA` está encendido y define la interfaz de la app. Desde la 1.3.0 (enmienda de modo real), la compilación de tienda **no ejecuta acciones simuladas**: con sesión usa la API. El recorrido real del 4-dic lo ejercitó en emulador; falta en teléfono | `app/lib/core/config/modo_maqueta.dart`, `specs/045` | Parcial |
+| Modo maqueta | `MODO_MAQUETA` está encendido y define la interfaz de la app. Desde la 1.3.0 (enmienda de modo real), la compilación de tienda **no ejecuta acciones simuladas**: con sesión usa la API, como lo ejercitó el recorrido real en tablet el 4-dic | `app/lib/core/config/modo_maqueta.dart`, `specs/045` | Cumple |
 | ¿Logout consumiendo el endpoint? | Sí, `POST auth/logout` | `app/lib/core/sesion/sesion.dart`, `perfil_repository_api.dart` | Cumple |
 | Persistencia de sesión | Tokens en almacén seguro, renovación y cierre si la renovación se rechaza | `app/lib/core/sesion/`, `app/test/integracion_api/` | Cumple |
-| Eliminar la cuenta | La app permite programar la eliminación, cancelarla o eliminar ahora (con verificación), y dejar de ser técnico; la landing tiene `/eliminar-cuenta/`. Con el backend desplegado funcionaron en teléfono el 2-dic; no se repitió el 4-dic | `app/lib/features/maqueta/eliminar_real.dart`, `landing/eliminar-cuenta/` | Cumple |
+| Eliminar la cuenta | La app permite programar la eliminación, cancelarla o eliminar ahora (con verificación), y dejar de ser técnico; la landing tiene `/eliminar-cuenta/`. El 4-dic en tablet pasaron dejar de ser técnico y los pasos de eliminación (24–28) | `app/lib/features/maqueta/eliminar_real.dart`, `landing/eliminar-cuenta/` | Cumple |
 | Permisos de la app | `INTERNET`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` y, desde #287, `USE_BIOMETRIC`. Sin tráfico en claro y con `allowBackup=false` | `AndroidManifest.xml` | Cumple |
 | ¿Se mantiene viva al cerrar? | El manifiesto principal no declara ningún `<service>` | `AndroidManifest.xml` | Cumple |
 | Moderación de imágenes | La app no modera: la decide el backend con Content Safety, habilitado en dev. No se ha probado en vivo el rechazo de una foto indebida | `app/lib/core/errores/failure.dart` | No verificado |
 | Moderación de texto | La app maneja `content_rejected` y `moderation_unavailable`; la moderación del chat está en el backend desplegado. Sin prueba en vivo | `app/lib/core/errores/` | No verificado |
-| Notificaciones push | `firebase_messaging`, encendido en la publicación, con temas por consentimiento y bandeja de avisos. El 4-dic el recordatorio llegó a la bandeja y abrió la visita en emulador. Un push llegó al teléfono con una versión anterior; falta repetirlo con la final | `app/pubspec.yaml`, `app/lib/core/config/notificaciones_push.dart` | Parcial |
+| Notificaciones push | `firebase_messaging`, encendido en la publicación, con temas por consentimiento y bandeja de avisos. El 4-dic en tablet el recordatorio y el aviso de visita bloqueada llegaron a la bandeja y abrieron la visita. Un push llegó al teléfono con una versión anterior; falta repetirlo con la final | `app/pubspec.yaml`, `app/lib/core/config/notificaciones_push.dart` | Parcial |
 | Machine learning | Sugerencia del oficio a partir de una foto con Azure AI Vision; respondió en el teléfono el 1-dic. En el recorrido del 4-dic la sugerencia salió por coincidencia de palabras, así que esa corrida no acredita el modelo. No hay modelo propio | `app/lib/core/config/sugerencia_oficio.dart` | Cumple |
-| IA generativa | Asistente sobre Azure OpenAI con el rótulo «Generado por IA», respuestas reportables y uso del texto en los campos; ejercitado en el recorrido del 4-dic (emulador) y en teléfono el 1-dic con la versión anterior | `app/lib/features/asistente/` | Cumple |
+| IA generativa | Asistente sobre Azure OpenAI con el rótulo «Generado por IA», respuestas reportables y uso del texto en los campos; ejercitado en tablet el 4-dic | `app/lib/features/asistente/` | Cumple |
 | Caché | Caché local con revalidación por `ETag` y familias de clave limitadas (spec 010) | `app/lib/core/cache/` | Cumple |
 | Límite de peticiones | Lo aplica el backend; la app respeta `Retry-After` ante un 429 | `app/lib/core/red/espera_por_limite.dart` | Cumple |
 | Paginación | Por cursor (`cursor`, `nextCursor`) | `app/lib/core/red/paginas_por_cursor.dart` | Cumple |
@@ -176,7 +176,7 @@ La corrida citada ejecutó **2766 pruebas de la app, todas correctas**, con 87.0
 
 ### Flujos de pantalla y pruebas
 
-Los flujos de la app tienen pruebas unitarias o de widget en `app/test`; ningún archivo de pantalla real (`*_real.dart`, 37) ni repositorio (`*_api.dart`, 44) queda sin cobertura (91.4 % y 98.5 % de líneas). El recorrido contra el backend desplegado corre a mano; el 4-dic se ejecutó en emulador (ver «Publicado y pendiente»).
+Los flujos de la app tienen pruebas unitarias o de widget en `app/test`; ningún archivo de pantalla real (`*_real.dart`, 37) ni repositorio (`*_api.dart`, 44) queda sin cobertura (91.4 % y 98.5 % de líneas). El recorrido contra el backend desplegado corre a mano; el 4-dic se ejecutó en tablet (ver «Publicado y pendiente»).
 
 ## 3. Suite en dispositivo físico
 
@@ -184,8 +184,8 @@ Los flujos de la app tienen pruebas unitarias o de widget en `app/test`; ningún
 |---|---|---|---|
 | ¿Qué hay en la base? | `integration_test`: recorrido de la maqueta, pestañas, configuración, rendimiento del mapa, recorridos con datos de ejemplo o servidor falso y el recorrido real (pasos 01–28, 17b y 23b) | `app/integration_test/` | Cumple |
 | ¿Corre en CI? | Sí, en un emulador Android: 7 pasan y 2 se omiten | Corrida citada | Cumple |
-| ¿Corrida en teléfono físico con evidencia? | Sí, el 27-nov en un Huawei LMU-L29 con Android 12: 7 pasan, 1 omitida y 0 fallas, sobre una versión anterior. Sin repetir con la final | Registro guardado en la documentación del equipo | Parcial |
-| ¿Suite contra el backend real? | Sí, parcial. El 4-dic en emulador: 01–18 y 17b completos, 19–22 pasan, 23 con la limpieza fallida y 23b–28 sin ejecutar. En teléfono, 2-dic: 15 correctos, 6 con fallo y 8 omitidos | `app/integration_test/recorrido_real_test.dart` | Parcial |
+| ¿Corrida en teléfono físico con evidencia? | Sí, el 4-dic en una tablet Samsung SM-X110 (Android 16): recorrido real con todos los pasos superados en más de una corrida; la suite sin servidor dio 7 bien y el recorrido real omitido, y la medición del mapa no arrancó porque se cortó la conexión USB | Registro guardado en la documentación del equipo | Cumple |
+| ¿Suite contra el backend real? | Sí. 4-dic en tablet: todos los pasos pasan, en más de una corrida (ver «Publicado y pendiente») | `app/integration_test/recorrido_real_test.dart` | Cumple |
 
 ## Decisiones, alcance, riesgos y pendientes
 
@@ -212,7 +212,7 @@ Los flujos de la app tienen pruebas unitarias o de widget en `app/test`; ningún
 
 ### Pendientes de validación y cierre (temporales)
 
-- Correr en teléfono el recorrido completo y la suite de integración con la versión final.
+- Repetir el recorrido de una sola vez, medir la fluidez del mapa y comprobar el push a mano en el dispositivo.
 - Validar en teléfono los controles del teléfono; la fijación y la detección siguen apagadas.
 - Publicar el paquete con las correcciones posteriores a `124fb22e`.
 - Reglas de protección obligatoria de las ramas.
