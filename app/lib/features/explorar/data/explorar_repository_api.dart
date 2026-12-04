@@ -89,6 +89,10 @@ FotoTrabajo _foto(Object? json) {
     id: _texto(json['id']),
     url: _texto(json['url']),
     creadoEn: creado,
+    titulo: _textoOpcional(json['titulo']),
+    tecnicoId: _textoOpcional(json['tecnicoId']),
+    tecnicoNombre: _textoOpcional(json['tecnicoNombre']),
+    calificacion: _numero(json['calificacion'])?.toDouble(),
   );
 }
 

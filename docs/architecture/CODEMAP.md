@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T02:10:32Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T02:55:13Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -30,7 +30,7 @@
 | `l10n` | - | 3 | 4 | 267 |
 | `layout` | core | 2 | 2 | 2 |
 | `locale` | - | 2 | 1 | 0 |
-| `maqueta` | - | 80 | 398 | 724 |
+| `maqueta` | - | 81 | 399 | 727 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 24 | 38 | 78 |
@@ -55,6 +55,10 @@
 | `verificacion` | -, data, domain, presentation | 17 | 33 | 28 |
 | `visita` | -, data, domain, presentation | 15 | 26 | 26 |
 | `widgets` | core | 8 | 9 | 11 |
+
+## ⚠️ Código duplicado (misma estructura)
+
+- `app/lib/features/actividad/data/visita_contrato_mapper.dart:53 VisitaContratoMapper.aviso` · `app/lib/features/tecnico/data/perfil_publico_repository_api.dart:101 _aFoto`
 
 ## Tipos con el mismo nombre en varios lugares
 
@@ -637,7 +641,7 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:7199, `isSupported()`:7204, `shouldReload()`:7208, `lookupAppLocalizations()`:7211
+  - `of()`:70, `load()`:7229, `isSupported()`:7234, `shouldReload()`:7238, `lookupAppLocalizations()`:7241
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
   - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoAniosCifra()`:80, `tecnicoServiciosResumen()`:94, `tecnicoDesde()`:108, `citaMonto()`:139, `citaTope()`:144, `solicitudVenceEnHoras()`:200, `solicitudVenceEl()`:211, `busquedaContador()`:231, `busquedaBuscamos()`:248, `busquedaSinResultadosOficio()`:265, `busquedaTotal()`:286, `busquedaEspera()`:304, `busquedaCalificacion()`:309, `busquedaDistancia()`:314, `busquedaVerificado()`:319, `entradaAceptoAviso()`:590, `entradaCodigoEnviadoA()`:653, `entradaReenviarEn()`:667, `solicitudPasoDeTotal()`:770 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
@@ -727,11 +731,13 @@
 - `app/lib/features/maqueta/explorar_maqueta.dart` — class `ExplorarMaqueta`
   - `build()`:29
 - `app/lib/features/maqueta/explorar_real.dart` — class `ExplorarReal`, class `_SinTrabajos`, class `_Aviso`, class `_Seccion`, class `_Fila`, class `_Servicio`, class `_Fotos`, class `_Tecnico`
-  - `fechaDeCopia()`:15, `dos()`:16, `build()`:35, `reintentar()`:38, `build()`:115, `build()`:131, `build()`:150, `build()`:170, `build()`:188, `build()`:243, `foto()`:244, `build()`:303
+  - `fechaDeCopia()`:19, `dos()`:20, `build()`:39, `reintentar()`:42, `build()`:119, `build()`:135, `build()`:154, `build()`:174, `build()`:192, `build()`:279, `tarjeta()`:281, `build()`:357
 - `app/lib/features/maqueta/fachada_maqueta.dart` — class `PantallasMaqueta`, class `_SoloSinServidor`, class `_Desvio`, class `_DesvioState`, class `_DesvioDelAsistente`, class `_DesvioDelAsistenteState`, class `_TerminosEnLaLanding`, class `_TerminosEnLaLandingState`, class `ShellMaqueta`, class `RaizMaqueta`, class `_PuenteDeDatos`, class `_PuenteDeDatosState`
   - `previa()`:58, `entrada()`:59, `inicio()`:60, `explorar()`:61, `actividad()`:62, `trabajo()`:63, `cuenta()`:64, `olvidarCuenta()`:68, `conversacion()`:83, `configuracion()`:85, `rutaMaqueta()`:89, `Consumer()`:113, `build()`:324, `initState()`:340, `build()`:348, `initState()`:363, `build()`:372, `initState()`:385, `build()`:399, `build()`:443, `ListenableBuilder()`:446, `preparar()`:471, `conTransiciones()`:478, `envolver()`:486, `initState()`:509 …
 - `app/lib/features/maqueta/falla_de_lista.dart` — —
   - `textoDeFallaDeLista()`:6
+- `app/lib/features/maqueta/foto_de_trabajo.dart` — class `FotoDeTrabajoVista`
+  - `build()`:24, `hueco()`:27, `verFotoDeTrabajo()`:69
 - `app/lib/features/maqueta/globo_real.dart` — class `GloboReal`, class `AvisoCanalCaido`
   - `build()`:23, `GloboConversaciones()`:28, `build()`:49
 - `app/lib/features/maqueta/horarios_reales.dart` — class `HorariosSegunSesion`, class `HorariosReales`
@@ -775,9 +781,9 @@
 - `app/lib/features/maqueta/pasos_de_verificacion.dart` — class `PasoDeCaptura`, class `PasoDeRevision`, class `_Miniaturas`, class `_Miniatura`, class `_MiniaturaState`
   - `build()`:17, `build()`:53, `build()`:85, `didUpdateWidget()`:123, `dispose()`:131, `build()`:137
 - `app/lib/features/maqueta/perfil_publico_real.dart` — class `PerfilPublicoReal`, class `_Resumen`, class `_Colonia`, class `_ColoniaState`, class `_Servicios`, class `_Fotos`
-  - `build()`:56, `build()`:80, `build()`:187, `FutureBuilder()`:189, `build()`:229, `FoldK()`:233, `build()`:299
+  - `build()`:57, `build()`:81, `build()`:188, `FutureBuilder()`:190, `build()`:230, `FoldK()`:234, `build()`:300
 - `app/lib/features/maqueta/permiso_fotos_real.dart` — class `BotonPermisoFotosReal`, class `_HojaPermisoFotos`, class `PermisoFotosReal`, class `_PermisoFotosState`
-  - `build()`:18, `build()`:36, `build()`:74
+  - `build()`:19, `build()`:37, `build()`:75
 - `app/lib/features/maqueta/precio_de_visita_real.dart` — class `PrecioDeVisitaReal`, class `_TarjetaPorDecidir`, class `_TarjetaPorDecidirState`
   - `build()`:22, `NoteK()`:78, `build()`:159
 - `app/lib/features/maqueta/precio_tecnico_real.dart` — class `PrecioTecnicoReal`, class `_HojaCotizacionFinal`, class `_FinalState`, class `_HojaAjuste`, class `_AjusteState`
@@ -1478,7 +1484,7 @@
 - `app/lib/features/visita/data/agenda_repository_api.dart` — class `AgendaRepositoryApi`
   - `listar()`:12
 - `app/lib/features/visita/data/permiso_fotos_repository_api.dart` — class `PermisoFotosRepositoryApi`
-  - `consultar()`:33, `guardar()`:48
+  - `consultar()`:33, `guardar()`:58
 - `app/lib/features/visita/data/precio_de_visita_repository_api.dart` — class `PrecioDeVisitaRepositoryApi`
   - `cotizacionFinal()`:37, `ajustesPendientes()`:53, `decidirCotizacionFinal()`:69, `decidirAjuste()`:75
 - `app/lib/features/visita/data/precio_tecnico_repository_api.dart` — class `PrecioTecnicoRepositoryApi`

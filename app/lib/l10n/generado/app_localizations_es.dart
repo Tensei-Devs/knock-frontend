@@ -4218,4 +4218,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dispositivoAccionNoDisponible =>
       'No disponible en un teléfono modificado';
+
+  @override
+  String get visitaPermisoFotosRevisa =>
+      'Estas son las fotos que se publicarían. Tócalas para verlas completas.';
+
+  @override
+  String get visitaPermisoFotosTexto => 'Texto que aparecería con ellas';
+
+  @override
+  String get visitaPermisoFotosSinVista =>
+      'No pudimos cargar las fotos. Para autorizar primero necesitas verlas.';
+
+  @override
+  String get explorarPerfilNoDisponible =>
+      'No pudimos abrir el perfil de este experto.';
+
+  @override
+  String get explorarTecnicoNuevo => 'Nuevo';
 }

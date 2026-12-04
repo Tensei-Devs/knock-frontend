@@ -103,5 +103,6 @@ FotoDeTrabajo _aFoto(Object? json) {
   return FotoDeTrabajo(
     id: textoObligatorio(m['id']),
     url: textoObligatorio(m['url']),
+    titulo: textoOpcional(m['titulo']),
   );
 }

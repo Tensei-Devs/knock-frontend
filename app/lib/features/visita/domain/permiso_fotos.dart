@@ -4,11 +4,22 @@ library;
 
 /// Lo que se usa de `GET /visitas/{id}`. [permiso] es `false` si no viene.
 final class PermisoDeFotos {
-  const PermisoDeFotos({required this.terminada, required this.permiso});
+  const PermisoDeFotos({
+    required this.terminada,
+    required this.permiso,
+    this.descripcion,
+    this.fotos = const [],
+  });
 
   /// Solo en una visita terminada y en la vista del cliente se pregunta.
   final bool terminada;
   final bool permiso;
+
+  /// Lo que escribió el técnico: sería el título de las fotos publicadas.
+  final String? descripcion;
+
+  /// Enlaces de lectura de las fotos del trabajo, que vencen a los 5 minutos.
+  final List<String> fotos;
 }
 
 /// Falla con un `Failure`; un 404 es `NoEncontradoFailure` y un 409,

@@ -1831,5 +1831,10 @@
   "bloqueoMotivo": "Confirm it’s you to open Knock.",
   "dispositivoAvisoTitulo": "This phone or this app looks modified",
   "dispositivoAvisoCuerpo": "For your safety, some actions with personal data are unavailable here. Install Knock from Google Play on an unmodified phone.",
-  "dispositivoAccionNoDisponible": "Unavailable on a modified phone"
+  "dispositivoAccionNoDisponible": "Unavailable on a modified phone",
+  "visitaPermisoFotosRevisa": "These are the photos that would be published. Tap to see them in full.",
+  "visitaPermisoFotosTexto": "Text that would appear with them",
+  "visitaPermisoFotosSinVista": "We couldn't load the photos. You need to see them before allowing it.",
+  "explorarPerfilNoDisponible": "We couldn't open this expert's profile.",
+  "explorarTecnicoNuevo": "New"
 }
