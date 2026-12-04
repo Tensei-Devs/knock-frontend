@@ -80,7 +80,7 @@ void main() {
       final app = await montarConAvisos(tester);
       app.servicio.tocar(cargaValida('mensaje_nuevo'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(_es.conversacionAtras));
+      await tester.tap(find.byTooltip(_es.conversacionAtras));
       await tester.pumpAndSettle();
 
       app.servicio.recibir(_mensaje('cc'));
