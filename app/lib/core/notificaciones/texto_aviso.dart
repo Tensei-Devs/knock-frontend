@@ -39,4 +39,8 @@ import 'package:app/l10n/generado/app_localizations.dart';
     titulo: t.avisoOpinionNuevaTitulo,
     cuerpo: t.avisoOpinionNuevaCuerpo,
   ),
+  EventoAviso.visitaBloqueada => (
+    titulo: t.avisoVisitaBloqueadaTitulo,
+    cuerpo: t.avisoVisitaBloqueadaCuerpo,
+  ),
 };

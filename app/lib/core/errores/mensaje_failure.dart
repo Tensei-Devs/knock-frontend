@@ -16,6 +16,8 @@ String mensajeDeError(AppLocalizations textos, Object error) {
     AccesoDenegadoFailure() => textos.errorAccesoDenegado,
     ConflictoFailure() => textos.errorConflicto,
     DatosRechazadosFailure() => textos.errorDatosRechazados,
+    DemasiadosIntentosFailure(codigo: codigoLimiteDeModeracion) =>
+      textos.moderacionLimite,
     DemasiadosIntentosFailure() => textos.errorDemasiadosIntentos,
     DatosInvalidosFailure() => textos.errorDatosInvalidos,
     ApiNoConfiguradaFailure() => textos.errorApiNoConfigurada,
@@ -26,7 +28,11 @@ String mensajeDeError(AppLocalizations textos, Object error) {
     CelularRechazadoFailure() => textos.errorCelularRechazado,
     VerificacionNoDisponibleFailure() => textos.errorVerificacionNoDisponible,
     NoEncontradoFailure() => textos.solicitudNoDisponible,
+    ContenidoRechazadoFailure(alGuardar: true) =>
+      textos.moderacionRechazadoAlGuardar,
     ContenidoRechazadoFailure() => textos.solicitudErrorContenidoRechazado,
+    ModeracionNoDisponibleFailure(alGuardar: true) =>
+      textos.moderacionNoDisponibleAlGuardar,
     ModeracionNoDisponibleFailure() => textos.solicitudErrorModeracion,
     OpcionNoDisponibleFailure() => textos.solicitudErrorOpcionNoDisponible,
     FotoNoValidaFailure() => textos.solicitudFotoNoValida,

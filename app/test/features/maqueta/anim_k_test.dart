@@ -151,6 +151,149 @@ void main() {
     });
   });
 
+  double opacidadDe(WidgetTester tester, String texto) => tester
+      .widget<Opacity>(
+        find
+            .ancestor(of: find.text(texto), matching: find.byType(Opacity))
+            .first,
+      )
+      .opacity;
+
+  group('KNOCK-288 EntradaK (cambio de pestaña)', () {
+    testWidgets('KNOCK-288 al cambiar la clave entra desde 0.4 y 10 px', (
+      tester,
+    ) async {
+      await _montar(tester, const EntradaK(clave: 0, child: Text('hola')));
+      expect(opacidadDe(tester, 'hola'), 1);
+      await _montar(tester, const EntradaK(clave: 1, child: Text('hola')));
+      await tester.pump();
+      expect(opacidadDe(tester, 'hola'), closeTo(.4, .01));
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(opacidadDe(tester, 'hola'), allOf(greaterThan(.4), lessThan(1)));
+      await tester.pumpAndSettle();
+      expect(opacidadDe(tester, 'hola'), 1);
+    });
+
+    testWidgets('KNOCK-288 con reducir movimiento no se anima', (tester) async {
+      await _montar(
+        tester,
+        const EntradaK(clave: 0, child: Text('hola')),
+        reducir: true,
+      );
+      await _montar(
+        tester,
+        const EntradaK(clave: 1, child: Text('hola')),
+        reducir: true,
+      );
+      await tester.pump();
+      expect(opacidadDe(tester, 'hola'), 1);
+    });
+
+    testWidgets('KNOCK-288 el hijo conserva su estado al terminar', (
+      tester,
+    ) async {
+      final llave = GlobalKey();
+      await _montar(tester, EntradaK(clave: 0, child: SizedBox(key: llave)));
+      final antes = llave.currentContext;
+      await _montar(tester, EntradaK(clave: 1, child: SizedBox(key: llave)));
+      await tester.pumpAndSettle();
+      expect(llave.currentContext, same(antes));
+    });
+  });
+
+  group('KNOCK-288 FundidoK (cuerpo de un desplegable)', () {
+    testWidgets('KNOCK-288 aparece con un fundido de 0.18 s', (tester) async {
+      await _montar(tester, const FundidoK(child: Text('hola')));
+      expect(_opacidad(tester), 0);
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(_opacidad(tester), 1);
+    });
+
+    testWidgets('KNOCK-288 con reducir movimiento ya está visible', (
+      tester,
+    ) async {
+      await _montar(tester, const FundidoK(child: Text('hola')), reducir: true);
+      expect(_opacidad(tester), 1);
+    });
+  });
+
+  group('KNOCK-288 TransicionKnock', () {
+    Future<void> abrir(WidgetTester tester, {required bool reducir}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(pageTransitionsTheme: pageTransitionsKnock),
+          builder: (context, hijo) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: reducir),
+            child: hijo!,
+          ),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const Text('nueva')),
+              ),
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await tester.pump();
+      // Un cuadro para empujar la ruta y otro para construirla.
+      await tester.pump();
+    }
+
+    testWidgets('KNOCK-288 la pantalla nueva entra desde 0.4 de opacidad', (
+      tester,
+    ) async {
+      await abrir(tester, reducir: false);
+      expect(opacidadDe(tester, 'nueva'), closeTo(.4, .01));
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(opacidadDe(tester, 'nueva'), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('KNOCK-288 con reducir movimiento entra sin animar', (
+      tester,
+    ) async {
+      await abrir(tester, reducir: true);
+      expect(
+        find.ancestor(of: find.text('nueva'), matching: find.byType(Opacity)),
+        findsNothing,
+      );
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('KNOCK-288 hojas', () {
+    testWidgets(
+      'KNOCK-288 suben en 0.2 s y sin animar con reducir movimiento',
+      (tester) async {
+        late AnimationStyle normal, reducido;
+        await _montar(
+          tester,
+          Builder(
+            builder: (c) {
+              normal = estiloHojaK(c);
+              return const SizedBox();
+            },
+          ),
+        );
+        await _montar(
+          tester,
+          Builder(
+            builder: (c) {
+              reducido = estiloHojaK(c);
+              return const SizedBox();
+            },
+          ),
+          reducir: true,
+        );
+        expect(normal.duration, const Duration(milliseconds: 200));
+        expect(reducido.duration, Duration.zero);
+      },
+    );
+  });
+
   testWidgets('CA_045_07 el esqueleto de reputación se anuncia como cargando', (
     tester,
   ) async {

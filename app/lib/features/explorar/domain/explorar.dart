@@ -82,11 +82,21 @@ final class FotoTrabajo {
     required this.id,
     required this.url,
     required this.creadoEn,
+    this.titulo,
+    this.tecnicoId,
+    this.tecnicoNombre,
+    this.calificacion,
   });
 
   final String id;
   final String url;
   final DateTime creadoEn;
+
+  /// Lo que escribió el técnico al terminar, si pasó la revisión.
+  final String? titulo;
+  final String? tecnicoId;
+  final String? tecnicoNombre;
+  final double? calificacion;
 }
 
 /// Los bloques de Explorar, de hasta 10 elementos cada uno. Sin sesión,

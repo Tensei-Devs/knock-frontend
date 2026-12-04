@@ -832,6 +832,7 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
     Timer? esperaDeCancelacion;
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: estiloHojaK(context),
       isDismissible: false,
       enableDrag: false,
       isScrollControlled: true,
@@ -1664,7 +1665,8 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
     return CardK(
       child: stack([
         InkWell(
-          onTap: q.real ? null : () => context.push(RM.experto(pr.id)),
+          // Una cotización real abre el perfil real del técnico (`api:<id>`).
+          onTap: () => context.push(RM.experto(pr.id)),
           child: Row(
             spacing: 12,
             children: [
@@ -1689,7 +1691,7 @@ class _CompararScreenState extends ConsumerState<CompararScreen> {
                   ],
                 ),
               ),
-              if (!q.real) Icon(Icons.chevron_right, color: k.mut),
+              Icon(Icons.chevron_right, color: k.mut),
             ],
           ),
         ),

@@ -100,8 +100,10 @@ ServicioPublico _aServicio(Object? json) {
 
 FotoDeTrabajo _aFoto(Object? json) {
   final m = objetoDelContrato(json);
+  String texto(String campo) => textoObligatorio(m[campo]);
   return FotoDeTrabajo(
-    id: textoObligatorio(m['id']),
-    url: textoObligatorio(m['url']),
+    id: texto('id'),
+    url: texto('url'),
+    titulo: textoOpcional(m['titulo']),
   );
 }

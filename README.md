@@ -24,6 +24,7 @@ Más detalle en `app/README.md`, `panel/README.md` y `landing/README.md`.
 ## Contenido
 - `constitution.md`: reglas no negociables del proyecto.
 - `AGENTS.md`: manual para agentes de IA y personas.
+- `docs/EVALUACION.md`: **punto de entrada para auditorías** (índice M01–M26 con código, pruebas y cómo comprobar).
 - `Memoria.md`: memoria del proyecto.
 - `.opencode/`: subagentes y skills para opencode; `opencode.json` carga la constitución y la memoria como contexto.
 - `docs/descripcion-del-proyecto.md`: descripción del proyecto en palabras comunes; es la fuente de la que salen la constitución y las specs.

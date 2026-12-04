@@ -22,8 +22,6 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../../soporte/fecha_esperada.dart';
-
 const _url = 'https://api.knock.test';
 
 class _Api {
@@ -102,6 +100,10 @@ class _Api {
               'dia': '2026-11-27',
               'franja': 'tarde',
               'yaCotizo': false,
+              'recibidaEn': DateTime.now()
+                  .subtract(const Duration(minutes: 8))
+                  .toUtc()
+                  .toIso8601String(),
               'fotos': [
                 {'url': 'https://archivos.example.test/foto'},
               ],
@@ -115,7 +117,41 @@ class _Api {
         'nextCursor': null,
       }, 200);
     }
+    if (ruta.endsWith('/tecnicos/me')) {
+      return _json({
+        'id': 'tecnico-1',
+        'nombre': 'Ricardo Ficticio',
+        'oficios': ['plo'],
+        'otroOficio': null,
+        'atencion': 'domicilio',
+        'radioKm': 5,
+        'coloniaId': 'colonia-1',
+        'nombreNegocio': null,
+        'descripcion': null,
+        'anios': null,
+        'estado': 'activo',
+        'verificacion': verificacion,
+        'disponibleHoy': false,
+        'creadoEn': '2026-11-01T00:00:00Z',
+        'fotoUrl': null,
+        'direccionTaller': null,
+      }, 200);
+    }
     if (estadoDeAccion != 200) return _json({}, estadoDeAccion);
+    if (ruta.endsWith('/cancelar')) {
+      return _json({
+        'visitaId': 'v1',
+        'estado': 'cancelada',
+        'tardia': false,
+      }, 200);
+    }
+    if (ruta.endsWith('/reprogramar')) {
+      return _json({
+        'fechaHora': (jsonDecode(r.body) as Map<String, Object?>)['fechaHora'],
+        'propuestaPor': 'tecnico',
+        'venceEn': '2026-12-30T12:00:00Z',
+      }, 200);
+    }
     if (ruta.endsWith('/cliente-ausente')) {
       ausente = true;
       return _json({
@@ -259,13 +295,15 @@ void main() {
       const TrabajoSegunSesion(),
       overrides: _Api().overrides,
     );
-    expect(find.text('Próximas visitas'), findsOneWidget);
-    final dia = fechaEsperada(
-      tester,
-      TrabajoSegunSesion,
-      DateTime(2026, 11, 27),
-    );
-    expect(find.text('$dia · 12:00'), findsOneWidget);
+    expect(find.text('Próximas visitas (2)'), findsOneWidget);
+    // La hora grande a la izquierda y el día debajo, como en la maqueta.
+    expect(find.text('12:00'), findsOneWidget);
+    expect(find.text('Viernes 27'), findsNWidgets(2));
+    // El encabezado azul con el nombre, el oficio y la modalidad del perfil,
+    // y el interruptor dentro.
+    expect(find.text('Hola, Ricardo'), findsOneWidget);
+    expect(find.text('Plomería · A domicilio'), findsOneWidget);
+    expect(find.text('No estás disponible hoy'), findsOneWidget);
     expect(find.text('El cliente no estaba'), findsOneWidget);
     await tester.tap(find.text('Terminar servicio'));
     await tester.pumpAndSettle();
@@ -284,7 +322,7 @@ void main() {
     await tester.tap(find.text(l.opinionesReintentar).first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Próximas visitas'), findsOneWidget);
+    expect(find.text('Próximas visitas (2)'), findsOneWidget);
   });
 
   testWidgets('CA_036_56 Trabajo sin visitas lo dice y Reintentar vuelve a '
@@ -342,7 +380,10 @@ void main() {
     expect(find.text('Dirección ficticia'), findsNWidgets(2));
     expect(find.text('Carpintería'), findsOneWidget);
     expect(find.text('Nivel: Nivel de prueba'), findsOneWidget);
-    expect(find.text('Trabajos terminados: 2'), findsOneWidget);
+    // Los tres contadores de la maqueta con lo que manda el servidor.
+    expect(find.text('trabajos terminados'), findsOneWidget);
+    expect(find.text('cotizaciones enviadas'), findsOneWidget);
+    expect(find.textContaining('Calificación: 4'), findsOneWidget);
     expect(find.text('Plomería'), findsNothing);
 
     final terminadas = find.text('Terminadas');
@@ -498,7 +539,18 @@ void main() {
     final api = _Api()..incluirSolicitud = true;
     await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
     expect(find.text('Pintar una reja'), findsOneWidget);
-    expect(find.text('Pintura · Colonia de muestra'), findsOneWidget);
+    expect(find.text('Solicitudes nuevas (1)'), findsOneWidget);
+    expect(find.text('Nueva'), findsOneWidget);
+    expect(find.text('Hace 8 min'), findsOneWidget);
+    expect(find.text('Pintura'), findsOneWidget);
+    expect(find.textContaining('Colonia de muestra · '), findsOneWidget);
+    expect(
+      find.text(
+        'Solo ves la colonia. La dirección exacta aparece cuando el cliente '
+        'acepta tu cotización.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('1 foto'), findsOneWidget);
     expect(find.text('Domicilio de prueba oculto'), findsNothing);
     expect(find.text('Persona de prueba oculta'), findsNothing);
@@ -535,6 +587,39 @@ void main() {
       }
     },
   );
+
+  testWidgets('KNOCK-288 CA_040_27 el técnico cancela una visita desde '
+      'Trabajo con un motivo suyo y se queda en Trabajo', (tester) async {
+    final api = _Api();
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    await tester.tap(find.text('Cancelar el servicio'));
+    await tester.pumpAndSettle();
+    // Los motivos del cliente no se ofrecen al técnico.
+    expect(find.text('Encontré otra opción'), findsNothing);
+    await tester.tap(find.text('Cambié de planes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí, cancelar'));
+    await tester.pumpAndSettle();
+    final envio = api.peticiones.lastWhere((r) => r.method == 'POST');
+    expect(envio.url.path, endsWith('/visitas/v1/cancelar'));
+    expect(jsonDecode(envio.body), {'motivo': 'Cambié de planes'});
+    expect(find.text('Sí, cancelar'), findsNothing);
+    expect(find.text('Próximas visitas (2)'), findsOneWidget);
+  });
+
+  testWidgets('KNOCK-288 CA_040_27 el técnico propone otra fecha desde '
+      'Trabajo', (tester) async {
+    final api = _Api();
+    await _montar(tester, const TrabajoSegunSesion(), overrides: api.overrides);
+    await tester.tap(find.text('Reprogramar la cita'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enviar cambio'));
+    await tester.pumpAndSettle();
+    final envio = api.peticiones.lastWhere((r) => r.method == 'POST');
+    expect(envio.url.path, endsWith('/visitas/v1/reprogramar'));
+    // Se envió: la hoja se cierra.
+    expect(find.text('Enviar cambio'), findsNothing);
+  });
 
   testWidgets('CA_040_31 «El cliente no estaba» sin conexión se puede '
       'reintentar', (tester) async {

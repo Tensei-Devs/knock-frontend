@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:app/core/errores/failure.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/explorar/explorar.dart';
 import 'package:app/features/maqueta/datos.dart';
+import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/foto_de_trabajo.dart';
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/features/tecnico/tecnico.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -234,31 +238,81 @@ class _Servicio extends StatelessWidget {
   }
 }
 
-class _Fotos extends StatelessWidget {
+/// Las dos columnas de «Trabajos reales» de la maqueta: foto, título, técnico y
+/// calificación; la tarjeta abre el perfil del técnico.
+class _Fotos extends ConsumerWidget {
   const _Fotos(this.fotos);
 
   final List<FotoTrabajo> fotos;
 
+  static const _altos = [150.0, 190.0, 130.0, 170.0, 200.0, 140.0];
+
+  Future<void> _abrir(
+    BuildContext context,
+    WidgetRef ref,
+    String tecnicoId,
+  ) async {
+    final l = AppLocalizations.of(context);
+    try {
+      final perfil = await ref
+          .read(perfilPublicoRepositoryProvider)
+          .perfil(tecnicoId);
+      final oficio = perfil.oficios.where(cats.containsKey).firstOrNull;
+      if (!context.mounted || oficio == null) return;
+      final prov = provDeTecnico(
+        act.TecnicoResumen(
+          id: perfil.id,
+          nombre: perfil.nombreNegocio ?? perfil.nombre,
+          verificado: perfil.verificacion != 'ninguno',
+          calificacion: perfil.calificacion,
+        ),
+        oficio,
+      );
+      provs[prov.id] = prov;
+      unawaited(context.push(RM.experto(prov.id)));
+    } on Failure {
+      maq.toast(l.explorarPerfilNoDisponible);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
-    Widget foto(FotoTrabajo f) => Semantics(
-      image: true,
-      label: 'Foto de un trabajo terminado',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: 150,
-          margin: const EdgeInsets.only(bottom: 10),
-          color: kc(context).navySoft,
-          child: Image.network(
-            f.url,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    Widget tarjeta(int i) {
+      final f = fotos[i];
+      final id = f.tecnicoId;
+      final abrir = id == null
+          ? null
+          : () => unawaited(_abrir(context, ref, id));
+      final calificacion = f.calificacion == null
+          ? l.explorarTecnicoNuevo
+          : '★ ${f.calificacion!.toStringAsFixed(1)}';
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: MergeSemantics(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: abrir,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                FotoDeTrabajoVista(
+                  f.url,
+                  alto: _altos[i % _altos.length],
+                  alTocar: abrir,
+                ),
+                if (f.titulo case final titulo?)
+                  T(titulo, size: 14.5, w: FontWeight.w900, maxLines: 2),
+                if (f.tecnicoNombre case final nombre?)
+                  sMut('$nombre · $calificacion', size: 13),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
@@ -267,7 +321,7 @@ class _Fotos extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                for (var i = columna; i < fotos.length; i += 2) foto(fotos[i]),
+                for (var i = columna; i < fotos.length; i += 2) tarjeta(i),
               ],
             ),
           ),

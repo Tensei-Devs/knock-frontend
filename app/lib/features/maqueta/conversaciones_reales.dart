@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/core/router/rutas.dart';
 import 'package:app/core/sesion/sesion.dart';
+import 'package:app/features/maqueta/datos.dart' show initials;
 import 'package:app/features/maqueta/falla_de_lista.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/mensajes/mensajes.dart';
@@ -95,27 +96,18 @@ class _ConversacionesRealesState extends ConsumerState<ConversacionesReales> {
       if (!estado.cargando &&
           estado.conversaciones.isEmpty &&
           estado.totalNoLeidos != null)
-        sMut(t.conversacionesVacias),
-      for (final c in estado.conversaciones)
-        // Cada conversación se lee como un solo bloque (CA-17).
-        MergeSemantics(
-          child: InkWell(
-            onTap: () => unawaited(_abrir(c.id)),
-            child: CardK(
-              child: stack([
-                T(
-                  c.contraparte.nombre.isEmpty
-                      ? t.conversacionCuentaEliminada
-                      : c.contraparte.nombre,
-                  w: FontWeight.w800,
-                ),
-                T(c.servicio),
-                if (c.ultimoMensaje case final ultimo?) sMut(ultimo.texto),
-                if (c.noLeidos > 0) sMut(t.conversacionesNoLeidos(c.noLeidos)),
-              ], gap: 4),
+        SizedBox(height: 360, child: emptyK('chat', t.conversacionesVacias)),
+      if (estado.conversaciones.isNotEmpty)
+        GroupK([
+          for (final c in estado.conversaciones)
+            // Cada conversación se lee como un solo bloque (CA-17).
+            MergeSemantics(
+              child: InkWell(
+                onTap: () => unawaited(_abrir(c.id)),
+                child: _Fila(c),
+              ),
             ),
-          ),
-        ),
+        ]),
       if (estado.siguiente != null)
         BtnK(
           t.opinionesVerMas,
@@ -123,5 +115,90 @@ class _ConversacionesRealesState extends ConsumerState<ConversacionesReales> {
           kind: Bk.sec,
         ),
     ], gap: 8);
+  }
+}
+
+/// Una fila de «Mensajes» como en la maqueta: iniciales, nombre y hora, el
+/// servicio, el último mensaje y los no leídos.
+class _Fila extends StatelessWidget {
+  const _Fila(this.c);
+
+  final Conversacion c;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    final nombre = c.contraparte.nombre.isEmpty
+        ? t.conversacionCuentaEliminada
+        : c.contraparte.nombre;
+    final ultimo = c.ultimoMensaje;
+    final sinLeer = c.noLeidos > 0;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          ExcludeSemantics(
+            child: Av(
+              ini: initials(nombre),
+              color: const Color(0xFF2A5568),
+              size: 48,
+              photoUrl: c.contraparte.fotoUrl,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Expanded(child: T(nombre, size: 16, w: FontWeight.w900)),
+                    if (ultimo != null)
+                      sMut(_hora(context, ultimo.enviadoEn), size: 13.5),
+                  ],
+                ),
+                T(c.servicio, size: 13.5, w: FontWeight.w700, color: k.navy),
+                if (ultimo != null)
+                  Text(
+                    ultimo.texto,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 13.5,
+                      fontWeight: sinLeer ? FontWeight.w900 : FontWeight.w700,
+                      color: sinLeer ? k.ink : k.mut,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (sinLeer)
+            Semantics(
+              label: t.conversacionesNoLeidos(c.noLeidos),
+              child: ExcludeSemantics(
+                child: Pill('${c.noLeidos}', bg: k.red, fg: Colors.white),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// La hora si fue hoy; si no, el día.
+  static String _hora(BuildContext context, DateTime enviado) {
+    final local = enviado.toLocal();
+    final ahora = DateTime.now();
+    final m = MaterialLocalizations.of(context);
+    return local.year == ahora.year &&
+            local.month == ahora.month &&
+            local.day == ahora.day
+        ? m.formatTimeOfDay(TimeOfDay.fromDateTime(local))
+        : m.formatShortMonthDay(local);
   }
 }

@@ -135,8 +135,43 @@ List<Widget> escalona(List<Widget> l) => [
 ];
 
 // ---------------------------------------------------------------- transición de página
+/// Duración de la entrada de una pantalla en la maqueta (`.scr`,
+/// `@keyframes in`: 0.18 s ease-out).
+const duracionEntradaK = Duration(milliseconds: 180);
+
+/// Desplazamiento inicial de la entrada (`translateX(10px)`).
+const _desplazamientoEntrada = 10.0;
+
+/// Opacidad inicial de la entrada (`opacity: .4`).
+const _opacidadEntrada = 0.4;
+
+/// Dibuja el `@keyframes in` de la maqueta para un avance [t] de 0 a 1.
+/// Siempre devuelve el mismo árbol (aunque [t] sea 1) para que el hijo no
+/// pierda su estado al terminar la animación.
+Widget _entrada(double t, Widget child) => _capa(
+  opacidad: _opacidadEntrada + (1 - _opacidadEntrada) * t,
+  dx: _desplazamientoEntrada * (1 - t),
+  child: child,
+);
+
+Widget _capa({
+  required double opacidad,
+  required double dx,
+  required Widget child,
+}) => Opacity(
+  opacity: opacidad,
+  child: Transform.translate(offset: Offset(dx, 0), child: child),
+);
+
+/// Transición de página de la maqueta: la pantalla nueva entra con
+/// `@keyframes in` (de 0.4 a 1 de opacidad y 10 px a la derecha, 0.18 s); al
+/// volver, la de abajo hace la misma entrada y la de arriba se desvanece.
 class TransicionKnock extends PageTransitionsBuilder {
   const TransicionKnock();
+
+  /// La ruta dura lo de siempre; la entrada ocupa sus primeros 0.18 s.
+  static const _tramo = Interval(0, 0.6, curve: Curves.easeOut);
+
   @override
   Widget buildTransitions<R>(
     PageRoute<R> route,
@@ -146,23 +181,137 @@ class TransicionKnock extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (sinMovimiento(context)) return child;
-    final a = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-    return FadeTransition(
-      opacity: a,
-      child: SlideTransition(
-        position: Tween(
-          begin: const Offset(0.06, 0),
-          end: Offset.zero,
-        ).animate(a),
-        child: child,
-      ),
+    return AnimatedBuilder(
+      animation: Listenable.merge([animation, secondaryAnimation]),
+      child: child,
+      builder: (context, child) {
+        // Esta pantalla se va (se cierra): solo se desvanece.
+        if (animation.status == AnimationStatus.reverse) {
+          return _capa(opacidad: animation.value, dx: 0, child: child!);
+        }
+        // Otra pantalla entra encima: esta se aparta para que la nueva no se
+        // vea encimada sobre la anterior (en la maqueta la reemplaza).
+        if (secondaryAnimation.status == AnimationStatus.forward) {
+          return _capa(
+            opacidad: 1 - _tramo.transform(secondaryAnimation.value),
+            dx: 0,
+            child: child!,
+          );
+        }
+        // La de encima se cierra y esta vuelve a verse: entra como en la
+        // maqueta, que vuelve a pintar la pantalla anterior con `in`.
+        if (secondaryAnimation.status == AnimationStatus.reverse) {
+          return _entrada(
+            _tramo.transform(1 - secondaryAnimation.value),
+            child!,
+          );
+        }
+        return _entrada(_tramo.transform(animation.value), child!);
+      },
     );
   }
 }
+
+/// Vuelve a correr [c] desde el principio si el valor cambió y hay movimiento.
+void _repetirSiCambia(
+  BuildContext context,
+  AnimationController c,
+  Object? antes,
+  Object? ahora,
+) {
+  if (antes != ahora && !sinMovimiento(context)) unawaited(c.forward(from: 0));
+}
+
+/// Repite la entrada de pantalla de la maqueta cada vez que cambia [clave]
+/// (por ejemplo, al cambiar de pestaña). Sin movimiento no se anima.
+class EntradaK extends StatefulWidget {
+  const EntradaK({super.key, required this.clave, required this.child});
+  final Object clave;
+  final Widget child;
+  @override
+  State<EntradaK> createState() => _EntradaKState();
+}
+
+class _EntradaKState extends State<EntradaK>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: duracionEntradaK,
+    value: 1,
+  );
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void didUpdateWidget(EntradaK viejo) {
+    super.didUpdateWidget(viejo);
+    _repetirSiCambia(context, _c, viejo.clave, widget.clave);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _a,
+    child: widget.child,
+    builder: (context, child) =>
+        _entrada(sinMovimiento(context) ? 1 : _a.value, child!),
+  );
+}
+
+/// Aparece con un fundido corto (`@keyframes fade` de la maqueta: el cuerpo
+/// de un desplegable, 0.18 s). Sin movimiento: ya visible.
+class FundidoK extends StatefulWidget {
+  const FundidoK({super.key, required this.child});
+  final Widget child;
+  @override
+  State<FundidoK> createState() => _FundidoKState();
+}
+
+class _FundidoKState extends State<FundidoK>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: duracionEntradaK,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.isAnimating || _c.value > 0) return;
+    if (sinMovimiento(context)) {
+      _c.value = 1;
+    } else {
+      unawaited(_c.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _c, child: widget.child);
+}
+
+/// Animación de las hojas inferiores de la maqueta (`.sheet`: sube en
+/// 0.2 s ease-out). Con «reducir movimiento» la hoja aparece sin animar.
+AnimationStyle estiloHojaK(BuildContext context) => sinMovimiento(context)
+    ? AnimationStyle.noAnimation
+    : const AnimationStyle(
+        duration: Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        reverseDuration: Duration(milliseconds: 150),
+      );
 
 const pageTransitionsKnock = PageTransitionsTheme(
   builders: {
@@ -393,9 +542,7 @@ class _PulsoInsigniaState extends State<PulsoInsignia>
   @override
   void didUpdateWidget(PulsoInsignia o) {
     super.didUpdateWidget(o);
-    if (o.valor != widget.valor && !sinMovimiento(context)) {
-      unawaited(_c.forward(from: 0));
-    }
+    _repetirSiCambia(context, _c, o.valor, widget.valor);
   }
 
   @override

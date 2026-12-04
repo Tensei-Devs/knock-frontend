@@ -6,7 +6,8 @@ import 'package:app/features/actividad/actividad.dart'
     show
         cotizacionesRealesProvider,
         solicitudRealDetalleProvider,
-        solicitudesRealesControllerProvider;
+        solicitudesRealesControllerProvider,
+        visitaRealProvider;
 import 'package:app/features/actividad/presentation/cotizaciones_controller.dart'
     show cotizacionesProvider;
 import 'package:app/features/actividad/presentation/solicitud_detalle_screen.dart'
@@ -42,6 +43,10 @@ void refrescarPorAviso(Ref ref, CargaAviso carga) {
       ref.invalidate(reputacionControllerProvider);
     case EventoAviso.recuperacionSolicitada:
       ref.invalidate(bandejaAvisosControllerProvider);
+    case EventoAviso.visitaBloqueada:
+      ref
+        ..invalidate(bandejaAvisosControllerProvider)
+        ..invalidate(visitaRealProvider(id));
     case EventoAviso.mensajeNuevo:
       ref.invalidate(mensajesPorSolicitudProvider);
       // Crear el globo abriría el canal: solo se actualiza el que ya existe.

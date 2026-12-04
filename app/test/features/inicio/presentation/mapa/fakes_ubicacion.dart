@@ -33,5 +33,6 @@ class CamaraFalsa implements CamaraMapa {
   Future<void> moverA({
     required double latitud,
     required double longitud,
+    double? precisionMetros,
   }) async => movimientos.add((latitud, longitud));
 }

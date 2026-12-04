@@ -447,6 +447,11 @@ class ShellMaqueta extends ConsumerWidget {
       listenable: maq,
       builder: (context, _) => AppShell(
         navigationShell: navigationShell,
+        // Al cambiar de pestaña la pantalla entra como en la maqueta.
+        cuerpo: EntradaK(
+          clave: navigationShell.currentIndex,
+          child: navigationShell,
+        ),
         iconoDe: (rama, {required seleccionado}) => _icono(
           rama,
           rama == 2
@@ -456,7 +461,12 @@ class ShellMaqueta extends ConsumerWidget {
               : 0,
           seleccionado: seleccionado,
         ),
-        globo: GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
+        // En Inicio el globo lo pone el mapa encima de sus controles: aquí
+        // abajo tapaba «Ver lista» y «Ver dónde están los expertos» del panel
+        // (KNOCK-288).
+        globo: navigationShell.currentIndex == 0
+            ? null
+            : GloboReal(tecnico: navigationShell.currentIndex == ramaTrabajo),
       ),
     );
   }

@@ -19,12 +19,25 @@ http.Response _vista({
   String estado = 'terminada',
   String rol = 'cliente',
   bool? permiso,
+  bool conFotos = true,
 }) => jsonOk({
   'id': _visita,
   'rol': rol,
   'estado': estado,
   'permisoFotos': permiso,
+  if (conFotos)
+    'trabajoRealizado': {
+      'descripcion': 'Se cambió la llave',
+      'fotos': [
+        {'url': 'https://fotos.test/a.jpg', 'venceEn': '2026-12-03T00:00:00Z'},
+      ],
+    },
 });
+
+Future<void> _tocar(WidgetTester tester) async {
+  await tester.ensureVisible(find.byType(Switch));
+  await tester.tap(find.byType(Switch));
+}
 
 Future<void> _montar(WidgetTester tester, ApiFalsa api) => montarCuerpoReal(
   tester,
@@ -51,10 +64,10 @@ void main() {
     });
     await _montar(tester, api);
     expect(_interruptor(tester).value, isFalse);
-    await tester.tap(find.byType(Switch));
+    await _tocar(tester);
     await tester.pump();
     expect(_interruptor(tester).onChanged, isNull);
-    await tester.tap(find.byType(Switch));
+    await _tocar(tester);
     respuesta.complete(jsonOk({'visitaId': _visita, 'permiso': true}));
     await tester.pumpAndSettle();
     expect(_interruptor(tester).value, isTrue);
@@ -90,7 +103,7 @@ void main() {
         (p) => p.metodo == 'PUT' ? http.Response('', estado) : _vista(),
       );
       await _montar(tester, api);
-      await tester.tap(find.byType(Switch));
+      await _tocar(tester);
       await tester.pumpAndSettle();
       expect(_interruptor(tester).value, isFalse);
       expect(find.textContaining(texto, findRichText: true), findsOneWidget);
@@ -104,7 +117,7 @@ void main() {
       return _vista(permiso: true);
     });
     await _montar(tester, api);
-    await tester.tap(find.byType(Switch));
+    await _tocar(tester);
     await tester.pumpAndSettle();
     expect(_interruptor(tester).value, isTrue);
     expect(_escrituras(api), hasLength(1));
@@ -120,6 +133,32 @@ void main() {
       final api = ApiFalsa((_) => _vista(estado: estado, rol: rol));
       await _montar(tester, api);
       expect(find.byType(SwitchListTile), findsNothing);
+    });
+  }
+
+  testWidgets('CA_050_F01 antes de autorizar se ven las fotos y su texto', (
+    tester,
+  ) async {
+    await _montar(tester, ApiFalsa((_) => _vista()));
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('Se cambió la llave'), findsOneWidget);
+    expect(_interruptor(tester).onChanged, isNotNull);
+  });
+
+  for (final permiso in [false, true]) {
+    testWidgets('CA_050_F01 sin fotos a la vista y permiso $permiso', (
+      tester,
+    ) async {
+      await _montar(
+        tester,
+        ApiFalsa((_) => _vista(permiso: permiso, conFotos: false)),
+      );
+      expect(
+        find.text(leerArb('es')['visitaPermisoFotosSinVista']!),
+        findsOneWidget,
+      );
+      // Autorizar a ciegas no se puede; retirar sí.
+      expect(_interruptor(tester).onChanged, permiso ? isNotNull : isNull);
     });
   }
 }

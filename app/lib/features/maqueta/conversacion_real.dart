@@ -9,6 +9,7 @@ import 'package:app/core/config/modo_maqueta.dart';
 import 'package:app/features/maqueta/asistente_real.dart';
 import 'package:app/features/maqueta/bloqueo_de_chat_real.dart';
 import 'package:app/features/maqueta/bloqueos_reales.dart';
+import 'package:app/features/maqueta/datos.dart' show initials;
 import 'package:app/features/maqueta/perfil_publico_real.dart';
 import 'package:app/features/maqueta/reportes_reales.dart';
 import 'package:app/features/maqueta/reportar_respuesta_real.dart';
@@ -152,15 +153,30 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
     final t = AppLocalizations.of(context);
     final estado = _controller.estado;
     final detalle = estado.detalle;
+    if (detalle == null) {
+      return Pg(
+        backLabel: t.conversacionAtras,
+        title: t.conversacionTitulo,
+        scroll: false,
+        pad: false,
+        padBottom: 0,
+        body: _sinDetalle(t, estado),
+      );
+    }
+    // El encabezado del chat de la maqueta: volver, iniciales, nombre y
+    // servicio.
     return Pg(
-      backLabel: t.conversacionAtras,
-      title: detalle == null ? t.conversacionTitulo : _nombreDe(t, detalle),
-      sub: detalle?.servicio,
+      noHeader: true,
+      top: _Encabezado(
+        nombre: _nombreDe(t, detalle),
+        servicio: detalle.servicio,
+        fotoUrl: detalle.contraparte.fotoUrl,
+        menu: _menu(context, t, detalle),
+      ),
       scroll: false,
       pad: false,
       padBottom: 0,
-      right: detalle == null ? null : _menu(context, t, detalle),
-      body: detalle == null ? _sinDetalle(t, estado) : _cuerpo(t, estado),
+      body: _cuerpo(t, estado),
     );
   }
 
@@ -543,6 +559,71 @@ class _Burbuja extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Encabezado extends StatelessWidget {
+  const _Encabezado({
+    required this.nombre,
+    required this.servicio,
+    required this.fotoUrl,
+    required this.menu,
+  });
+
+  final String nombre;
+  final String servicio;
+  final String? fotoUrl;
+  final Widget? menu;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: k.surface,
+        border: Border(bottom: BorderSide(color: k.line2)),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          IconButton(
+            tooltip: t.conversacionAtras,
+            onPressed: () => context.canPop() ? context.pop() : null,
+            icon: Icon(Icons.chevron_left, size: 28, color: k.navy),
+          ),
+          ExcludeSemantics(
+            child: Av(
+              ini: initials(nombre),
+              color: const Color(0xFF2A5568),
+              size: 40,
+              photoUrl: fotoUrl,
+            ),
+          ),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  T(nombre, size: 18, w: FontWeight.w900, maxLines: 1),
+                  T(
+                    servicio,
+                    size: 13,
+                    w: FontWeight.w700,
+                    color: k.mut,
+                    maxLines: 1,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ?menu,
+        ],
       ),
     );
   }

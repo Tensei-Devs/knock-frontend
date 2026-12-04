@@ -55,6 +55,7 @@ class UbicacionGeolocatorRepository implements UbicacionRepository {
       return Concedida(
         latitud: posicion.latitude,
         longitud: posicion.longitude,
+        precisionMetros: posicion.accuracy > 0 ? posicion.accuracy : null,
       );
     } on LocationServiceDisabledException {
       return const ServicioDesactivado();

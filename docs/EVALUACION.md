@@ -6,6 +6,62 @@ Estados: **Cumple**, **Parcial**, **No cumple** y **No verificado**. «No verifi
 
 Corrida citada: `ci-pr` `46923147027` (push de `sprint-05` en `7093a8cd`, en verde).
 
+## Índice para auditar (M01–M26)
+
+Punto de entrada de las auditorías de la app, el panel y la landing. Los números siguen el orden de las preguntas del cuestionario del profesor (M26 es la suite en dispositivo físico); las preguntas de backend (B01–B34) están en la hoja de evaluación de `knock-backend` (`docs/evaluacion/README.md`). Esta tabla solo dice **dónde está la evidencia**: hay que abrir el código, correr la prueba y, cuando se pueda, comprobarlo en el teléfono. Las respuestas con su estado están en las secciones de abajo.
+
+Cifras que cambian (pruebas declaradas, agentes, skills, permisos, operaciones del contrato): `python scripts/audit_inventory.py` imprime cada una con el commit y la fecha de la medición. No copies un número sin esos dos datos.
+
+| ID | Pregunta | Spec | Código | Pruebas | Cómo comprobar |
+|---|---|---|---|---|---|
+| <a id="m01"></a>M01 | % de seguridad DevSecOps | 007, 009 | `.github/workflows/ci-pr.yml`<br>`security/exceptions.yaml` | `scripts/ci` | Contar la tabla «Seguridad» de abajo |
+| <a id="m02"></a>M02 | OWASP Top 10 / Mobile Top 10 | 009 | `app/lib/core/sesion/almacen_seguro.dart`<br>`app/android/app/src/main/AndroidManifest.xml` | `app/test/seguridad` | `cd app && flutter test test/seguridad` |
+| <a id="m03"></a>M03 | Vulnerabilidades críticas | 007 | `.github/workflows/ci-pr.yml`<br>`sonar-project.properties` | (análisis de CI) | `gh run list --workflow ci-pr --branch main` y el trabajo de dependencias |
+| <a id="m04"></a>M04 | Nivel bancario o fintech | 048, 049, 050 | `app/lib/core/config/seguridad_movil.dart`<br>`app/lib/core/red/fijacion_tls.dart`<br>`app/lib/core/config/app_check.dart` | `app/test/core/red/fijacion_tls_test.dart`<br>`app/test/arquitectura/seguridad_movil_aislada_test.dart` | Interruptores en `app/lib/core/config/` |
+| <a id="m05"></a>M05 | Herramientas DevSecOps en CI | 007 | `.github/workflows/ci-pr.yml`<br>`.github/workflows/_governance.yml` | (el propio CI) | `gh run view <id>` de la última corrida de main |
+| <a id="m06"></a>M06 | Herramientas DevSecOps en CD | 007, 011 | `.github/workflows/publish-android.yml`<br>`scripts/ci/version.py` | (el propio flujo) | `gh run list --workflow publish-android` |
+| <a id="m07"></a>M07 | Endpoints consumidos | 006, 026 | `app/lib/features/*/data/`<br>`app/lib/core/sesion/`<br>`app/packages/knock_api/` | `app/test/api/cliente_generado_test.dart` | `python scripts/audit_inventory.py`; contrato en `contracts/` |
+| <a id="m08"></a>M08 | Agentes de IA | 013 | `.agents/agents/`<br>`.opencode/agents/` | — | `python scripts/audit_inventory.py` |
+| <a id="m09"></a>M09 | Skills | 013 | `.agents/skills/`<br>`.opencode/skills/` | — | `python scripts/audit_inventory.py` |
+| <a id="m10"></a>M10 | Memoria del proyecto | 005 | `Memoria.md` | — | Abrir `Memoria.md` |
+| <a id="m11"></a>M11 | Pruebas unitarias | 008 | `app/test/`<br>`panel/src/`<br>`landing/` | `app/test/` | `cd app && flutter test`; conteo con `python scripts/audit_inventory.py` |
+| <a id="m12"></a>M12 | Pruebas de seguridad | 008, 009 | `app/test/seguridad/` | `app/test/seguridad/` | `cd app && flutter test test/seguridad` |
+| <a id="m13"></a>M13 | Pruebas de integración | 008 | `app/test/integracion_api/`<br>`app/integration_test/` | `app/test/integracion_api/flujo_api_servidor_falso_test.dart` | `cd app && flutter test test/integracion_api` |
+| <a id="m14"></a>M14 | Pantallas con endpoints sin pruebas | 008 | `app/lib/features/maqueta/*_real.dart` | `app/test/features/maqueta/` | Cruzar cada `*_real.dart` con su prueba |
+| <a id="m15"></a>M15 | Otras pruebas | 008 | `app/test/calidad/`<br>`app/test/arquitectura/`<br>`app/test/l10n/`<br>`app/test/android/` | las mismas carpetas | `cd app && flutter test test/calidad test/arquitectura` |
+| <a id="m16"></a>M16 | MCP | 013 | `.mcp.json`<br>`docs/mcp.md` | — | Abrir `.mcp.json` |
+| <a id="m17"></a>M17 | Imágenes inapropiadas | 032 del backend; 045 | `app/lib/core/errores/`<br>`app/lib/features/maqueta/permiso_fotos_real.dart` | `app/test/core/errores/moderacion_al_guardar_test.dart`<br>`app/test/features/maqueta/permiso_fotos_real_test.dart` | Decide el backend: knock-backend, hoja de evaluación, B-moderación |
+| <a id="m18"></a>M18 | Texto inapropiado | 031 del backend; 045 | `app/lib/core/errores/mensajes_failure.dart` | `app/test/core/errores/moderacion_al_guardar_test.dart` | Guardar un servicio con texto indebido: mensaje de rechazo |
+| <a id="m19"></a>M19 | Eliminar la cuenta | 029 | `app/lib/features/maqueta/eliminar_real.dart`<br>`landing/` | `app/test/features/maqueta/eliminar_real_test.dart`<br>`app/test/features/maqueta/cierre_de_cuenta_test.dart` | Recorrido real, pasos de eliminación |
+| <a id="m20"></a>M20 | Permisos de la app | 012, 009 | `app/android/app/src/main/AndroidManifest.xml`<br>`app/lib/core/permisos/gestor_permisos.dart` | `app/test/android/manifiesto_aviso_test.dart`<br>`app/test/core/permisos/permisos_test.dart` | Ajustes del teléfono > Knock > Permisos |
+| <a id="m21"></a>M21 | Persistencia de sesión | 026 | `app/lib/core/sesion/almacen_seguro.dart`<br>`app/lib/core/sesion/sesion.dart` | `app/test/core/sesion/sesion_segura_test.dart` | Cerrar y abrir la app con sesión |
+| <a id="m22"></a>M22 | Machine learning | 051 | `app/lib/core/config/sugerencia_oficio.dart` | `app/test/seguridad/sugerencia_oficio_privacidad_test.dart` | Pedir un servicio con foto (`SUGERENCIA_OFICIO=true`) |
+| <a id="m23"></a>M23 | IA generativa | 042 | `app/lib/features/asistente/`<br>`app/lib/core/config/asistente_ia.dart` | `app/test/features/asistente/` | Abrir el asistente (`ASISTENTE_IA=true`) |
+| <a id="m24"></a>M24 | Logout con endpoint | 026 | `app/lib/core/sesion/sesion.dart`<br>`app/lib/features/cuenta/data/perfil_repository_api.dart` | `app/test/core/sesion/sesion_test.dart` | Cerrar sesión: `POST /api/v1/auth/logout` |
+| <a id="m25"></a>M25 | Notificaciones push | 012, 024, 034 | `app/lib/core/notificaciones/`<br>`app/lib/core/config/notificaciones_push.dart` | `app/test/core/notificaciones/` | Ver «Comprobación en el teléfono» abajo (`NOTIFICACIONES_PUSH=true`) |
+| <a id="m26"></a>M26 | Suite en dispositivo físico | 008 | `app/integration_test/recorrido_real_test.dart` | `app/integration_test/` | Ver «Comprobación en el teléfono» abajo |
+
+### Funciones añadidas el 3-dic
+
+| Función | Código | Pruebas |
+|---|---|---|
+| Fotos de trabajos: el cliente las ve, autoriza o revoca; perfil y Explorar | `app/lib/features/maqueta/permiso_fotos_real.dart` (`PermisoFotosReal`), `perfil_publico_real.dart`, `explorar_real.dart`, `foto_de_trabajo.dart` | `app/test/features/maqueta/permiso_fotos_real_test.dart`, `explorar_real_test.dart` |
+| Chat por WebSocket (necesario con dos réplicas de mensajería) | `app/lib/features/mensajes/data/canal_mensajes_signalr.dart` | `app/test/features/mensajes/` |
+| Aviso de visita bloqueada (HU-038 CA3) | `app/lib/core/notificaciones/evento_aviso.dart`, `texto_aviso.dart` | `app/test/core/notificaciones/catalogo_avisos_test.dart` |
+| Ubicación aproximada en el mapa | `app/lib/features/maqueta/mapa_google.dart` | `app/test/features/maqueta/ubicacion_en_mapa_test.dart` |
+
+### Comprobación en el teléfono
+
+Con un teléfono conectado (`flutter devices`), desde `app/`, la compilación de la tienda se reproduce con los interruptores de `.github/workflows/publish-android.yml`:
+
+```bash
+flutter run --release -d <id> --dart-define=KNOCK_API_URL=<url de la API> --dart-define=SUBIDA_DE_FOTOS=true --dart-define=ASISTENTE_IA=true --dart-define=SUGERENCIA_OFICIO=true --dart-define=BLOQUEO_EN_CHAT=true --dart-define=ENVIO_DE_VERIFICACION=true --dart-define=EXPORTACION_DE_DATOS=true --dart-define=NOTIFICACIONES_PUSH=true
+```
+
+La suite automática en el dispositivo está en `app/integration_test/`; el recorrido contra el backend real (`recorrido_real_test.dart`) usa cuentas de prueba y su configuración no se versiona. Recursos relacionados: Firebase (autenticación, Cloud Messaging, App Check) y Google Maps; las llaves llegan al compilar y no están en el repositorio.
+
+Limitaciones vigentes: sin CDN (la suscripción de estudiante lo prohíbe; `docs/` de knock-backend, ADR-007); fijación de certificado y detección de teléfono modificado apagadas por omisión; App Check en observación. Excepciones: `security/exceptions.yaml`.
+
 ## Publicado y pendiente
 
 La publicación de `main` compila con `SUBIDA_DE_FOTOS`, `ASISTENTE_IA`, `SUGERENCIA_OFICIO`, `BLOQUEO_EN_CHAT`, `ENVIO_DE_VERIFICACION`, `EXPORTACION_DE_DATOS` y `NOTIFICACIONES_PUSH` encendidos. Que un interruptor esté encendido en la app no implica que cada flujo se haya probado contra la nube.

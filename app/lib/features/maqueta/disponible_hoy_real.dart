@@ -43,6 +43,7 @@ class _DisponibleHoyState extends ConsumerState<DisponibleHoyReal>
   @override
   Widget build(BuildContext context) {
     final textos = AppLocalizations.of(context);
+    final k = kc(context);
     // Un dato recién leído manda sobre lo confirmado antes en esta pantalla.
     final disponibilidad = widget.disponibilidad ?? disponibleHoyProvider;
     ref.listen(disponibilidad, (_, ahora) {
@@ -51,37 +52,86 @@ class _DisponibleHoyState extends ConsumerState<DisponibleHoyReal>
         errorDeEnvio = null;
       }
     });
-    return ref
-        .watch(disponibilidad)
-        .when(
-          skipLoadingOnRefresh: false,
-          loading: () => sMut(textos.trabajoDisponibleCargando),
-          error: (error, _) => stack([
-            sMut(
-              error is Failure
-                  ? mensajeDeError(textos, error)
-                  : textos.errorInesperado,
+    // La tarjeta blanca del encabezado de «Trabajo» de la maqueta.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: k.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: ref
+          .watch(disponibilidad)
+          .when(
+            skipLoadingOnRefresh: false,
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: sMut(textos.trabajoDisponibleCargando),
             ),
-            BtnK(
-              textos.opinionesReintentar,
-              () => ref.invalidate(disponibleHoyProvider),
-              kind: Bk.ghost,
-              sm: true,
+            error: (error, _) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: stack([
+                sMut(
+                  error is Failure
+                      ? mensajeDeError(textos, error)
+                      : textos.errorInesperado,
+                ),
+                BtnK(
+                  textos.opinionesReintentar,
+                  () => ref.invalidate(disponibleHoyProvider),
+                  kind: Bk.ghost,
+                  sm: true,
+                ),
+              ], gap: 8),
             ),
-          ], gap: 8),
-          data: (inicial) => stack([
-            Material(
-              type: MaterialType.transparency,
-              child: SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: T(textos.trabajoDisponibleHoy, w: FontWeight.w900),
-                subtitle: sMut(textos.trabajoDisponibleDetalle),
-                value: _confirmado ?? inicial,
-                onChanged: enviando ? null : _cambiar,
-              ),
-            ),
-            if (errorDeEnvio case final error?) NoteK('red', 'help', error),
-          ], gap: 8),
-        );
+            data: (inicial) {
+              final activo = _confirmado ?? inicial;
+              return stack([
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: ExcludeSemantics(
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: activo ? k.green : const Color(0xFF9AA7B6),
+                        ),
+                      ),
+                    ),
+                    title: T(
+                      activo
+                          ? textos.trabajoEstasDisponible
+                          : textos.trabajoNoEstasDisponible,
+                      size: 17,
+                      w: FontWeight.w800,
+                    ),
+                    subtitle: sMut(
+                      activo
+                          ? textos.trabajoDisponibleSi
+                          : textos.trabajoDisponibleNo,
+                    ),
+                    value: activo,
+                    onChanged: enviando ? null : _cambiar,
+                    // Los colores del interruptor de la maqueta (`Sw`).
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: k.green,
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: const Color(0xFFCFC4B4),
+                    trackOutlineColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                  ),
+                ),
+                if (errorDeEnvio case final error?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: NoteK('red', 'help', error),
+                  ),
+              ], gap: 4);
+            },
+          ),
+    );
   }
 }

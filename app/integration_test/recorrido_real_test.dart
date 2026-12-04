@@ -1407,9 +1407,18 @@ Future<void> _irATrabajo(WidgetTester tester) async {
 
 Future<void> _encenderDisponibleHoy(WidgetTester tester) async {
   await _irATrabajo(tester);
-  final interruptor = find.widgetWithText(
-    SwitchListTile,
-    _l.trabajoDisponibleHoy,
+  // El título del interruptor dice si la cuenta está disponible o no; se
+  // busca por cualquiera de los dos y luego se comprueba su valor.
+  final interruptor = find.ancestor(
+    of: find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          {
+            _l.trabajoEstasDisponible,
+            _l.trabajoNoEstasDisponible,
+          }.contains(w.data),
+    ),
+    matching: find.byType(SwitchListTile),
   );
   await esperar(tester, interruptor, '«Disponible hoy» en Trabajo');
   bool encendido() => tester.widget<SwitchListTile>(interruptor).value;

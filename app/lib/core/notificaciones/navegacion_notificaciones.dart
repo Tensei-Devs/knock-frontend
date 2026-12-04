@@ -22,8 +22,8 @@ import 'package:go_router/go_router.dart';
 /// Al tocar una abre su pantalla; sin sesión abre la entrada y descarta el
 /// destino. Una carga que no se reconoce se ignora. `go` respeta el
 /// `redirect` del router: un técnico sin el rol sigue sin entrar a Trabajo.
-/// Con la app abierta muestra un aviso dentro de la app y refresca lo
-/// afectado. Al cerrar la sesión quita también las notificaciones del sistema.
+/// Con la app abierta muestra un aviso dentro de la app y la notificación
+/// del sistema, y refresca lo afectado. Al cerrar la sesión quita también las notificaciones del sistema.
 void abrirPantallaDesdeNotificaciones(Ref ref, GoRouter router) {
   BuildContext? contexto() => router.routerDelegate.navigatorKey.currentContext;
 
@@ -58,6 +58,16 @@ void abrirPantallaDesdeNotificaciones(Ref ref, GoRouter router) {
     if (decision != DecisionAviso.mostrar || donde == null) return;
     final textos = AppLocalizations.of(donde);
     final texto = textoDeAviso(textos, carga.evento);
+    // KNOCK-288, a pedido del equipo (se aparta de la spec 024, R-07, que con
+    // la app abierta solo pedía el aviso interno): también la notificación
+    // del sistema, con los mismos textos y la misma carga que en segundo
+    // plano. No sale si se descartó ni si la conversación está a la vista.
+    unawaited(
+      ref
+          .read(notificacionesLocalesProvider)
+          .mostrar(armarNotificacionLocal(textos, carga, datos))
+          .catchError((_) {}),
+    );
     // Con varios seguidos se ve solo el último.
     ScaffoldMessenger.of(donde)
       ..removeCurrentSnackBar()

@@ -59,6 +59,13 @@
   },
   "tecnicoServicios": "Servicios y precios",
   "tecnicoSinServicios": "Todavía no publica servicios.",
+  "tecnicoQueHace": "¿Qué hace?",
+  "tecnicoAniosCifra": "{n, plural, =1{1 año} other{{n} años}}",
+  "@tecnicoAniosCifra": {"placeholders": {"n": {"type": "int"}}},
+  "tecnicoDeExperiencia": "de experiencia",
+  "tecnicoServiciosResumen": "{total, plural, =1{1 servicio} other{{total} servicios}} · desde {precio}",
+  "@tecnicoServiciosResumen": {"placeholders": {"total": {"type": "int"}, "precio": {"type": "String"}}},
+  "tecnicoOpinionesTitulo": "Lo que dicen sus clientes",
   "tecnicoDesde": "desde {precio}",
   "@tecnicoDesde": {
     "placeholders": {
@@ -946,6 +953,9 @@
     "description": "Error 422 content_rejected (CA-22)."
   },
   "solicitudErrorModeracion": "No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.",
+  "moderacionRechazadoAlGuardar": "No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.",
+  "moderacionNoDisponibleAlGuardar": "No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.",
+  "moderacionLimite": "Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.",
   "@solicitudErrorModeracion": {
     "description": "Error 503 moderation_unavailable (CA-22)."
   },
@@ -1619,7 +1629,8 @@
   "avisosBandejaNoDisponible": "Ese aviso ya no está disponible.",
   "avisosBandejaCargando": "Cargando tus avisos…",
   "avisosBandejaError": "No pudimos cargar tus avisos.",
-  "avisosBandejaVacia": "Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.",
+  "avisosBandejaVaciaTitulo": "Sin avisos por ahora",
+  "avisosBandejaVaciaDetalle": "Aquí verás cuando te lleguen cotizaciones o se confirme una visita.",
   "avisosBandejaMarcarLeidos": "Marcar leídos",
   "avisosBandejaNuevo": "Nuevo",
   "avisosPreferenciasCargando": "Cargando tus preferencias…",
@@ -1751,9 +1762,35 @@
   "@trabajoCalificacion": {"placeholders": {"nota": {"type": "double", "format": "decimalPattern"}}},
   "trabajoVerificacion": "Mi verificación",
   "trabajoReputacion": "Mi reputación",
-  "trabajoDisponibleHoy": "Disponible hoy",
-  "trabajoDisponibleDetalle": "Enciéndelo si hoy puedes atender solicitudes. Se apaga solo al terminar el día.",
   "trabajoDisponibleCargando": "Cargando tu disponibilidad…",
+  "trabajoHola": "Hola, {nombre}",
+  "@trabajoHola": {"placeholders": {"nombre": {"type": "String"}}},
+  "trabajoHolaSinNombre": "Hola",
+  "trabajoAtencion": "{atencion, select, domicilio{A domicilio} taller{En taller} ambos{En taller y a domicilio} other{Sin modalidad}}",
+  "@trabajoAtencion": {"placeholders": {"atencion": {"type": "String"}}},
+  "trabajoSinOficio": "Sin oficio",
+  "trabajoEstasDisponible": "Estás disponible hoy",
+  "trabajoNoEstasDisponible": "No estás disponible hoy",
+  "trabajoDisponibleSi": "Te llegan solicitudes de tu zona",
+  "trabajoDisponibleNo": "Actívalo para empezar a recibir trabajos",
+  "trabajoSeccionConTotal": "{titulo} ({total})",
+  "@trabajoSeccionConTotal": {"placeholders": {"titulo": {"type": "String"}, "total": {"type": "int"}}},
+  "trabajoNueva": "Nueva",
+  "trabajoHaceMinutos": "{minutos, plural, =0{Hace un momento} other{Hace {minutos} min}}",
+  "@trabajoHaceMinutos": {"placeholders": {"minutos": {"type": "int"}}},
+  "trabajoHaceHoras": "Hace {horas} h",
+  "@trabajoHaceHoras": {"placeholders": {"horas": {"type": "int"}}},
+  "trabajoHaceDias": "{dias, plural, =1{Hace 1 día} other{Hace {dias} días}}",
+  "@trabajoHaceDias": {"placeholders": {"dias": {"type": "int"}}},
+  "trabajoConsejoResponder": "Si respondes en menos de 15 minutos, es más probable que te elijan.",
+  "trabajoCerrarConsejo": "Cerrar aviso",
+  "trabajoSoloColonia": "Solo ves la colonia. La dirección exacta aparece cuando el cliente acepta tu cotización.",
+  "trabajoContadorEnviadas": "cotizaciones enviadas",
+  "trabajoContadorAceptadas": "aceptadas",
+  "trabajoContadorTerminados": "trabajos terminados",
+  "trabajoContadorMas": "{total}+",
+  "@trabajoContadorMas": {"placeholders": {"total": {"type": "int"}}},
+  "trabajoNivelDetalle": "Mira tu reputación y responde opiniones",
   "visitaAusenteBoton": "El cliente no estaba",
   "visitaAusenteExplicacion": "Se registra que el cliente no estaba. A ti no se te penaliza. Solo se puede dentro de la ventana de la cita.",
   "visitaAusenteConfirmar": "Registrar que no estaba",
@@ -2799,6 +2836,8 @@
   "trabajoConfirmarDescarte": "Sí, descartar",
   "trabajoNoDescartable": "Esta solicitud ya no se puede descartar.",
   "cotizarNuevas": "Solicitudes nuevas",
+  "cotizarPrefiere": "Prefiere: {cuando}",
+  "@cotizarPrefiere": {"placeholders": {"cuando": {"type": "String"}}},
   "@cotizarNuevas": {
     "description": "Texto de la app: cotizarNuevas"
   },
@@ -3443,6 +3482,8 @@
     "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
   },
   "avisoOpinionNuevaCuerpo": "Léela en tu reputación.",
+  "avisoVisitaBloqueadaTitulo": "Visita bloqueada",
+  "avisoVisitaBloqueadaCuerpo": "Hubo tres intentos fallidos al confirmar la llegada y la visita quedó bloqueada. Revísala en la app.",
   "@avisoOpinionNuevaCuerpo": {
     "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
   },
@@ -3550,5 +3591,10 @@
   "dispositivoAccionNoDisponible": "No disponible en un teléfono modificado",
   "@dispositivoAccionNoDisponible": {
     "description": "Texto de una acción sensible limitada por la política de dispositivo."
-  }
+  },
+  "visitaPermisoFotosRevisa": "Estas son las fotos que se publicarían. Tócalas para verlas completas.",
+  "visitaPermisoFotosTexto": "Texto que aparecería con ellas",
+  "visitaPermisoFotosSinVista": "No pudimos cargar las fotos. Para autorizar primero necesitas verlas.",
+  "explorarPerfilNoDisponible": "No pudimos abrir el perfil de este experto.",
+  "explorarTecnicoNuevo": "Nuevo"
 }

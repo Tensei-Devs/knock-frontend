@@ -74,6 +74,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tecnicoSinServicios => 'Todavía no publica servicios.';
 
   @override
+  String get tecnicoQueHace => '¿Qué hace?';
+
+  @override
+  String tecnicoAniosCifra(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tecnicoDeExperiencia => 'de experiencia';
+
+  @override
+  String tecnicoServiciosResumen(int total, String precio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total servicios',
+      one: '1 servicio',
+    );
+    return '$_temp0 · desde $precio';
+  }
+
+  @override
+  String get tecnicoOpinionesTitulo => 'Lo que dicen sus clientes';
+
+  @override
   String tecnicoDesde(String precio) {
     return 'desde $precio';
   }
@@ -876,6 +907,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.';
 
   @override
+  String get moderacionRechazadoAlGuardar =>
+      'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.';
+
+  @override
+  String get moderacionNoDisponibleAlGuardar =>
+      'No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.';
+
+  @override
+  String get moderacionLimite =>
+      'Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.';
+
+  @override
   String get solicitudErrorOpcionNoDisponible =>
       'Ese oficio o esa colonia ya no están disponibles. Elige otra opción.';
 
@@ -1465,8 +1508,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosBandejaError => 'No pudimos cargar tus avisos.';
 
   @override
-  String get avisosBandejaVacia =>
-      'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
+  String get avisosBandejaVaciaTitulo => 'Sin avisos por ahora';
+
+  @override
+  String get avisosBandejaVaciaDetalle =>
+      'Aquí verás cuando te lleguen cotizaciones o se confirme una visita.';
 
   @override
   String get avisosBandejaMarcarLeidos => 'Marcar leídos';
@@ -1800,14 +1846,104 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoReputacion => 'Mi reputación';
 
   @override
-  String get trabajoDisponibleHoy => 'Disponible hoy';
-
-  @override
-  String get trabajoDisponibleDetalle =>
-      'Enciéndelo si hoy puedes atender solicitudes. Se apaga solo al terminar el día.';
-
-  @override
   String get trabajoDisponibleCargando => 'Cargando tu disponibilidad…';
+
+  @override
+  String trabajoHola(String nombre) {
+    return 'Hola, $nombre';
+  }
+
+  @override
+  String get trabajoHolaSinNombre => 'Hola';
+
+  @override
+  String trabajoAtencion(String atencion) {
+    String _temp0 = intl.Intl.selectLogic(atencion, {
+      'domicilio': 'A domicilio',
+      'taller': 'En taller',
+      'ambos': 'En taller y a domicilio',
+      'other': 'Sin modalidad',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoSinOficio => 'Sin oficio';
+
+  @override
+  String get trabajoEstasDisponible => 'Estás disponible hoy';
+
+  @override
+  String get trabajoNoEstasDisponible => 'No estás disponible hoy';
+
+  @override
+  String get trabajoDisponibleSi => 'Te llegan solicitudes de tu zona';
+
+  @override
+  String get trabajoDisponibleNo => 'Actívalo para empezar a recibir trabajos';
+
+  @override
+  String trabajoSeccionConTotal(String titulo, int total) {
+    return '$titulo ($total)';
+  }
+
+  @override
+  String get trabajoNueva => 'Nueva';
+
+  @override
+  String trabajoHaceMinutos(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: 'Hace $minutos min',
+      zero: 'Hace un momento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoHaceHoras(int horas) {
+    return 'Hace $horas h';
+  }
+
+  @override
+  String trabajoHaceDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Hace $dias días',
+      one: 'Hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoConsejoResponder =>
+      'Si respondes en menos de 15 minutos, es más probable que te elijan.';
+
+  @override
+  String get trabajoCerrarConsejo => 'Cerrar aviso';
+
+  @override
+  String get trabajoSoloColonia =>
+      'Solo ves la colonia. La dirección exacta aparece cuando el cliente acepta tu cotización.';
+
+  @override
+  String get trabajoContadorEnviadas => 'cotizaciones enviadas';
+
+  @override
+  String get trabajoContadorAceptadas => 'aceptadas';
+
+  @override
+  String get trabajoContadorTerminados => 'trabajos terminados';
+
+  @override
+  String trabajoContadorMas(int total) {
+    return '$total+';
+  }
+
+  @override
+  String get trabajoNivelDetalle => 'Mira tu reputación y responde opiniones';
 
   @override
   String get visitaAusenteBoton => 'El cliente no estaba';
@@ -3276,6 +3412,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cotizarNuevas => 'Solicitudes nuevas';
 
   @override
+  String cotizarPrefiere(String cuando) {
+    return 'Prefiere: $cuando';
+  }
+
+  @override
   String get cotizarNuevasVacio => 'No tienes solicitudes nuevas.';
 
   @override
@@ -3931,6 +4072,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisoOpinionNuevaCuerpo => 'Léela en tu reputación.';
 
   @override
+  String get avisoVisitaBloqueadaTitulo => 'Visita bloqueada';
+
+  @override
+  String get avisoVisitaBloqueadaCuerpo =>
+      'Hubo tres intentos fallidos al confirmar la llegada y la visita quedó bloqueada. Revísala en la app.';
+
+  @override
   String get avisoVer => 'Ver';
 
   @override
@@ -4089,4 +4237,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dispositivoAccionNoDisponible =>
       'No disponible en un teléfono modificado';
+
+  @override
+  String get visitaPermisoFotosRevisa =>
+      'Estas son las fotos que se publicarían. Tócalas para verlas completas.';
+
+  @override
+  String get visitaPermisoFotosTexto => 'Texto que aparecería con ellas';
+
+  @override
+  String get visitaPermisoFotosSinVista =>
+      'No pudimos cargar las fotos. Para autorizar primero necesitas verlas.';
+
+  @override
+  String get explorarPerfilNoDisponible =>
+      'No pudimos abrir el perfil de este experto.';
+
+  @override
+  String get explorarTecnicoNuevo => 'Nuevo';
 }

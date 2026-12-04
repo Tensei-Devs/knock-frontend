@@ -1,5 +1,10 @@
 # Memoria — knock-frontend
 
+## 2026-12-03 — Chat en vivo solo por WebSocket (spec 026, KNOCK-288)
+- **Qué cambió:** el canal `/hubs/chat` salta la negociación y usa solo WebSocket.
+- **Por qué:** mensajería corre con dos réplicas en la evaluación y no hay afinidad de sesión.
+- **A evitar:** subir mensajería a dos réplicas con una app publicada que aún negocie.
+
 ## 2026-12-02 — Aviso de privacidad: comprobación de integridad activa y trazabilidad (specs 004, 014 y 026, KNOCK-288)
 - **Qué cambió:** el aviso `/privacidad/` dice que la versión publicada de Android activa App Check con Play Integrity, que el servidor no la exige y que sin token la petición sale igual; sigue en 1.2 con fecha 2026-12-02. Notas de enmienda sin firma en las specs 004, 014 y 026.
 - **Por qué:** el texto decía «Hoy no está activa»; la versión no sube porque el tratamiento ya estaba descrito y subirla obliga a cambiar Identidad y la app.
@@ -1420,3 +1425,16 @@
 - **Decisión:** el cambio del zoom se hace en la app porque el servidor devuelve el centro de una celda que depende del zoom (spec 036, CA-13: la prueba se actualizó).
 - **Pendiente:** las citas de taller no tienen en el servidor un paso a «en curso»; reprogramar sigue pidiendo 2 horas de anticipación; la lista pública no trae distancia ni número de opiniones; Trabajo no es igual a la maqueta.
 - **A evitar:** pedir el mapa con el zoom de la cámara; dibujar datos que el servidor no envía.
+
+## 2026-12-03 — App: paridad de las pantallas reales con la maqueta (KNOCK-288)
+- **Qué cambió:** Trabajo real con el encabezado azul (saludo, oficios y modalidad de `GET /tecnicos/me`) y el interruptor dentro, visitas con la hora grande, solicitudes nuevas con «Nueva» y «Hace N min» (`recibidaEn`), contadores y tarjeta de nivel; perfil real del técnico con encabezado y secciones plegables; la cotización real abre el perfil del técnico; mensajes, encabezado del chat, tarjeta de cotizar y vacío de avisos como en la maqueta; con la app abierta también sale la notificación del sistema.
+- **Decisión:** solo se muestra lo que manda el servidor: sin distancia, título de la solicitud, nombre del cliente ni «te faltan N trabajos». Las cotizaciones del resumen son las 20 más recientes, así que con 20 el contador dice «20+». La notificación del sistema con la app abierta se aparta de la spec 024 (R-07) a pedido del equipo.
+- **A evitar:** un SnackBar flotante o con colores fijos (rompe CA-024-17 y R-05 del tema); botones de menos de 48 dp en tarjetas.
+## 2026-12-03 — App: mapa y animaciones como en la maqueta (KNOCK-288)
+- **Qué cambió:** en Inicio el globo de mensajes va sobre los controles del mapa y sube con el panel (abajo tapaba «Ver lista» y «Ver dónde están los expertos»); el mapa marca «Tú estás aquí» con una zona del radio de precisión que da el sistema, solo con permiso; abre a nivel de calles (zoom 14.5) y muestra nombres de parques; pantallas, pestañas, hojas, desplegables y la barra de pasos se animan con los tiempos de la maqueta.
+- **Decisión:** solo ubicación aproximada (COARSE); sin precisión del sistema el radio es 2 km y nunca menos de 100 m. Con «reducir movimiento» nada se anima.
+- **A evitar:** cambiar la forma del árbol de widgets al terminar una animación (el hijo pierde su estado); dibujar un punto sin lectura con permiso.
+## 2026-12-03 — App: moderación al guardar, acciones del técnico y aviso de visita bloqueada (KNOCK-288)
+- **Qué cambió:** al guardar el nombre, el perfil de técnico o un servicio, 422 `content_rejected`, 429 `moderation_limit` y 503 `moderation_unavailable` tienen mensaje propio; el técnico puede reprogramar o cancelar desde Trabajo; «Cerrar sesión» queda ocupado hasta que responde el servidor; el aviso con la app abierta lleva campana y título en negritas; el aviso `visita_bloqueada` sale en la bandeja y en notificaciones y abre la visita.
+- **Decisión:** los textos de moderación de la solicitud (spec 015 §7) no cambian; el texto de la notificación de visita bloqueada evita la palabra «código» (R-03); la pantalla de la visita solo muestra `motivoCodigo: bloqueada`, que es lo único que manda el servidor.
+- **A evitar:** inventar fecha o intentos del bloqueo; dar al técnico los motivos de cancelación del cliente.

@@ -72,10 +72,13 @@ final class ServicioPublico {
 
 /// Una foto de un trabajo terminado que el cliente permitió publicar.
 final class FotoDeTrabajo {
-  const FotoDeTrabajo({required this.id, required this.url});
+  const FotoDeTrabajo({required this.id, required this.url, this.titulo});
 
   final String id;
   final String url;
+
+  /// Lo que escribió el técnico al terminar, si pasó la revisión.
+  final String? titulo;
 }
 
 final class PaginaFotos {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/features/maqueta/envio_de_visita.dart';
+import 'package:app/features/maqueta/foto_de_trabajo.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/visita/visita.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
@@ -87,13 +88,42 @@ class _PermisoFotosState extends ConsumerState<PermisoFotosReal>
             if (!actual.terminada) {
               return NoteK('amber', 'help', textos.visitaNoDisponible);
             }
+            final marcado = _guardado ?? actual.permiso;
+            // Nadie autoriza lo que no puede ver; retirar siempre se puede.
+            final sinFotos = actual.fotos.isEmpty;
             return stack([
+              if (sinFotos) ...[
+                NoteK('amber', 'help', textos.visitaPermisoFotosSinVista),
+                BtnK(
+                  textos.tecnicoReintentar,
+                  () => ref.invalidate(proveedor),
+                  kind: Bk.sec,
+                  sm: true,
+                ),
+              ] else ...[
+                sMut(textos.visitaPermisoFotosRevisa),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final url in actual.fotos)
+                      FotoDeTrabajoVista(url, ancho: 130, alto: 130),
+                  ],
+                ),
+                if (actual.descripcion case final texto?)
+                  CardK(
+                    child: stack([
+                      sMut(textos.visitaPermisoFotosTexto, size: 13),
+                      T(texto, w: FontWeight.w800),
+                    ], gap: 4),
+                  ),
+              ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: T(textos.visitaPermisoFotosCasilla, size: 15),
                 subtitle: sMut(textos.visitaPermisoFotosDetalle),
-                value: _guardado ?? actual.permiso,
-                onChanged: enviando ? null : _cambiar,
+                value: marcado,
+                onChanged: enviando || (sinFotos && !marcado) ? null : _cambiar,
               ),
               if (errorDeEnvio case final error?) NoteK('red', 'help', error),
               if (_guardado != null && !enviando && errorDeEnvio == null)

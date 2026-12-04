@@ -6,6 +6,7 @@ import 'package:app/core/router/rutas.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/maqueta/bandeja_trabajo_real.dart';
+import 'package:app/features/maqueta/datos.dart' show cats;
 import 'package:app/features/maqueta/disponible_hoy_real.dart';
 import 'package:app/features/maqueta/estado.dart' show maq;
 import 'package:app/features/maqueta/visita_acciones_reales.dart';
@@ -14,11 +15,13 @@ import 'package:app/features/maqueta/pantallas_tecnico.dart'
     show TrabajoMaqueta;
 import 'package:app/features/maqueta/rutas_tecnico.dart';
 import 'package:app/features/maqueta/ui.dart';
+import 'package:app/features/tecnico/tecnico.dart' show miPerfilProvider;
 import 'package:app/features/trabajo/trabajo.dart';
 import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 /// La pestaña «Trabajo»: con sesión y API, las visitas reales del técnico y sin
 /// datos de ejemplo; sin ellas, la pantalla de la maqueta (spec 045).
@@ -90,67 +93,63 @@ class _TrabajoRealState extends ConsumerState<_TrabajoReal> {
     final resumen = estado.isLoading ? null : estado.asData?.value;
     return PgTab(
       title: t.tabTrabajo,
+      flush: true,
       onRefresh: _actualizar,
-      body: stack([
-        if (estado.isLoading)
-          sMut(t.trabajoDisponibleCargando)
-        else if (estado.error case final error?)
-          stack([
-            NoteK('red', 'help', _mensajeDeResumen(t, error)),
-            BtnK(
-              t.opinionesReintentar,
-              () => ref.invalidate(resumenTrabajoProvider),
-              kind: Bk.sec,
-            ),
-          ], gap: 8)
-        else
-          DisponibleHoyReal(disponibilidad: _disponibilidadDelResumen),
-        if (resumen case final datos?) ...[
-          if (datos.verificacion != 'verificada') ...[
-            NoteK('amber', 'shield', t.trabajoVerificacionPendiente),
-            TextButton(
-              onPressed: () => context.push(RT.verif),
-              child: Text(t.trabajoVerificacion),
-            ),
-          ],
-          h2(t.trabajoProximasVisitas),
-          if (datos.visitas.isEmpty) ...[
-            sMut(t.trabajoVisitasVacio),
-            BtnK(
-              t.opinionesReintentar,
-              () => ref.invalidate(resumenTrabajoProvider),
-              kind: Bk.ghost,
-              sm: true,
-            ),
-          ],
-          for (final visita in datos.visitas) _TarjetaVisita(visita),
-        ],
-        const SolicitudesNuevasReal(),
-        if (resumen case final datos?) ...[
-          h2(t.cotizarEnviadas),
-          if (datos.cotizaciones.isEmpty) sMut(t.trabajoEnviadasVacio),
-          for (final c in datos.cotizaciones) _TarjetaCotizacion(c),
-          _Terminadas(datos.terminadas),
-          h2(t.trabajoResumenTitulo),
-          if (datos.nivel case final nivel?) sMut(t.reputacionNivel(nivel)),
-          sMut(t.trabajoTrabajosTerminados(datos.trabajosTerminados)),
-          if (datos.calificacion case final nota?)
-            sMut(t.trabajoCalificacion(nota)),
-        ],
-        GroupK([
-          if (resumen?.verificacion == 'verificada')
-            LiK(
-              'shield',
-              t.trabajoVerificacion,
-              onTap: () => context.push(RT.verif),
-            ),
-          LiK(
-            'award',
-            t.trabajoReputacion,
-            onTap: () => context.push(RT.reputacion),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 22,
+        children: [
+          _Encabezado(conDisponibilidad: !estado.hasError),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: stack([
+              if (estado.error case final error?)
+                stack([
+                  NoteK('red', 'help', _mensajeDeResumen(t, error)),
+                  BtnK(
+                    t.opinionesReintentar,
+                    () => ref.invalidate(resumenTrabajoProvider),
+                    kind: Bk.sec,
+                  ),
+                ], gap: 8),
+              if (resumen case final datos?) ...[
+                if (datos.verificacion != 'verificada') _FilaDeVerificacion(t),
+                _Seccion(
+                  t.trabajoProximasVisitas,
+                  datos.visitas.length,
+                  stack([
+                    if (datos.visitas.isEmpty) ...[
+                      sMut(t.trabajoVisitasVacio),
+                      BtnK(
+                        t.opinionesReintentar,
+                        () => ref.invalidate(resumenTrabajoProvider),
+                        kind: Bk.ghost,
+                        sm: true,
+                      ),
+                    ],
+                    for (final visita in datos.visitas) _TarjetaVisita(visita),
+                  ], gap: 12),
+                ),
+              ],
+              const SolicitudesNuevasReal(),
+              if (resumen case final datos?) ...[
+                _Seccion(
+                  t.cotizarEnviadas,
+                  datos.cotizaciones.length,
+                  stack([
+                    if (datos.cotizaciones.isEmpty)
+                      sMut(t.trabajoEnviadasVacio),
+                    for (final c in datos.cotizaciones) _TarjetaCotizacion(c),
+                  ], gap: 12),
+                ),
+                _Terminadas(datos.terminadas),
+                _Contadores(datos),
+                _TarjetaDeNivel(datos),
+              ],
+            ], gap: 22),
           ),
-        ]),
-      ], gap: 16),
+        ],
+      ),
     );
   }
 }
@@ -158,6 +157,202 @@ class _TrabajoRealState extends ConsumerState<_TrabajoReal> {
 final _disponibilidadDelResumen = Provider.autoDispose<AsyncValue<bool>>(
   (ref) => ref.watch(resumenTrabajoProvider).whenData((r) => r.disponibleHoy),
 );
+
+/// El encabezado azul de la maqueta: «Hola, nombre», oficios y modalidad de
+/// `GET /tecnicos/me`, y el interruptor «Disponible hoy» dentro. Si el perfil
+/// no llega, solo saluda: no se inventa nombre ni oficio.
+class _Encabezado extends ConsumerWidget {
+  const _Encabezado({required this.conDisponibilidad});
+
+  /// Sin resumen (error) no hay valor confirmado que mostrar.
+  final bool conDisponibilidad;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    final perfil = ref.watch(miPerfilProvider).asData?.value;
+    final nombre = perfil?.nombre.trim().split(' ').first ?? '';
+    final oficios = [
+      for (final clave in perfil?.oficios ?? const <String>[])
+        cats[clave]?.short ?? clave,
+    ];
+    final atencion = perfil?.atencion;
+    final resumen = perfil == null
+        ? null
+        : [
+            if (oficios.isEmpty) t.trabajoSinOficio else ...oficios,
+            if (const {'domicilio', 'taller', 'ambos'}.contains(atencion))
+              t.trabajoAtencion(atencion!),
+          ].join(' · ');
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: k.dark ? const Color(0xFF1B3340) : k.navyBg,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: stack([
+        Semantics(
+          header: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              T(
+                nombre.isEmpty ? t.trabajoHolaSinNombre : t.trabajoHola(nombre),
+                size: 22,
+                w: FontWeight.w800,
+                color: Colors.white,
+              ),
+              if (resumen != null)
+                T(
+                  resumen,
+                  size: 14,
+                  w: FontWeight.w700,
+                  color: const Color(0xFFD5E3E8),
+                ),
+            ],
+          ),
+        ),
+        if (conDisponibilidad)
+          DisponibleHoyReal(disponibilidad: _disponibilidadDelResumen),
+      ], gap: 14),
+    );
+  }
+}
+
+/// «Verifica tu perfil» con borde, como en la maqueta.
+class _FilaDeVerificacion extends StatelessWidget {
+  const _FilaDeVerificacion(this.t);
+
+  final AppLocalizations t;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: kc(context).line, width: 1.5),
+    ),
+    child: GroupK([
+      LiK(
+        'shield',
+        t.trabajoVerificacion,
+        sub: t.trabajoVerificacionPendiente,
+        onTap: () => context.push(RT.verif),
+        iconBg: kc(context).amberSoft,
+        iconFg: kc(context).amberInk,
+      ),
+    ]),
+  );
+}
+
+/// Un título de sección con su total, como «Próximas visitas (1)».
+class _Seccion extends StatelessWidget {
+  const _Seccion(this.titulo, this.total, this.hijo);
+
+  final String titulo;
+  final int total;
+  final Widget hijo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      h2(
+        total > 0
+            ? AppLocalizations.of(context).trabajoSeccionConTotal(titulo, total)
+            : titulo,
+      ),
+      hijo,
+    ],
+  );
+}
+
+/// El servidor manda solo las 20 cotizaciones más recientes
+/// (`TrabajoStore.ReadQuotesAsync`); con 20 la cuenta es «20+».
+const _cotizacionesDelResumen = 20;
+
+/// Los tres contadores de la maqueta con lo que manda el servidor.
+class _Contadores extends StatelessWidget {
+  const _Contadores(this.datos);
+
+  final ResumenDeTrabajo datos;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    final enviadas = datos.cotizaciones.length;
+    final aceptadas = datos.cotizaciones
+        .where((c) => c.estado == 'aceptada')
+        .length;
+    final incompleta = enviadas >= _cotizacionesDelResumen;
+    String cuenta(int n) => incompleta ? t.trabajoContadorMas(n) : '$n';
+    return Row(
+      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (valor, etiqueta) in [
+          (cuenta(enviadas), t.trabajoContadorEnviadas),
+          (cuenta(aceptadas), t.trabajoContadorAceptadas),
+          ('${datos.trabajosTerminados}', t.trabajoContadorTerminados),
+        ])
+          Expanded(
+            child: MergeSemantics(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: k.bg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    T(valor, size: 17, w: FontWeight.w900),
+                    T(etiqueta, size: 12.5, w: FontWeight.w700, color: k.mut),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// «Nivel: X» con la medalla, que abre «Mi reputación». El servidor no dice
+/// cuántos trabajos faltan para el siguiente nivel, así que no se muestra.
+class _TarjetaDeNivel extends StatelessWidget {
+  const _TarjetaDeNivel(this.datos);
+
+  final ResumenDeTrabajo datos;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final k = kc(context);
+    return GroupK([
+      LiK(
+        'award',
+        switch (datos.nivel) {
+          final String nivel => t.reputacionNivel(nivel),
+          null => t.trabajoReputacion,
+        },
+        sub: switch (datos.calificacion) {
+          final double nota => t.trabajoCalificacion(nota),
+          null => t.trabajoNivelDetalle,
+        },
+        onTap: () => context.push(RT.reputacion),
+        iconBg: k.amberSoft,
+        iconFg: k.amberInk,
+      ),
+    ]);
+  }
+}
 
 class _TarjetaVisita extends ConsumerWidget {
   const _TarjetaVisita(this.visita);
@@ -167,47 +362,108 @@ class _TarjetaVisita extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
+    final k = kc(context);
     final direccion = visita.direccion;
-    return CardK(
-      child: stack([
-        T(
-          '${MaterialLocalizations.of(context).formatMediumDate(visita.dia)} · ${visita.hora}',
-        ),
-        sMut(
-          '${t.agendaModalidad(visita.modalidad)} · ${t.agendaEstado(visita.estado)}',
-        ),
-        sMut(visita.colonia),
-        if (direccion != null) sMut(direccion),
-        if (visita.precio case final precio?)
-          sMut(t.cotizarMonto(precio))
-        else
-          sMut(t.cotizarTope(visita.tope)),
-        if (direccion != null && visita.modalidad == 'domicilio')
-          BtnK(t.visitaComoLlegar, () async {
+    final dia = DateFormat(
+      'EEEE d',
+      Localizations.localeOf(context).toString(),
+    ).format(visita.dia);
+    final comoLlegar = direccion != null && visita.modalidad == 'domicilio'
+        ? BtnK(t.visitaComoLlegar, () async {
             final abierto = await ref
                 .read(abridorDeEnlacesProvider)
                 .abrir(Enlaces.mapa(direccion));
             if (!abierto && context.mounted) maq.toast(t.visitaSinMapas);
-          }, kind: Bk.ghost),
-        if (visita.estado == 'confirmada') ...[
+          }, kind: Bk.sec)
+        : null;
+    final confirmada = visita.estado == 'confirmada';
+    final llegue = confirmada && visita.puedeLlegar
+        ? BtnK(t.trabajoYaLlegue, () => context.push(RT.iniciar(visita.id)))
+        : null;
+    return CardK(
+      child: stack([
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            SizedBox(
+              width: 76,
+              child: Column(
+                children: [
+                  h2(visita.hora, a: TextAlign.center),
+                  sMut(
+                    '${dia[0].toUpperCase()}${dia.substring(1)}',
+                    a: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  T(
+                    t.agendaModalidad(visita.modalidad),
+                    size: 16.5,
+                    w: FontWeight.w800,
+                  ),
+                  sMut(t.agendaEstado(visita.estado)),
+                  sMut(visita.colonia),
+                  if (direccion != null)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Icon(icn('pin'), size: 15, color: k.mut),
+                        Expanded(child: sMut(direccion)),
+                      ],
+                    ),
+                  T(
+                    visita.precio == null
+                        ? t.cotizarTope(visita.tope)
+                        : t.cotizarMonto(visita.precio!),
+                    w: FontWeight.w800,
+                    color: k.navy,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (comoLlegar != null || llegue != null)
+          Row(
+            spacing: 10,
+            children: [
+              if (comoLlegar != null) Expanded(child: comoLlegar),
+              if (llegue != null) Expanded(child: llegue),
+            ],
+          ),
+        if (confirmada) ...[
           // Por qué todavía no sale el botón para validar el código.
           if (!visita.puedeLlegar) sMut(_porQueNoLlega(t, visita)),
-          if (visita.puedeLlegar)
-            BtnK(
-              t.trabajoYaLlegue,
-              () => context.push(RT.iniciar(visita.id)),
-              kind: Bk.sec,
-            ),
           BtnK(
             t.visitaAusenteBoton,
             () => hojaClienteAusente(context, visita.id),
             kind: Bk.ghost,
             sm: true,
           ),
+          // El técnico también puede proponer otra fecha o cancelar
+          // (VIS-04 y VIS-06; spec 040, D-04: viven en Trabajo).
+          BtnK(
+            t.visitaReprogramar,
+            () => hojaReprogramarVisita(context, visita.id, tecnico: true),
+            kind: Bk.sec,
+          ),
+          BtnK(
+            t.visitaCancelar,
+            () => hojaCancelarVisita(context, visita.id, tecnico: true),
+            kind: Bk.ghost,
+          ),
         ],
         if (visita.estado == 'en_curso')
           BtnK(t.visitaTerminarBoton, () => context.push(RT.cerrar(visita.id))),
-      ], gap: 4),
+      ], gap: 12),
     );
   }
 }
@@ -242,15 +498,30 @@ class _TarjetaCotizacion extends StatelessWidget {
     };
     return CardK(
       child: stack([
-        bT(c.oficio),
-        sMut(
-          MaterialLocalizations.of(context)
-              .formatMediumDate(c.enviadaEn.toLocal()),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            Pill(
+              t.cotizarEstado(c.estado),
+              kind: switch (c.estado) {
+                'aceptada' => 'green',
+                'enviada' => 'navy',
+                _ => 'gray',
+              },
+            ),
+            sMut(
+              MaterialLocalizations.of(context)
+                  .formatMediumDate(c.enviadaEn.toLocal()),
+            ),
+          ],
         ),
-        sMut('${t.cotizarTipo(c.tipoPrecio)} · $precio'),
-        sMut(t.cotizarEstado(c.estado)),
+        h3(c.oficio),
+        T('${t.cotizarTipo(c.tipoPrecio)} · $precio'),
         if (motivo != null) sMut(motivo),
-      ], gap: 4),
+      ], gap: 8),
     );
   }
 }

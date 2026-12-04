@@ -1,4 +1,6 @@
+import 'package:app/core/errores/failure.dart';
 import 'package:app/core/red/con_espera_maxima.dart';
+import 'package:app/core/red/contrato_json.dart';
 import 'package:app/core/red/enviar_json.dart';
 import 'package:app/core/red/obtener_json.dart';
 import 'package:app/features/cuenta/data/perfil_mapper.dart';
@@ -70,7 +72,11 @@ class PerfilRepositoryApi implements PerfilRepository {
         if (codigoPostal != null && codigoPostal.isNotEmpty)
           'codigoPostal': codigoPostal,
       },
+      aceptar: estadosDeModeracion,
     );
+    if (falloDeModeracionAlGuardar(respuesta) case final fallo?) throw fallo;
+    // Otro 422 (por ejemplo, un nombre vacío): datos rechazados, como antes.
+    if (respuesta.estado == 422) throw const DatosRechazadosFailure();
     return _ultimo = PerfilMapper.desdeContrato(respuesta.json);
   }
 

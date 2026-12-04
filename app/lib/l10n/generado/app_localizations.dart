@@ -194,6 +194,36 @@ abstract class AppLocalizations {
   /// **'Todavía no publica servicios.'**
   String get tecnicoSinServicios;
 
+  /// No description provided for @tecnicoQueHace.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué hace?'**
+  String get tecnicoQueHace;
+
+  /// No description provided for @tecnicoAniosCifra.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 año} other{{n} años}}'**
+  String tecnicoAniosCifra(int n);
+
+  /// No description provided for @tecnicoDeExperiencia.
+  ///
+  /// In es, this message translates to:
+  /// **'de experiencia'**
+  String get tecnicoDeExperiencia;
+
+  /// No description provided for @tecnicoServiciosResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{total, plural, =1{1 servicio} other{{total} servicios}} · desde {precio}'**
+  String tecnicoServiciosResumen(int total, String precio);
+
+  /// No description provided for @tecnicoOpinionesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que dicen sus clientes'**
+  String get tecnicoOpinionesTitulo;
+
   /// No description provided for @tecnicoDesde.
   ///
   /// In es, this message translates to:
@@ -1598,6 +1628,24 @@ abstract class AppLocalizations {
   /// **'No pudimos revisar tu descripción en este momento. Intenta de nuevo en unos minutos.'**
   String get solicitudErrorModeracion;
 
+  /// No description provided for @moderacionRechazadoAlGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se guardó. Cámbialo e inténtalo de nuevo.'**
+  String get moderacionRechazadoAlGuardar;
+
+  /// No description provided for @moderacionNoDisponibleAlGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos revisar tu texto en este momento, por eso no se guardó. Intenta de nuevo en unos minutos.'**
+  String get moderacionNoDisponibleAlGuardar;
+
+  /// No description provided for @moderacionLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos cambios seguidos y no los pudimos revisar. Espera unos minutos y vuelve a guardar.'**
+  String get moderacionLimite;
+
   /// Error 422 trade_invalid o colonia_not_found.
   ///
   /// In es, this message translates to:
@@ -2564,11 +2612,17 @@ abstract class AppLocalizations {
   /// **'No pudimos cargar tus avisos.'**
   String get avisosBandejaError;
 
-  /// No description provided for @avisosBandejaVacia.
+  /// No description provided for @avisosBandejaVaciaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Sin avisos por ahora. Aquí verás cuando te lleguen cotizaciones o se confirme una visita.'**
-  String get avisosBandejaVacia;
+  /// **'Sin avisos por ahora'**
+  String get avisosBandejaVaciaTitulo;
+
+  /// No description provided for @avisosBandejaVaciaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás cuando te lleguen cotizaciones o se confirme una visita.'**
+  String get avisosBandejaVaciaDetalle;
 
   /// No description provided for @avisosBandejaMarcarLeidos.
   ///
@@ -3146,23 +3200,137 @@ abstract class AppLocalizations {
   /// **'Mi reputación'**
   String get trabajoReputacion;
 
-  /// No description provided for @trabajoDisponibleHoy.
-  ///
-  /// In es, this message translates to:
-  /// **'Disponible hoy'**
-  String get trabajoDisponibleHoy;
-
-  /// No description provided for @trabajoDisponibleDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Enciéndelo si hoy puedes atender solicitudes. Se apaga solo al terminar el día.'**
-  String get trabajoDisponibleDetalle;
-
   /// No description provided for @trabajoDisponibleCargando.
   ///
   /// In es, this message translates to:
   /// **'Cargando tu disponibilidad…'**
   String get trabajoDisponibleCargando;
+
+  /// No description provided for @trabajoHola.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola, {nombre}'**
+  String trabajoHola(String nombre);
+
+  /// No description provided for @trabajoHolaSinNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola'**
+  String get trabajoHolaSinNombre;
+
+  /// No description provided for @trabajoAtencion.
+  ///
+  /// In es, this message translates to:
+  /// **'{atencion, select, domicilio{A domicilio} taller{En taller} ambos{En taller y a domicilio} other{Sin modalidad}}'**
+  String trabajoAtencion(String atencion);
+
+  /// No description provided for @trabajoSinOficio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin oficio'**
+  String get trabajoSinOficio;
+
+  /// No description provided for @trabajoEstasDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás disponible hoy'**
+  String get trabajoEstasDisponible;
+
+  /// No description provided for @trabajoNoEstasDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No estás disponible hoy'**
+  String get trabajoNoEstasDisponible;
+
+  /// No description provided for @trabajoDisponibleSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Te llegan solicitudes de tu zona'**
+  String get trabajoDisponibleSi;
+
+  /// No description provided for @trabajoDisponibleNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Actívalo para empezar a recibir trabajos'**
+  String get trabajoDisponibleNo;
+
+  /// No description provided for @trabajoSeccionConTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{titulo} ({total})'**
+  String trabajoSeccionConTotal(String titulo, int total);
+
+  /// No description provided for @trabajoNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva'**
+  String get trabajoNueva;
+
+  /// No description provided for @trabajoHaceMinutos.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutos, plural, =0{Hace un momento} other{Hace {minutos} min}}'**
+  String trabajoHaceMinutos(int minutos);
+
+  /// No description provided for @trabajoHaceHoras.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace {horas} h'**
+  String trabajoHaceHoras(int horas);
+
+  /// No description provided for @trabajoHaceDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =1{Hace 1 día} other{Hace {dias} días}}'**
+  String trabajoHaceDias(int dias);
+
+  /// No description provided for @trabajoConsejoResponder.
+  ///
+  /// In es, this message translates to:
+  /// **'Si respondes en menos de 15 minutos, es más probable que te elijan.'**
+  String get trabajoConsejoResponder;
+
+  /// No description provided for @trabajoCerrarConsejo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar aviso'**
+  String get trabajoCerrarConsejo;
+
+  /// No description provided for @trabajoSoloColonia.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo ves la colonia. La dirección exacta aparece cuando el cliente acepta tu cotización.'**
+  String get trabajoSoloColonia;
+
+  /// No description provided for @trabajoContadorEnviadas.
+  ///
+  /// In es, this message translates to:
+  /// **'cotizaciones enviadas'**
+  String get trabajoContadorEnviadas;
+
+  /// No description provided for @trabajoContadorAceptadas.
+  ///
+  /// In es, this message translates to:
+  /// **'aceptadas'**
+  String get trabajoContadorAceptadas;
+
+  /// No description provided for @trabajoContadorTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'trabajos terminados'**
+  String get trabajoContadorTerminados;
+
+  /// No description provided for @trabajoContadorMas.
+  ///
+  /// In es, this message translates to:
+  /// **'{total}+'**
+  String trabajoContadorMas(int total);
+
+  /// No description provided for @trabajoNivelDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira tu reputación y responde opiniones'**
+  String get trabajoNivelDetalle;
 
   /// No description provided for @visitaAusenteBoton.
   ///
@@ -5708,6 +5876,12 @@ abstract class AppLocalizations {
   /// **'Solicitudes nuevas'**
   String get cotizarNuevas;
 
+  /// No description provided for @cotizarPrefiere.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiere: {cuando}'**
+  String cotizarPrefiere(String cuando);
+
   /// Texto de la app: cotizarNuevasVacio
   ///
   /// In es, this message translates to:
@@ -6758,6 +6932,18 @@ abstract class AppLocalizations {
   /// **'Léela en tu reputación.'**
   String get avisoOpinionNuevaCuerpo;
 
+  /// No description provided for @avisoVisitaBloqueadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Visita bloqueada'**
+  String get avisoVisitaBloqueadaTitulo;
+
+  /// No description provided for @avisoVisitaBloqueadaCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hubo tres intentos fallidos al confirmar la llegada y la visita quedó bloqueada. Revísala en la app.'**
+  String get avisoVisitaBloqueadaCuerpo;
+
   /// Aviso de la cadena de solicitudes (spec 024)
   ///
   /// In es, this message translates to:
@@ -7033,6 +7219,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No disponible en un teléfono modificado'**
   String get dispositivoAccionNoDisponible;
+
+  /// No description provided for @visitaPermisoFotosRevisa.
+  ///
+  /// In es, this message translates to:
+  /// **'Estas son las fotos que se publicarían. Tócalas para verlas completas.'**
+  String get visitaPermisoFotosRevisa;
+
+  /// No description provided for @visitaPermisoFotosTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto que aparecería con ellas'**
+  String get visitaPermisoFotosTexto;
+
+  /// No description provided for @visitaPermisoFotosSinVista.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las fotos. Para autorizar primero necesitas verlas.'**
+  String get visitaPermisoFotosSinVista;
+
+  /// No description provided for @explorarPerfilNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir el perfil de este experto.'**
+  String get explorarPerfilNoDisponible;
+
+  /// No description provided for @explorarTecnicoNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get explorarTecnicoNuevo;
 }
 
 class _AppLocalizationsDelegate

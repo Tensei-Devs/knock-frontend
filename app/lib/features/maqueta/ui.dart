@@ -1109,7 +1109,10 @@ class _FoldKState extends State<FoldK> {
                     ),
                     AnimatedRotation(
                       turns: open ? .5 : 0,
-                      duration: const Duration(milliseconds: 150),
+                      // `.fchev` de la maqueta: 0.2 s.
+                      duration: sinMovimiento(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
                       child: Icon(Icons.expand_more, color: k.mut),
                     ),
                   ],
@@ -1117,10 +1120,13 @@ class _FoldKState extends State<FoldK> {
               ),
             ),
           ),
+          // `.fold-b` de la maqueta: el contenido aparece con un fundido.
           if (open)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: widget.child,
+            FundidoK(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: widget.child,
+              ),
             ),
         ],
       ),
@@ -1180,11 +1186,18 @@ class Prog extends StatelessWidget {
         T('Paso $step de $total', size: 14, w: FontWeight.w800, color: k.mut),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: step / total,
-            minHeight: 8,
-            backgroundColor: k.line2,
-            color: k.navyBg,
+          // `.prog .bar2 b` de la maqueta: la barra avanza en 0.25 s.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: step / total),
+            duration: sinMovimiento(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
+            builder: (context, valor, _) => LinearProgressIndicator(
+              value: valor,
+              minHeight: 8,
+              backgroundColor: k.line2,
+              color: k.navyBg,
+            ),
           ),
         ),
       ],
@@ -1736,6 +1749,7 @@ Future<R?> hoja<R>(
   final k = kc(context);
   return showModalBottomSheet<R>(
     context: context,
+    sheetAnimationStyle: estiloHojaK(context),
     isScrollControlled: true,
     useRootNavigator: true,
     backgroundColor: k.surface,

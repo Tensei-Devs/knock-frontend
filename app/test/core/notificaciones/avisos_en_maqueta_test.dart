@@ -30,6 +30,19 @@ void main() {
     // Sin la maqueta siguen las pantallas de siempre.
     expect(ruta('cotizacion_nueva', maqueta: false), Rutas.cotizaciones(_id));
     expect(ruta('opinion_nueva', maqueta: false), Rutas.trabajo);
+    // HU-038 CA3: la visita bloqueada abre la visita del cliente.
+    expect(ruta('visita_bloqueada', maqueta: true), Rutas.visita(_id));
+    expect(ruta('visita_bloqueada', maqueta: false), Rutas.visita(_id));
+  });
+
+  testWidgets('KNOCK-288 HU-038 tocar la notificación de visita bloqueada '
+      'abre esa visita', (tester) async {
+    final app = await montarConAvisos(tester, esTecnico: false, maqueta: true);
+
+    app.servicio.tocar(cargaValida('visita_bloqueada', {'recurso': _id}));
+    await tester.pumpAndSettle();
+
+    expect(ubicacion(app.contenedor), Rutas.visita(_id));
   });
 
   testWidgets('CA_045_E06 tocar la notificación de opinión nueva abre la '

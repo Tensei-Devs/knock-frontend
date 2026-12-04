@@ -1,5 +1,6 @@
 library;
 
+export 'package:app/features/mensajes/domain/conversacion.dart';
 export 'package:app/features/mensajes/domain/conversacion_abierta.dart';
 export 'package:app/features/mensajes/domain/envio_de_mensajes.dart';
 export 'package:app/features/mensajes/domain/mensaje.dart';

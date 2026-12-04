@@ -45,6 +45,7 @@ class AppShell extends ConsumerWidget {
     required this.navigationShell,
     this.iconoDe,
     this.globo,
+    this.cuerpo,
     super.key,
   });
 
@@ -58,6 +59,10 @@ class AppShell extends ConsumerWidget {
   /// Se oculta con el teclado abierto (R-12).
   final Widget? globo;
 
+  /// Lo que se muestra encima de la barra; por omisión, [navigationShell].
+  /// El modo maqueta lo envuelve para animar el cambio de pestaña.
+  final Widget? cuerpo;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ramas = ramasVisibles(esTecnico: ref.watch(esTecnicoProvider));
@@ -69,7 +74,7 @@ class AppShell extends ConsumerWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          navigationShell,
+          cuerpo ?? navigationShell,
           if (globo != null && !teclado)
             Positioned(right: 16, bottom: 16, child: globo!),
         ],

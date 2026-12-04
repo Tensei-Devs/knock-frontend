@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:app/core/permisos/explicacion_permiso.dart';
 import 'package:app/core/permisos/gestor_permisos.dart';
+import 'package:app/core/tema/colores_mapa.dart';
 import 'package:app/features/inicio/inicio.dart';
 import 'package:app/features/inicio/inicio_providers.dart';
 import 'package:app/features/inicio/presentation/mapa/mi_ubicacion_controller.dart';
@@ -11,6 +12,7 @@ import 'package:app/features/maqueta/anim_k.dart';
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/ui.dart';
 import 'package:app/features/tecnico/tecnico.dart';
+import 'package:app/l10n/generado/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 /// Sin permiso de ubicación el mapa muestra todo México.
 const centroPorDefecto = LatLng(23.6345, -102.5528);
 const zoomDeTodoElPais = 4.5;
+
+/// Con la ubicación de la persona el mapa abre a nivel de colonia: se ven las
+/// calles y sus nombres, como el mapa dibujado de la maqueta (a 13.5 solo se
+/// veían las avenidas).
+const zoomDeColonia = 14.5;
 
 /// Metros por unidad del mundo dibujado de la maqueta (1200 x 1600 unidades).
 const _metrosPorUnidad = 7.0;
@@ -99,13 +106,34 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
   Future<void> acercar() async => _c?.animateCamera(CameraUpdate.zoomIn());
   Future<void> alejar() async => _c?.animateCamera(CameraUpdate.zoomOut());
 
+  LatLng? _yo;
+  double? _precisionYo;
+
+  /// Dónde está la persona según la última lectura con permiso (`null` sin
+  /// permiso o sin lectura: entonces no se dibuja ningún punto). Solo vive en
+  /// memoria mientras el mapa está abierto.
+  LatLng? get yo => _yo;
+
+  /// Radio de la zona aproximada alrededor de [yo], en metros.
+  double get radioYo => radioDeZonaAproximada(_precisionYo);
+
+  /// Guarda en memoria la lectura concedida para marcarla en el mapa.
+  void marcarUbicacion(LatLng p, {double? precisionMetros}) {
+    _yo = p;
+    _precisionYo = precisionMetros;
+    notifyListeners();
+  }
+
   @override
   Future<void> moverA({
     required double latitud,
     required double longitud,
-  }) async => _c?.animateCamera(
-    CameraUpdate.newLatLngZoom(LatLng(latitud, longitud), 15),
-  );
+    double? precisionMetros,
+  }) async {
+    final p = LatLng(latitud, longitud);
+    marcarUbicacion(p, precisionMetros: precisionMetros);
+    await _c?.animateCamera(CameraUpdate.newLatLngZoom(p, 15));
+  }
 
   Future<void> ir(LatLng p, {double zoom = 15}) async =>
       _c?.animateCamera(CameraUpdate.newLatLngZoom(p, zoom));
@@ -125,6 +153,56 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
       ),
     );
   }
+}
+
+/// Radio que se usa si el sistema no dice cuánta incertidumbre trae la
+/// lectura: la app solo pide ubicación aproximada (ACCESS_COARSE_LOCATION) y
+/// Android la redondea a una celda de unos 2 km.
+const radioAproximadoPorDefecto = 2000.0;
+
+/// Radio de la zona «estás por aquí»: la precisión que reportó el sistema, o
+/// [radioAproximadoPorDefecto] si no la dio. Nunca menos de 100 m para que no
+/// parezca un punto exacto.
+double radioDeZonaAproximada(double? precisionMetros) =>
+    precisionMetros == null || precisionMetros <= 0
+    ? radioAproximadoPorDefecto
+    : math.max(precisionMetros, 100);
+
+/// Dibuja el punto «Tú estás aquí» de la maqueta: círculo azul con borde
+/// blanco y un halo suave.
+Future<BitmapDescriptor> dibujarPuntoYo() async {
+  const r = 3.0;
+  const lado = 36 * r;
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  const centro = Offset(lado / 2, lado / 2);
+  c
+    ..drawCircle(centro, 18 * r, Paint()..color = ColoresMapa.puntoHalo)
+    ..drawCircle(centro, 10 * r, Paint()..color = ColoresMapa.puntoBorde)
+    ..drawCircle(centro, 6 * r, Paint()..color = ColoresMapa.punto);
+  final img = await rec.endRecording().toImage(lado.ceil(), lado.ceil());
+  final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer
+      .asUint8List();
+  return BytesMapBitmap(bytes, imagePixelRatio: r);
+}
+
+/// Zona aproximada alrededor de la persona: un círculo con el radio de
+/// [ControlMapaGoogle.radioYo]. Vacía si no hay lectura con permiso: sin
+/// permiso no se inventa ninguna ubicación.
+Set<Circle> zonaDeUbicacion(ControlMapaGoogle control) {
+  final yo = control.yo;
+  if (yo == null) return const {};
+  return {
+    Circle(
+      circleId: const CircleId('zona-yo'),
+      center: yo,
+      radius: control.radioYo,
+      // Tenue para que las calles de debajo se sigan leyendo.
+      fillColor: ColoresMapa.punto.withValues(alpha: .08),
+      strokeColor: ColoresMapa.punto.withValues(alpha: .45),
+      strokeWidth: 1,
+    ),
+  };
 }
 
 /// Zoom que se pide siempre al servidor. Agrupa por celdas cuyo tamaño depende
@@ -151,22 +229,29 @@ ConsultaMapa consultaDeVista(LatLngBounds limites, String? oficio) {
 bool usarMapaReal = true;
 
 /// Oculta comercios, lugares de interés y transporte; deja calles, nombres
-/// de calles y colonias, agua y parques (sin etiqueta).
+/// de calles y colonias, agua y parques con su nombre (la maqueta rotula
+/// avenidas, colonias, parques y el río).
 const _ocultarPoi = '''
 {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
 {"featureType":"poi.business","stylers":[{"visibility":"off"}]},
-{"featureType":"poi.park","elementType":"labels","stylers":[{"visibility":"off"}]},
+{"featureType":"poi.park","elementType":"labels.text","stylers":[{"visibility":"on"}]},
 {"featureType":"transit","stylers":[{"visibility":"off"}]},
 {"featureType":"road","elementType":"labels.icon","stylers":[{"visibility":"off"}]}''';
 
 const _estiloClaro = '[$_ocultarPoi]';
+
+/// Estilo JSON del mapa según el tema. Público para que las pruebas revisen
+/// que ninguna regla esconda calles ni sus nombres.
+String estiloDelMapa({required bool oscuro}) =>
+    oscuro ? _estiloOscuro : _estiloClaro;
 
 const _estiloOscuro =
     '''[
 {"elementType":"geometry","stylers":[{"color":"#1e1b18"}]},
 {"elementType":"labels.text.fill","stylers":[{"color":"#b5a798"}]},
 {"elementType":"labels.text.stroke","stylers":[{"color":"#14110f"}]},
-{"featureType":"road","elementType":"geometry","stylers":[{"color":"#3a332d"}]},
+{"featureType":"road","elementType":"geometry","stylers":[{"color":"#4a423a"}]},
+{"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#5a4f44"}]},
 {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#5a4a36"}]},
 {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0f2a36"}]},
 {"featureType":"landscape.natural","elementType":"geometry","stylers":[{"color":"#1d2a20"}]},
@@ -345,12 +430,14 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
   }
 
   Set<Circle> _circulos() {
+    final zona = zonaDeUbicacion(widget.control);
     final id = widget.seleccionado;
-    if (id == null || sinMovimiento(context)) return const {};
+    if (id == null || sinMovimiento(context)) return zona;
     final p = widget.expertos.where((e) => e.id == id).firstOrNull;
-    if (p == null) return const {};
+    if (p == null) return zona;
     final t = Curves.easeOut.transform(_pulso);
     return {
+      ...zona,
       Circle(
         circleId: const CircleId('pulso'),
         center: posicionDeExperto(_centro, p),
@@ -369,11 +456,16 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
       // Sin que la persona toque nada: solo si el permiso ya se concedió;
       // el aviso previo sale en «Mi ubicación» (spec 012, R-06).
       final r = await ubicarSiHayPermiso(ref.read(ubicacionRepositoryProvider));
-      if (r is Concedida) p = LatLng(r.latitud, r.longitud);
+      double? precision;
+      if (r is Concedida) {
+        p = LatLng(r.latitud, r.longitud);
+        precision = r.precisionMetros;
+      }
       if (!mounted || p == null) return;
+      widget.control.marcarUbicacion(p, precisionMetros: precision);
       setState(() => _centro = p!);
       widget.centroAlCrear?.call(p);
-      unawaited(widget.control.ir(p, zoom: 13.5));
+      unawaited(widget.control.ir(p, zoom: zoomDeColonia));
       widget.alUbicar?.call(p);
     } on Object {
       // Sin ubicación: se queda el centro por defecto.
@@ -395,6 +487,25 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
 
   Set<Marker> _marcadores() {
     final out = <Marker>{};
+    final yo = widget.control.yo;
+    if (yo != null) {
+      unawaited(_pedirIcono('yo', dibujarPuntoYo));
+      final icono = _iconos['yo'];
+      if (icono != null) {
+        out.add(
+          Marker(
+            markerId: const MarkerId('yo'),
+            position: yo,
+            icon: icono,
+            anchor: const Offset(.5, .5),
+            zIndexInt: 0,
+            infoWindow: InfoWindow(
+              title: AppLocalizations.of(context).previaYoAqui,
+            ),
+          ),
+        );
+      }
+    }
     for (final p in widget.expertos) {
       final sel = widget.seleccionado == p.id;
       final clave = _claveExperto(p, sel);
@@ -517,35 +628,39 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
     }
     // Con otra clave por tema el mapa se vuelve a crear: el plugin no siempre
     // aplica un cambio de `style` en un mapa ya creado y se quedaba oscuro en
-    // modo claro (y claro en modo oscuro).
-    return GoogleMap(
-      key: ValueKey('mapa-${oscuro ? 'oscuro' : 'claro'}'),
-      // El mapa seguía el modo oscuro del SISTEMA aunque la app estuviera en
-      // claro: se fija el esquema según el tema de la app (solo se puede al
-      // crearlo, por eso la clave de arriba lo recrea al cambiar de tema).
-      colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
-      initialCameraPosition: CameraPosition(
-        target: _centro,
-        zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : 13.5,
+    // modo claro (y claro en modo oscuro). Se redibuja cuando el control
+    // cambia (por ejemplo, con la ubicación de la persona).
+    return ListenableBuilder(
+      listenable: widget.control,
+      builder: (context, _) => GoogleMap(
+        key: ValueKey('mapa-${oscuro ? 'oscuro' : 'claro'}'),
+        // El mapa seguía el modo oscuro del SISTEMA aunque la app estuviera en
+        // claro: se fija el esquema según el tema de la app (solo se puede al
+        // crearlo, por eso la clave de arriba lo recrea al cambiar de tema).
+        colorScheme: oscuro ? MapColorScheme.dark : MapColorScheme.light,
+        initialCameraPosition: CameraPosition(
+          target: _centro,
+          zoom: _centro == centroPorDefecto ? zoomDeTodoElPais : zoomDeColonia,
+        ),
+        style: estiloDelMapa(oscuro: oscuro),
+        buildingsEnabled: false,
+        trafficEnabled: false,
+        indoorViewEnabled: false,
+        markers: _marcadores(),
+        circles: _circulos(),
+        myLocationEnabled: false,
+        myLocationButtonEnabled: false,
+        zoomControlsEnabled: false,
+        compassEnabled: false,
+        mapToolbarEnabled: false,
+        padding: EdgeInsets.only(bottom: widget.padInferior),
+        onTap: (_) => widget.alTocarFondo?.call(),
+        onCameraIdle: () => unawaited(_avisarVista()),
+        onMapCreated: (c) {
+          widget.control._asignar(c);
+          widget.centroAlCrear?.call(_centro);
+        },
       ),
-      style: oscuro ? _estiloOscuro : _estiloClaro,
-      buildingsEnabled: false,
-      trafficEnabled: false,
-      indoorViewEnabled: false,
-      markers: _marcadores(),
-      circles: _circulos(),
-      myLocationEnabled: false,
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      compassEnabled: false,
-      mapToolbarEnabled: false,
-      padding: EdgeInsets.only(bottom: widget.padInferior),
-      onTap: (_) => widget.alTocarFondo?.call(),
-      onCameraIdle: () => unawaited(_avisarVista()),
-      onMapCreated: (c) {
-        widget.control._asignar(c);
-        widget.centroAlCrear?.call(_centro);
-      },
     );
   }
 }

@@ -41,6 +41,11 @@ const _esperados = {
       'Piden recuperar tu cuenta',
       'Si no fuiste tú, recházalo desde tus avisos.',
     ),
+    EventoAviso.visitaBloqueada: (
+      'Visita bloqueada',
+      'Hubo tres intentos fallidos al confirmar la llegada y la visita quedó '
+          'bloqueada. Revísala en la app.',
+    ),
   },
   'en': {
     EventoAviso.solicitudNueva: (
@@ -68,6 +73,11 @@ const _esperados = {
     EventoAviso.recuperacionSolicitada: (
       'Someone asked to recover your account',
       "If it wasn't you, reject it from your notices.",
+    ),
+    EventoAviso.visitaBloqueada: (
+      'Visit locked',
+      'There were three failed attempts to confirm the arrival and the visit '
+          'is now locked. Check it in the app.',
     ),
   },
 };

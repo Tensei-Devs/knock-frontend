@@ -68,8 +68,9 @@ class ServiciosRepositoryApi implements ServiciosRepository {
         'precioReferencia': datos.precioReferencia,
         'oficio': datos.oficio,
       },
-      aceptar: const {404, 409, 422},
+      aceptar: const {404, 409, ...estadosDeModeracion},
     );
+    if (falloDeModeracionAlGuardar(r) case final fallo?) throw fallo;
     final rechazo = switch (r.estado) {
       404 => _rechazo404(r.json),
       409 when _trae(r.json, 'service_limit_reached') =>

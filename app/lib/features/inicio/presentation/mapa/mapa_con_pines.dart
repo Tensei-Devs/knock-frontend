@@ -68,8 +68,11 @@ class _CamaraGoogleMap implements CamaraMapa {
   static const _zoomMiUbicacion = 15.0;
 
   @override
-  Future<void> moverA({required double latitud, required double longitud}) =>
-      _controlador.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(latitud, longitud), _zoomMiUbicacion),
-      );
+  Future<void> moverA({
+    required double latitud,
+    required double longitud,
+    double? precisionMetros,
+  }) => _controlador.animateCamera(
+    CameraUpdate.newLatLngZoom(LatLng(latitud, longitud), _zoomMiUbicacion),
+  );
 }

@@ -287,8 +287,9 @@ void main() {
   testWidgets('CA_047_17 en inglés el botón de volver también se '
       'traduce', (tester) async {
     await _montar(tester, api, idioma: const Locale('en'));
-    expect(find.text('Atrás'), findsNothing);
-    expect(find.text('Back'), findsOneWidget);
+    // El encabezado de la maqueta: volver es un icono con su descripción.
+    expect(find.byTooltip('Atrás'), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
   });
 
   final fallasDeEnvio = <String, (Failure, String)>{

@@ -108,14 +108,26 @@ final class NoEncontradoFailure extends Failure {
   const NoEncontradoFailure();
 }
 
+/// `code` del 429 cuando se alcanzó el límite de textos que la moderación
+/// revisa en poco tiempo (va en [DemasiadosIntentosFailure.codigo]).
+const codigoLimiteDeModeracion = 'moderation_limit';
+
 /// La moderación rechazó el texto (422 `content_rejected`, spec 015 CA-22).
+///
+/// [alGuardar] es `true` cuando se rechazó al guardar un texto del perfil (el
+/// nombre de la cuenta, el perfil de técnico o un servicio) y no al enviar.
 final class ContenidoRechazadoFailure extends Failure {
-  const ContenidoRechazadoFailure();
+  const ContenidoRechazadoFailure({this.alGuardar = false});
+
+  final bool alGuardar;
 }
 
 /// La moderación no respondió (503 `moderation_unavailable`, spec 015 CA-22).
+/// [alGuardar] como en [ContenidoRechazadoFailure].
 final class ModeracionNoDisponibleFailure extends Failure {
-  const ModeracionNoDisponibleFailure();
+  const ModeracionNoDisponibleFailure({this.alGuardar = false});
+
+  final bool alGuardar;
 }
 
 /// El oficio o la colonia ya no existen (422 `trade_invalid` o

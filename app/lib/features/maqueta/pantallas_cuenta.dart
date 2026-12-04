@@ -51,24 +51,40 @@ class CuentaMaqueta extends ConsumerWidget {
   const CuentaMaqueta({super.key});
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    // Cerrar sesión avisa al servidor y puede tardar: la hoja se queda con el
+    // botón ocupado hasta terminar, en vez de cerrarse sin decir nada
+    // (KNOCK-288).
+    var cerrando = false;
     await hoja<void>(
       context,
-      (ctx, _) => stack([
+      (ctx, cambiar) => stack([
         h2('¿Cerrar sesión?'),
         mutT(
           'Tus trabajos y mensajes se quedan guardados para cuando vuelvas a entrar.',
         ),
-        BtnK('Cerrar sesión', () async {
-          Navigator.pop(ctx);
-          // Al cerrar la sesión el router quita esta pantalla: `ref` ya no
-          // sirve después del primer `await`.
-          final perfil = ref.read(perfilControllerProvider.notifier);
-          final almacen = ref.read(almacenSeguroProvider);
-          await perfil.cerrarSesion();
-          await maq.olvidarTelefono(almacen);
-          maq.toast('Cerraste sesión');
-        }, kind: Bk.dark),
-        BtnK('Cancelar', () => Navigator.pop(ctx), kind: Bk.ghost),
+        BtnK(
+          'Cerrar sesión',
+          () async {
+            if (cerrando) return;
+            cambiar(() => cerrando = true);
+            // Al cerrar la sesión el router quita esta pantalla: `ref` ya no
+            // sirve después del primer `await`.
+            final perfil = ref.read(perfilControllerProvider.notifier);
+            final almacen = ref.read(almacenSeguroProvider);
+            await perfil.cerrarSesion();
+            await maq.olvidarTelefono(almacen);
+            if (ctx.mounted && Navigator.canPop(ctx)) Navigator.pop(ctx);
+            maq.toast('Cerraste sesión');
+          },
+          kind: Bk.dark,
+          busy: cerrando,
+        ),
+        BtnK(
+          'Cancelar',
+          () => Navigator.pop(ctx),
+          kind: Bk.ghost,
+          enabled: !cerrando,
+        ),
       ]),
     );
   }
