@@ -1,4 +1,5 @@
 // Spec 024, R-07: avisos que llegan con la app abierta.
+import 'package:app/core/notificaciones/notificaciones_locales.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/mensajes/mensajes.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../soporte/avisos.dart';
 import '../../soporte/montar_avisos.dart';
+import '../../soporte/notificaciones_locales_falsas.dart';
 import '../../soporte/preparar_maqueta.dart';
 
 final _es = lookupAppLocalizations(const Locale('es'));
@@ -87,6 +89,43 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_es.avisoMensajeNuevoTitulo), findsOneWidget);
+    });
+  });
+
+  group('KNOCK-288 con la app abierta también la notificación del sistema', () {
+    testWidgets('KNOCK-288 sale con los textos del ARB y el aviso interno', (
+      tester,
+    ) async {
+      final locales = NotificacionesLocalesFalsas();
+      final app = await montarConAvisos(
+        tester,
+        extra: [notificacionesLocalesProvider.overrideWithValue(locales)],
+      );
+
+      app.servicio.recibir(cargaValida('cotizacion_nueva'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_es.avisoCotizacionNuevaTitulo), findsOneWidget);
+      expect(locales.mostradas, hasLength(1));
+      expect(locales.mostradas.single.titulo, _es.avisoCotizacionNuevaTitulo);
+    });
+
+    testWidgets('KNOCK-288 no sale de la conversación a la vista ni repetido', (
+      tester,
+    ) async {
+      final locales = NotificacionesLocalesFalsas();
+      final app = await montarConAvisos(
+        tester,
+        extra: [notificacionesLocalesProvider.overrideWithValue(locales)],
+      );
+      app.servicio.tocar(cargaValida('mensaje_nuevo'));
+      await tester.pumpAndSettle();
+
+      app.servicio.recibir(_mensaje('aa'));
+      app.servicio.recibir(_mensaje('aa'));
+      await tester.pumpAndSettle();
+
+      expect(locales.mostradas, isEmpty);
     });
   });
 
