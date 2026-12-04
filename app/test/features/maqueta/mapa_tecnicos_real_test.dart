@@ -34,17 +34,20 @@ http.Response _json(Object cuerpo, [int estado = 200]) =>
 void main() {
   prepararPruebasDeMaqueta();
 
-  test('CA_036_13 redondea la zona y limita el zoom', () {
-    final consulta = consultaDeVista(_limites, 21.4, 'plo');
-    expect(consulta, (
-      norte: '20.1000',
-      sur: '20.0123',
-      este: '-99.3000',
-      oeste: '-99.4000',
-      zoom: '20',
-      oficio: 'plo',
-    ));
-  });
+  test(
+    'CA_036_13 redondea la zona y pide un zoom fijo para no mover los pines',
+    () {
+      final consulta = consultaDeVista(_limites, 'plo');
+      expect(consulta, (
+        norte: '20.1000',
+        sur: '20.0123',
+        este: '-99.3000',
+        oeste: '-99.4000',
+        zoom: '20',
+        oficio: 'plo',
+      ));
+    },
+  );
 
   testWidgets('CA_036_51 pide la zona, reintenta y pinta los grupos', (
     tester,
@@ -90,7 +93,7 @@ void main() {
     mapa().alMoverCamara!(_limites, 13.5);
     await asentarMaqueta(tester);
     expect(zonas.single.queryParameters['norte'], '20.1000');
-    expect(zonas.single.queryParameters['zoom'], '14');
+    expect(zonas.single.queryParameters['zoom'], '20');
     expect(
       find.text('No pudimos cargar los expertos del mapa.'),
       findsOneWidget,
@@ -132,11 +135,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(peticiones.last.queryParameters.containsKey('lat'), isFalse);
 
+    await tester.ensureVisible(find.text('Hasta 5 km'));
     await tester.tap(find.text('Hasta 5 km'));
     await tester.pumpAndSettle();
     expect(peticiones.last.queryParameters['radioKm'], '5');
     expect(peticiones.last.queryParameters['lat'], '20.05');
 
+    await tester.ensureVisible(find.text('Más cercanos'));
     await tester.tap(find.text('Más cercanos'));
     await tester.pumpAndSettle();
     expect(peticiones.last.queryParameters['orden'], 'distancia');

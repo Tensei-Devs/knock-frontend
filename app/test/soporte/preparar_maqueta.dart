@@ -25,12 +25,14 @@ void prepararPruebasDeMaqueta({void Function()? alTerminar}) {
   setUpAll(cargarNunito);
   setUp(() {
     usarMapaReal = false;
+    Solicitud.reloj = () => DateTime(2026, 12, 3, 9);
     maq.resetAll();
     maq.loadDemo();
     maq.pv.seedDemo();
   });
   tearDown(() {
     usarMapaReal = true;
+    Solicitud.reloj = DateTime.now;
     alTerminar?.call();
     maq.resetAll();
     // Los oficios del servidor de una prueba no pasan a la siguiente.

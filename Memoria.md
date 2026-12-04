@@ -1415,3 +1415,8 @@
 - **Defecto corregido:** una fila de servicio vacía en «Tu perfil público» se guardaba y rompía la vista previa.
 - **Pendiente:** agregar `test_branch_rules.py`, `test_rutas_seguras.py` y `test_expresiones.py` a `_governance.yml` (archivo protegido, lo aplica una persona). Las cifras de SonarCloud se confirman al llegar a `main`.
 - **A evitar:** cambiar `pubspec.lock` o la versión de Flutter sin actualizar `android/gradle.lockfile`; excluir de la cobertura código de la app o del panel.
+## 2026-12-03 — App: correcciones de la revisión en demo (hotfix, specs 036, 040 y 045, KNOCK-288)
+- **Qué cambió:** sin sesión se ven la lista y el mapa de técnicos; las tarjetas y los pines siguen la maqueta; el mapa pide siempre zoom 20 para que los pines no se muevan y ofrece «Ver dónde están los expertos»; la solicitud nueva viene marcada para hoy; la hora de la cotización admite solo cifras; Trabajo explica por qué aún no se puede validar el código; los chats con una cuenta eliminada y los mensajes rechazados por moderación lo dicen.
+- **Decisión:** el cambio del zoom se hace en la app porque el servidor devuelve el centro de una celda que depende del zoom (spec 036, CA-13: la prueba se actualizó).
+- **Pendiente:** las citas de taller no tienen en el servidor un paso a «en curso»; reprogramar sigue pidiendo 2 horas de anticipación; la lista pública no trae distancia ni número de opiniones; Trabajo no es igual a la maqueta.
+- **A evitar:** pedir el mapa con el zoom de la cámara; dibujar datos que el servidor no envía.

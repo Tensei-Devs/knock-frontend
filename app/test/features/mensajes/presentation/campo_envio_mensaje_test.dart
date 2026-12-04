@@ -80,7 +80,7 @@ void main() {
   final casos = <String, (Failure, String)>{
     'content_rejected': (
       const ContenidoRechazadoFailure(),
-      'No pudimos enviar ese mensaje. Revisa lo que escribiste.',
+      'No se permite este tipo de contenido (groserías u ofensas), por eso no se envió. Cámbialo e inténtalo de nuevo.',
     ),
     'message_limit': (
       const DemasiadosIntentosFailure(espera: Duration(seconds: 42)),

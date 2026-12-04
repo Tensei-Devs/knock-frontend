@@ -294,7 +294,7 @@ void main() {
   final fallasDeEnvio = <String, (Failure, String)>{
     'content_rejected': (
       const ContenidoRechazadoFailure(),
-      'No pudimos enviar ese mensaje. Revisa lo que escribiste.',
+      'No se permite este tipo de contenido (groserías u ofensas), por eso no se envió. Cámbialo e inténtalo de nuevo.',
     ),
     '429': (
       const DemasiadosIntentosFailure(espera: Duration(seconds: 12)),

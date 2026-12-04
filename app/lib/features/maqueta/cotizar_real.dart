@@ -310,7 +310,8 @@ class _EnvioState extends ConsumerState<_Envio> {
         label: t.cotizarHora,
         tipo: TipoCampo.hora,
         c: _hora,
-        keyboard: TextInputType.datetime,
+        help: t.cotizarHoraAyuda,
+        keyboard: TextInputType.number,
         maxLen: 5,
         err: _errores.contains(CampoCotizacion.hora)
             ? t.cotizarErrorHora

@@ -82,6 +82,9 @@ class BuscarTecnicosRepositoryApi {
         id: textoObligatorio(m['id']),
         nombre: textoObligatorio(m['nombre']),
         verificacion: textoObligatorio(m['verificacion']),
+        nombreNegocio: textoOpcional(m['nombreNegocio']),
+        fotoUrl: textoOpcional(m['fotoUrl']),
+        calificacion: (m['calificacion'] as num?)?.toDouble(),
         oficios: [
           for (final valor in listaDelContrato(m['oficios']))
             textoObligatorio(valor),

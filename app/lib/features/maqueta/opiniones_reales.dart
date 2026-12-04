@@ -8,6 +8,7 @@ import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart'
     show solicitudesRealesActivasProvider;
 import 'package:app/features/maqueta/confianza_real.dart';
+import 'package:app/features/maqueta/datos.dart' show initials;
 import 'package:app/features/maqueta/estado.dart';
 import 'package:app/features/maqueta/explorar_real.dart' show fechaDeCopia;
 import 'package:app/features/maqueta/nav.dart';
@@ -324,6 +325,15 @@ class PerfilTecnicoReal extends ConsumerWidget {
             )
           : null,
       body: stack([
+        // El encabezado de la maqueta: iniciales y marca de verificado.
+        Center(
+          child: Av(
+            ini: initials(nombre),
+            color: const Color(0xFF2A5568),
+            size: 96,
+            verified: verificado,
+          ),
+        ),
         T(nombre, size: 24, w: FontWeight.w900, align: TextAlign.center),
         if (verificado)
           const Center(

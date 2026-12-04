@@ -25,8 +25,8 @@ String mensajeDeFailure(Failure falla) => switch (falla) {
     'La verificación por SMS no está disponible.',
   NoEncontradoFailure() => 'Esta solicitud ya no está disponible.',
   ContenidoRechazadoFailure() =>
-    'Tu descripción no se pudo publicar. Revísala y quita datos personales o '
-        'palabras ofensivas.',
+    'No se permite este tipo de contenido (groserías, ofensas o datos '
+        'personales), por eso no se envió. Cámbialo e inténtalo de nuevo.',
   ModeracionNoDisponibleFailure() =>
     'No pudimos revisar tu descripción en este momento. Intenta de nuevo en '
         'unos minutos.',

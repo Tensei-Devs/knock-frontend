@@ -1589,7 +1589,7 @@ abstract class AppLocalizations {
   /// Error 422 content_rejected (CA-22).
   ///
   /// In es, this message translates to:
-  /// **'Tu descripción no se pudo publicar. Revísala y quita datos personales o palabras ofensivas.'**
+  /// **'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se envió. Cámbialo e inténtalo de nuevo.'**
   String get solicitudErrorContenidoRechazado;
 
   /// Error 503 moderation_unavailable (CA-22).
@@ -2795,7 +2795,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatEnvioErrorContenido.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos enviar ese mensaje. Revisa lo que escribiste.'**
+  /// **'No se permite este tipo de contenido (groserías u ofensas), por eso no se envió. Cámbialo e inténtalo de nuevo.'**
   String get chatEnvioErrorContenido;
 
   /// No description provided for @chatEnvioErrorLimite.
@@ -2815,6 +2815,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta conversación ya no está disponible.'**
   String get chatEnvioConversacionNoDisponible;
+
+  /// Chat con una persona que eliminó su cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Esta persona eliminó su cuenta. Ya no se puede seguir la conversación.'**
+  String get conversacionCerradaPorEliminacion;
+
+  /// Chat con una persona que eliminó su cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada'**
+  String get conversacionCuentaEliminada;
+
+  /// Ayuda del campo de hora
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe solo los números en 24 horas: 1745 es 17:45.'**
+  String get cotizarHoraAyuda;
 
   /// No description provided for @chatEnvioCerrada.
   ///
@@ -5378,6 +5396,36 @@ abstract class AppLocalizations {
   /// **'Tus oficios'**
   String get tecnicosTusOficios;
 
+  /// No description provided for @tecnicosCercaDeTi.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 experto cerca de ti} other{{n} expertos cerca de ti}}'**
+  String tecnicosCercaDeTi(int n);
+
+  /// No description provided for @tecnicosMapaVerExpertos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver dónde están los expertos'**
+  String get tecnicosMapaVerExpertos;
+
+  /// No description provided for @visitaSinCodigoTaller.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita en el taller: no usa código de llegada.'**
+  String get visitaSinCodigoTaller;
+
+  /// No description provided for @visitaCodigoElDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás validar el código el día de la cita.'**
+  String get visitaCodigoElDia;
+
+  /// No description provided for @visitaCodigoNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El código de esta cita ya no se puede validar.'**
+  String get visitaCodigoNoDisponible;
+
   /// No description provided for @tecnicosListadoTitulo.
   ///
   /// In es, this message translates to:
@@ -5963,7 +6011,7 @@ abstract class AppLocalizations {
   /// No description provided for @precioAjusteMotivoRechazado.
   ///
   /// In es, this message translates to:
-  /// **'El motivo no se pudo publicar. Revísalo y quita datos personales o palabras ofensivas.'**
+  /// **'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se envió. Cambia el motivo.'**
   String get precioAjusteMotivoRechazado;
 
   /// No description provided for @precioAjusteSinRevision.

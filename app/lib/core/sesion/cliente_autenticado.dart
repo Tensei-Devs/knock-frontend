@@ -42,8 +42,9 @@ class ClienteAutenticado extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final ruta = _rutaDeLaApi(request.url);
     if (ruta == null) return _interno.send(request);
-    final protegida = _esProtegida(ruta);
-    if (!protegida && !_admiteSesion(ruta)) return _interno.send(request);
+    final admite = _admiteSesion(ruta, request.method);
+    final protegida = !_rutasPublicas.contains(ruta) && !admite;
+    if (!protegida && !admite) return _interno.send(request);
 
     final tokens = leer();
     if (tokens == null) {
@@ -107,13 +108,15 @@ const _rutasPublicas = {
 /// sesión (llevan datos personales o acciones de la persona).
 final _perfilPublicoDeTecnico = RegExp(r'^tecnicos/[0-9a-fA-F]{24}$');
 
-bool _esProtegida(String ruta) =>
-    !_rutasPublicas.contains(ruta) && !_admiteSesion(ruta);
-
 /// Rutas públicas que con sesión entregan más (spec 036, TEC-05 y backend 046
 /// R-49): llevan el token solo si hay sesión.
-bool _admiteSesion(String ruta) =>
-    ruta == 'explorar' || _perfilPublicoDeTecnico.hasMatch(ruta);
+///
+/// La lista y el mapa de técnicos solo valen en lectura: `POST tecnicos` (el
+/// alta) sigue exigiendo sesión.
+bool _admiteSesion(String ruta, String metodo) =>
+    ruta == 'explorar' ||
+    (metodo == 'GET' && (ruta == 'tecnicos' || ruta == 'mapa/tecnicos')) ||
+    _perfilPublicoDeTecnico.hasMatch(ruta);
 
 bool _esRenovable(String ruta) => ruta != 'auth/logout';
 

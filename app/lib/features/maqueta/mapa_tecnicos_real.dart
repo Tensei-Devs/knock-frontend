@@ -18,7 +18,15 @@ import 'package:go_router/go_router.dart';
 /// Carga, vacío, error y copia sin conexión del mapa real (spec 036, CA-15,
 /// CA-16 y CA-51).
 class EstadoDelMapaReal extends ConsumerWidget {
-  const EstadoDelMapaReal({super.key, required this.consulta});
+  const EstadoDelMapaReal({
+    super.key,
+    required this.consulta,
+    this.alVerExpertos,
+  });
+
+  /// Con expertos en la lista pero ninguno en la parte visible, lleva el mapa
+  /// hasta ellos.
+  final VoidCallback? alVerExpertos;
 
   /// `null` mientras el mapa no ha dicho qué zona muestra.
   final ConsultaMapa? consulta;
@@ -46,6 +54,13 @@ class EstadoDelMapaReal extends ConsumerWidget {
           data: (vista) => stack([
             if (vista.copiaDel case final fecha?) sMut(t.tecnicoCopia(fecha)),
             if (vista.datos.isEmpty) sMut(t.tecnicosMapaVacio),
+            if (vista.datos.isEmpty && alVerExpertos != null)
+              BtnK(
+                t.tecnicosMapaVerExpertos,
+                alVerExpertos!,
+                kind: Bk.sec,
+                sm: true,
+              ),
             if (vista.copiaDel != null || vista.datos.isEmpty)
               BtnK(
                 t.busquedaReintentar,

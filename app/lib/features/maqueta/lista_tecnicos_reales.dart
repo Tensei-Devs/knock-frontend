@@ -5,6 +5,7 @@ import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/features/actividad/actividad.dart' as act;
 import 'package:app/features/maqueta/datos.dart';
 import 'package:app/features/maqueta/estado.dart';
+import 'package:app/features/maqueta/mapa_google.dart' show colorDeOficio;
 import 'package:app/features/maqueta/nav.dart';
 import 'package:app/features/maqueta/solicitudes_reales.dart'
     show provDeTecnico;
@@ -24,8 +25,16 @@ String _textoDeFalla(AppLocalizations t, Object falla) => switch (falla) {
 };
 
 class ListaTecnicosReales extends ConsumerStatefulWidget {
-  const ListaTecnicosReales({super.key, this.oficio, this.ubicacion});
+  const ListaTecnicosReales({
+    super.key,
+    this.oficio,
+    this.ubicacion,
+    this.alCargar,
+  });
   final String? oficio;
+
+  /// Se llama con la página cargada (encabezado y pines de Inicio).
+  final ValueChanged<PaginaTecnicos>? alCargar;
 
   /// La ubicación de la persona, si la dio: habilita distancia y radio. Solo
   /// sale en la petición (backend 046, R-40).
@@ -60,38 +69,48 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
     );
     final provider = listaTecnicosControllerProvider(filtros);
     final controlador = ref.read(provider.notifier);
+    final cargada = ref.watch(provider).value?.datos;
+    if (cargada != null && widget.alCargar != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.alCargar!(cargada);
+      });
+    }
     return stack([
-      Wrap(
-        spacing: 8,
-        children: [
-          FilterChip(
-            label: Text(t.busquedaSoloVerificados),
-            selected: _verificados,
-            onSelected: (v) => setState(() => _verificados = v),
-          ),
-          FilterChip(
-            label: Text(t.tecnicoDisponibleHoy),
-            selected: _disponibles,
-            onSelected: (v) => setState(() => _disponibles = v),
-          ),
-          for (final (valor, texto) in [
-            ('recomendadas', t.tecnicosOrdenRecomendados),
-            ('calificacion', t.tecnicosOrdenCalificacion),
-            if (aqui != null) ('distancia', t.tecnicosOrdenDistancia),
-          ])
+      // Una sola fila deslizable: las tarjetas quedan a la vista.
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 8,
+          children: [
             FilterChip(
-              label: Text(texto),
-              selected: orden == valor,
-              onSelected: (v) => setState(() => _orden = v ? valor : null),
+              label: Text(t.busquedaSoloVerificados),
+              selected: _verificados,
+              onSelected: (v) => setState(() => _verificados = v),
             ),
-          if (aqui != null)
-            for (final km in const [3, 5, 8, 12])
+            FilterChip(
+              label: Text(t.tecnicoDisponibleHoy),
+              selected: _disponibles,
+              onSelected: (v) => setState(() => _disponibles = v),
+            ),
+            for (final (valor, texto) in [
+              ('recomendadas', t.tecnicosOrdenRecomendados),
+              ('calificacion', t.tecnicosOrdenCalificacion),
+              if (aqui != null) ('distancia', t.tecnicosOrdenDistancia),
+            ])
               FilterChip(
-                label: Text(t.tecnicosRadio(km)),
-                selected: radio == km,
-                onSelected: (v) => setState(() => _radio = v ? km : null),
+                label: Text(texto),
+                selected: orden == valor,
+                onSelected: (v) => setState(() => _orden = v ? valor : null),
               ),
-        ],
+            if (aqui != null)
+              for (final km in const [3, 5, 8, 12])
+                FilterChip(
+                  label: Text(t.tecnicosRadio(km)),
+                  selected: radio == km,
+                  onSelected: (v) => setState(() => _radio = v ? km : null),
+                ),
+          ],
+        ),
       ),
       ref
           .watch(provider)
@@ -116,37 +135,7 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
                   controlador.reintentar,
                   kind: Bk.sec,
                 ),
-              for (final tecnico in vista.datos.items)
-                CardK(
-                  child: ListTile(
-                    title: Text(tecnico.nombre),
-                    subtitle: Text(
-                      tecnico.oficios
-                          .where(cats.containsKey)
-                          .map((c) => cats[c]!.short)
-                          .join(', '),
-                    ),
-                    onTap: tecnico.oficios.any(cats.containsKey)
-                        ? () {
-                            final oficio = tecnico.oficios.firstWhere(
-                              cats.containsKey,
-                            );
-                            final prov = provDeTecnico(
-                              act.TecnicoResumen(
-                                id: tecnico.id,
-                                nombre: tecnico.nombre,
-                                verificado:
-                                    tecnico.verificacion == 'basica' ||
-                                    tecnico.verificacion == 'completa',
-                              ),
-                              oficio,
-                            );
-                            provs[prov.id] = prov;
-                            unawaited(context.push(RM.experto(prov.id)));
-                          }
-                        : null,
-                  ),
-                ),
+              for (final tecnico in vista.datos.items) _TarjetaTecnico(tecnico),
               if (vista.copiaDel == null && vista.datos.siguiente != null)
                 BtnK(t.busquedaCargarMas, () async {
                   final falla = await controlador.cargarMas();
@@ -157,5 +146,82 @@ class _ListaTecnicosRealesState extends ConsumerState<ListaTecnicosReales> {
             ], gap: 8),
           ),
     ], gap: 8);
+  }
+}
+
+/// La tarjeta de experto de la maqueta, solo con lo que devuelve el servidor.
+class _TarjetaTecnico extends StatelessWidget {
+  const _TarjetaTecnico(this.tecnico);
+  final TecnicoEncontrado tecnico;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = kc(context);
+    final conocidos = tecnico.oficios.where(cats.containsKey).toList();
+    final verificado =
+        tecnico.verificacion == 'basica' || tecnico.verificacion == 'completa';
+    final nota = tecnico.calificacion;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: conocidos.isEmpty
+          ? null
+          : () {
+              final prov = provDeTecnico(
+                act.TecnicoResumen(
+                  id: tecnico.id,
+                  nombre: tecnico.nombre,
+                  verificado: verificado,
+                  calificacion: nota,
+                ),
+                conocidos.first,
+              );
+              provs[prov.id] = prov;
+              unawaited(context.push(RM.experto(prov.id)));
+            },
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: k.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: k.line2),
+        ),
+        child: Row(
+          spacing: 12,
+          children: [
+            Av(
+              ini: initials(tecnico.nombre),
+              color: colorDeOficio(conocidos.firstOrNull ?? ''),
+              size: 46,
+              verified: verificado,
+              photoUrl: tecnico.fotoUrl,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  T(tecnico.nombre, w: FontWeight.w900),
+                  sMut(
+                    [
+                      ...conocidos.map((c) => cats[c]!.short),
+                      ?tecnico.nombreNegocio,
+                    ].join(' · '),
+                    size: 13.5,
+                  ),
+                  if (nota == null)
+                    T('Nuevo', size: 13.5, w: FontWeight.w700, color: k.mut)
+                  else
+                    T(
+                      '★ ${nota.toStringAsFixed(1)}',
+                      size: 13.5,
+                      w: FontWeight.w800,
+                    ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: k.mut),
+          ],
+        ),
+      ),
+    );
   }
 }
