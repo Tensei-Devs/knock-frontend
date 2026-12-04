@@ -61,6 +61,33 @@ void main() {
     expect(find.text('TRABAJO'), findsOneWidget);
   });
 
+  testWidgets('KNOCK-288 HU-038 visita_bloqueada sale con el texto del '
+      'servidor, el candado y abre la visita', (tester) async {
+    final api = await montarBandeja(
+      tester,
+      'visita_bloqueada',
+      extra: {
+        'categoria': 'seguridad',
+        'comoRol': 'cliente',
+        'destino': {'tipo': 'visita', 'id': 'v-7'},
+      },
+      rutas: [
+        GoRoute(
+          path: Rutas.visita('v-7'),
+          builder: (_, _) => const Scaffold(body: Text('LA-VISITA')),
+        ),
+      ],
+    );
+    expect(find.text('Texto que manda el servidor'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+    await tester.tap(find.text('Aviso de prueba'));
+    await asentarMaqueta(tester);
+
+    expect(api.llamadas, contains('POST avisos/a1/leido'));
+    expect(find.text('LA-VISITA'), findsOneWidget);
+  });
+
   test('CA_034_E03 sin visita en el aviso no hay destino', () {
     expect(destinoDeAvisoEnBandeja('visita_recordatorio'), isNull);
   });

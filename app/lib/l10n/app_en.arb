@@ -1775,6 +1775,8 @@
   "avisoMensajeNuevoCuerpo": "Open it in Knock.",
   "avisoOpinionNuevaTitulo": "You have a new review",
   "avisoOpinionNuevaCuerpo": "Read it in your reputation.",
+  "avisoVisitaBloqueadaTitulo": "Visit locked",
+  "avisoVisitaBloqueadaCuerpo": "There were three failed attempts to confirm the arrival and the visit is now locked. Check it in the app.",
   "avisoVer": "View",
   "avisoPublico": "You have a new notice",
   "avisoCanalCotizaciones": "Quotes and requests",

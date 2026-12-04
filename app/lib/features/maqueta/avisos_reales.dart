@@ -78,7 +78,7 @@ String? destinoDeAvisoEnBandeja(
   String? comoRol,
 }) => switch (tipo) {
   'opinion_nueva' => RT.reputacion,
-  tipoVisitaRecordatorio when visitaId != null =>
+  tipoVisitaRecordatorio || tipoVisitaBloqueada when visitaId != null =>
     comoRol == 'tecnico' ? Rutas.trabajo : Rutas.visita(visitaId),
   _ => null,
 };
@@ -87,6 +87,7 @@ String? destinoDeAvisoEnBandeja(
 String? iconoDeAvisoEnBandeja(String tipo) => switch (tipo) {
   'opinion_nueva' => 'star',
   tipoVisitaRecordatorio => 'clock',
+  tipoVisitaBloqueada => 'lock',
   'cuenta_no_disponible' => 'lock',
   'tecnico_no_disponible' => 'user',
   _ => null,

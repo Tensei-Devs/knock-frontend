@@ -27,8 +27,8 @@ final class AvisoEnBandeja {
   /// El caso de `recuperacion_solicitada` (`destino.id`); `null` en el resto.
   final String? recursoId;
 
-  /// La visita de `visita_recordatorio` (`destino.id`); `null` en el resto
-  /// (spec 034, AVI-A3).
+  /// La visita de `visita_recordatorio` (spec 034, AVI-A3) o de
+  /// `visita_bloqueada` (HU-038) (`destino.id`); `null` en el resto.
   final String? visitaId;
 
   /// Con qué rol le toca el aviso (`cliente` o `tecnico`), si el servidor lo dice.
@@ -90,6 +90,10 @@ const tipoRecuperacionSolicitada = 'recuperacion_solicitada';
 
 /// Recordatorio de una visita próxima (spec 034, AVI-A3).
 const tipoVisitaRecordatorio = 'visita_recordatorio';
+
+/// La visita quedó bloqueada por tres códigos de llegada mal capturados
+/// (HU-038, CA3). Categoría `seguridad`; `destino.id` es la visita.
+const tipoVisitaBloqueada = 'visita_bloqueada';
 
 /// `POST /me/recuperaciones/{id}/rechazo` (spec 029, SEL-A3).
 abstract interface class RecuperacionesRepository {

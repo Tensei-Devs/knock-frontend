@@ -21,7 +21,11 @@ enum EventoAviso {
 
   /// Alguien pidió recuperar el acceso a la cuenta (spec 029, SEL-A3): abre
   /// los avisos, donde está «No fui yo».
-  recuperacionSolicitada('recuperacion_solicitada', TipoAviso.seguridad);
+  recuperacionSolicitada('recuperacion_solicitada', TipoAviso.seguridad),
+
+  /// El código de llegada se capturó mal tres veces y la visita quedó
+  /// bloqueada (HU-038, CA3). Le llega al cliente y abre su visita.
+  visitaBloqueada('visita_bloqueada', TipoAviso.seguridad);
 
   const EventoAviso(this.contrato, this.tipo);
 
@@ -48,5 +52,6 @@ enum EventoAviso {
     mensajeNuevo => Rutas.conversacion(recurso),
     opinionNueva => maqueta ? Rutas.maquetaReputacion : Rutas.trabajo,
     recuperacionSolicitada => maqueta ? Rutas.maquetaAvisos : Rutas.cuenta,
+    visitaBloqueada => Rutas.visita(recurso),
   };
 }

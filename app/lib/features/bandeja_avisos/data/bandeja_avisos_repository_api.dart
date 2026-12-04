@@ -109,7 +109,9 @@ class BandejaAvisosRepositoryApi implements BandejaAvisosRepository {
       leido: booleanoObligatorio(m['leido']),
       creadoEn: fechaHoraObligatoria(m['creadoEn']),
       recursoId: _idDeDestino(m, tipoRecuperacionSolicitada),
-      visitaId: _idDeDestino(m, tipoVisitaRecordatorio),
+      visitaId:
+          _idDeDestino(m, tipoVisitaRecordatorio) ??
+          _idDeDestino(m, tipoVisitaBloqueada),
       comoRol: textoOpcional(m['comoRol']),
     );
   }

@@ -6932,6 +6932,18 @@ abstract class AppLocalizations {
   /// **'Léela en tu reputación.'**
   String get avisoOpinionNuevaCuerpo;
 
+  /// No description provided for @avisoVisitaBloqueadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Visita bloqueada'**
+  String get avisoVisitaBloqueadaTitulo;
+
+  /// No description provided for @avisoVisitaBloqueadaCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hubo tres intentos fallidos al confirmar la llegada y la visita quedó bloqueada. Revísala en la app.'**
+  String get avisoVisitaBloqueadaCuerpo;
+
   /// Aviso de la cadena de solicitudes (spec 024)
   ///
   /// In es, this message translates to:

@@ -3482,6 +3482,8 @@
     "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
   },
   "avisoOpinionNuevaCuerpo": "Léela en tu reputación.",
+  "avisoVisitaBloqueadaTitulo": "Visita bloqueada",
+  "avisoVisitaBloqueadaCuerpo": "Hubo tres intentos fallidos al confirmar la llegada y la visita quedó bloqueada. Revísala en la app.",
   "@avisoOpinionNuevaCuerpo": {
     "description": "Aviso de opinión nueva (spec 034, AVI-A1)"
   },

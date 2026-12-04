@@ -4065,6 +4065,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avisoOpinionNuevaCuerpo => 'Read it in your reputation.';
 
   @override
+  String get avisoVisitaBloqueadaTitulo => 'Visit locked';
+
+  @override
+  String get avisoVisitaBloqueadaCuerpo =>
+      'There were three failed attempts to confirm the arrival and the visit is now locked. Check it in the app.';
+
+  @override
   String get avisoVer => 'View';
 
   @override
