@@ -632,6 +632,9 @@ Future<void> _recordatorioDeVisita(
     () => _ruta(tester).path == Rutas.visita(visitaId),
     'abrir la visita desde el recordatorio',
   );
+  _anotar('23 recordatorio', 'DATO', 'llegó a la bandeja y abrió la visita');
+  // La limpieza parte de las pestañas, no de la pantalla de la visita.
+  await _ir(tester, Rutas.inicio);
 }
 
 /// Con la sesión del cliente, cancela por la app lo que siga abierto de la
