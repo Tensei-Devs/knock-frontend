@@ -169,12 +169,25 @@ class Casa {
 }
 
 class Solicitud {
-  Solicitud({this.cat, this.pid, this.step = 1, this.first = 1});
+  Solicitud({this.cat, this.pid, this.step = 1, this.first = 1}) {
+    // Queda marcado hoy con el primer horario que no ha terminado; ya de
+    // noche, mañana temprano.
+    final hora = reloj().hour;
+    day = hora < 20 ? 0 : 1;
+    slot = hora < 12 || hora >= 20
+        ? 0
+        : hora < 16
+        ? 1
+        : 2;
+  }
   String? cat, pid;
   int step, first;
   String desc = '';
   List<String> photos = [];
-  int day = 1, slot = 0;
+  late int day, slot;
+
+  /// Las pruebas fijan la hora para no depender de cuándo se ejecutan.
+  static DateTime Function() reloj = DateTime.now;
   String addr = '';
   bool also = false;
   bool repetida = false;

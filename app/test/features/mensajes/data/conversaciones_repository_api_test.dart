@@ -20,6 +20,24 @@ void main() {
     );
     expect((await repo.consultar(cursor: 'pagina-2')).siguiente, isNull);
   });
+  test('con la persona eliminada el nombre llega vacío y se acepta', () async {
+    final cliente = MockClient(
+      (r) async => http.Response(
+        '{"items":[{"conversacionId":"c1","solicitudId":"s1","rol":"cliente",'
+        '"contraparte":{"nombre":"","fotoUrl":null},"servicio":"Plomeria",'
+        '"estado":"cerrada","ultimoMensaje":null,"noLeidos":0}],'
+        '"totalNoLeidos":0,"nextCursor":null}',
+        200,
+      ),
+    );
+    final repo = ConversacionesRepositoryApi(
+      transporte: cliente,
+      url: 'https://example.test',
+    );
+    final resultado = await repo.consultar();
+    expect(resultado.conversaciones.single.contraparte.nombre, isEmpty);
+  });
+
   test('CA_020_09 consulta conversaciones y contador', () async {
     final cliente = MockClient((r) async {
       expect(r.url.path, '/api/v1/conversaciones');

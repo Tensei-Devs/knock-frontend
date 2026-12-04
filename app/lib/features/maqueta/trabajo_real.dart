@@ -190,6 +190,8 @@ class _TarjetaVisita extends ConsumerWidget {
             if (!abierto && context.mounted) maq.toast(t.visitaSinMapas);
           }, kind: Bk.ghost),
         if (visita.estado == 'confirmada') ...[
+          // Por qué todavía no sale el botón para validar el código.
+          if (!visita.puedeLlegar) sMut(_porQueNoLlega(t, visita)),
           if (visita.puedeLlegar)
             BtnK(
               t.trabajoYaLlegue,
@@ -208,6 +210,16 @@ class _TarjetaVisita extends ConsumerWidget {
       ], gap: 4),
     );
   }
+}
+
+/// El servidor solo permite validar el código a domicilio y desde las 00:00
+/// del día de la cita hasta que el código vence.
+String _porQueNoLlega(AppLocalizations t, VisitaProxima visita) {
+  if (visita.modalidad == 'taller') return t.visitaSinCodigoTaller;
+  final ahora = DateTime.now();
+  final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+  final dia = DateTime(visita.dia.year, visita.dia.month, visita.dia.day);
+  return dia.isAfter(hoy) ? t.visitaCodigoElDia : t.visitaCodigoNoDisponible;
 }
 
 class _TarjetaCotizacion extends StatelessWidget {

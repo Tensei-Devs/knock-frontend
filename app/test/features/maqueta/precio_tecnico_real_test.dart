@@ -163,7 +163,7 @@ void main() {
   }
 
   for (final (estado, codigo, texto) in [
-    (422, 'content_rejected', 'El motivo no se pudo publicar.'),
+    (422, 'content_rejected', 'No se permite este tipo de contenido'),
     (503, 'moderation_unavailable', 'No pudimos revisar el motivo'),
   ]) {
     testWidgets('CA_039_09 $codigo se explica sobre el motivo', (tester) async {

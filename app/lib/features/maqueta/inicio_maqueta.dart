@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:app/core/errores/mensaje_failure.dart';
 import 'package:app/core/errores/failure.dart';
+import 'package:app/core/red/cliente_api_provider.dart' show urlApiProvider;
+import 'package:app/core/red/configuracion_api.dart';
 import 'package:app/core/sesion/es_tecnico_provider.dart';
 import 'package:app/core/sesion/sesion_provider.dart'
     show sesionIniciadaProvider;
@@ -136,6 +139,7 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
   /// que los pines no parpadeen al mover) y la ubicación de la persona.
   (LatLngBounds, double)? _vista;
   List<GrupoMapa> _grupos = const [];
+  PaginaTecnicos? _pagina;
   String? _oficioDeGrupos;
   ({double lat, double lng})? _ubicacion;
 
@@ -150,8 +154,52 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
       unawaited(abrirTecnicoDelMapa(context, ref, id));
       return;
     }
-    final zoom = (_vista?.$2 ?? 13.5) + 2;
-    unawaited(_mapa.ir(LatLng(grupo.latitud, grupo.longitud), zoom: zoom));
+    // Quienes comparten el centro de una colonia no se separan al acercar: de
+    // cerca se abre la lista.
+    if ((_vista?.$2 ?? 13.5) >= 15) {
+      _snap(_maxPanel);
+      return;
+    }
+    unawaited(_mapa.ir(LatLng(grupo.latitud, grupo.longitud), zoom: 15));
+  }
+
+  /// Pide los puntos de todo el país y encuadra el mapa en ellos.
+  Future<void> _verExpertos() async {
+    try {
+      final grupos = await ref
+          .read(buscarTecnicosRepositoryProvider)
+          .mapa(
+            norte: '33',
+            sur: '14',
+            este: '-86',
+            oeste: '-118',
+            zoom: '$zoomDeAgrupacion',
+            oficio: _cat,
+          );
+      if (!mounted) return;
+      _snap(TamanosPanel.asomado);
+      await _mapa.ajustar([
+        for (final g in grupos) LatLng(g.latitud, g.longitud),
+      ]);
+    } on Failure catch (falla) {
+      if (mounted) {
+        maq.toast(mensajeDeError(AppLocalizations.of(context), falla));
+      }
+    }
+  }
+
+  void _alCargarLista(PaginaTecnicos pagina) {
+    if (identical(_pagina, pagina)) return;
+    setState(() => _pagina = pagina);
+  }
+
+  /// «N expertos cerca de ti» solo si la lista está completa.
+  String _tituloReal(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = _pagina;
+    return p == null || p.items.isEmpty || p.siguiente != null
+        ? t.tecnicosListadoTitulo
+        : t.tecnicosCercaDeTi(p.items.length);
   }
 
   Future<void> _alUbicar(LatLng p) async {
@@ -295,6 +343,10 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
   Widget build(BuildContext context) {
     final esTecnico = ref.watch(esTecnicoProvider);
     final datosReales = ref.watch(solicitudesRealesActivasProvider);
+    // El mapa y la lista de técnicos son públicos: se piden también sin
+    // sesión. Lo propio (agenda, avisos) sigue pidiendo [datosReales].
+    final hayServidor =
+        datosReales || normalizarUrlApi(ref.watch(urlApiProvider)) != null;
     _tomarZonaDelPerfil();
     if (_pendienteUbic != null && TickerMode.valuesOf(context).enabled) {
       final p = _pendienteUbic!;
@@ -314,12 +366,13 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
         });
     }
     final vista = _vista;
-    final consulta = datosReales && vista != null
-        ? consultaDeVista(vista.$1, vista.$2, _cat)
+    final consulta = hayServidor && vista != null
+        ? consultaDeVista(vista.$1, _cat)
         : null;
-    if (_oficioDeGrupos != _cat || !datosReales) {
+    if (_oficioDeGrupos != _cat || !hayServidor) {
       _oficioDeGrupos = _cat;
       _grupos = const [];
+      _pagina = null;
     }
     if (consulta != null) {
       final mapa = ref.watch(mapaTecnicosControllerProvider(consulta));
@@ -452,9 +505,15 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                               valueListenable: _ext,
                               builder: (context, e, _) => MapaGoogleKnock(
                                 control: _mapa,
-                                expertos: datosReales ? const [] : list,
+                                expertos: hayServidor ? const [] : list,
                                 grupos: _grupos,
                                 alTocarGrupo: _alTocarGrupo,
+                                fichas: {
+                                  for (final f
+                                      in _pagina?.items ??
+                                          const <TecnicoEncontrado>[])
+                                    f.id: f,
+                                },
                                 alMoverCamara: _alMoverCamara,
                                 seleccionado: _sel,
                                 agenda: _agenda(),
@@ -561,9 +620,8 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             h3(
-                                              datosReales
-                                                  ? AppLocalizations.of(context)
-                                                        .tecnicosListadoTitulo
+                                              hayServidor
+                                                  ? _tituloReal(context)
                                                   : list.isEmpty
                                                   ? tr(
                                                       'Aún no hay técnicos en tu zona',
@@ -756,11 +814,18 @@ class _InicioMaquetaState extends ConsumerState<InicioMaqueta> {
                                       sm: true,
                                       icon: 'send',
                                     ),
-                                  if (datosReales) ...[
-                                    EstadoDelMapaReal(consulta: consulta),
+                                  if (hayServidor) ...[
+                                    EstadoDelMapaReal(
+                                      consulta: consulta,
+                                      alVerExpertos:
+                                          _pagina?.items.isEmpty ?? true
+                                          ? null
+                                          : () => unawaited(_verExpertos()),
+                                    ),
                                     ListaTecnicosReales(
                                       oficio: c?.id,
                                       ubicacion: _ubicacion,
+                                      alCargar: _alCargarLista,
                                     ),
                                   ] else
                                     for (final o in list)

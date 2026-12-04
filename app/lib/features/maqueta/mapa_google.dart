@@ -127,20 +127,21 @@ class ControlMapaGoogle extends ChangeNotifier implements CamaraMapa {
   }
 }
 
+/// Zoom que se pide siempre al servidor. Agrupa por celdas cuyo tamaño depende
+/// del zoom y devuelve el centro de la celda: con el zoom de la cámara los pines
+/// cambiaban de lugar al acercar o alejar. Con celdas de unos 20 m no se mueven.
+const zoomDeAgrupacion = 20;
+
 /// La consulta de `GET /mapa/tecnicos` para lo que muestra la cámara. Cuatro
-/// decimales (unos 11 m) y el zoom entre 1 y 20, como pide el contrato.
-ConsultaMapa consultaDeVista(
-  LatLngBounds limites,
-  double zoom,
-  String? oficio,
-) {
+/// decimales (unos 11 m) y siempre [zoomDeAgrupacion].
+ConsultaMapa consultaDeVista(LatLngBounds limites, String? oficio) {
   String grados(double v) => v.toStringAsFixed(4);
   return (
     norte: grados(limites.northeast.latitude),
     sur: grados(limites.southwest.latitude),
     este: grados(limites.northeast.longitude),
     oeste: grados(limites.southwest.longitude),
-    zoom: '${zoom.round().clamp(1, 20)}',
+    zoom: '$zoomDeAgrupacion',
     oficio: oficio,
   );
 }
@@ -172,7 +173,7 @@ const _estiloOscuro =
 $_ocultarPoi
 ]''';
 
-Color _colorOficio(String cat) => switch (cat) {
+Color colorDeOficio(String cat) => switch (cat) {
   'plo' => const Color(0xFF1D5B85),
   'ele' => const Color(0xFFA8741A),
   _ => const Color(0xFF1C3A4C),
@@ -282,12 +283,16 @@ class MapaGoogleKnock extends ConsumerStatefulWidget {
     this.centroAlCrear,
     this.alUbicar,
     this.grupos = const [],
+    this.fichas = const {},
     this.alTocarGrupo,
     this.alMoverCamara,
   });
 
   /// Grupos reales de `GET /mapa/tecnicos`: centro de celda y cuántos hay.
   final List<GrupoMapa> grupos;
+
+  /// Datos por id para pintar el pin de cada técnico (oficio y calificación).
+  final Map<String, TecnicoEncontrado> fichas;
   final ValueChanged<GrupoMapa>? alTocarGrupo;
 
   /// Se llama cuando la cámara se detiene, con lo que quedó a la vista.
@@ -398,7 +403,7 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
           clave,
           () => dibujarPin(
             texto: p.n > 0 ? p.rate.toStringAsFixed(1) : tr('Nuevo'),
-            color: sel ? const Color(0xFFE9682D) : _colorOficio(p.cat),
+            color: sel ? const Color(0xFFE9682D) : colorDeOficio(p.cat),
             icono: _iconoOficio(p.cat),
             grande: sel,
           ),
@@ -419,15 +424,26 @@ class _MapaGoogleState extends ConsumerState<MapaGoogleKnock> {
     }
     for (final g in widget.grupos) {
       final uno = g.cantidad == 1;
-      final clave = 'g:${g.cantidad}';
+      final ficha = uno ? widget.fichas[g.tecnicoId] : null;
+      final oficio = ficha?.oficios.firstOrNull;
+      final nota = ficha?.calificacion?.toStringAsFixed(1);
+      final clave = ficha == null
+          ? 'g:${g.cantidad}'
+          : 'f:$oficio:${nota ?? 'N'}';
       unawaited(
         _pedirIcono(
           clave,
-          () => dibujarPin(
-            texto: uno ? '' : '${g.cantidad}',
-            color: const Color(0xFF1C3A4C),
-            icono: uno ? Icons.person : null,
-          ),
+          () => ficha == null
+              ? dibujarPin(
+                  texto: uno ? '' : '${g.cantidad}',
+                  color: const Color(0xFF1C3A4C),
+                  icono: uno ? Icons.person : Icons.people,
+                )
+              : dibujarPin(
+                  texto: nota ?? tr('Nuevo'),
+                  color: colorDeOficio(oficio ?? ''),
+                  icono: _iconoOficio(oficio ?? ''),
+                ),
         ),
       );
       final icono = _iconos[clave];

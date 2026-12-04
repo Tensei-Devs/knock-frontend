@@ -154,7 +154,7 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
     final detalle = estado.detalle;
     return Pg(
       backLabel: t.conversacionAtras,
-      title: detalle?.contraparte.nombre ?? t.conversacionTitulo,
+      title: detalle == null ? t.conversacionTitulo : _nombreDe(t, detalle),
       sub: detalle?.servicio,
       scroll: false,
       pad: false,
@@ -427,7 +427,7 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
           () => abrir(
             (_) => Pg(
               backLabel: t.conversacionAtras,
-              title: detalle.contraparte.nombre,
+              title: _nombreDe(t, detalle),
               body: PerfilPublicoReal(tecnicoId: tecnicoId, conSesion: true),
             ),
           ),
@@ -475,7 +475,13 @@ class _ConversacionRealState extends ConsumerState<ConversacionReal>
   }
 }
 
+String _nombreDe(AppLocalizations t, DetalleDeConversacion detalle) =>
+    detalle.contraparte.nombre.isEmpty
+    ? t.conversacionCuentaEliminada
+    : detalle.contraparte.nombre;
+
 String _motivoDeCierre(AppLocalizations t, String? motivo) => switch (motivo) {
+  'cerrada_por_eliminacion' => t.conversacionCerradaPorEliminacion,
   'request_cancelled' => t.conversacionCerradaCancelada,
   'request_expired' => t.conversacionCerradaVencida,
   'other_quote_chosen' => t.conversacionCerradaOtraElegida,
@@ -494,7 +500,7 @@ class _Burbuja extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final k = kc(context);
     final propio = mensaje.autorRol == detalle.rol;
-    final autor = propio ? t.conversacionTu : detalle.contraparte.nombre;
+    final autor = propio ? t.conversacionTu : _nombreDe(t, detalle);
     final material = MaterialLocalizations.of(context);
     final local = mensaje.enviadoEn.toLocal();
     final hora =

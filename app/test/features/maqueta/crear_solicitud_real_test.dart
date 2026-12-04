@@ -260,7 +260,7 @@ void main() {
     await asentarMaqueta(tester);
 
     expect(
-      find.textContaining('Tu descripción no se pudo publicar'),
+      find.textContaining('No se permite este tipo de contenido'),
       findsOneWidget,
     );
     expect(find.textContaining('Tu solicitud va en camino'), findsNothing);

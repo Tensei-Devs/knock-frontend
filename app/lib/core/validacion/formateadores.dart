@@ -62,11 +62,33 @@ List<TextInputFormatter> formateadoresDeNombre([int max = limiteNombre]) => [
   LengthLimitingTextInputFormatter(max),
 ];
 
-/// Hora `HH:MM`: dígitos y dos puntos.
-List<TextInputFormatter> formateadoresDeHora() => [
-  FilteringTextInputFormatter.allow(RegExp(r'[0-9:]')),
-  LengthLimitingTextInputFormatter(5),
-];
+/// Hora `HH:MM`: la persona escribe solo números y los dos puntos se ponen
+/// solos (muchos teclados numéricos no los traen). `930` queda como `09:30`.
+List<TextInputFormatter> formateadoresDeHora() => [const FormateadorDeHora()];
+
+class FormateadorDeHora extends TextInputFormatter {
+  const FormateadorDeHora();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digitos = newValue.text.replaceAll(RegExp('[^0-9]'), '');
+    // Una hora no empieza con 3 a 9: se antepone el cero.
+    if (digitos.isNotEmpty && '3456789'.contains(digitos[0])) {
+      digitos = '0$digitos';
+    }
+    if (digitos.length > 4) digitos = digitos.substring(0, 4);
+    final texto = digitos.length <= 2
+        ? digitos
+        : '${digitos.substring(0, 2)}:${digitos.substring(2)}';
+    return TextEditingValue(
+      text: texto,
+      selection: TextSelection.collapsed(offset: texto.length),
+    );
+  }
+}
 
 /// Correo: sin espacios ni control, hasta [limiteCorreo].
 List<TextInputFormatter> formateadoresDeCorreo() => [

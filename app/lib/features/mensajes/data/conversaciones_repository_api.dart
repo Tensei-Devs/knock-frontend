@@ -85,7 +85,8 @@ class ConversacionesRepositoryApi
       visitaId: textoOpcional(m['visitaId']),
       rol: textoObligatorio(m['rol']),
       contraparte: ContraparteConversacion(
-        nombre: textoObligatorio(persona['nombre']),
+        // Vacío cuando la persona eliminó su cuenta (spec 030, ELI-C01).
+        nombre: textoOpcional(persona['nombre']) ?? '',
         fotoUrl: textoOpcional(persona['fotoUrl']),
       ),
       servicio: textoObligatorio(m['servicio']),
@@ -186,7 +187,8 @@ class ConversacionesRepositoryApi
       rol: textoObligatorio(m['rol']),
       estado: textoObligatorio(m['estado']),
       contraparte: ContraparteConversacion(
-        nombre: textoObligatorio(persona['nombre']),
+        // Vacío cuando la persona eliminó su cuenta (spec 030, ELI-C01).
+        nombre: textoOpcional(persona['nombre']) ?? '',
         fotoUrl: textoOpcional(persona['fotoUrl']),
       ),
       servicio: textoObligatorio(m['servicio']),

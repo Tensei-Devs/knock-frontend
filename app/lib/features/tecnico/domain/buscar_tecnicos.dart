@@ -4,12 +4,20 @@ final class TecnicoEncontrado {
     required this.nombre,
     required this.verificacion,
     required List<String> oficios,
+    this.nombreNegocio,
+    this.fotoUrl,
+    this.calificacion,
   }) : oficios = List.unmodifiable(oficios);
 
   final String id;
   final String nombre;
   final String verificacion;
   final List<String> oficios;
+  final String? nombreNegocio;
+  final String? fotoUrl;
+
+  /// Promedio de reseñas; `null` si todavía no tiene.
+  final double? calificacion;
 }
 
 final class PaginaTecnicos {

@@ -103,7 +103,12 @@ class _ConversacionesRealesState extends ConsumerState<ConversacionesReales> {
             onTap: () => unawaited(_abrir(c.id)),
             child: CardK(
               child: stack([
-                T(c.contraparte.nombre, w: FontWeight.w800),
+                T(
+                  c.contraparte.nombre.isEmpty
+                      ? t.conversacionCuentaEliminada
+                      : c.contraparte.nombre,
+                  w: FontWeight.w800,
+                ),
                 T(c.servicio),
                 if (c.ultimoMensaje case final ultimo?) sMut(ultimo.texto),
                 if (c.noLeidos > 0) sMut(t.conversacionesNoLeidos(c.noLeidos)),

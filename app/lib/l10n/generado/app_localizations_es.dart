@@ -869,7 +869,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudErrorContenidoRechazado =>
-      'Tu descripción no se pudo publicar. Revísala y quita datos personales o palabras ofensivas.';
+      'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se envió. Cámbialo e inténtalo de nuevo.';
 
   @override
   String get solicitudErrorModeracion =>
@@ -1594,7 +1594,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatEnvioErrorContenido =>
-      'No pudimos enviar ese mensaje. Revisa lo que escribiste.';
+      'No se permite este tipo de contenido (groserías u ofensas), por eso no se envió. Cámbialo e inténtalo de nuevo.';
 
   @override
   String chatEnvioErrorLimite(int segundos) {
@@ -1608,6 +1608,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chatEnvioConversacionNoDisponible =>
       'Esta conversación ya no está disponible.';
+
+  @override
+  String get conversacionCerradaPorEliminacion =>
+      'Esta persona eliminó su cuenta. Ya no se puede seguir la conversación.';
+
+  @override
+  String get conversacionCuentaEliminada => 'Cuenta eliminada';
+
+  @override
+  String get cotizarHoraAyuda =>
+      'Escribe solo los números en 24 horas: 1745 es 17:45.';
 
   @override
   String get chatEnvioCerrada => 'La conversación está cerrada.';
@@ -3082,6 +3093,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tecnicosTusOficios => 'Tus oficios';
 
   @override
+  String tecnicosCercaDeTi(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n expertos cerca de ti',
+      one: '1 experto cerca de ti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tecnicosMapaVerExpertos => 'Ver dónde están los expertos';
+
+  @override
+  String get visitaSinCodigoTaller =>
+      'Cita en el taller: no usa código de llegada.';
+
+  @override
+  String get visitaCodigoElDia => 'Podrás validar el código el día de la cita.';
+
+  @override
+  String get visitaCodigoNoDisponible =>
+      'El código de esta cita ya no se puede validar.';
+
+  @override
   String get tecnicosListadoTitulo => 'Expertos';
 
   @override
@@ -3440,7 +3476,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get precioAjusteMotivoRechazado =>
-      'El motivo no se pudo publicar. Revísalo y quita datos personales o palabras ofensivas.';
+      'No se permite este tipo de contenido (groserías, ofensas o datos personales), por eso no se envió. Cambia el motivo.';
 
   @override
   String get precioAjusteSinRevision =>
