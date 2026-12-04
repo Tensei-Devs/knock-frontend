@@ -1420,3 +1420,8 @@
 - **Decisión:** el cambio del zoom se hace en la app porque el servidor devuelve el centro de una celda que depende del zoom (spec 036, CA-13: la prueba se actualizó).
 - **Pendiente:** las citas de taller no tienen en el servidor un paso a «en curso»; reprogramar sigue pidiendo 2 horas de anticipación; la lista pública no trae distancia ni número de opiniones; Trabajo no es igual a la maqueta.
 - **A evitar:** pedir el mapa con el zoom de la cámara; dibujar datos que el servidor no envía.
+
+## 2026-12-03 — App: paridad de las pantallas reales con la maqueta (KNOCK-288)
+- **Qué cambió:** Trabajo real con el encabezado azul (saludo, oficios y modalidad de `GET /tecnicos/me`) y el interruptor dentro, visitas con la hora grande, solicitudes nuevas con «Nueva» y «Hace N min» (`recibidaEn`), contadores y tarjeta de nivel; perfil real del técnico con encabezado y secciones plegables; la cotización real abre el perfil del técnico; mensajes, encabezado del chat, tarjeta de cotizar y vacío de avisos como en la maqueta; con la app abierta también sale la notificación del sistema.
+- **Decisión:** solo se muestra lo que manda el servidor: sin distancia, título de la solicitud, nombre del cliente ni «te faltan N trabajos». Las cotizaciones del resumen son las 20 más recientes, así que con 20 el contador dice «20+». La notificación del sistema con la app abierta se aparta de la spec 024 (R-07) a pedido del equipo.
+- **A evitar:** un SnackBar flotante o con colores fijos (rompe CA-024-17 y R-05 del tema); botones de menos de 48 dp en tarjetas.

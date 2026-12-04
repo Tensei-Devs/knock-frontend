@@ -1,6 +1,6 @@
 # Mapa de código
 
-> Generado por `scripts/codemap.py` el 2026-12-04T00:59:33Z. No editar a mano.
+> Generado por `scripts/codemap.py` el 2026-12-04T02:10:32Z. No editar a mano.
 > **Antes de crear una clase, método o archivo, busca aquí o corre `python scripts/codemap.py --query "<qué necesitas>"`.**
 
 ## Resumen
@@ -27,10 +27,10 @@
 | `home` | -, pages | 2 | 1 | 0 |
 | `i18n` | core | 1 | 0 | 2 |
 | `inicio` | -, data, domain, presentation | 34 | 72 | 58 |
-| `l10n` | - | 3 | 4 | 247 |
+| `l10n` | - | 3 | 4 | 267 |
 | `layout` | core | 2 | 2 | 2 |
 | `locale` | - | 2 | 1 | 0 |
-| `maqueta` | - | 80 | 388 | 709 |
+| `maqueta` | - | 80 | 398 | 724 |
 | `mensajes` | -, data, domain, presentation | 17 | 32 | 46 |
 | `mi` | -, data, domain, presentation | 6 | 11 | 21 |
 | `notificaciones` | -, core, data | 24 | 38 | 78 |
@@ -66,7 +66,7 @@
 - `Opinion`: `app/lib/features/maqueta/tecnico_estado.dart:173`, `app/lib/features/opiniones/domain/opinion.dart:35`
 - `SesionNotifier`: `app/lib/core/sesion/sesion.dart:68`, `app/lib/core/sesion/sesion_provider.dart:26`
 - `Solicitud`: `app/lib/features/actividad/domain/solicitud.dart:30`, `app/lib/features/maqueta/estado.dart:171`
-- `TipoPrecio`: `app/lib/features/actividad/domain/cotizacion.dart:6`, `app/lib/features/trabajo/domain/cotizar.dart:87`
+- `TipoPrecio`: `app/lib/features/actividad/domain/cotizacion.dart:6`, `app/lib/features/trabajo/domain/cotizar.dart:91`
 - `Visita`: `app/lib/features/actividad/domain/visita.dart:100`, `app/lib/features/maqueta/tecnico_estado.dart:153`
 
 ## Índice por módulo
@@ -637,11 +637,11 @@
 **-**
 
 - `app/lib/l10n/generado/app_localizations.dart` — class `AppLocalizations`, class `_AppLocalizationsDelegate`
-  - `of()`:70, `load()`:7043, `isSupported()`:7048, `shouldReload()`:7052, `lookupAppLocalizations()`:7055
+  - `of()`:70, `load()`:7199, `isSupported()`:7204, `shouldReload()`:7208, `lookupAppLocalizations()`:7211
 - `app/lib/l10n/generado/app_localizations_en.dart` — class `AppLocalizationsEn`
-  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:108, `citaTope()`:113, `solicitudVenceEnHoras()`:169, `solicitudVenceEl()`:180, `busquedaContador()`:200, `busquedaBuscamos()`:217, `busquedaSinResultadosOficio()`:234, `busquedaTotal()`:255, `busquedaEspera()`:273, `busquedaCalificacion()`:278, `busquedaDistancia()`:283, `busquedaVerificado()`:288, `entradaAceptoAviso()`:559, `entradaCodigoEnviadoA()`:622, `entradaReenviarEn()`:636, `solicitudPasoDeTotal()`:739, `solicitudFotos()`:772, `solicitudFotoEtiqueta()`:790 …
+  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoAniosCifra()`:80, `tecnicoServiciosResumen()`:94, `tecnicoDesde()`:108, `citaMonto()`:139, `citaTope()`:144, `solicitudVenceEnHoras()`:200, `solicitudVenceEl()`:211, `busquedaContador()`:231, `busquedaBuscamos()`:248, `busquedaSinResultadosOficio()`:265, `busquedaTotal()`:286, `busquedaEspera()`:304, `busquedaCalificacion()`:309, `busquedaDistancia()`:314, `busquedaVerificado()`:319, `entradaAceptoAviso()`:590, `entradaCodigoEnviadoA()`:653, `entradaReenviarEn()`:667, `solicitudPasoDeTotal()`:770 …
 - `app/lib/l10n/generado/app_localizations_es.dart` — class `AppLocalizationsEs`
-  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoDesde()`:77, `citaMonto()`:108, `citaTope()`:113, `solicitudVenceEnHoras()`:169, `solicitudVenceEl()`:180, `busquedaContador()`:200, `busquedaBuscamos()`:217, `busquedaSinResultadosOficio()`:235, `busquedaTotal()`:256, `busquedaEspera()`:274, `busquedaCalificacion()`:279, `busquedaDistancia()`:284, `busquedaVerificado()`:289, `entradaAceptoAviso()`:560, `entradaCodigoEnviadoA()`:625, `entradaReenviarEn()`:639, `solicitudPasoDeTotal()`:743, `solicitudFotos()`:776, `solicitudFotoEtiqueta()`:794 …
+  - `tecnicoCopia()`:22, `tecnicoCalificacion()`:30, `tecnicoAnios()`:35, `tecnicoRadio()`:49, `tecnicoLlega()`:61, `tecnicoNoLlega()`:66, `tecnicoAniosCifra()`:80, `tecnicoServiciosResumen()`:94, `tecnicoDesde()`:108, `citaMonto()`:139, `citaTope()`:144, `solicitudVenceEnHoras()`:200, `solicitudVenceEl()`:211, `busquedaContador()`:231, `busquedaBuscamos()`:248, `busquedaSinResultadosOficio()`:266, `busquedaTotal()`:287, `busquedaEspera()`:305, `busquedaCalificacion()`:310, `busquedaDistancia()`:315, `busquedaVerificado()`:320, `entradaAceptoAviso()`:591, `entradaCodigoEnviadoA()`:656, `entradaReenviarEn()`:670, `solicitudPasoDeTotal()`:774 …
 
 ### layout
 
@@ -674,9 +674,9 @@
 - `app/lib/features/maqueta/asistente_real.dart` — class `NotaIaDeEjemplo`, class `RAsistente`, class `_Pantalla`, class `AsistenteChatReal`, class `_ChatState`, class `ResumenReal`, class `BorradorReal`, class `_BorradorEditable`, class `_BorradorState`, class `RangoReal`, class `BitacoraReal`, class `_BitacoraEditable`, class `_BitacoraState`
   - `build()`:38, `mensajeDelAsistente()`:55, `resumen()`:65, `borrador()`:67, `rango()`:69, `bitacora()`:72, `rutasAsistente()`:79, `build()`:120, `dispose()`:198, `build()`:270, `build()`:330, `build()`:364, `dispose()`:412, `build()`:420, `build()`:468, `build()`:513, `dispose()`:550, `build()`:598
 - `app/lib/features/maqueta/avisos_reales.dart` — class `AvisosReales`, class `_Fila`, class `PreferenciasDeAvisosReales`, class `ContadorDeAvisos`
-  - `destinoDeAvisoEnBandeja()`:75, `iconoDeAvisoEnBandeja()`:87, `build()`:125, `build()`:195, `build()`:241, `build()`:326
-- `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `CotizacionesEnviadasReal`
-  - `precioDeCotizacion()`:14, `build()`:29, `textosDeLista()`:55, `textoDeError()`:63, `filas()`:71, `hayMas()`:77, `reintentar()`:80, `cargarMas()`:84, `build()`:162, `textosDeLista()`:203, `textoDeError()`:211, `filas()`:219, `hayMas()`:224, `reintentar()`:227, `cargarMas()`:231
+  - `destinoDeAvisoEnBandeja()`:75, `iconoDeAvisoEnBandeja()`:87, `build()`:125, `build()`:202, `build()`:248, `build()`:333
+- `app/lib/features/maqueta/bandeja_trabajo_real.dart` — class `TarjetaDeCotizacionPropia`, class `SolicitudesNuevasReal`, class `_TarjetaDeSolicitud`, class `_TarjetaDeSolicitudState`, class `_ConsejoDeRespuesta`, class `_ConsejoDeRespuestaState`, class `_AvisoDeColonia`, class `CotizacionesEnviadasReal`
+  - `precioDeCotizacion()`:14, `build()`:29, `textosDeLista()`:55, `textoDeError()`:63, `titulo()`:67, `filas()`:82, `hayMas()`:90, `reintentar()`:93, `cargarMas()`:97, `build()`:175, `haceRecibida()`:253, `build()`:272, `build()`:311, `textosDeLista()`:320, `textoDeError()`:328, `filas()`:336, `hayMas()`:341, `reintentar()`:344, `cargarMas()`:348
 - `app/lib/features/maqueta/bloqueo_de_chat_real.dart` — class `_Confirmacion`, class `_ConfirmacionState`, class `BloqueadosDesdeChatReales`, class `_FilaDeChat`, class `_FilaDeChatState`
   - `textoDeErrorDeChat()`:19, `bloquearDesdeChat()`:36, `build()`:125, `textosDeLista()`:154, `filas()`:166, `hayMas()`:172, `reintentar()`:175, `cargarMas()`:179, `build()`:217
 - `app/lib/features/maqueta/bloqueos_reales.dart` — class `PersonasBloqueadasReales`, class `_FilaBloqueada`, class `DesbloquearReal`, class `_DesbloquearRealState`, class `BloquearReal`, class `_ConfirmarBloqueo`, class `_ConfirmarBloqueoState`
@@ -695,12 +695,12 @@
   - `build()`:52, `mostrarFueraDeCobertura()`:139, `hoja()`:143
 - `app/lib/features/maqueta/confianza_real.dart` — class `ConfianzaReal`, class `_Tarjeta`, class `GuardarTecnicoReal`, class `_GuardarTecnicoState`
   - `idDeTecnicoReal()`:15, `build()`:33, `stack()`:36, `build()`:73, `build()`:140
-- `app/lib/features/maqueta/conversacion_real.dart` — class `ConversacionReal`, class `_ConversacionRealState`, class `_Burbuja`
-  - `initState()`:59, `didChangeAppLifecycleState()`:92, `dispose()`:126, `build()`:140, `LayoutBuilder()`:191, `NotificationListener()`:264, `hoja()`:344, `abrir()`:420, `PopupMenuButton()`:467, `build()`:499
-- `app/lib/features/maqueta/conversaciones_reales.dart` — class `ConversacionesReales`, class `_ConversacionesRealesState`
-  - `initState()`:25, `dispose()`:70, `build()`:77
+- `app/lib/features/maqueta/conversacion_real.dart` — class `ConversacionReal`, class `_ConversacionRealState`, class `_Burbuja`, class `_Encabezado`
+  - `initState()`:60, `didChangeAppLifecycleState()`:93, `dispose()`:127, `build()`:141, `LayoutBuilder()`:207, `NotificationListener()`:280, `hoja()`:360, `abrir()`:436, `PopupMenuButton()`:483, `build()`:515, `build()`:581
+- `app/lib/features/maqueta/conversaciones_reales.dart` — class `ConversacionesReales`, class `_ConversacionesRealesState`, class `_Fila`
+  - `initState()`:26, `dispose()`:71, `build()`:78, `build()`:129
 - `app/lib/features/maqueta/cotizar_real.dart` — class `CotizarReal`, class `_Detalle`, class `_Envio`, class `_EnvioState`, class `_ReferenciaDeMercado`, class `_BorradorUsado`
-  - `build()`:29, `build()`:57, `dispose()`:124, `build()`:202, `build()`:370, `build()`:431
+  - `build()`:29, `build()`:57, `dispose()`:135, `build()`:213, `build()`:381, `build()`:442
 - `app/lib/features/maqueta/datos.dart` — class `Cat`, class `CatalogoDeOficios`, class `Review`, class `Prov`
   - `registrar()`:59, `limpiarDinamicos()`:64, `clear()`:73, `remove()`:79, `iconoDeOficio()`:83, `guessCat()`:207, `longDate()`:689, `money()`:692, `nowH()`:702, `initials()`:707
 - `app/lib/features/maqueta/datos_reales.dart` — class `AlDesmontar`, class `_AlDesmontarState`, class `ColoniaYGuardarReal`, class `_Formulario`, class `_FormularioState`
@@ -739,7 +739,7 @@
 - `app/lib/features/maqueta/inicio_maqueta.dart` — class `InicioMaqueta`, class `_InicioMaquetaState`, class `_PuntoDeAvisos`
   - `marcadoresDeAgendaReal()`:78, `initState()`:244, `dispose()`:277, `build()`:343, `MaqBuilder()`:385, `Scaffold()`:492, `build()`:978
 - `app/lib/features/maqueta/lista_paginada_real.dart` — class `ListaPaginadaReal`, typedef `TextosDeLista`
-  - `textoDeError()`:23, `build()`:29
+  - `titulo()`:24, `textoDeError()`:27, `build()`:33
 - `app/lib/features/maqueta/lista_tecnicos_reales.dart` — class `ListaTecnicosReales`, class `_ListaTecnicosRealesState`, class `_TarjetaTecnico`
   - `build()`:55, `build()`:158
 - `app/lib/features/maqueta/llegada_real.dart` — class `LlegadaReal`, class `_LlegadaRealState`, class `_BitacoraDelTrabajo`
@@ -757,7 +757,7 @@
 - `app/lib/features/maqueta/oficios_reales.dart` — class `EstadoDeOficios`, class `AvisoOficios`
   - `build()`:12, `build()`:37
 - `app/lib/features/maqueta/opiniones_reales.dart` — class `_EstadoDeOpiniones`, class `_Resumen`, class `_Tarjeta`, class `OpinionesReales`, class `MisOpinionesReales`, class `_HojaDeRespuesta`, class `_HojaDeRespuestaState`, class `PerfilTecnicoReal`, class `CalificarReal`, class `_CalificarRealState`
-  - `build()`:33, `aviso()`:37, `build()`:67, `build()`:94, `build()`:137, `build()`:169, `dispose()`:241, `build()`:275, `build()`:317, `BtnK()`:366, `dispose()`:402, `build()`:479
+  - `build()`:33, `aviso()`:37, `build()`:67, `build()`:94, `build()`:137, `build()`:169, `dispose()`:241, `build()`:275, `build()`:317, `BtnK()`:374, `dispose()`:410, `build()`:487
 - `app/lib/features/maqueta/pantalla_segun_sesion.dart` — class `PantallaSegunSesion`
   - `build()`:22
 - `app/lib/features/maqueta/pantallas_actividad.dart` — class `Marca`, class `BarraMarcaK`, class `PgTab`, class `ActividadMaqueta`, class `MensajesScreen`, class `ChatScreen`, class `_ChatScreenState`, class `VisitaMaqueta`, class `CitaScreen`, class `CalificarScreen`, class `_CalificarScreenState`, class `BloquearScreen`, class `ReportarScreen`, class `_ReportarScreenState`, class `CompartirScreen`, class `_CompartirScreenState`
@@ -767,7 +767,7 @@
 - `app/lib/features/maqueta/pantallas_cuenta.dart` — class `CuentaMaqueta`, class `_Gl`, class `MiCasaScreen`, class `ConfianzaScreen`, class `ConfigMaqueta`, class `AvisosConfigScreen`, class `AvisosScreen`, class `AvisoScreen`, class `TerminosScreen`, class `PrivacidadScreen`, class `Eliminar1Screen`, class `_Eliminar1State`, class `Eliminar2Screen`, class `_Eliminar2State`, class `EliminadoScreen`, class `AyudaScreen`, class `_AyudaState`, class `SinConexionScreen`, class `_SinConexionState`
   - `hoja()`:54, `build()`:77, `MaqBuilder()`:89, `build()`:393, `editarDatos()`:403, `FieldK()`:495, `BtnK()`:529, `AlDesmontar()`:543, `cambiarNumero()`:565, `e()`:585, `phone()`:586, `build()`:847, `build()`:913, `Pg()`:936, `CardK()`:956, `build()`:1001, `build()`:1132, `build()`:1197, `build()`:1380, `build()`:1454, `build()`:1517, `MaqBuilder()`:1519, `build()`:1651, `dispose()`:1773, `build()`:1779 …
 - `app/lib/features/maqueta/pantallas_solicitud.dart` — class `SolicitarScreen`, class `_SolicitarScreenState`, class `EnviadaScreen`, class `CompararScreen`, class `_CompararScreenState`
-  - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `showModalBottomSheet()`:833, `TextButton()`:1025, `FilledButton()`:1030, `build()`:1630, `CardK()`:1664, `BtnK()`:1783
+  - `volverAPedir()`:68, `initState()`:121, `dispose()`:129, `build()`:188, `FieldK()`:507, `build()`:587, `step()`:593, `stateK0()`:710, `widenBlock()`:736, `initState()`:795, `dispose()`:820, `showModalBottomSheet()`:833, `TextButton()`:1025, `FilledButton()`:1030, `build()`:1630, `CardK()`:1664, `BtnK()`:1784
 - `app/lib/features/maqueta/pantallas_tecnico.dart` — class `Servicio`, class `TecRegistroScreen`, class `_TecRegistroState`, class `VerifScreen`, class `_VerifState`, class `PendienteScreen`, class `_PendienteState`, class `VerificadoScreen`, class `RechazadaScreen`, class `TrabajoMaqueta`, class `AgendaEnMapaBloque`, class `TecMensajesScreen`, class `TecChatScreen`, class `_TecChatState`
   - `registrarRutasTecnico()`:44, `dispose()`:162, `clean()`:242, `advErrors()`:244, `initState()`:293, `dispose()`:300, `build()`:549, `openVerif()`:940, `privacyCard()`:961, `BtnK()`:1142, `build()`:1167, `initState()`:1299, `dispose()`:1305, `build()`:1311, `build()`:1454, `build()`:1543, `visitCard()`:1637, `BtnK()`:1705, `reqCard()`:1800, `workFab()`:1851, `Positioned()`:1858, `build()`:1920, `verifRow()`:1932, `build()`:2235, `build()`:2335 …
 - `app/lib/features/maqueta/pantallas_tecnico2.dart` — class `CotizarScreen`, class `_CotizarState`, class `IniciarScreen`, class `_IniciarState`, class `CerrarScreen`, class `_CerrarState`, class `PerfilEditarScreen`, class `_PerfilEditarState`, class `ReputacionScreen`, class `_ReputacionState`
@@ -775,7 +775,7 @@
 - `app/lib/features/maqueta/pasos_de_verificacion.dart` — class `PasoDeCaptura`, class `PasoDeRevision`, class `_Miniaturas`, class `_Miniatura`, class `_MiniaturaState`
   - `build()`:17, `build()`:53, `build()`:85, `didUpdateWidget()`:123, `dispose()`:131, `build()`:137
 - `app/lib/features/maqueta/perfil_publico_real.dart` — class `PerfilPublicoReal`, class `_Resumen`, class `_Colonia`, class `_ColoniaState`, class `_Servicios`, class `_Fotos`
-  - `build()`:56, `build()`:80, `build()`:146, `FutureBuilder()`:148, `build()`:188, `build()`:243
+  - `build()`:56, `build()`:80, `build()`:187, `FutureBuilder()`:189, `build()`:229, `FoldK()`:233, `build()`:299
 - `app/lib/features/maqueta/permiso_fotos_real.dart` — class `BotonPermisoFotosReal`, class `_HojaPermisoFotos`, class `PermisoFotosReal`, class `_PermisoFotosState`
   - `build()`:18, `build()`:36, `build()`:74
 - `app/lib/features/maqueta/precio_de_visita_real.dart` — class `PrecioDeVisitaReal`, class `_TarjetaPorDecidir`, class `_TarjetaPorDecidirState`
@@ -808,8 +808,8 @@
   - `dispose()`:45, `build()`:84
 - `app/lib/features/maqueta/textos_de_verificacion.dart` — —
   - `nombreDeFoto()`:7, `textoDeRevision()`:13, `textoDeErrorDeEnvio()`:24
-- `app/lib/features/maqueta/trabajo_real.dart` — class `TrabajoSegunSesion`, class `_TrabajoReal`, class `_TrabajoRealState`, class `_TarjetaVisita`, class `_TarjetaCotizacion`, class `_Terminadas`, class `_TerminadasState`
-  - `build()`:29, `initState()`:49, `dispose()`:55, `build()`:79, `build()`:168, `build()`:231, `build()`:287
+- `app/lib/features/maqueta/trabajo_real.dart` — class `TrabajoSegunSesion`, class `_TrabajoReal`, class `_TrabajoRealState`, class `_Encabezado`, class `_FilaDeVerificacion`, class `_Seccion`, class `_Contadores`, class `_TarjetaDeNivel`, class `_TarjetaVisita`, class `_TarjetaCotizacion`, class `_Terminadas`, class `_TerminadasState`
+  - `build()`:32, `initState()`:52, `dispose()`:58, `build()`:82, `build()`:171, `build()`:230, `build()`:257, `build()`:282, `cuenta()`:290, `build()`:335, `GroupK()`:338, `build()`:363, `build()`:475, `build()`:546
 - `app/lib/features/maqueta/ui.dart` — class `KC`, class `T`, enum `Bk`, class `BtnK`, class `LinkK`, class `CardK`, class `Pill`, class `NoteK`, class `Av`, class `Stars`, class `ChipK`, class `ChoiceK`, class `GroupK`, class `LiK`, class `FoldK`, class `_FoldKState`, class `Sw`, class `Prog`, class `FieldK`, class `PhoneCc`, class `PhotoTile`, class `AddPhoto`, class `Pg`, class `MaqBuilder`, class `AvisosHost`, class `_AvisosHostState`
   - `tr()`:44, `hit()`:47, `kc()`:114, `build()`:151, `h1()`:165, `h2()`:168, `h3()`:170, `bT()`:172, `tT()`:174, `sMut()`:177, `mutT()`:187, `labT()`:190, `fechaLegible()`:194, `stack()`:212, `rowW()`:223, `icn()`:238, `build()`:322, `build()`:418, `build()`:451, `build()`:509, `build()`:560, `rich()`:590, `build()`:646, `build()`:715, `rateW()`:736 …
 - `app/lib/features/maqueta/usar_texto_ia.dart` — enum `UsoDeTexto`, class `TextoDeIaEnSolicitud`, typedef `OrigenDeBorrador`, class `OrigenDelBorrador`, typedef `BorradorParaCotizar`, class `BorradorDeCotizar`
@@ -1382,7 +1382,7 @@
 **data**
 
 - `app/lib/features/trabajo/data/cotizar_repository_api.dart` — class `CotizarRepositoryApi`
-  - `recibidas()`:66, `descartar()`:78, `enviadas()`:98, `solicitud()`:144, `enviar()`:160, `referenciaDeMercado()`:208, `ReferenciaDeMercado()`:217
+  - `recibidas()`:66, `descartar()`:78, `enviadas()`:98, `solicitud()`:148, `enviar()`:164, `referenciaDeMercado()`:212, `ReferenciaDeMercado()`:221
 - `app/lib/features/trabajo/data/llegada_repository_api.dart` — class `LlegadaRepositoryApi`
   - `obtener()`:26, `confirmar()`:37
 - `app/lib/features/trabajo/data/resumen_trabajo_repository_api.dart` — class `ResumenTrabajoRepositoryApi`
@@ -1391,7 +1391,7 @@
 **domain**
 
 - `app/lib/features/trabajo/domain/cotizar.dart` — class `FotoParaCotizar`, class `SolicitudParaCotizar`, enum `OrigenReferencia`, class `ReferenciaDeMercado`, class `SolicitudRecibida`, enum `TipoPrecio`, class `CotizacionPropia`, class `PaginaDeSolicitudes`, class `PaginaDeCotizaciones`, class `CotizacionNueva`, enum `CampoCotizacion`, class `RevisionDeCotizacion`, enum `ResultadoDescarte`, class `CotizarRepository`
-  - `montoValido()`:168, `horaValida()`:175, `diasParaCotizar()`:181, `revisarCotizacion()`:203
+  - `montoValido()`:172, `horaValida()`:179, `diasParaCotizar()`:185, `revisarCotizacion()`:207
 - `app/lib/features/trabajo/domain/llegada.dart` — class `VisitaDelTecnico`, enum `MotivoLlegada`, class `ResultadoLlegada`, class `LlegadaConfirmada`, class `LlegadaRechazada`, class `ReglasDeLlegada`, class `LlegadaRepository`
   - `codigoValido()`:79
 - `app/lib/features/trabajo/domain/resumen_de_trabajo.dart` — typedef `ResumenDeTrabajo`, typedef `VisitaProxima`, typedef `CotizacionEnviada`, typedef `TrabajoTerminado`, typedef `PaginaTerminadas`, class `ResumenTrabajoRepository`
